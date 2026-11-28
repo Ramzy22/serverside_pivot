@@ -1,7 +1,6 @@
-# M6 — Read path beyond AG Grid (plan, 2026-11-25; revised 2026-11-26)
+# M6 — Read path beyond AG Grid (plan, 2026-11-25; revised 2026-11-26; server gate passed in `v0.1.0`, 2026-11-29)
 
-Status: **in progress** (M6.0–M6.3 landed in 0.0.97; the partial cube was measured and removed, §3.1). Branch: `feat/golden-core` (no side branch, no parallel engine, no
-feature flag).
+Status: **server read path completed in `v0.1.0`** (M6.0–M6.3 landed in `0.0.97`, the partial cube was measured and removed in `0.0.98`, native DuckDB level tables and response-edge optimizations landed in `0.0.99`–`0.1.0`; see [`docs/BENCHMARK.md`](../BENCHMARK.md) and [`docs/gates/M6.md`](../gates/M6.md)). Browser end-to-end paired comparison remains tracked separately.
 
 The core stays the one read path: IR → logical plan → physical strategy → executor → result frame → bridge.
 Every change lands in the layer that owns the cost and is the end state for that layer. `union_all` stays the
@@ -21,19 +20,19 @@ AG Grid side is the native SSRM DuckDB datasource (`scripts/performance/million_
 its grand-total request. The data is the deterministic `hierarchy` set (5000 × 5 × 5, 4 periods) and the
 `wide` set (8 × 16 × 8, 256 periods). Every scenario's cells matched AG Grid.
 
-Product ÷ AG Grid (lower is better):
+Product ÷ AG Grid (lower is better; `v0.1.0` measured 2026-11-29, `--runs 5`, DuckDB 1.4.3, see [`docs/BENCHMARK.md`](../BENCHMARK.md) for all 63 scenario evaluations):
 
-| Scenario | 200k | 1M | 10M | 1M after M6.1–M6.3 |
-|---|---|---|---|---|
-| hierarchy initial | 7.3× | 7.8× | 5.0× | 1.68× |
-| hierarchy vertical scroll | 8.7× | 8.4× | 6.5× | 1.75× |
-| hierarchy expand | 15.6× | 22.2× | 36.2× | 3.15× |
-| hierarchy filter | 4.3× | 4.8× | 14.1× | 2.04× |
-| hierarchy sort by pivot cell | 10.5× | 10.5× | 22.0× | 2.06× |
-| wide initial | 3.1× | 3.6× | 4.3× | 2.09× |
-| wide expand | 6.3× | 5.0× | 7.8× | 2.14× |
-| wide filter | 6.5× | 7.4× | 14.0× | 2.77× |
-| wide sort | 6.0× | 6.0× | 10.7× | 2.01× |
+| Scenario | Pre-M6 (200k / 1M / 10M) | 1M after M6.1–M6.3 | `v0.1.0` (200k / 1M / 10M) |
+|---|---|---|---|
+| hierarchy initial | 7.3× / 7.8× / 5.0× | 1.68× | **0.75× / 0.94× / 0.98×** |
+| hierarchy vertical scroll | 8.7× / 8.4× / 6.5× | 1.75× | **0.42× / 0.29× / 0.08×** |
+| hierarchy expand | 15.6× / 22.2× / 36.2× | 3.15× | **0.77× / 0.79× / 0.41×** |
+| hierarchy filter | 4.3× / 4.8× / 14.1× | 2.04× | **0.98× / 0.83× / 0.24×** |
+| hierarchy sort by pivot cell | 10.5× / 10.5× / 22.0× | 2.06× | **0.50× / 0.42× / 0.10×** |
+| wide initial | 3.1× / 3.6× / 4.3× | 2.09× | **0.47× / 0.65× / 0.56×** |
+| wide expand | 6.3× / 5.0× / 7.8× | 2.14× | **0.51× / 0.46× / 0.59×** |
+| wide filter | 6.5× / 7.4× / 14.0× | 2.77× | **0.63× / 0.54× / 0.16×** |
+| wide sort | 6.0× / 6.0× / 10.7× | 2.01× | **0.27× / 0.22× / 0.03×** |
 
 The remaining cost at 1M hierarchy initial: about 107 ms of SQL and about 50 ms of Python.
 - The SQL is two full scans (the grand total and the region level), each evaluating every pivot cell as
@@ -223,12 +222,13 @@ Each step ships its final form with its tests; no step adds code a later step de
 | Step | Scope | Status |
 |---|---|---|
 | M6.0 Gate harness | §5 server harness and wiring test | done |
-| M6.1 One read, no dead work | R1, R6, R8 | done |
-| M6.2 Parent restriction | R2 | done |
-| M6.3 Frame totals | R4 | done |
-| M6.4 The cube strategy and tier | §3.1 | measured, removed |
-| M6.7 Runtime fixed cost and browser comparison | §3.4 and the browser port | |
-| M6.8 Certification | `docs/gates/M6.md`, all §5 rows green | |
+| M6.1 One read, no dead work | R1, R6, R8 | done (`0.0.97`) |
+| M6.2 Parent restriction | R2 | done (`0.0.97`) |
+| M6.3 Frame totals | R4 | done (`0.0.97`) |
+| M6.4 The cube strategy and tier | §3.1 | measured, removed (`0.0.98`) |
+| M6.5–M6.6 Level tables, bound params & response edge | §3.3, §3.4 | done (`0.0.99`–`0.1.0`) |
+| M6.7 Browser comparison port | browser E2E comparison on `PivotRuntimeService` | tracked separately |
+| M6.8 Server gate certification | [`docs/gates/M6.md`](../gates/M6.md), 63/63 scenarios `≤ 1.0×` | done (`v0.1.0`) |
 
 ## 7. Decided (2026-11-25)
 

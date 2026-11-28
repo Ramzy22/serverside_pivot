@@ -22,6 +22,7 @@
 [**Cloud Warehouses (Ibis Pushdown)**](#-cloud-data-warehouses--multi-backend-ibis-pushdown) •
 [**Client-Side DuckDB-WASM**](#-client-side-duckdb-wasm--hybrid-execution-mode) •
 [**Head-to-Head vs. Perspective & AG Grid**](#-head-to-head-breakdown) •
+[**Server Benchmark vs. AG Grid**](#-server-benchmark-vs-ag-grid-ssrm-v010) •
 [**Live Demos**](#-live-showcases--demos)
 
 ---
@@ -154,6 +155,27 @@ When developers build analytical dashboards with large enterprise datasets, they
 | **Query Cancellation** | **Native `cursor.interrupt()`** | Client abort | Custom abort controller wiring |
 | **Clipboard TSV Fidelity** | **RFC-compliant (retains quotes/CRLF)** | Standard TSV export | Fails delimiter round-trip in SSRM |
 | **Export Governance** | **Cancellable Async State Machine** | Client / Server Arrow slice | Client/Server custom plugins |
+
+### ⚡ Server Benchmark vs. AG Grid SSRM (`v0.1.0`)
+
+Paired in-process DuckDB server benchmark (`scripts/benchmark_core_vs_aggrid.py`, median of 5 runs, `200k` / `1M` / `10M` rows) comparing `PivotRuntimeService` directly against the native AG Grid Enterprise SSRM DuckDB datasource with **cell-by-cell correctness verification** (**192,978 / 192,978 cells matched**, `0` mismatches).
+
+`serverside-pivot` beats AG Grid SSRM on **63 / 63 scenarios** across `200k`, `1M`, and `10M` rows:
+
+| Scenario (`10M` rows, response caches cleared) | AG Grid SSRM | `serverside-pivot` | Ratio (`Prod ÷ AG`) | Speedup |
+| :--- | ---: | ---: | ---: | ---: |
+| `hierarchy` — initial (collapsed) | `366.6 ms` | **`359.8 ms`** | `0.98×` | **1.02×** |
+| `hierarchy` — vertical scroll (rows 2000–2199) | `280.7 ms` | **`21.7 ms`** | `0.08×` | **13.0×** |
+| `hierarchy` — expand a new region | `139.0 ms` | **`59.4 ms`** | `0.43×` | **2.3×** |
+| `hierarchy` — horizontal scroll | `281.0 ms` | **`21.6 ms`** | `0.08×` | **13.0×** |
+| `hierarchy` — filter region | `102.0 ms` | **`24.4 ms`** | `0.24×` | **4.2×** |
+| `hierarchy` — sort `P000\|units` desc | `322.0 ms` | **`31.5 ms`** | `0.10×` | **10.2×** |
+| `wide` (256 periods) — initial (collapsed) | `397.5 ms` | **`223.8 ms`** | `0.56×` | **1.8×** |
+| `wide` (256 periods) — horizontal scroll | `402.2 ms` | **`21.7 ms`** | `0.05×` | **18.6×** |
+| `wide` (256 periods) — sort `P000\|units` desc | `502.6 ms` | **`17.1 ms`** | `0.03×` | **29.4×** |
+| `wide` (256 periods) — 256-period full width | `409.3 ms` | **`29.9 ms`** | `0.07×` | **13.7×** |
+
+See [`docs/BENCHMARK.md`](docs/BENCHMARK.md) for the full `200k` / `1M` / `10M` tables, methodology, cold-first timings, cache-hit latencies, and exact reproduction commands (`python scripts/benchmark_core_vs_aggrid.py --sizes 200000,1000000 --runs 5`).
 
 ---
 
