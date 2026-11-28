@@ -30,7 +30,12 @@ from scripts.sync_version import read_authoritative_version  # noqa: E402
 def _fetch_json(url: str, timeout: float = 15.0) -> dict | None:
     req = urllib.request.Request(
         url,
-        headers={"Accept": "application/json", "User-Agent": "serverside-pivot-release-verifier/1.0"},
+        headers={
+            "Accept": "application/json",
+            "Cache-Control": "no-cache",
+            "Pragma": "no-cache",
+            "User-Agent": "serverside-pivot-release-verifier/1.0",
+        },
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -50,12 +55,13 @@ def wait_for_registry_versions(
     pypi_package: str,
     npm_package: str,
     version: str,
-    timeout_seconds: int = 180,
+    timeout_seconds: int = 360,
     poll_interval: int = 10,
 ) -> tuple[dict, dict]:
     """Wait until both PyPI and npm expose ``version``."""
     pypi_url = f"https://pypi.org/pypi/{pypi_package}/{version}/json"
     npm_url = f"https://registry.npmjs.org/{npm_package}/{version}"
+    npm_packument_url = f"https://registry.npmjs.org/{npm_package}"
 
     deadline = time.monotonic() + timeout_seconds
     pypi_data: dict | None = None
@@ -66,6 +72,12 @@ def wait_for_registry_versions(
             pypi_data = _fetch_json(pypi_url)
         if npm_data is None:
             npm_data = _fetch_json(npm_url)
+            if npm_data is None:
+                packument = _fetch_json(npm_packument_url)
+                if isinstance(packument, dict):
+                    versions = packument.get("versions")
+                    if isinstance(versions, dict) and isinstance(versions.get(version), dict):
+                        npm_data = versions[version]
         if pypi_data is not None and npm_data is not None:
             return pypi_data, npm_data
         if time.monotonic() >= deadline:
@@ -210,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pypi-package", default="serverside-pivot")
     parser.add_argument("--npm-package", default="serverside_pivot")
     parser.add_argument("--expected-commit", default=None, help="Expected release commit SHA.")
-    parser.add_argument("--timeout-seconds", type=int, default=180)
+    parser.add_argument("--timeout-seconds", type=int, default=360)
     parser.add_argument("--poll-interval", type=int, default=10)
     parser.add_argument("--output", type=Path, default=None, help="Optional JSON report path.")
     args = parser.parse_args(argv)
