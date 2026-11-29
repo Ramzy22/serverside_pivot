@@ -384,7 +384,7 @@ export function useRenderHelpers({
         /** @type {any} */
         const depth = Number(row.original && row.original.depth !== undefined ? row.original.depth : (row.depth || 0));
         /** @type {any} */
-        const isGroupRow = !isGrandTotalRow && (Boolean(row.original && row.original._has_children) || (typeof row.getIsGrouped === 'function' && row.getIsGrouped()) || Boolean(row.subRows && row.subRows.length > 0));
+        const isGroupRow = !isGrandTotalRow && (Boolean(row.original && row.original._has_children) || (typeof row.getIsGrouped === 'function' && row.getIsGrouped()) || Boolean(row.subRows && row.subRows.length > 0) || (typeof row.getCanExpand === 'function' && row.getCanExpand()));
         /** @type {any} */
         const groupRowBg = isGroupRow ? resolveDepthToken(theme.groupBg, depth, null) : null;
         /** @type {any} */

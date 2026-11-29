@@ -49,12 +49,12 @@ app.layout = html.Div(
             style=SHELL,
             children=[
                 html.Header(
-                    style={"display": "flex", "justifyContent": "space-between", "gap": "12px", "flexWrap": "wrap", "alignItems": "center", "padding": "4px 0 12px", "borderBottom": "1px solid #1B334B"},
+                    style={"display": "flex", "justifyContent": "space-between", "gap": "12px", "flexWrap": "wrap", "alignItems": "center", "padding": "4px 0 0"},
                     children=[
                         html.Div(children=[
                             html.Div("serverside-pivot / Dash", style=PILL),
-                            html.H1("A production pivot workspace, embedded in Dash.", style={"fontSize": "clamp(18px, 2vw, 26px)", "lineHeight": 1.05, "letterSpacing": "-.055em", "maxWidth": "790px", "margin": "6px 0", "color": "#F8FAFC"}),
-                            html.P("Explore revenue, shape the model, analyze trends, and export a saved view.", style={"maxWidth": "720px", "fontSize": "12px", "lineHeight": 1.4, "color": "#AABBD0", "margin": 0}),
+                            html.H1("A production pivot workspace, embedded in Dash.", style={"fontSize": "clamp(18px, 2vw, 26px)", "lineHeight": 1.05, "letterSpacing": "-.02em", "maxWidth": "790px", "margin": "8px 0 4px", "color": "#F8FAFC"}),
+                            html.P("Explore revenue, shape the model, analyze trends, and export a saved view. Try the sidebar, toolbar, chart launcher, and export menu.", style={"maxWidth": "720px", "fontSize": "12px", "lineHeight": 1.4, "color": "#AABBD0", "margin": 0}),
                         ]),
                         html.Div(style={"display": "grid", "gridTemplateColumns": "repeat(2, minmax(105px, 1fr))", "gap": "10px", "minWidth": "210px"}, children=[
                             html.Div([html.Strong("V1", style={"display": "inline", "marginRight": "6px", "fontSize": "16px", "color": "#5EEAD4"}), html.Span("runtime protocol", style={"fontSize": "11px", "color": "#90A6BF"})], style={"padding": "8px", "border": "1px solid #1E3852", "borderRadius": "12px"}),
@@ -63,12 +63,8 @@ app.layout = html.Div(
                     ],
                 ),
                 html.Section(
-                    style={"border": "1px solid #1E3852", "borderRadius": "20px", "overflow": "hidden", "background": "#0B1726", "boxShadow": "0 28px 80px rgba(0,0,0,.30)"},
+                    style={"marginTop": "16px", "border": "1px solid #1E3852", "borderRadius": "16px", "overflow": "hidden", "background": "#0B1726", "boxShadow": "0 28px 80px rgba(0,0,0,.30)"},
                     children=[
-                        html.Div(style={"display": "flex", "justifyContent": "space-between", "alignItems": "center", "gap": "12px", "padding": "15px 18px", "borderBottom": "1px solid #1E3852", "background": "rgba(13, 28, 47, .82)"}, children=[
-                            html.Div([html.Div("LIVE WORKSPACE", style={"fontFamily": "DM Mono, monospace", "fontSize": "10px", "letterSpacing": ".1em", "color": "#5EEAD4", "fontWeight": 700}), html.Div("Try the sidebar, toolbar, totals, chart launcher, and export menu.", style={"marginTop": "4px", "fontSize": "12px", "color": "#9DB0C6"})]),
-                            html.Div("Dash callback adapter", style=PILL),
-                        ]),
                         DashTanstackPivot(**workspace_config("dash")),
                     ],
                 ),

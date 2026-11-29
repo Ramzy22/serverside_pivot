@@ -4,10 +4,16 @@
  * Renders directly above the pivot grid ONLY when streaming or baseline diff is active.
  * Subscribes exclusively to `ViewportSubscriptionStore.subscribeStatus`, isolating
  * toolbar updates from grid cells.
- * Sized to fit cleanly on a single row even inside constrained 580px center panes.
+ *
+ * Layout: [status] [stream: pause · freeze · cadence · order] [compare: baseline · selector · mode · changed only]
+ * Each group is one segmented container of ghost controls styled from the pivot theme tokens, so the
+ * strip matches the rest of the workspace in every theme. Controls carry text labels while the strip
+ * has room and collapse to icon-only (labels move to tooltips / aria-labels) in narrow panes.
  */
 
 import React from 'react';
+import ThemedSelect from './ThemedSelect';
+import { withAlpha } from '../utils/styles';
 import {
     useExternalStoreSnapshot,
     type ViewportSubscriptionStore,
@@ -26,148 +32,293 @@ const DISPLAY_MODES: ReadonlyArray<{ readonly id: DiffDisplayMode; readonly labe
     { id: 'pctDelta', label: '%Δ', title: 'Show percentage / pp variance' },
     { id: 'split', label: 'Split', title: 'Show live value + signed variance badge' },
 ];
+/** Height of a control inside a group; the group adds 2px padding + 1px border on each side. */
+const CONTROL_HEIGHT = 24;
+
+/* ------------------------------------------------------------------ icons */
+const svgProps = {
+    width: 14,
+    height: 14,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+};
+const IconPause = () => <svg {...svgProps}><path d="M9 5v14M15 5v14" strokeWidth={2.6} /></svg>;
+const IconPlay = () => <svg {...svgProps}><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" strokeWidth={1.5} /></svg>;
+const IconSnowflake = () => (
+    <svg {...svgProps}>
+        <path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10" />
+        <path d="M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3 10.4l3.4-.9-.9-3.4M21 13.6l-3.4.9.9 3.4M5.5 17.9l.9-3.4-3.4-.9M18.5 6.1l-.9 3.4 3.4.9" />
+    </svg>
+);
+const IconLock = () => <svg {...svgProps}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>;
+const IconRank = () => <svg {...svgProps}><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" /></svg>;
+const IconCamera = () => <svg {...svgProps}><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" /><circle cx="12" cy="13.5" r="3.5" /></svg>;
+const IconFilterDelta = () => <svg {...svgProps}><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" /></svg>;
+const IconRefresh = () => <svg {...svgProps}><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg>;
+const IconClock = () => <svg {...svgProps}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>;
+
+/* ------------------------------------------------------- width tracking */
+/**
+ * Labels are shown while they fit. When the labelled strip overflows, it switches to
+ * icon-only and remembers the labelled width, switching back once the strip is wide enough.
+ * `contentKey` names the label-affecting state (paused, frozen, baseline picker, ...): when it
+ * changes the labelled width is unknown again, so the labelled layout is re-tried. Both passes
+ * run in a layout effect, so the trial never paints.
+ */
+function useFitsLabels(contentKey: string): [(node: HTMLDivElement | null) => void, boolean] {
+    const [node, setNode] = React.useState<HTMLDivElement | null>(null);
+    const [compact, setCompact] = React.useState(false);
+    const labelledWidthRef = React.useRef(0);
+    const compactRef = React.useRef(false);
+    compactRef.current = compact;
+    const measuredKeyRef = React.useRef(contentKey);
+
+    const measure = React.useCallback(() => {
+        if (!node) return;
+        if (!compactRef.current) {
+            labelledWidthRef.current = node.scrollWidth;
+            if (node.scrollWidth > node.clientWidth + 1) setCompact(true);
+        } else if (labelledWidthRef.current > 0 && node.clientWidth >= labelledWidthRef.current) {
+            setCompact(false);
+        }
+    }, [node]);
+
+    React.useLayoutEffect(() => {
+        if (measuredKeyRef.current === contentKey) return;
+        measuredKeyRef.current = contentKey;
+        if (compactRef.current) setCompact(false);
+    }, [contentKey]);
+
+    // Re-check fit only when layout-affecting content or compact mode changes;
+    // ResizeObserver handles container width changes without forcing reflow on live ticks.
+    React.useLayoutEffect(measure, [measure, contentKey, compact]);
+
+    React.useEffect(() => {
+        if (!node || typeof ResizeObserver === 'undefined') return undefined;
+        const observer = new ResizeObserver(measure);
+        observer.observe(node);
+        return () => observer.disconnect();
+    }, [node, measure]);
+    return [setNode, compact];
+}
+
+const tokenOf = (theme: Record<string, unknown> | null | undefined, key: string, fallback: string): string => {
+    const value = theme ? theme[key] : undefined;
+    return typeof value === 'string' && value ? value : fallback;
+};
 
 export const LiveStreamDiffBar: React.FC<LiveStreamDiffBarProps> = React.memo(({ store, theme }) => {
     const status = useExternalStoreSnapshot(
         store ? store.subscribeStatus : () => () => undefined,
         store ? store.getStatus : () => null,
     );
+    // Freeze snapshots are private to the subscription; only real baselines are comparison targets.
+    const baselines = status ? status.baselines.filter((b) => b.kind !== 'freeze_snapshot') : [];
+    const statusDetailLen = status
+        ? (status.frozenSnapshotId
+            ? String(status.frozenRevision ?? status.sourceRevision).length
+            : (status.paused
+                ? (status.bufferedUpdates > 0 ? String(status.bufferedUpdates).length : 0)
+                : (status.sourceRevision > 0 ? String(status.sourceRevision).length : 0)))
+        : 0;
+    const [barRef, compact] = useFitsLabels(status
+        ? [status.paused, Boolean(status.frozenSnapshotId), status.connectionStatus, baselines.length, status.activeBaselineId, status.sortLock, Boolean(status.lastError), statusDetailLen].join('|')
+        : '');
 
     if (!store || !status || !status.active) return null;
 
+    /* ---- theme tokens (same ones the rest of the workspace uses) ---- */
     const isDark = Boolean(theme && theme.isDark);
-    const border = String((theme && theme.border) || (isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.12)'));
-    const surfaceBg = String((theme && (theme.headerSubtleBg || theme.headerBg || theme.surfaceBg)) || (isDark ? '#111827' : '#f8fafc'));
-    const text = String((theme && theme.text) || (isDark ? '#f1f5f9' : '#0f172a'));
-    const textSec = String((theme && theme.textSec) || (isDark ? '#94a3b8' : '#475569'));
-    const primary = String((theme && theme.primary) || '#2563eb');
-    const pillBg = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.05)';
+    const primary = tokenOf(theme, 'primary', '#4F46E5');
+    const border = tokenOf(theme, 'border', isDark ? 'rgba(255,255,255,0.10)' : '#e0e0e0');
+    const text = tokenOf(theme, 'text', isDark ? '#F8FAFC' : '#212121');
+    const textSec = tokenOf(theme, 'textSec', isDark ? '#CBD5E1' : '#757575');
+    const barBg = tokenOf(theme, 'headerSubtleBg', tokenOf(theme, 'headerBg', isDark ? '#171A21' : '#f0f0f0'));
+    const groupBg = isDark
+        ? tokenOf(theme, 'surfaceInset', tokenOf(theme, 'background', '#11161E'))
+        : tokenOf(theme, 'background', '#ffffff');
+    const selectedBg = tokenOf(theme, 'select', withAlpha(primary, 0.14, 'rgba(79,70,229,0.12)') as string);
+    const selectedFg = isDark ? tokenOf(theme, 'sortedHeaderText', primary) : primary;
 
+    /* ---- semantic status ---- */
     const isExactCdc = (status.capabilityTier === 'exact_cdc' || status.capabilityTier === 'tier_1_exact_cdc')
         && status.supportsExactRowDeltas;
     const isConnected = Boolean(status.subscriptionId)
         && status.connectionStatus !== 'error'
         && status.connectionStatus !== 'auth_revoked';
+    const isFrozen = Boolean(status.frozenSnapshotId);
 
-    let statusBadgeText = isExactCdc ? 'LIVE' : 'POLL';
-    let statusDotColor = isExactCdc ? '#10b981' : '#0ea5e9';
-    let statusPillBg = isExactCdc ? 'rgba(16,185,129,0.14)' : 'rgba(14,165,233,0.14)';
-    let statusPillColor = isExactCdc ? (isDark ? '#34d399' : '#047857') : (isDark ? '#38bdf8' : '#0369a1');
-
+    const semantic = {
+        live: { dot: '#10B981', fg: isDark ? '#34D399' : '#047857' },
+        poll: { dot: '#0EA5E9', fg: isDark ? '#38BDF8' : '#0369A1' },
+        frozen: { dot: '#06B6D4', fg: isDark ? '#67E8F9' : '#0E7490' },
+        held: { dot: '#F59E0B', fg: isDark ? '#FCD34D' : '#B45309' },
+        error: { dot: '#EF4444', fg: isDark ? '#FCA5A5' : '#B91C1C' },
+        sync: { dot: primary, fg: selectedFg },
+    };
+    let tone = isExactCdc ? semantic.live : semantic.poll;
+    let statusText = isExactCdc ? 'Live' : 'Polling';
+    let statusDetail: string | null = status.sourceRevision > 0 ? `R${status.sourceRevision}` : null;
     if (status.connectionStatus === 'auth_revoked') {
-        statusBadgeText = 'REVOKED';
-        statusDotColor = '#ef4444';
-        statusPillBg = 'rgba(239,68,68,0.16)';
-        statusPillColor = isDark ? '#fca5a5' : '#b91c1c';
+        tone = semantic.error;
+        statusText = 'Access revoked';
+        statusDetail = null;
     } else if (status.connectionStatus === 'error') {
-        statusBadgeText = 'OFFLINE';
-        statusDotColor = '#f59e0b';
-        statusPillBg = 'rgba(245,158,11,0.16)';
-        statusPillColor = isDark ? '#fcd34d' : '#b45309';
-    } else if (status.frozenSnapshotId) {
-        statusBadgeText = `FROZEN R${status.frozenRevision ?? status.sourceRevision}`;
-        statusDotColor = '#06b6d4';
-        statusPillBg = 'rgba(6,182,212,0.16)';
-        statusPillColor = isDark ? '#67e8f9' : '#0e7490';
+        tone = semantic.held;
+        statusText = 'Offline';
+        statusDetail = null;
+    } else if (isFrozen) {
+        tone = semantic.frozen;
+        statusText = 'Frozen';
+        statusDetail = `R${status.frozenRevision ?? status.sourceRevision}`;
     } else if (status.paused) {
-        statusBadgeText = status.bufferedUpdates > 0
-            ? `PAUSED +${status.bufferedUpdates}`
-            : 'PAUSED';
-        statusDotColor = '#f59e0b';
-        statusPillBg = 'rgba(245,158,11,0.16)';
-        statusPillColor = isDark ? '#fcd34d' : '#b45309';
+        tone = semantic.held;
+        statusText = 'Paused';
+        statusDetail = status.bufferedUpdates > 0 ? `+${status.bufferedUpdates}` : null;
     } else if (status.connectionStatus === 'connecting' || status.connectionStatus === 'resyncing') {
-        statusBadgeText = status.connectionStatus === 'resyncing' ? 'RESYNC' : 'SYNC';
-        statusDotColor = '#6366f1';
-        statusPillBg = 'rgba(99,102,241,0.14)';
-        statusPillColor = isDark ? '#a5b4fc' : '#4338ca';
+        tone = semantic.sync;
+        statusText = status.connectionStatus === 'resyncing' ? 'Resyncing' : 'Connecting';
+        statusDetail = null;
     }
+    const hasControlError = Boolean(status.lastError)
+        && status.connectionStatus !== 'error'
+        && status.connectionStatus !== 'auth_revoked';
+    if (hasControlError) {
+        tone = semantic.error;
+    }
+    const isStreamingLive = status.connectionStatus === 'live' && !status.paused && !isFrozen && !hasControlError;
+    const statusTitle = status.lastError
+        || (status.paused && !isFrozen
+            ? `Live updates paused${status.bufferedUpdates > 0 ? ` · ${status.bufferedUpdates} updates queued` : ''}. Resume to apply them.`
+            : null)
+        || (isFrozen
+            ? `Showing an immutable snapshot at revision ${status.frozenRevision ?? status.sourceRevision}. Live updates are held until you unfreeze.`
+            : `${isExactCdc ? 'Exact CDC stream' : 'Polling stream'} · revision ${status.sourceRevision} · tier ${status.capabilityTier}`);
 
-    const btnStyle: React.CSSProperties = {
+    /* ---- styles ---- */
+    const groupStyle: React.CSSProperties = {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '2px',
+        padding: '2px',
+        borderRadius: '8px',
+        border: `1px solid ${border}`,
+        background: groupBg,
+        flexShrink: 0,
+        boxSizing: 'border-box',
+    };
+    const controlStyle = (pressed: boolean, disabled = false): React.CSSProperties => ({
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: '3px',
-        height: '22px',
-        padding: '0 6px',
-        borderRadius: '5px',
-        border: `1px solid ${border}`,
-        background: pillBg,
-        color: text,
-        fontSize: '10.5px',
-        fontWeight: 600,
-        cursor: 'pointer',
+        gap: '6px',
+        height: `${CONTROL_HEIGHT}px`,
+        minWidth: `${CONTROL_HEIGHT}px`,
+        padding: compact ? '0 5px' : '0 8px',
+        borderRadius: '6px',
+        border: 'none',
+        background: pressed ? selectedBg : 'transparent',
+        color: pressed ? selectedFg : textSec,
+        fontSize: '12px',
+        fontWeight: pressed ? 600 : 500,
+        lineHeight: 1,
+        cursor: disabled ? 'not-allowed' : 'pointer',
+        opacity: disabled ? 0.4 : 1,
         whiteSpace: 'nowrap',
         flexShrink: 0,
         fontVariantNumeric: 'tabular-nums',
-    };
-
-    const disabledBtnStyle: React.CSSProperties = {
-        opacity: 0.45,
-        cursor: 'not-allowed',
-    };
-
-    const dividerStyle: React.CSSProperties = {
-        width: '1px',
-        height: '13px',
-        background: border,
-        margin: '0 1px',
+        boxSizing: 'border-box',
+    });
+    const selectTriggerStyle = (highlighted: boolean, maxWidth?: string): React.CSSProperties => ({
+        height: `${CONTROL_HEIGHT}px`,
+        minHeight: `${CONTROL_HEIGHT}px`,
+        padding: '0 6px 0 8px',
+        border: 'none',
+        borderRadius: '6px',
+        background: highlighted ? selectedBg : 'transparent',
+        color: highlighted ? selectedFg : textSec,
+        fontSize: '12px',
+        fontWeight: highlighted ? 600 : 500,
         flexShrink: 0,
-    };
+        ...(maxWidth ? { maxWidth } : {}),
+    });
+    const separator = <span aria-hidden="true" style={{ width: '1px', height: '14px', margin: '0 2px', background: border, flexShrink: 0 }} />;
+    const label = (value: string) => (compact ? null : <span>{value}</span>);
+
+    const pauseLabel = status.paused ? 'Resume Live' : 'Pause Live';
+    const freezeLabel = isFrozen ? 'Unfreeze Snapshot' : 'Freeze Snapshot';
+    const sortLockLabel = status.sortLock === 'in_place' ? 'In-Place Sort Lock' : 'Live Rank';
 
     return (
         <div
+            ref={barRef}
+            role="toolbar"
+            aria-label="Live stream controls"
             data-live-stream-diff-bar="true"
             data-connection-status={status.connectionStatus}
             data-capability-tier={status.capabilityTier}
+            data-compact={compact ? 'true' : 'false'}
             style={{
                 display: 'flex',
                 alignItems: 'center',
                 flexWrap: 'nowrap',
                 overflowX: 'auto',
-                gap: '4px',
-                padding: '4px 7px',
+                gap: '8px',
+                padding: '6px 10px',
                 borderBottom: `1px solid ${border}`,
-                background: surfaceBg,
+                background: barBg,
                 color: text,
-                fontSize: '10.5px',
+                fontSize: '12px',
                 lineHeight: 1.2,
                 userSelect: 'none',
                 scrollbarWidth: 'none',
             }}
         >
-            {/* Honest Status & Revision Pill */}
+            {/* Honest status & revision pill */}
             <span
                 data-live-status-pill="true"
-                title={status.lastError || `LIVE CDC · Revision ${status.sourceRevision} · Tier: ${status.capabilityTier}`}
+                data-live-error={hasControlError ? 'true' : undefined}
+                role="status"
+                title={statusTitle}
                 style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '4px',
-                    height: '22px',
-                    padding: '0 7px',
+                    gap: '7px',
+                    height: `${CONTROL_HEIGHT + 6}px`,
+                    padding: '0 11px 0 10px',
                     borderRadius: '999px',
-                    background: statusPillBg,
-                    color: statusPillColor,
-                    fontWeight: 700,
-                    letterSpacing: '0.02em',
+                    border: `1px solid ${withAlpha(tone.dot, isDark ? 0.38 : 0.32, border)}`,
+                    background: withAlpha(tone.dot, isDark ? 0.12 : 0.08, groupBg) as string,
+                    color: tone.fg,
+                    fontSize: '12px',
+                    fontWeight: 600,
                     whiteSpace: 'nowrap',
                     flexShrink: 0,
                     fontVariantNumeric: 'tabular-nums',
+                    boxSizing: 'border-box',
                 }}
             >
                 <span
+                    className={isStreamingLive ? 'sp-live-dot-pulse' : undefined}
                     style={{
-                        width: '6px',
-                        height: '6px',
+                        width: '7px',
+                        height: '7px',
                         borderRadius: '50%',
-                        background: statusDotColor,
-                        boxShadow: status.connectionStatus === 'live' ? `0 0 0 2.5px ${statusPillBg}` : undefined,
+                        background: tone.dot,
+                        flexShrink: 0,
                     }}
                 />
-                <span>{statusBadgeText}</span>
-                {status.sourceRevision > 0 && !status.frozenSnapshotId && (
-                    <span style={{ opacity: 0.78, fontWeight: 500 }}>· R{status.sourceRevision}</span>
+                <span>{statusText}</span>
+                {statusDetail && (
+                    <span style={{ color: textSec, fontWeight: 500 }}>{statusDetail}</span>
+                )}
+                {hasControlError && (
+                    <span aria-label={status.lastError || 'Action failed'} style={{ fontWeight: 700 }}>!</span>
                 )}
             </span>
 
@@ -176,221 +327,168 @@ export const LiveStreamDiffBar: React.FC<LiveStreamDiffBarProps> = React.memo(({
                     type="button"
                     className="sp-btn sp-btn-subtle"
                     data-live-reconnect-btn="true"
+                    aria-label="Reconnect"
                     onClick={store.reconnect}
                     title={status.lastError || 'Reconnect live subscription'}
-                    style={{ ...btnStyle, borderColor: '#f59e0b', color: isDark ? '#fcd34d' : '#b45309' }}
+                    style={{ ...controlStyle(false), border: `1px solid ${border}`, background: groupBg, color: text, height: `${CONTROL_HEIGHT + 6}px`, padding: '0 10px' }}
                 >
-                    <span>↻</span>
+                    <IconRefresh />{label('Reconnect')}
                 </button>
             )}
 
-            {/* Pause Live (visual hold) vs Freeze Snapshot (retained immutable snapshot) */}
-            <button
-                type="button"
-                className="sp-btn sp-btn-subtle"
-                data-live-pause-btn="true"
-                aria-label={status.paused ? 'Resume Live' : 'Pause Live'}
-                disabled={!isConnected || Boolean(status.frozenSnapshotId)}
-                aria-pressed={status.paused}
-                onClick={status.paused ? store.resumeLive : store.pauseLive}
-                title={status.frozenSnapshotId
-                    ? 'Unfreeze snapshot to use Pause Live'
-                    : (!isConnected
-                        ? 'Stream disconnected'
-                        : (status.paused ? 'Resume live updates and apply buffered ticks' : 'Pause live visual updates (buffers incoming ticks)'))}
-                style={{
-                    ...btnStyle,
-                    ...(!isConnected || Boolean(status.frozenSnapshotId) ? disabledBtnStyle : {}),
-                    ...(status.paused ? { borderColor: '#f59e0b', color: isDark ? '#fcd34d' : '#b45309' } : {}),
-                }}
-            >
-                <span>{status.paused ? '▶' : '⏸'}</span>
-            </button>
-
-            <button
-                type="button"
-                className="sp-btn sp-btn-subtle"
-                data-live-freeze-btn="true"
-                aria-label={status.frozenSnapshotId ? 'Unfreeze Snapshot' : 'Freeze Snapshot'}
-                disabled={!isConnected}
-                aria-pressed={Boolean(status.frozenSnapshotId)}
-                onClick={status.frozenSnapshotId ? store.unfreezeSnapshot : store.freezeSnapshot}
-                title={!isConnected
-                    ? 'Stream disconnected'
-                    : (status.frozenSnapshotId
-                        ? 'Release frozen snapshot and return to live stream'
-                        : 'Capture a retained immutable snapshot for consistent historical scrolling & export')}
-                style={{
-                    ...btnStyle,
-                    ...(!isConnected ? disabledBtnStyle : {}),
-                    ...(status.frozenSnapshotId ? { borderColor: '#06b6d4', color: isDark ? '#67e8f9' : '#0e7490' } : {}),
-                }}
-            >
-                <span>{status.frozenSnapshotId ? '🔥' : '❄'}</span>
-            </button>
-
-            {/* Cadence selector */}
-            <select
-                aria-label="Stream cadence"
-                value={status.cadenceMs}
-                onChange={(e) => store.setCadenceMs(Number(e.target.value) || 250)}
-                style={{
-                    height: '22px',
-                    padding: '0 4px',
-                    borderRadius: '5px',
-                    border: `1px solid ${border}`,
-                    background: isDark ? '#1e293b' : '#ffffff',
-                    color: text,
-                    fontSize: '10.5px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    flexShrink: 0,
-                }}
-            >
-                {CADENCE_OPTIONS.map((ms) => (
-                    <option key={ms} value={ms}>{ms >= 1000 ? `${ms / 1000}s` : `${ms}ms`}</option>
-                ))}
-            </select>
-
-            {/* Sort Lock */}
-            <button
-                type="button"
-                className="sp-btn sp-btn-subtle"
-                data-live-sort-lock="true"
-                aria-label={status.sortLock === 'in_place' ? 'In-Place Sort Lock' : 'Live Rank'}
-                aria-pressed={status.sortLock === 'in_place'}
-                onClick={() => store.setSortLock(status.sortLock === 'in_place' ? 'live_rank' : 'in_place')}
-                title={status.sortLock === 'in_place'
-                    ? 'In-Place Sort Lock: rows stay pinned while numbers tick (click for Live Rank)'
-                    : 'Live Rank: rows dynamically re-sort as values change (click to pin order)'}
-                style={{
-                    ...btnStyle,
-                    ...(status.sortLock === 'in_place' ? { borderColor: primary, color: primary } : {}),
-                }}
-            >
-                <span>{status.sortLock === 'in_place' ? '📌' : '⇅'}</span>
-            </button>
-
-            <span style={dividerStyle} />
-
-            {/* Pin Baseline (T0) & Baseline Selector */}
-            <button
-                type="button"
-                className="sp-btn sp-btn-subtle"
-                data-pin-baseline-btn="true"
-                onClick={() => {
-                    const now = new Date();
-                    const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-                    store.captureBaseline(`T₀ ${hhmm}`);
-                }}
-                title="Capture an immutable baseline snapshot (T₀) to compare live changes against"
-                style={{
-                    ...btnStyle,
-                    background: isDark ? 'rgba(37,99,235,0.2)' : 'rgba(37,99,235,0.1)',
-                    borderColor: primary,
-                    color: isDark ? '#93c5fd' : primary,
-                }}
-            >
-                <span>📸 T₀</span>
-            </button>
-
-            {status.baselines.length > 0 && (
-                <select
-                    aria-label="Select comparison baseline"
-                    data-baseline-select="true"
-                    value={status.activeBaselineId || ''}
-                    onChange={(e) => store.selectBaseline(e.target.value || null)}
-                    style={{
-                        height: '22px',
-                        lineHeight: '20px',
-                        maxWidth: '120px',
-                        padding: '0 4px',
-                        borderRadius: '5px',
-                        border: `1px solid ${status.activeBaselineId ? primary : border}`,
-                        background: isDark ? '#1e293b' : '#ffffff',
-                        color: text,
-                        fontSize: '10.5px',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        flexShrink: 0,
-                    }}
+            {/* Stream group: Pause Live (visual hold) vs Freeze Snapshot (retained immutable snapshot) */}
+            <div role="group" aria-label="Stream" style={groupStyle}>
+                <button
+                    type="button"
+                    className="sp-btn sp-btn-ghost"
+                    data-live-pause-btn="true"
+                    aria-label={pauseLabel}
+                    disabled={!isConnected || isFrozen}
+                    aria-pressed={status.paused}
+                    onClick={status.paused ? store.resumeLive : store.pauseLive}
+                    title={isFrozen
+                        ? 'Unfreeze the snapshot to pause live updates'
+                        : (!isConnected
+                            ? 'Stream disconnected'
+                            : (status.paused ? 'Resume live updates and apply queued ticks' : 'Pause live updates (incoming ticks are queued)'))}
+                    style={controlStyle(status.paused, !isConnected || isFrozen)}
                 >
-                    <option value="">No Baseline</option>
-                    {status.baselines.map((b) => (
-                        <option key={b.snapshotId} value={b.snapshotId}>
-                            {b.label} (R{b.sourceRevision})
-                        </option>
-                    ))}
-                </select>
-            )}
+                    {status.paused ? <IconPlay /> : <IconPause />}
+                    {label(status.paused ? 'Resume' : 'Pause')}
+                </button>
 
-            {/* 4-Way Diff Display Mode */}
-            <div
-                role="group"
-                aria-label="Diff display mode"
-                data-diff-display-mode={status.diffDisplayMode}
-                style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    borderRadius: '5px',
-                    border: `1px solid ${border}`,
-                    overflow: 'hidden',
-                    background: pillBg,
-                    flexShrink: 0,
-                }}
-            >
-                {DISPLAY_MODES.map((m) => {
-                    const active = status.diffDisplayMode === m.id;
-                    return (
-                        <button
-                            key={m.id}
-                            type="button"
-                            title={m.title}
-                            aria-pressed={active}
-                            onClick={() => store.setDiffDisplayMode(m.id)}
-                            style={{
-                                height: '20px',
-                                padding: '0 6px',
-                                border: 'none',
-                                background: active ? primary : 'transparent',
-                                color: active ? '#ffffff' : textSec,
-                                fontSize: '10.5px',
-                                fontWeight: active ? 700 : 600,
-                                cursor: 'pointer',
-                                whiteSpace: 'nowrap',
-                            }}
-                        >
-                            {m.label}
-                        </button>
-                    );
-                })}
+                <button
+                    type="button"
+                    className="sp-btn sp-btn-ghost"
+                    data-live-freeze-btn="true"
+                    aria-label={freezeLabel}
+                    disabled={!isConnected}
+                    aria-pressed={isFrozen}
+                    onClick={isFrozen ? store.unfreezeSnapshot : store.freezeSnapshot}
+                    title={!isConnected
+                        ? 'Stream disconnected'
+                        : (isFrozen
+                            ? 'Release the snapshot and return to the live stream'
+                            : 'Freeze the grid on an immutable snapshot for consistent scrolling & export')}
+                    style={controlStyle(isFrozen, !isConnected)}
+                >
+                    <IconSnowflake />
+                    {label(isFrozen ? 'Unfreeze' : 'Freeze')}
+                </button>
+
+                {separator}
+
+                {!compact && (
+                    <span aria-hidden="true" style={{ display: 'inline-flex', color: textSec, opacity: 0.7, paddingLeft: '4px' }}>
+                        <IconClock />
+                    </span>
+                )}
+                <ThemedSelect
+                    aria-label="Stream cadence"
+                    title="Stream cadence: how often live ticks are applied"
+                    size="sm"
+                    value={String(status.cadenceMs)}
+                    onChange={(e: { target: { value: string } }) => store.setCadenceMs(Number(e.target.value) || 250)}
+                    options={CADENCE_OPTIONS.map((ms) => ({ value: String(ms), label: ms >= 1000 ? `${ms / 1000}s` : `${ms}ms` }))}
+                    style={selectTriggerStyle(false)}
+                />
+
+                {separator}
+
+                <button
+                    type="button"
+                    className="sp-btn sp-btn-ghost"
+                    data-live-sort-lock="true"
+                    aria-label={sortLockLabel}
+                    aria-pressed={status.sortLock === 'in_place'}
+                    onClick={() => store.setSortLock(status.sortLock === 'in_place' ? 'live_rank' : 'in_place')}
+                    title={status.sortLock === 'in_place'
+                        ? 'Order locked: rows stay in place while numbers tick (click for live rank)'
+                        : 'Live rank: rows re-sort as values change (click to lock the order)'}
+                    style={controlStyle(status.sortLock === 'in_place')}
+                >
+                    {status.sortLock === 'in_place' ? <IconLock /> : <IconRank />}
+                    {label(status.sortLock === 'in_place' ? 'Order locked' : 'Live rank')}
+                </button>
             </div>
 
-            {/* Changed Only Toggle */}
-            <button
-                type="button"
-                className="sp-btn sp-btn-subtle"
-                data-changed-only-btn="true"
-                aria-label="Changed Only"
-                aria-pressed={status.changedOnly}
-                onClick={() => store.setChangedOnly(!status.changedOnly)}
-                title="Show only rows that differ from the active baseline"
-                style={{
-                    ...btnStyle,
-                    ...(status.changedOnly
-                        ? {
-                            background: isDark ? 'rgba(245,158,11,0.22)' : 'rgba(245,158,11,0.14)',
-                            borderColor: '#f59e0b',
-                            color: isDark ? '#fcd34d' : '#b45309',
-                        }
-                        : {}),
-                }}
-            >
-                <span>⚡</span>
-            </button>
+            {/* Compare group: capture baseline (T0), baseline selector, diff mode, changed-only */}
+            <div role="group" aria-label="Compare" style={groupStyle}>
+                <button
+                    type="button"
+                    className="sp-btn sp-btn-ghost"
+                    data-pin-baseline-btn="true"
+                    aria-label="Capture baseline"
+                    onClick={() => {
+                        const now = new Date();
+                        const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                        store.captureBaseline(`T₀ ${hhmm}`);
+                    }}
+                    title="Capture an immutable baseline (T₀) to compare live changes against"
+                    style={controlStyle(false)}
+                >
+                    <IconCamera />
+                    {label('Baseline')}
+                </button>
+
+                {baselines.length > 0 && (
+                    <ThemedSelect
+                        aria-label="Select comparison baseline"
+                        data-baseline-select="true"
+                        title="Comparison baseline"
+                        size="sm"
+                        value={status.activeBaselineId || ''}
+                        onChange={(e: { target: { value: string } }) => store.selectBaseline(e.target.value || null)}
+                        options={[
+                            { value: '', label: 'No baseline' },
+                            ...baselines.map((b) => ({ value: b.snapshotId, label: `${b.label} (R${b.sourceRevision})` })),
+                        ]}
+                        style={selectTriggerStyle(Boolean(status.activeBaselineId), compact ? '120px' : '180px')}
+                    />
+                )}
+
+                {separator}
+
+                <div
+                    role="group"
+                    aria-label="Diff display mode"
+                    data-diff-display-mode={status.diffDisplayMode}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', flexShrink: 0 }}
+                >
+                    {DISPLAY_MODES.map((m) => {
+                        const active = status.diffDisplayMode === m.id;
+                        return (
+                            <button
+                                key={m.id}
+                                type="button"
+                                className="sp-btn sp-btn-ghost"
+                                title={m.title}
+                                aria-pressed={active}
+                                onClick={() => store.setDiffDisplayMode(m.id)}
+                                style={{ ...controlStyle(active), minWidth: '30px', padding: '0 7px' }}
+                            >
+                                {m.label}
+                            </button>
+                        );
+                    })}
+                </div>
+
+                {separator}
+
+                <button
+                    type="button"
+                    className="sp-btn sp-btn-ghost"
+                    data-changed-only-btn="true"
+                    aria-label="Changed Only"
+                    aria-pressed={status.changedOnly}
+                    onClick={() => store.setChangedOnly(!status.changedOnly)}
+                    title="Show only rows that differ from the active baseline"
+                    style={controlStyle(status.changedOnly)}
+                >
+                    <IconFilterDelta />
+                    {label('Changed only')}
+                </button>
+            </div>
         </div>
     );
 });

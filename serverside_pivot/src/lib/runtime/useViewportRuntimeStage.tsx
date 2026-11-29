@@ -864,6 +864,8 @@ export function useViewportRuntimeStage(input, transport) {
     });
   }, [stage.columns, stage.serverSide]);
   stage.parentRef = useRef(null);
+  // Set once the live subscription store exists; keeps frozen/paused rows held across viewport fetches.
+  stage.liveRowOverlayRef = useRef(null);
   stage.expansionScrollRestoreRef = useRef(null);
   stage.expansionScrollRestoreRafRef = useRef(null);
   stage.subtreeExpandRef = useRef(null);
@@ -1141,7 +1143,8 @@ export function useViewportRuntimeStage(input, transport) {
     onViewportRequest: stage.handleViewportRequestMeta,
     layoutMode: stage.layoutMode,
     showSubtotals: stage.showSubtotals,
-    layoutRequestFields: stage.layoutRequestFields
+    layoutRequestFields: stage.layoutRequestFields,
+    rowOverlayRef: stage.liveRowOverlayRef
   }));
   stage.requestUrgentColumnViewportRef.current = stage.requestUrgentColumnViewport;
   const liveSubscriptionCallbacks = useMemo(() => ({
@@ -1181,6 +1184,7 @@ export function useViewportRuntimeStage(input, transport) {
     },
     callbacks: liveSubscriptionCallbacks,
   });
+  stage.liveRowOverlayRef.current = stage.liveSubscriptionStore ? stage.liveSubscriptionStore.overlayHeldRow : null;
   ({ retryRuntimeData: stage.retryRuntimeData, runtimeDataError: stage.runtimeDataError } = useRuntimeDataRetry({
     runtimeDataError: stage.runtimeDataError,
     setRuntimeDataError: stage.setRuntimeDataError,

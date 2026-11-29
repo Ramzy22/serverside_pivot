@@ -1273,11 +1273,11 @@ test('ResizableFieldPanel handles width, height, corner drag, auto-sidebar expan
         let afTree = renderPanel('availableFields');
         assert.equal(afTree.props.style.flexShrink, 0);
         assert.equal(afTree.props.style.width, '100%');
-        assert.equal(afTree.props.style.height, '164px');
+        assert.equal(afTree.props.style.height, '248px');
 
         const panelEl = {
             style: {...afTree.props.style},
-            parentElement: {getBoundingClientRect: () => ({width: 244, height: 164})},
+            parentElement: {getBoundingClientRect: () => ({width: 244, height: 248})},
             getBoundingClientRect: () => ({
                 width: fieldPanelSizes.availableFields.width ?? 244,
                 height: fieldPanelSizes.availableFields.height,
@@ -1306,7 +1306,7 @@ test('ResizableFieldPanel handles width, height, corner drag, auto-sidebar expan
 
         dispatchWindow('mouseup', {clientX: 330, clientY: 120});
         assert.equal(fieldPanelSizes.availableFields.width, 324);
-        assert.equal(fieldPanelSizes.availableFields.height, 164);
+        assert.equal(fieldPanelSizes.availableFields.height, 248);
         assert.equal(sidebarWidth, 368, 'sidebarWidth must expand smoothly when panel width exceeds container width');
         assert.equal(bodyStyle.cursor, 'auto');
         assert.equal(bodyStyle.userSelect, 'text');
@@ -1320,9 +1320,9 @@ test('ResizableFieldPanel handles width, height, corner drag, auto-sidebar expan
         });
         assert.equal(bodyStyle.cursor, 'ns-resize');
         dispatchWindow('mousemove', {clientX: 160, clientY: 320});
-        assert.equal(panelEl.style.height, '264px');
+        assert.equal(panelEl.style.height, '348px');
         dispatchWindow('blur', {});
-        assert.deepEqual(fieldPanelSizes.availableFields, {width: 324, height: 264});
+        assert.deepEqual(fieldPanelSizes.availableFields, {width: 324, height: 348});
         assert.equal(bodyStyle.cursor, 'auto');
         assert.equal(listeners.get('blur')?.size || 0, 0);
 
@@ -1361,7 +1361,7 @@ test('ResizableFieldPanel handles width, height, corner drag, auto-sidebar expan
         findNodes(afTree, el => el?.props?.title === 'Resize Available Fields')[0].props.onDoubleClick({
             preventDefault: noop, stopPropagation: noop,
         });
-        assert.deepEqual(fieldPanelSizes.availableFields, {width: null, height: 164});
+        assert.deepEqual(fieldPanelSizes.availableFields, {width: null, height: 248});
     } finally {
         scheduler.cleanupAll();
         global.window = prevWindow;

@@ -3391,10 +3391,10 @@ function writeModelingOpen(open) {
         color: theme.text,
         cursor: 'pointer',
         borderRadius: theme.radiusSm || '8px',
-        fontSize: '9px',
+        fontSize: '11px',
         lineHeight: 1.2,
-        padding: '1px 4px',
-        minHeight: '20px',
+        padding: '2px 6px',
+        minHeight: '24px',
         outline: 'none',
     }), [theme.background, theme.border, theme.headerSubtleBg, theme.radiusSm, theme.surfaceInset, theme.text]);
     /** @type {(...args: any[]) => any} */ const handleValueAggChange = React.useCallback((measureIndex, nextAgg) => {
@@ -4054,17 +4054,20 @@ function writeModelingOpen(open) {
                                         </div>
                                     )}
                                     {zone.id === 'rows' && rowFields.length > 0 && (
-                                        <div style={{display:'flex', gap:'4px', padding:'0 4px 6px 4px'}}>
-                                            <button
-                                                title="Expand all hierarchy levels"
-                                                onClick={() => handleExpandAllRows(true)}
-                                                style={{flex:1, border:`1px solid ${theme.primary}`, background:theme.select, cursor:'pointer', padding:'3px 6px', fontSize:'11px', color:theme.primary, borderRadius:'4px', fontWeight:600}}
-                                            >+ Expand All</button>
-                                            <button
-                                                title="Collapse all rows"
-                                                onClick={() => handleExpandAllRows(false)}
-                                                style={{flex:1, border:`1px solid ${theme.border}`, background:theme.background, cursor:'pointer', padding:'3px 6px', fontSize:'11px', color:theme.textSec, borderRadius:'4px'}}
-                                            >- Collapse All</button>
+                                        <div style={{display:'flex', gap:'6px', padding:'0 0 8px 0'}}>
+                                            {[
+                                                {expand: true, label: 'Expand All', title: 'Expand all hierarchy levels', Icon: Icons.ChevronDown},
+                                                {expand: false, label: 'Collapse All', title: 'Collapse all rows', Icon: Icons.ChevronRight},
+                                            ].map(({expand, label, title, Icon}) => (
+                                                <button
+                                                    key={label}
+                                                    type="button"
+                                                    title={title}
+                                                    className="sp-btn sp-btn-subtle"
+                                                    onClick={() => handleExpandAllRows(expand)}
+                                                    style={{flex:1, display:'inline-flex', alignItems:'center', justifyContent:'center', gap:'4px', border:`1px solid ${theme.border}`, background: theme.headerSubtleBg || theme.background, cursor:'pointer', padding:'4px 8px', minHeight:'28px', fontSize:'11px', fontWeight:600, color:theme.text, borderRadius: theme.radiusSm || '6px'}}
+                                                ><span aria-hidden="true" style={{display:'inline-flex', color: theme.textSec}}><Icon /></span>{label}</button>
+                                            ))}
                                         </div>
                                     )}
                                     <div
@@ -4144,27 +4147,29 @@ function writeModelingOpen(open) {
                                                                 {dropLine && dropLine.zone===zone.id && dropLine.idx===idx && <div className="sp-drop-line" style={{...styles.dropLine,top:-2}}/>}
                                                                 <div style={{display:'flex',alignItems:'center',gap:'8px', minWidth: 0, flex: 1}}>
                                                                     <Icons.DragIndicator/>
-                                                                    <b style={{fontWeight:500, display:'block', minWidth: 0, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis'}}>{displayLabel}</b>
+                                                                    <b title={displayLabel} style={{fontWeight:500, display:'block', minWidth: 0, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis'}}>{displayLabel}</b>
                                                                 </div>
                                                                 {zone.id === 'vals' && (
-                                                                    <div style={{display:'flex', alignItems:'center', gap:'4px', marginLeft:'8px', flexWrap:'nowrap', flexShrink: 0}}>
-                                                                        <ThemedSelect size="sm" value={item.agg} onClick={(/** @type {any} */ e) => e.stopPropagation()} onChange={(/** @type {any} */ e) => handleValueAggChange(idx, e.target.value)} style={{...valueSelectStyle, width:'78px'}} title="Aggregation">
+                                                                    // Measure controls sit on their own full-width line so the measure
+                                                                    // name is never squeezed to a single character in a narrow sidebar.
+                                                                    <div data-sidebar-value-controls="true" style={{display:'flex', alignItems:'center', gap:'4px', order: 2, flex:'1 1 100%', flexWrap:'wrap', minWidth: 0, marginTop:'6px', paddingLeft:'22px'}}>
+                                                                        <ThemedSelect size="sm" value={item.agg} onClick={(/** @type {any} */ e) => e.stopPropagation()} onChange={(/** @type {any} */ e) => handleValueAggChange(idx, e.target.value)} style={{...valueSelectStyle, flex:'1 1 64px', minWidth: '64px'}} title="Aggregation">
                                                                             <option value="sum">Sum</option><option value="avg">Avg</option><option value="count">Cnt</option><option value="min">Min</option><option value="max">Max</option><option value="weighted_avg">WAvg</option><option value="array_agg">Series</option>
                                                                         </ThemedSelect>
                                                                         {isWeightedAverageAgg(item.agg) && (
-                                                                            <ThemedSelect size="sm" value={item.weightField || ''} onClick={(/** @type {any} */ e) => e.stopPropagation()} onChange={(/** @type {any} */ e) => handleValueWeightFieldChange(idx, e.target.value)} style={{...valueSelectStyle, width:'96px'}} title="Weight field">
+                                                                            <ThemedSelect size="sm" value={item.weightField || ''} onClick={(/** @type {any} */ e) => e.stopPropagation()} onChange={(/** @type {any} */ e) => handleValueWeightFieldChange(idx, e.target.value)} style={{...valueSelectStyle, flex:'1.3 1 84px', minWidth: '84px'}} title="Weight field">
                                                                                 <option value="" disabled>Weight</option>
                                                                                 {baseAvailableFields.map(/** @param {any} [fieldName] @returns {any} */ (fieldName) => (
                                                                                     <option key={fieldName} value={fieldName}>{getFieldLabel(fieldName)}</option>
                                                                                 ))}
                                                                             </ThemedSelect>
                                                                         )}
-                                                                        <ThemedSelect size="sm" aria-label="Window calculation" value={item.windowFn || 'none'} onClick={(/** @type {any} */ e) => e.stopPropagation()} onChange={(/** @type {any} */ e) => handleValueWindowFnChange(idx, e.target.value)} style={{...valueSelectStyle, width:'68px'}}>
+                                                                        <ThemedSelect size="sm" aria-label="Window calculation" value={item.windowFn || 'none'} onClick={(/** @type {any} */ e) => e.stopPropagation()} onChange={(/** @type {any} */ e) => handleValueWindowFnChange(idx, e.target.value)} style={{...valueSelectStyle, flex:'1 1 64px', minWidth: '64px'}}>
                                                                             <option value="none">Value</option><option value="percent_of_row">%Row</option><option value="percent_of_col">%Col</option><option value="percent_of_grand_total">%Tot</option>
                                                                         </ThemedSelect>
                                                                     </div>
                                                                 )}
-                                                                <div style={{display:'flex', gap:'4px', marginLeft:'auto', alignItems: 'center'}}>
+                                                                <div style={{display:'flex', gap:'4px', marginLeft:'auto', alignItems: 'center', order: 1, flexShrink: 0}}>
                                                                     {zone.id==='filter' && (
                                                                         <div onClick={(e) => openSidebarFilter(e, label)} style={{cursor:'pointer', display:'flex', alignItems:'center', padding: '2px', borderRadius: '4px'}}><Icons.Filter /></div>
                                                                     )}

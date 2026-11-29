@@ -149,6 +149,7 @@ export const useServerSideRowModel = ({
     layoutMode = 'hierarchy',
     showSubtotals = true,
     layoutRequestFields = null,
+    rowOverlayRef = null,
 }) => {
     // 1. Initialize Cache
     /** @type {any} */
@@ -168,7 +169,7 @@ export const useServerSideRowModel = ({
         cacheVersion,
         blockStructureVersion,
         getLoadedBlocks
-    } = useRowCache({ blockSize, maxBlocks: maxBlocksInCache });
+    } = useRowCache({ blockSize, maxBlocks: maxBlocksInCache, rowOverlayRef });
 
     // Request Version Tracking
     /** @type {any} */
@@ -575,7 +576,10 @@ export const useServerSideRowModel = ({
                 // Responses may include only a windowed column slice.
                 // Merge with previous values so pinned grand total cells don't
                 // transiently blank when horizontal windows shift.
-                setGrandTotalRow(/** @param {any} [prev] @returns {any} */ prev => (prev ? { ...prev, ...foundGrandTotal } : foundGrandTotal));
+                /** @type {any} */
+                const overlay = rowOverlayRef ? rowOverlayRef.current : null;
+                const heldGrandTotal = overlay ? overlay(foundGrandTotal) : foundGrandTotal;
+                setGrandTotalRow(/** @param {any} [prev] @returns {any} */ prev => (prev ? { ...prev, ...heldGrandTotal } : heldGrandTotal));
             }
         }
 

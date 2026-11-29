@@ -489,7 +489,7 @@ class RuntimeSubscriptionService:
             return {"type": "BASELINE_DELETED", "protocolVersion": PROTOCOL_VERSION_V2, "snapshotId": snap_id, "deleted": deleted}
 
         if act == "list_baselines":
-            snaps = snapshot_provider.list_snapshots(table=table, row_scope=row_scope)
+            snaps = snapshot_provider.list_snapshots(table=table, row_scope=row_scope, kind="baseline")
             return {
                 "type": "BASELINE_LIST",
                 "protocolVersion": PROTOCOL_VERSION_V2,

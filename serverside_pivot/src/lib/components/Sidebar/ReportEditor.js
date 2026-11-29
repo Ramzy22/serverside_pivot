@@ -1306,15 +1306,29 @@ function ReportFormatEditor({ value, onChange, theme }) {
 }
 
 /** @param {any} p0 @returns {any} */
-function ValidationPanel({ validation, theme }) {
+function ValidationPanel({ validation, theme, empty = false }) {
     /** @type {any} */
     const errors = validation && Array.isArray(validation.errors) ? validation.errors : [];
     /** @type {any} */
     const warnings = validation && Array.isArray(validation.warnings) ? validation.warnings : [];
     if (errors.length === 0 && warnings.length === 0) return null;
+    /** @type {any} */
+    const isDark = Boolean(theme && theme.isDark);
+    if (empty) {
+        // A report with no levels yet is a starting point, not a mistake: guide instead of alarming.
+        return (
+            <div data-report-validation="true" data-report-validation-tone="hint" style={{ border: `1px dashed ${theme.border}`, borderRadius: '12px', padding: '10px 12px', color: theme.textSec, fontSize: '11px', lineHeight: 1.45 }}>
+                Choose a field for Level 1 to start the report.
+            </div>
+        );
+    }
+    /** @type {any} */
+    const tone = errors.length > 0
+        ? (isDark ? { border: 'rgba(248,113,113,0.45)', bg: 'rgba(239,68,68,0.12)', fg: '#FCA5A5' } : { border: '#FCA5A5', bg: '#FEF2F2', fg: '#991B1B' })
+        : (isDark ? { border: 'rgba(251,191,36,0.40)', bg: 'rgba(245,158,11,0.10)', fg: '#FCD34D' } : { border: '#FDE68A', bg: '#FFFBEB', fg: '#92400E' });
 
     return (
-        <div data-report-validation="true" style={{ border: `1px solid ${errors.length > 0 ? '#FCA5A5' : '#FDE68A'}`, borderRadius: '12px', padding: '10px 12px', background: errors.length > 0 ? '#FEF2F2' : '#FFFBEB', color: errors.length > 0 ? '#991B1B' : '#92400E', fontSize: '11px', lineHeight: 1.45, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        <div data-report-validation="true" style={{ border: `1px solid ${tone.border}`, borderRadius: '12px', padding: '10px 12px', background: tone.bg, color: tone.fg, fontSize: '11px', lineHeight: 1.45, display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {errors.length > 0 && (
                 <div>
                     <div style={{ fontWeight: 900, marginBottom: '4px' }}>Fix before applying or saving</div>
@@ -2919,7 +2933,7 @@ export function ReportEditor({
                 description="Store the current report levels and row overrides."
                 icon={<Icons.Save />}
             >
-                <ValidationPanel validation={reportValidation} theme={theme} />
+                <ValidationPanel validation={reportValidation} theme={theme} empty={!root} />
                 <div style={{ display: 'flex', gap: '8px' }}>
                     <input
                         value={reportName}

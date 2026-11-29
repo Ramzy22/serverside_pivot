@@ -2342,15 +2342,17 @@ export const PivotAppBar = React.memo(/** @param {{ setShowSubtotals?: { (update
                     <button
                         className="sp-btn sp-btn-ghost"
                         title="Zoom out"
-                        style={{...btnGhost, padding:'2px 6px', fontSize:'12px', minWidth:'28px', minHeight: '28px', opacity: zoomLevel <= ZOOM_MIN ? 0.35 : 1}}
+                        aria-label="Zoom out"
+                        style={{...btnGhost, padding:'2px 6px', fontSize:'15px', lineHeight: 1, minWidth:'28px', minHeight: '28px', opacity: zoomLevel <= ZOOM_MIN ? 0.35 : 1}}
                         onClick={() => handleZoomChange(-ZOOM_STEP)}
                         disabled={zoomLevel <= ZOOM_MIN}
-                    >-</button>
+                    >{'−'}</button>
                     <span style={{fontSize:'11px', color: theme.textSec, minWidth:'42px', textAlign:'center', fontWeight: 600, fontVariantNumeric: 'tabular-nums'}}>{zoomLevel}%</span>
                     <button
                         className="sp-btn sp-btn-ghost"
                         title="Zoom in"
-                        style={{...btnGhost, padding:'2px 6px', fontSize:'12px', minWidth:'28px', minHeight: '28px', opacity: zoomLevel >= ZOOM_MAX ? 0.35 : 1}}
+                        aria-label="Zoom in"
+                        style={{...btnGhost, padding:'2px 6px', fontSize:'15px', lineHeight: 1, minWidth:'28px', minHeight: '28px', opacity: zoomLevel >= ZOOM_MAX ? 0.35 : 1}}
                         onClick={() => handleZoomChange(ZOOM_STEP)}
                         disabled={zoomLevel >= ZOOM_MAX}
                     >+</button>

@@ -296,6 +296,8 @@ export function useColumnDefs({
             const hasChildren = Boolean(
                 (row && row.original && row.original._has_children)
                 || (row && Array.isArray(row.subRows) && row.subRows.length > 0)
+                // Server-side rows advertise children only through the row model's expandability.
+                || (row && typeof row.getCanExpand === 'function' && row.getCanExpand())
             );
             if (hasChildren) {
                 if (Array.isArray(t.groupFontWeight) && t.groupFontWeight.length > 0) {
@@ -306,7 +308,8 @@ export function useColumnDefs({
                 if (t.groupFontWeight !== undefined && t.groupFontWeight !== null && !Array.isArray(t.groupFontWeight)) {
                     return t.groupFontWeight;
                 }
-                return 400;
+                // Parent rows read as group headings by default so the hierarchy scans at a glance.
+                return 600;
             }
             return t.leafFontWeight !== undefined && t.leafFontWeight !== null ? t.leafFontWeight : 400;
         };

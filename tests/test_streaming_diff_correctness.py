@@ -607,6 +607,65 @@ def test_frozen_historical_export_vs_pause_live_and_expiry():
     assert resumed["sourceRevision"] == 4
 
 
+
+def test_released_freeze_snapshot_is_dropped_not_listed_as_baseline():
+    _, source, snapshots, _, _, broker = _make_stack(_base_trades_table())
+    spec = PivotSpec(table="trades", rows=["desk"], measures=[Measure(field="pnl", agg="sum", alias="pnl_sum")])
+    sub, _ = broker.subscribe(spec=spec, viewport=ViewportWindow(start_row=0, end_row=10))
+
+    def freeze_ids():
+        return {s.snapshot_id for s in snapshots.list_snapshots("trades") if s.kind == "freeze_snapshot"}
+
+    broker.set_pause_mode(sub.subscription_id, "freeze_snapshot")
+    first = sub.frozen_snapshot_id
+    assert freeze_ids() == {first}
+
+    # Re-freezing replaces the previous private snapshot instead of accumulating copies.
+    broker.set_pause_mode(sub.subscription_id, "freeze_snapshot")
+    second = sub.frozen_snapshot_id
+    assert second != first
+    assert freeze_ids() == {second}
+
+    # Unfreeze drops it immediately (not after its TTL), so it never shows up as a baseline.
+    broker.set_pause_mode(sub.subscription_id, "active")
+    assert freeze_ids() == set()
+    with pytest.raises(SnapshotExpiredError):
+        snapshots.get_descriptor(second)
+
+    # Unsubscribing while frozen drops the snapshot too.
+    broker.set_pause_mode(sub.subscription_id, "freeze_snapshot")
+    assert len(freeze_ids()) == 1
+    broker.unsubscribe(sub.subscription_id)
+    assert freeze_ids() == set()
+
+
+def test_freeze_to_pause_live_discards_snapshot_and_list_baselines_hides_freeze():
+    _, _, snapshots, _, _, broker = _make_stack(_base_trades_table())
+    spec = PivotSpec(table="trades", rows=["desk"], measures=[Measure(field="pnl", agg="sum", alias="pnl_sum")])
+    sub, _ = broker.subscribe(spec=spec, viewport=ViewportWindow(start_row=0, end_row=10))
+
+    baseline = snapshots.capture_snapshot("trades", label="T0", kind="baseline")
+    broker.set_pause_mode(sub.subscription_id, "freeze_snapshot")
+    frozen_id = sub.frozen_snapshot_id
+    assert frozen_id is not None
+
+    # Baseline-only listing excludes active private freeze snapshots.
+    assert [s.snapshot_id for s in snapshots.list_snapshots("trades", kind="baseline")] == [baseline.snapshot_id]
+
+    # Pin the freeze snapshot like a concurrent export job, then transition freeze -> pause_live.
+    snapshots.acquire_snapshot(frozen_id)
+    hb = broker.set_pause_mode(sub.subscription_id, "pause_live")
+    assert hb["pauseMode"] == "pause_live"
+    assert hb["frozenSnapshotId"] is None
+    assert sub.frozen_snapshot_id is None
+    # Marked-for-deletion snapshot is hidden from listings immediately while export still holds it.
+    assert frozen_id not in {s.snapshot_id for s in snapshots.list_snapshots("trades")}
+    assert snapshots.get_descriptor(frozen_id).snapshot_id == frozen_id
+    # Once the concurrent export releases it, it is evicted cleanly.
+    snapshots.release_snapshot(frozen_id)
+    with pytest.raises(SnapshotExpiredError):
+        snapshots.get_descriptor(frozen_id)
+
 # 18. Correction 2.6: Unacked SSE conflation & structural upgrade to SNAPSHOT
 def test_unacked_sse_conflation_and_structural_snapshot_upgrade():
     _, source, _, _, _, broker = _make_stack(_base_trades_table())

@@ -105,6 +105,12 @@ export class ViewportSubscriptionStore {
     private rowLifecycleMap: Map<string, RowLifecycleKind>;
     private currentViewportRowKeys: Set<string>;
     private changedRowKeys: Set<string>;
+    /**
+     * Latest row values delivered by the stream, keyed by row key. While the stream is held
+     * (frozen or paused) these override rows that arrive through ordinary viewport fetches, so
+     * scrolling or a refresh never leaks live values into a held view.
+     */
+    private streamRowValues: Map<string, Record<string, unknown>> = new Map();
     private cellListeners: Map<string, Set<() => void>>;
     private rowListeners: Map<string, Set<() => void>>;
     private statusListeners: Set<() => void>;
@@ -194,6 +200,7 @@ export class ViewportSubscriptionStore {
      */
     public resetForQueryChange(): void {
         this.cellMap.clear();
+        this.streamRowValues.clear();
         this.rowLifecycleMap.clear();
         this.currentViewportRowKeys.clear();
         this.changedRowKeys.clear();
@@ -269,8 +276,61 @@ export class ViewportSubscriptionStore {
     }
 
     public patchStatus(partial: Partial<SubscriptionStatusSnapshot>): void {
+        const wasHeld = this.isHeld();
         this.status = { ...this.status, ...partial };
         this.statusListeners.forEach((fn) => fn());
+        // Releasing a hold: rows outside the stream window may still show held values.
+        if (wasHeld && !this.isHeld() && this.callbacks.onTriggerViewportRefresh) {
+            this.callbacks.onTriggerViewportRefresh();
+        }
+    }
+
+    /** True while the view is frozen on a snapshot or paused. */
+    public isHeld(): boolean {
+        return Boolean(this.status.active && (this.status.frozenSnapshotId || this.status.paused));
+    }
+
+    /**
+     * Overlay held stream values onto a row loaded by an ordinary viewport fetch. Returns the
+     * row unchanged while the stream is live.
+     */
+    public overlayHeldRow = <T>(row: T): T => {
+        if (!row || typeof row !== 'object' || this.streamRowValues.size === 0 || !this.isHeld()) return row;
+        const r = row as unknown as Record<string, unknown>;
+        const candidates = [r._canonicalPath, r._path, r._id, r.id];
+        for (let i = 0; i < candidates.length; i += 1) {
+            const key = candidates[i];
+            if (key === undefined || key === null || key === '') continue;
+            const held = this.streamRowValues.get(String(key));
+            if (held) return { ...r, ...held } as unknown as T;
+        }
+        return row;
+    };
+
+    private static readonly MAX_STREAM_ROWS = 20000;
+
+    private recordStreamRows(
+        patchesByRowKey: Map<string, Record<string, unknown>>,
+        options?: { readonly clear?: boolean; readonly replace?: boolean },
+    ): void {
+        if (options?.clear) {
+            this.streamRowValues.clear();
+        }
+        const replace = Boolean(options?.replace);
+        patchesByRowKey.forEach((patch, key) => {
+            const prev = this.streamRowValues.get(key);
+            if (prev) this.streamRowValues.delete(key);
+            this.streamRowValues.set(key, (!replace && prev) ? { ...prev, ...patch } : { ...patch });
+        });
+        // Map iterates oldest-first: drop the least recently streamed rows past the cap.
+        let excess = this.streamRowValues.size - ViewportSubscriptionStore.MAX_STREAM_ROWS;
+        if (excess > 0) {
+            for (const key of this.streamRowValues.keys()) {
+                if (excess <= 0) break;
+                this.streamRowValues.delete(key);
+                excess -= 1;
+            }
+        }
     }
 
     private emitCell(key: string): void {
@@ -429,6 +489,9 @@ export class ViewportSubscriptionStore {
             this.patchStatus({
                 ...nextStatusBase,
                 connectionStatus: resolvedConnection,
+                // Keep a control-action error visible across periodic heartbeats until a data
+                // frame or another control succeeds; still clear connection errors on recovery.
+                lastError: this.status.connectionStatus === 'error' ? null : this.status.lastError,
             });
             return;
         }
@@ -558,6 +621,16 @@ export class ViewportSubscriptionStore {
 
             this.currentViewportRowKeys = visibleKeys;
             this.changedRowKeys = nextChangedKeys;
+            const nextFrozenId = nextStatusBase.frozenSnapshotId ?? null;
+            const prevFrozenId = this.status.frozenSnapshotId ?? null;
+            const nextQueryEpoch = nextStatusBase.queryEpoch ?? this.status.queryEpoch;
+            const nextSourceRevision = nextStatusBase.sourceRevision ?? this.status.sourceRevision;
+            const shouldResetHeldRows = (
+                nextFrozenId !== prevFrozenId
+                || nextQueryEpoch !== this.status.queryEpoch
+                || (!nextFrozenId && nextSourceRevision !== this.status.sourceRevision)
+            );
+            this.recordStreamRows(patchesByRowKey, { clear: shouldResetHeldRows, replace: true });
             if (!this.transitionInFlight && this.callbacks.onPatchRows && patchesByRowKey.size > 0) {
                 this.callbacks.onPatchRows(
                     patchesByRowKey,
@@ -704,17 +777,29 @@ export class ViewportSubscriptionStore {
             // Also ingest grandTotal variance drivers / baseline diffs if attached
             if (frame.grandTotal && typeof frame.grandTotal === 'object') {
                 const gt = frame.grandTotal;
-                const gtKey = String(gt._path || gt._id || '__GRAND_TOTAL__');
-                const rowObj = patchesByRowKey.get(gtKey) || {};
+                const gtValues: Record<string, unknown> = {};
                 Object.keys(gt).forEach((colId) => {
                     if (colId.startsWith('_') || colId === 'depth') return;
                     const gNum = decodeWireNumeric(gt[colId]);
-                    rowObj[colId] = gNum !== null ? gNum : gt[colId];
+                    gtValues[colId] = gNum !== null ? gNum : gt[colId];
                 });
-                patchesByRowKey.set(gtKey, rowObj);
-                visibleKeys.add(gtKey);
+                const gtAliases = Array.from(new Set([
+                    String(gt._path || ''),
+                    String(gt._canonicalPath || ''),
+                    String(gt._id || ''),
+                    '__grand_total__',
+                    '__GRAND_TOTAL__',
+                    'Grand Total',
+                    '[]',
+                ].filter(Boolean)));
+                gtAliases.forEach((alias) => {
+                    const rowObj = { ...(patchesByRowKey.get(alias) || {}), ...gtValues };
+                    patchesByRowKey.set(alias, rowObj);
+                    visibleKeys.add(alias);
+                });
             }
 
+            this.recordStreamRows(patchesByRowKey);
             if (!this.transitionInFlight && this.callbacks.onPatchRows && patchesByRowKey.size > 0) {
                 const knownViewportKeys = this.currentViewportRowKeys.size > 0
                     ? this.currentViewportRowKeys
@@ -953,11 +1038,14 @@ export function useViewportSubscriptionStore(
         if (typeof fetch !== 'function') return undefined;
 
         const abortController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        let sseAbortController: AbortController | null = null;
         let disposed = false;
         let activeSubId: string | null = null;
         let pollTimer: ReturnType<typeof setTimeout> | null = null;
         let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
         let reconnectAttempts = 0;
+        let expiredRecoveryAttempts = 0;
+        const MAX_EXPIRED_RECOVERY_ATTEMPTS = 2;
 
         const controlEndpoint = resolvedTransport === 'sse'
             ? (streamingConfig?.subscriptionEndpoint || '/v1/runtime/subscription')
@@ -1044,6 +1132,73 @@ export function useViewportSubscriptionStore(
             }
         };
 
+        const isExpiredSnapshotError = (err: unknown): boolean => (
+            (err as Error & { status?: number } | null)?.status === 410
+        );
+
+        const unsubscribeRemote = (subId: string | null) => {
+            if (!subId) return;
+            fetch(controlEndpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...extraHeaders },
+                body: JSON.stringify({
+                    table: latestQueryContextRef.current.table,
+                    action: 'unsubscribe',
+                    payload: { subscriptionId: subId },
+                }),
+                credentials: 'same-origin',
+                keepalive: true,
+            }).catch(() => undefined);
+        };
+
+        /**
+         * A pinned baseline or frozen snapshot expired server-side (HTTP 410): drop the stale
+         * reference, close the old subscription, and resubscribe live — bounded so a persistent
+         * 410 cannot spin forever.
+         */
+        const recoverFromExpiredSnapshot = (err?: unknown) => {
+            if (disposed) return;
+            if (pollTimer) clearTimeout(pollTimer);
+            if (reconnectTimer) clearTimeout(reconnectTimer);
+            if (sseAbortController) {
+                sseAbortController.abort();
+                sseAbortController = null;
+            }
+            const prevSubId = activeSubId;
+            activeSubId = null;
+            unsubscribeRemote(prevSubId);
+            store.patchStatus({
+                activeBaselineId: null,
+                activeBaselineLabel: null,
+                frozenSnapshotId: null,
+                frozenRevision: null,
+                paused: false,
+                lastError: null,
+            });
+            refreshBaselinesList();
+            if (expiredRecoveryAttempts >= MAX_EXPIRED_RECOVERY_ATTEMPTS) {
+                store.patchStatus({
+                    connectionStatus: 'error',
+                    lastError: err instanceof Error ? err.message : 'Snapshot or baseline expired (HTTP 410)',
+                });
+                return;
+            }
+            expiredRecoveryAttempts += 1;
+            startServerSubscription();
+        };
+
+        /** Surface a failed control action (freeze, pause, ...) on the status pill instead of dropping it. */
+        const reportControlError = (action: string) => (err: unknown) => {
+            if (disposed || (err instanceof Error && err.name === 'AbortError')) return;
+            if (isExpiredSnapshotError(err)) {
+                recoverFromExpiredSnapshot(err);
+                return;
+            }
+            store.patchStatus({
+                lastError: `${action} failed: ${err instanceof Error ? err.message : String(err)}`,
+            });
+        };
+
         const startServerSubscription = async () => {
             store.patchStatus({ connectionStatus: 'connecting', lastError: null });
             try {
@@ -1055,6 +1210,8 @@ export function useViewportSubscriptionStore(
                 };
 
                 if (resolvedTransport === 'sse') {
+                    if (sseAbortController) sseAbortController.abort();
+                    sseAbortController = typeof AbortController !== 'undefined' ? new AbortController() : null;
                     // Open POST SSE stream directly (atomic bootstrap + live push)
                     const resp = await fetch(sseEndpoint, {
                         method: 'POST',
@@ -1065,15 +1222,21 @@ export function useViewportSubscriptionStore(
                         },
                         body: JSON.stringify(subscribeBody),
                         credentials: 'same-origin',
-                        signal: abortController?.signal,
+                        signal: sseAbortController?.signal ?? abortController?.signal,
                     });
                     if (resp.status === 403 || resp.status === 401) {
                         store.ingestFrame({ type: 'AUTH_REVOKED', reason: `HTTP ${resp.status}` });
                         return;
                     }
+                    if (resp.status === 410) {
+                        const err = new Error('Snapshot or baseline expired (HTTP 410)');
+                        (err as Error & { status?: number }).status = 410;
+                        throw err;
+                    }
                     if (!resp.ok || !resp.body) {
                         throw new Error(`SSE stream HTTP ${resp.status}`);
                     }
+                    reconnectAttempts = 0;
                     refreshBaselinesList();
 
                     const reader = resp.body.getReader();
@@ -1097,6 +1260,9 @@ export function useViewportSubscriptionStore(
                             try {
                                 const parsed = JSON.parse(dataLines.join('\n')) as ProtocolV2Frame;
                                 if (parsed.subscriptionId) activeSubId = parsed.subscriptionId;
+                                if (parsed.type !== 'ERROR' && parsed.type !== 'AUTH_REVOKED') {
+                                    expiredRecoveryAttempts = 0;
+                                }
                                 store.ingestFrame(parsed);
                                 if (activeSubId && typeof parsed.seq === 'number' && parsed.type !== 'HEARTBEAT') {
                                     // Fire-and-forget application-level ACK for backpressure conflation
@@ -1156,6 +1322,8 @@ export function useViewportSubscriptionStore(
                                 });
                                 if (disposed || !res) return;
                                 const frame = (res.frame || res) as unknown as ProtocolV2Frame;
+                                expiredRecoveryAttempts = 0;
+                                reconnectAttempts = 0;
                                 store.ingestFrame(frame);
                                 if (frame.type === 'AUTH_REVOKED') return;
                                 if (frame.type === 'INVALIDATE') {
@@ -1163,6 +1331,10 @@ export function useViewportSubscriptionStore(
                                     return;
                                 }
                             } catch (err) {
+                                if (!disposed && isExpiredSnapshotError(err)) {
+                                    recoverFromExpiredSnapshot(err);
+                                    return;
+                                }
                                 if (!disposed && !(err instanceof Error && err.name === 'AbortError')) {
                                     store.patchStatus({
                                         connectionStatus: 'error',
@@ -1181,15 +1353,7 @@ export function useViewportSubscriptionStore(
                     // Graceful fail-closed recovery on HTTP 410 (expired baseline/frozen snapshot):
                     // clear the expired snapshot reference and immediately resubscribe live!
                     if (statusCode === 410 && (store.getStatus().activeBaselineId || store.getStatus().frozenSnapshotId)) {
-                        store.patchStatus({
-                            activeBaselineId: null,
-                            activeBaselineLabel: null,
-                            frozenSnapshotId: null,
-                            frozenRevision: null,
-                            lastError: null,
-                        });
-                        refreshBaselinesList();
-                        startServerSubscription();
+                        recoverFromExpiredSnapshot(err);
                         return;
                     }
                     store.patchStatus({
@@ -1212,26 +1376,31 @@ export function useViewportSubscriptionStore(
             pause: () => {
                 if (!activeSubId) return;
                 postControl({ table: queryContext.table, action: 'pause', payload: { subscriptionId: activeSubId } })
-                    .then((res) => { if (res) store.ingestFrame((res.frame || res) as unknown as ProtocolV2Frame); })
-                    .catch(() => undefined);
+                    .then((res) => {
+                        if (res) {
+                            store.patchStatus({ lastError: null });
+                            store.ingestFrame((res.frame || res) as unknown as ProtocolV2Frame);
+                        }
+                    })
+                    .catch(reportControlError('Pause'));
             },
             resume: () => {
                 if (!activeSubId) return;
                 postControl({ table: queryContext.table, action: 'resume', payload: { subscriptionId: activeSubId } })
                     .then((res) => { if (res) store.ingestFrame((res.frame || res) as unknown as ProtocolV2Frame); })
-                    .catch(() => undefined);
+                    .catch(reportControlError('Resume'));
             },
             freeze: () => {
                 if (!activeSubId) return;
                 postControl({ table: queryContext.table, action: 'freeze', payload: { subscriptionId: activeSubId } })
                     .then((res) => { if (res) store.ingestFrame((res.frame || res) as unknown as ProtocolV2Frame); })
-                    .catch(() => undefined);
+                    .catch(reportControlError('Freeze'));
             },
             unfreeze: () => {
                 if (!activeSubId) return;
                 postControl({ table: queryContext.table, action: 'unfreeze', payload: { subscriptionId: activeSubId } })
                     .then((res) => { if (res) store.ingestFrame((res.frame || res) as unknown as ProtocolV2Frame); })
-                    .catch(() => undefined);
+                    .catch(reportControlError('Unfreeze'));
             },
             captureBaseline: (label) => {
                 postControl({ table: queryContext.table, action: 'capture_baseline', payload: { label } })
@@ -1260,7 +1429,7 @@ export function useViewportSubscriptionStore(
                             }
                         }
                     })
-                    .catch(() => undefined);
+                    .catch(reportControlError('Capture baseline'));
             },
             selectBaseline: (baselineId) => {
                 const found = store.getStatus().baselines.find((b) => b.snapshotId === baselineId) || null;
@@ -1279,7 +1448,7 @@ export function useViewportSubscriptionStore(
                     payload: buildViewportPayload({ subscriptionId: activeSubId, baselineId }),
                 })
                     .then((res) => { if (res) store.ingestFrame((res.frame || res) as unknown as ProtocolV2Frame); })
-                    .catch(() => undefined);
+                    .catch(reportControlError('Select baseline'));
             },
             setSortLock: (mode) => {
                 if (!activeSubId) return;
@@ -1293,7 +1462,7 @@ export function useViewportSubscriptionStore(
                     }),
                 })
                     .then((res) => { if (res) store.ingestFrame((res.frame || res) as unknown as ProtocolV2Frame); })
-                    .catch(() => undefined);
+                    .catch(reportControlError('Sort lock'));
             },
             setChangedOnly: (enabled) => {
                 if (!activeSubId) return;
@@ -1307,7 +1476,7 @@ export function useViewportSubscriptionStore(
                     }),
                 })
                     .then((res) => { if (res) store.ingestFrame((res.frame || res) as unknown as ProtocolV2Frame); })
-                    .catch(() => undefined);
+                    .catch(reportControlError('Changed only'));
             },
             modifyViewport: () => {
                 if (disposed || !activeSubId || transitionInFlightRef.current) return;
@@ -1324,12 +1493,20 @@ export function useViewportSubscriptionStore(
                             store.ingestFrame((res.frame || res) as unknown as ProtocolV2Frame);
                         }
                     })
-                    .catch(() => undefined);
+                    .catch(reportControlError('Viewport sync'));
             },
             reconnect: () => {
                 if (pollTimer) clearTimeout(pollTimer);
                 if (reconnectTimer) clearTimeout(reconnectTimer);
+                if (sseAbortController) {
+                    sseAbortController.abort();
+                    sseAbortController = null;
+                }
+                const prevSubId = activeSubId;
+                activeSubId = null;
+                unsubscribeRemote(prevSubId);
                 reconnectAttempts = 0;
+                expiredRecoveryAttempts = 0;
                 startServerSubscription();
             },
         });
@@ -1350,20 +1527,10 @@ export function useViewportSubscriptionStore(
             pendingStartRef.current = null;
             if (pollTimer) clearTimeout(pollTimer);
             if (reconnectTimer) clearTimeout(reconnectTimer);
+            if (sseAbortController) sseAbortController.abort();
             if (abortController) abortController.abort();
-            if (activeSubId) {
-                fetch(controlEndpoint, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', ...extraHeaders },
-                    body: JSON.stringify({
-                        table: latestQueryContextRef.current.table,
-                        action: 'unsubscribe',
-                        payload: { subscriptionId: activeSubId },
-                    }),
-                    credentials: 'same-origin',
-                    keepalive: true,
-                }).catch(() => undefined);
-            }
+            unsubscribeRemote(activeSubId);
+            activeSubId = null;
         };
     }, [
         isActive,

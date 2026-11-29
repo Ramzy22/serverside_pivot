@@ -349,6 +349,13 @@ const baseAnimationStyles = `
     from { opacity: 0; transform: translateY(10px) scale(0.97); }
     to { opacity: 1; transform: none; }
 }
+@keyframes sp-live-dot-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+[data-pivot-workspace-root] .sp-live-dot-pulse {
+    animation: sp-live-dot-pulse 1.6s ease-in-out infinite;
+}
 @keyframes pivot-bar-slide {
     0% { transform: translateX(-150%); }
     100% { transform: translateX(350%); }
@@ -388,6 +395,9 @@ const baseAnimationStyles = `
     animation: pivot-chevron-breathe 900ms ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
+    [data-pivot-workspace-root] .sp-live-dot-pulse {
+        animation: none !important;
+    }
     [data-pivot-workspace-root] .pivot-row-animated {
         animation: none !important;
         transition: none !important;

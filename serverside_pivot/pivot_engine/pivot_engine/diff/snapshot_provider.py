@@ -615,6 +615,7 @@ class SnapshotProvider:
         table: Optional[str] = None,
         *,
         row_scope: Any = None,
+        kind: Optional[str] = None,
     ) -> List[SnapshotDescriptor]:
         caller_scope = _row_scope_fingerprint(row_scope)
         now = time.time()
@@ -622,10 +623,14 @@ class SnapshotProvider:
             self._evict_expired_locked()
             result: List[SnapshotDescriptor] = []
             for entry in self._entries.values():
+                if entry.marked_for_deletion:
+                    continue
                 desc = entry.descriptor
                 if desc.expires_at <= now:
                     continue
                 if table is not None and desc.table != table:
+                    continue
+                if kind is not None and desc.kind != kind:
                     continue
                 if desc.row_scope_fingerprint != "global" and desc.row_scope_fingerprint != caller_scope:
                     continue

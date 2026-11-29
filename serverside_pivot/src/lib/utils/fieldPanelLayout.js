@@ -32,7 +32,7 @@ export const FIELD_PANEL_SIZE_LIMITS = Object.freeze({
 
 /** @type {any} */
 export const DEFAULT_FIELD_PANEL_SIZES = Object.freeze({
-    availableFields: Object.freeze({ width: null, height: 164 }),
+    availableFields: Object.freeze({ width: null, height: 248 }),
     rows: Object.freeze({ width: null, height: 140 }),
     cols: Object.freeze({ width: null, height: 140 }),
     vals: Object.freeze({ width: null, height: 188 }),

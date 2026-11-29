@@ -7,7 +7,12 @@ import { useRef, useCallback, useState } from 'react';
  * @param {number} [options.blockSize] - Number of rows per block (default: 100)
  * @param {number} [options.maxBlocks] - Maximum number of cached blocks (default: 500)
  */
-export const useRowCache = ({ blockSize = 100, maxBlocks = 500 } = {}) => {
+/**
+ * @param {{ blockSize?: number, maxBlocks?: number, rowOverlayRef?: { current: ((row: any) => any) | null } | null }} [options]
+ *   `rowOverlayRef` optionally rewrites each fetched row before it is cached (the live stream uses
+ *   it to keep a frozen/paused view from being overwritten by ordinary viewport fetches).
+ */
+export const useRowCache = ({ blockSize = 100, maxBlocks = 500, rowOverlayRef = null } = {}) => {
     // Cache Structure: Map<`${epoch}:${blockIndex}`, { status, rows, timestamp, version, epoch, blockIndex }>
     // We use a Map which preserves insertion order, so keys() is an iterator from oldest to newest.
     /** @type {any} */
@@ -220,7 +225,7 @@ export const useRowCache = ({ blockSize = 100, maxBlocks = 500 } = {}) => {
         /** @type {any} */
         const previousRows = block && Array.isArray(block.rows) ? block.rows : null;
         /** @type {any} */
-        const mergedRows = Array.isArray(rows) && previousRows && previousRows.length > 0
+        const identityMergedRows = Array.isArray(rows) && previousRows && previousRows.length > 0
             ? (() => {
                 /** @type {any} */
                 const previousByKey = new Map();
@@ -237,6 +242,10 @@ export const useRowCache = ({ blockSize = 100, maxBlocks = 500 } = {}) => {
                 });
             })()
             : rows;
+        /** @type {any} */
+        const overlay = rowOverlayRef ? rowOverlayRef.current : null;
+        /** @type {any} */
+        const mergedRows = overlay && Array.isArray(identityMergedRows) ? identityMergedRows.map(overlay) : identityMergedRows;
 
         // Move to end (most recently used/updated)
         cacheRef.current.delete(cacheKey);
@@ -255,7 +264,7 @@ export const useRowCache = ({ blockSize = 100, maxBlocks = 500 } = {}) => {
         
         // Trigger update
         bumpStructureAndDataVersion();
-    }, [bumpStructureAndDataVersion, evictOverflow, getRowMergeKey, makeKey]);
+    }, [bumpStructureAndDataVersion, evictOverflow, getRowMergeKey, makeKey, rowOverlayRef]);
 
     /**
      * Clear the entire cache (e.g. on filter/sort change)

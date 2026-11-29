@@ -1040,6 +1040,16 @@ class SubscriptionBroker:
                 strategy_used="viewport_change_snapshot",
             )
 
+    def _discard_frozen_snapshot(self, snapshot_id: str) -> None:
+        """Drop a subscription's private freeze snapshot as soon as it is released.
+
+        A freeze snapshot belongs to exactly one subscription, so once released nothing can
+        reference it again; keeping it until its TTL only holds a table copy and lists it as a
+        comparison baseline.
+        """
+        self._snapshot_provider.release_snapshot(snapshot_id)
+        self._snapshot_provider.delete_snapshot(snapshot_id)
+
     def set_pause_mode(
         self,
         subscription_id: str,
@@ -1062,6 +1072,9 @@ class SubscriptionBroker:
         with sub._lock:
             prev_frozen = sub.frozen_snapshot_id
             if target_mode == PauseMode.PAUSE_LIVE:
+                if prev_frozen:
+                    self._discard_frozen_snapshot(prev_frozen)
+                    sub.frozen_snapshot_id = None
                 sub.pause_mode = PauseMode.PAUSE_LIVE
                 sub.buffered_updates_while_paused = 0
                 return {
@@ -1070,6 +1083,7 @@ class SubscriptionBroker:
                     "subscriptionId": sub.subscription_id,
                     "pauseMode": sub.pause_mode.value,
                     "paused": True,
+                    "frozenSnapshotId": None,
                     "bufferedUpdates": sub.buffered_updates_while_paused,
                     "sourceRevision": sub.last_delivered_revision,
                     "seq": sub.event_seq,
@@ -1088,7 +1102,7 @@ class SubscriptionBroker:
                     desc.snapshot_id, principal=sub.principal, row_scope=sub.row_scope
                 )
                 if prev_frozen:
-                    self._snapshot_provider.release_snapshot(prev_frozen)
+                    self._discard_frozen_snapshot(prev_frozen)
                 sub.frozen_snapshot_id = desc.snapshot_id
                 sub.pause_mode = PauseMode.FREEZE_SNAPSHOT
                 sub.buffered_updates_while_paused = 0
@@ -1105,7 +1119,7 @@ class SubscriptionBroker:
 
             # Resuming to ACTIVE: release any frozen snapshot and resync to latest state.
             if prev_frozen:
-                self._snapshot_provider.release_snapshot(prev_frozen)
+                self._discard_frozen_snapshot(prev_frozen)
                 sub.frozen_snapshot_id = None
             sub.pause_mode = PauseMode.ACTIVE
             sub.buffered_updates_while_paused = 0
@@ -1147,7 +1161,7 @@ class SubscriptionBroker:
                 self._snapshot_provider.release_snapshot(sub.baseline_id)
                 sub.baseline_id = None
             if sub.frozen_snapshot_id:
-                self._snapshot_provider.release_snapshot(sub.frozen_snapshot_id)
+                self._discard_frozen_snapshot(sub.frozen_snapshot_id)
                 sub.frozen_snapshot_id = None
             self._coordinator.release_live_query(sub.live_query.live_key)
         return True
