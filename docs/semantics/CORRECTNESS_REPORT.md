@@ -38,3 +38,16 @@ cannot be reconstructed.
 
 These gates are empirical evidence for the cases run. Certification requires
 the report for the exact commit, with the profile and observed counts shown.
+
+## Local smoke results
+
+The smoke profile passed on `839737b` with 65 passing tests, zero failures,
+and zero skips. The 10,000-example release profile remains unverified.
+
+| Suite | Passing tests | Passing generated examples |
+|---|---:|---:|
+| Independent reference | 5 | 22 |
+| Cross-engine | 7 | 30 |
+| Viewport and cache | 4 | 5 |
+| Live data and history | 11 | 40 |
+| Export | 38 | 0 |
