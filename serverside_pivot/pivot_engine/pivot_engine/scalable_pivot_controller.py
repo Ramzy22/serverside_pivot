@@ -56,6 +56,10 @@ class ScalablePivotController:
         cdc_exact_state_store: str = "memory",
         resource_limits: Optional[ResourceLimits] = None,
         resource_governor: Optional[ResourceGovernor] = None,
+        registered_only: Optional[bool] = None,
+        bind_values: bool = True,
+        oracle_cancellation: bool = True,
+        oracle_restrict_leaf_partials: bool = False,
         **cache_options: Any
     ):
         if distributed_runtime is None:
@@ -82,8 +86,13 @@ class ScalablePivotController:
         self.cache = self._make_cache(cache, cache_ttl, cache_options)
 
         allow_memory_fallback = bool(cache_options.pop("allow_memory_fallback", False))
+        self._ibis_options = {
+            "bind_values": bind_values,
+            "oracle_cancellation": oracle_cancellation,
+            "oracle_restrict_leaf_partials": oracle_restrict_leaf_partials,
+        }
         try:
-            self.backend: Any = IbisBackend(connection_uri=backend_uri)
+            self.backend: Any = IbisBackend(connection_uri=backend_uri, **self._ibis_options)
         except Exception as e:
             is_default_memory = str(backend_uri).startswith(":memory:") or str(backend_uri) == "duckdb://:memory:"
             if not is_default_memory and not allow_memory_fallback:
@@ -91,7 +100,7 @@ class ScalablePivotController:
             logging.getLogger(__name__).warning("Could not connect to database backend via Ibis: %s", e)
             self.backend = IbisBackend(connection_uri="duckdb://:memory:")
         self.con: Any = self.backend.con
-        self.catalog = IbisTableCatalog(self.con)
+        self.catalog = IbisTableCatalog(self.con, registered_only=registered_only)
         self.backend_capabilities: BackendCapabilities = (
             getattr(self.backend, "capabilities", None)
             or resolve_backend_capabilities(self.con, connection_uri=backend_uri)
@@ -292,7 +301,7 @@ class ScalablePivotController:
 
     def _set_connection(self, con: Any, backend: Optional[Any] = None) -> None:
         """Adopt another Ibis connection (a table registered from a different backend)."""
-        self.backend = backend if backend is not None else IbisBackend(connection=con)
+        self.backend = backend if backend is not None else IbisBackend(connection=con, **self._ibis_options)
         self.con = getattr(self.backend, "con", con)
         self.catalog.set_backend(self.con)
         self.backend_capabilities = getattr(self.backend, "capabilities", None) or resolve_backend_capabilities(self.con)

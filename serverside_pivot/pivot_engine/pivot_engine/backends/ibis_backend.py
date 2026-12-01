@@ -201,6 +201,10 @@ class IbisBackend:
         allow_remote_mutations: Optional[bool] = None,
         read_only: Optional[bool] = None,
         allow_soft_timeout: Optional[bool] = None,
+        oracle_pool: Optional[Any] = None,
+        oracle_cancellation: bool = True,
+        bind_values: bool = True,
+        oracle_restrict_leaf_partials: bool = False,
         **connection_kwargs
     ):
         """
@@ -258,6 +262,21 @@ class IbisBackend:
             else os.environ.get("PIVOT_ALLOW_SOFT_QUERY_TIMEOUT", "0").strip().lower() in {"1", "true", "yes"}
         )
         self._duckdb_pool: Optional[ConnectionPool] = None
+        self._oracle_pool = oracle_pool if backend_name == "oracle" and oracle_cancellation else None
+        self._owns_oracle_pool = False
+        if backend_name == "oracle":
+            self.con._pivot_bind_values = bind_values
+            self.con._pivot_restrict_leaf_partials = oracle_restrict_leaf_partials
+            credentials = getattr(self.con, "_con_kwargs", None) or {}
+            if (oracle_cancellation and oracle_pool is None and raw_connection is not None
+                    and credentials.get("user") and credentials.get("password") is not None):
+                import oracledb
+
+                self._oracle_pool = oracledb.create_pool(
+                    user=credentials["user"], password=credentials["password"], dsn=raw_connection.dsn,
+                    min=0, max=10, increment=1,
+                )
+                self._owns_oracle_pool = True
         self._execution_metrics = {
             "cancellation_attempts": 0,
             "cancellation_successes": 0,
@@ -274,13 +293,13 @@ class IbisBackend:
         self.capabilities: BackendCapabilities = resolve_backend_capabilities(
             self.con,
             connection_uri=connection_uri,
-            has_cancellable_pool=self._duckdb_pool is not None,
+            has_cancellable_pool=self._duckdb_pool is not None or self._oracle_pool is not None,
             allow_remote_ddl=allow_remote_ddl,
             allow_remote_mutations=allow_remote_mutations,
             read_only=read_only,
         )
         if self._query_timeout_seconds is not None:
-            if self._duckdb_pool is None and not self._allow_soft_timeout:
+            if not self.cancellation_status()["available"] and not self._allow_soft_timeout:
                 raise CancellationUnavailableError()
 
     def _backend_name(self) -> str:
@@ -294,7 +313,7 @@ class IbisBackend:
 
     def cancellation_status(self) -> Dict[str, Any]:
         """Describe whether this backend can stop an exact active statement."""
-        available = self._duckdb_pool is not None
+        available = self._duckdb_pool is not None or self._oracle_pool is not None
         return {
             "available": available,
             "backend": self._backend_name(),
@@ -603,22 +622,76 @@ class IbisBackend:
 
             execution = DatabaseExecution(f"ibis-query-{next(self._query_id_counter)}")
             request.begin(execution)
+            with self._running_queries_lock:
+                self._running_queries[execution.query_id] = execution
             try:
+                if getattr(self, "_oracle_pool", None) is not None:
+                    if isinstance(expr, BoundStatement):
+                        return expr.to_pyarrow()
+                    return self._execute_oracle_statement(expr, execution)
                 if isinstance(expr, BoundStatement):
                     return self._execute_duckdb_ibis_with_lease(
                         {"sql": expr.sql, "kind": expr.kind}, expr.params or None, True, execution)
                 return self._execute_duckdb_ibis_with_lease({"ibis_expr": expr}, None, True, execution)
             finally:
+                if not execution.finished:
+                    execution.finish()
                 request.end(execution)
+                self._remove_execution(execution.query_id)
 
         return run
+
+    def _execute_oracle_statement(self, expr: Any, execution: DatabaseExecution) -> Any:
+        from ..core.physical.oracle_parameters import compile_statement
+        from ..core.physical.fetch import oracle_to_pyarrow, to_pyarrow
+        from ibis.expr.operations import InMemoryTable
+
+        pool = self._oracle_pool
+        lease = None
+        try:
+            sources, _ = expr._find_backends()
+            if any(source is not self.con for source in sources) or expr.op().find(InMemoryTable):
+                # A registered expression may belong to a different backend or require
+                # session-local staging. Its established execution path owns that state.
+                return to_pyarrow(expr)
+            statement = compile_statement(expr)
+            if execution.cancellation_requested:
+                raise QueryCancelledError()
+            lease = pool.acquire()
+            execution.attach_lease(lease)
+            if execution.cancellation_requested:
+                raise QueryCancelledError()
+            result = oracle_to_pyarrow(expr, lease, statement=statement)
+            if execution.cancellation_requested:
+                raise QueryCancelledError()
+            return result
+        except Exception as exc:
+            error = exc.args[0] if exc.args else None
+            if execution.reason == "query_timeout":
+                raise QueryTimeoutError() from exc
+            if execution.cancellation_requested or getattr(error, "code", None) == 1013:
+                raise QueryCancelledError() from exc
+            raise
+        finally:
+            try:
+                if lease is not None:
+                    execution.release_lease()
+                    is_healthy = getattr(lease, "is_healthy", None)
+                    retained = execution.cancel_error is None and (not callable(is_healthy) or is_healthy())
+                    if retained:
+                        pool.release(lease)
+                    else:
+                        pool.drop(lease)
+                    self._record_lease_disposition(execution, retained)
+            finally:
+                execution.finish()
 
     async def run_statements(self, work: Callable[[], Any], *, timeout_seconds: Optional[float] = None) -> Any:
         """Run ``work`` (synchronous, any number of core statements) with request-level cancellation.
 
-        With a cancellable DuckDB pool every statement runs on a leased cursor
-        that a client cancel or the query deadline interrupts, and later
-        statements are refused.  Without one, a requested deadline is soft
+        With a cancellable pool, core statements use an exclusive DuckDB cursor
+        or Oracle connection. A client cancel or deadline interrupts the lease
+        and stops subsequent statements. Without a pool, a deadline is soft
         (when allowed) or refused with ``CancellationUnavailableError``.
         """
         from ..core.exec import statement_runner
@@ -629,7 +702,7 @@ class IbisBackend:
             else getattr(self, "_query_timeout_seconds", None)
         )
         loop = asyncio.get_running_loop()
-        if getattr(self, "_duckdb_pool", None) is None:
+        if getattr(self, "_duckdb_pool", None) is None and getattr(self, "_oracle_pool", None) is None:
             if requested_timeout is not None and not getattr(self, "_allow_soft_timeout", False):
                 raise CancellationUnavailableError()
             task = run_in_executor_scoped(loop, None, work)
@@ -683,7 +756,7 @@ class IbisBackend:
             raise
 
     async def cancel_query(self, query_id: Union[int, str]) -> bool:
-        """Cancel an owned DuckDB statement and wait for its cleanup acknowledgement."""
+        """Cancel an owned statement and wait for its cleanup acknowledgement."""
         normalized_query_id = str(query_id)
         with self._running_queries_lock:
             item = self._running_queries.get(normalized_query_id)
@@ -983,6 +1056,11 @@ class IbisBackend:
         if pool is not None:
             pool.close()
             self._duckdb_pool = None
+        oracle_pool = getattr(self, "_oracle_pool", None)
+        if oracle_pool is not None:
+            self._oracle_pool = None
+            if self._owns_oracle_pool:
+                oracle_pool.close(force=True)
         if self.con is not None:
             try:
                 close = getattr(self.con, "close", None)

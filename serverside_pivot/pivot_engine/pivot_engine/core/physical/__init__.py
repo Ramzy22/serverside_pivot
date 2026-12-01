@@ -18,12 +18,14 @@ __all__ = ["STRATEGIES", "TREES", "BackendCapabilityError", "check_capabilities"
 STRATEGIES: Dict[str, Callable[[LogicalPlan, Any], Any]] = {
     "union_all": union_all.lower,
     "leaf_partials": leaf_partials.lower,
+    "restricted_leaf_partials": leaf_partials.restricted_lower,
 }
 
 # Unordered tree + order key, for materialized pagination (core/pagination.py).
 TREES: Dict[str, Callable[[LogicalPlan, Any], Tuple[Any, List[Any]]]] = {
     "union_all": union_all.tree_of,
     "leaf_partials": leaf_partials.tree_of,
+    "restricted_leaf_partials": leaf_partials.restricted_tree_of,
 }
 
 
@@ -38,9 +40,11 @@ TREES: Dict[str, Callable[[LogicalPlan, Any], Tuple[Any, List[Any]]]] = {
 MAX_PARTIAL_GRAIN = 4
 
 
-def choose(plan: LogicalPlan, schema: Any) -> str:
+def choose(plan: LogicalPlan, schema: Any, *, restrict_leaf: bool = False) -> str:
     """Rule-based physical choice (see the measurement note above)."""
     grain = len(leaf_partials.grain(plan))
+    if restrict_leaf and leaf_partials.restricted_supports(plan, schema):
+        return "restricted_leaf_partials"
     if (not plan.query.columns and 2 <= grain <= MAX_PARTIAL_GRAIN
             and leaf_partials.supports(plan, schema)):
         return "leaf_partials"

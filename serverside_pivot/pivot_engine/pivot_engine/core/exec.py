@@ -23,6 +23,7 @@ from .ir import ColumnOrder, DetailQuery, DistinctQuery, MeasureRef, PivotQuery,
 from .logical import plan as logical_plan
 from .physical import STRATEGIES, check_capabilities, choose
 from .physical.capabilities import refusing_untranslatable
+from .physical.oracle_parameters import bind_values, binding
 from .registry import type_family
 
 __all__ = ["canonical", "clear_compile_cache", "compile_query", "compiled_sql",
@@ -222,12 +223,16 @@ def _tree(query: PivotQuery, resolve: Resolver, strategy: Optional[str]) -> Any:
     query.validate({name: type_family(dtype) for name, dtype in relation.schema().items()})
     whole = replace(query, window=Window())
     source = relation.op()
-    key = key_for("plan", query.dataset, hashlib.sha256(f"{canonical(whole)}|{strategy}".encode()).hexdigest())
+    backends, _ = relation._find_backends()
+    restrict_leaf = any(getattr(backend, "_pivot_restrict_leaf_partials", False) for backend in backends)
+    key = key_for("plan", query.dataset,
+                  hashlib.sha256(f"{canonical(whole)}|{strategy}|{binding.get()}|{restrict_leaf}".encode()).hexdigest())
     tree = _cached(key, source)
     if tree is None:
         relation = prepared(relation, query)  # REQ-DIM-001/002: strategies see the category and measure-axis columns
         plan = logical_plan(whole)
-        tree = STRATEGIES[strategy or choose(plan, relation.schema())](plan, relation)
+        strategy = strategy or choose(plan, relation.schema(), restrict_leaf=restrict_leaf)
+        tree = STRATEGIES[strategy](plan, relation)
         verify_scoped(tree)
         _remember(key, source, tree)
     return tree
@@ -237,13 +242,21 @@ def execute(query: PivotQuery, resolve: Resolver, *, strategy: Optional[str] = N
             grand_total: bool = False, prune_total: bool = False, _need_arrow: bool = True) -> ResultFrame:
     """The window's rows, with ``total`` and (``grand_total``) the grand total: one statement on a backend
     with window functions, else the window, the count and the grand total read from the same tree."""
+    relation = resolve(query.dataset)
+    backend = relation._find_backend()
+    enabled = getattr(backend, "name", None) == "oracle" and getattr(backend, "_pivot_bind_values", True)
+    with bind_values(enabled):
+        return _execute_resolved(query, relation, strategy, grand_total, prune_total, _need_arrow)
+
+
+def _execute_resolved(query: PivotQuery, relation: Any, strategy: Optional[str],
+                      grand_total: bool, prune_total: bool, _need_arrow: bool) -> ResultFrame:
     from .physical.union_all import windowed
 
     if strategy is None:
         from .physical.capabilities import level_tables
         from .physical.level_tables import store_for
 
-        relation = resolve(query.dataset)
         query.validate({name: type_family(dtype) for name, dtype in relation.schema().items()})
         backend = relation._find_backend()
         if level_tables(backend):
@@ -256,7 +269,7 @@ def execute(query: PivotQuery, resolve: Resolver, *, strategy: Optional[str] = N
 
             return _frame([read(query, relation, grand_total, prune_total=prune_total)], query, grand_total)
 
-    tree = _tree(query, resolve, strategy)
+    tree = _tree(query, lambda _: relation, strategy)
     statements = _statements(tree, windowed(tree, query.window, grand_total=grand_total), query, grand_total)
     return _frame([materialize(s) for s in statements], query, grand_total)
 

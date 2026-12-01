@@ -1241,7 +1241,10 @@ def test_runtime_service_custom_category_multi_condition_empty_semantics_match_c
     assert totals_by_bucket == {"Blank or Rates": 100, "Named High": 50, "Other": 60}
 
 
-def test_runtime_service_cancels_superseded_viewport_work():
+@pytest.mark.parametrize("native_cancel", [True, False])
+def test_runtime_service_cancels_superseded_viewport_work(native_cancel):
+    from pivot_engine.backends.execution import CancellationUnavailableError
+
     class SlowAdapter:
         def __init__(self):
             self.first_started = asyncio.Event()
@@ -1256,6 +1259,8 @@ def test_runtime_service_cancels_superseded_viewport_work():
                     await asyncio.sleep(30)
                 except asyncio.CancelledError:
                     self.first_cancelled = True
+                    if not native_cancel:
+                        raise CancellationUnavailableError()
                     raise
             return TanStackResponse(
                 data=[{"region": "North", "sales_sum": 1}],
@@ -1303,7 +1308,9 @@ def test_runtime_service_cancels_superseded_viewport_work():
         assert adapter.first_cancelled
         assert first_response.profile["request"]["requestId"] == "req-cancel-1"
         assert first_response.profile["request"]["cacheKey"] == "client-cache-cancel"
-        assert first_response.profile["request"]["cancellationOutcome"] == "superseded_cancelled"
+        assert first_response.profile["request"]["cancellationOutcome"] == (
+            "superseded_cancelled" if native_cancel else "stale_response_dropped"
+        )
         assert second_response.profile["request"]["cancellationOutcome"] == "not_cancelled"
 
     asyncio.run(_run())

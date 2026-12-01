@@ -1,15 +1,17 @@
 """Live Oracle Free parity against the independent record-by-record reference."""
 
+import asyncio
 import os
 from dataclasses import replace
 from decimal import Decimal
+from threading import Event
 from uuid import uuid4
 
 import pytest
 
 from pivot_engine.backends.ibis_backend import IbisBackend
 from pivot_engine.core.exec import execute
-from pivot_engine.core.ir import MeasureFilter, MeasureRef, PivotQuery, Predicate, SortKey, Window
+from pivot_engine.core.ir import MeasureFilter, MeasureRef, PivotQuery, Predicate, Ragged, SortKey, Window
 
 from ..oracle.ir_adapter import oracle_rows
 
@@ -26,10 +28,15 @@ BASE = PivotQuery(
         MeasureRef("buyers", "count_distinct", "Buyer"),
     ),
 )
+RAGGED = Ragged(("Channel", "Region"))
 QUERIES = {
     "hierarchy-and-decimal-aggregates": BASE,
     "quarter-pivot": replace(BASE, measures=BASE.measures[:1], columns=("Quarter",),
                              column_members=(("Q1",), ("Q2",), ("Q3",), ("Q4",))),
+    "quarter-pivot-sort": replace(BASE, measures=BASE.measures[:1], columns=("Quarter",),
+                                  column_members=(("Q1",), ("Q2",)),
+                                  sort=(SortKey("net", desc=True, absolute=True, member=("Q1",)),)),
+    "ragged-string-levels": replace(BASE, rows=RAGGED.names(), ragged=RAGGED),
     "filtered-and-sorted": replace(BASE, filters=(Predicate("Channel", "=", "retail", False),
                                                  Predicate("Amount", ">", 0)),
                                    sort=(SortKey("net", desc=True),)),
@@ -98,7 +105,7 @@ def ledger():
             # Oracle stores zero-length VARCHAR2 values as NULL. Derive the expected
             # input from the seed, independently of any rows returned by the database.
             expected = [dict(row, Channel=row["Channel"] or None) for row in records]
-            yield con, name, expected
+            yield backend, name, expected
         finally:
             with con.begin() as cur:
                 cur.execute(f'DROP TABLE "{name}" PURGE')
@@ -106,9 +113,9 @@ def ledger():
 
 @pytest.mark.parametrize("query", QUERIES.values(), ids=QUERIES.keys())
 def test_oracle_database_matches_reference(ledger, query):
-    con, name, records = ledger
+    backend, name, records = ledger
     query = replace(query, dataset=name)
-    frame = execute(query, con.table, grand_total=True)
+    frame = execute(query, backend.con.table, grand_total=True)
     whole = oracle_rows(replace(query, window=Window()), records)
     offset, limit = query.window.offset, query.window.limit
     expected = whole[offset:None if limit is None else offset + limit]
@@ -120,6 +127,61 @@ def test_oracle_database_matches_reference(ledger, query):
     assert frame.total == len(whole)
     grand = next(values for path, values in whole if path == ())
     assert_values(frame.grand_total_record()["values"], grand)
+
+
+def test_bound_pivot_query_runs_on_an_oracle_statement_lease(ledger):
+    backend, name, records = ledger
+    assert backend.cancellation_status()["available"]
+    query = replace(BASE, dataset=name, measures=(BASE.measures[0], BASE.measures[-1]),
+                    expanded=frozenset({("EMEA",)}), window=Window(1, 6))
+    source = backend.con.sql(f"""SELECT * FROM "{name}" WHERE "Region" <> 'Nordics'""")
+    frame = asyncio.run(backend.run_statements(lambda: execute(query, lambda _: source)))
+    expected = oracle_rows(query, [row for row in records if row["Region"] != "Nordics"])
+    assert [(row["path"], row["values"]) for row in frame.records()] == expected
+    assert backend.execution_metrics()["healthy_checkins"] > 0
+
+
+def test_oracle_statement_cancellation_leaves_another_lease_usable(ledger, monkeypatch):
+    from pivot_engine.core.exec import materialize
+    from pivot_engine.core.physical import fetch
+
+    backend, name, _ = ledger
+    relation = backend.con.table(name)
+    ready = Event()
+    read = fetch.oracle_to_pyarrow
+
+    def slow_read(expr, connection, **kwargs):
+        if "slow_count" in expr.as_table().columns:
+            with connection.cursor() as cursor:
+                ready.set()
+                cursor.execute(
+                    "SELECT SUM(MOD(a.r * b.r, 17)) "
+                    "FROM (SELECT LEVEL r FROM dual CONNECT BY LEVEL <= 35000) a "
+                    "CROSS JOIN (SELECT LEVEL r FROM dual CONNECT BY LEVEL <= 35000) b"
+                )
+        return read(expr, connection, **kwargs)
+
+    monkeypatch.setattr(fetch, "oracle_to_pyarrow", slow_read)
+
+    async def run():
+        slow_expr = relation.aggregate(slow_count=relation.count())
+        blocked = asyncio.create_task(backend.run_statements(lambda: materialize(slow_expr)))
+        try:
+            assert await asyncio.to_thread(ready.wait, 5)
+            healthy = relation.aggregate(order_count=relation.count())
+            result = await asyncio.wait_for(
+                backend.run_statements(lambda: materialize(healthy)), timeout=5
+            )
+            assert result.to_pylist() == [{"order_count": 192}]
+            assert not blocked.done()
+        finally:
+            blocked.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await asyncio.wait_for(blocked, timeout=5)
+        assert backend.execution_metrics()["cancellation_successes"] > 0
+        assert backend.execution_metrics()["running"] == 0
+
+    asyncio.run(run())
 
 
 def assert_values(actual, expected):

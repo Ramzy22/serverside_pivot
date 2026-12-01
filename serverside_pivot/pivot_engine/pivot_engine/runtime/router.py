@@ -7,7 +7,7 @@ from dataclasses import replace
 import time
 from typing import Any, Callable, Dict, List, Optional
 
-from ..backends.execution import DatabaseExecutionError
+from ..backends.execution import CancellationUnavailableError, DatabaseExecutionError
 from ..resource_governor import ResourceExhaustedError, ResourceKind, ResourceLease
 from ..tanstack_adapter import TanStackRequest, TanStackResponse, TanStackPivotAdapter
 from ..column_layout import UnknownLayoutRevision
@@ -798,6 +798,15 @@ class RuntimeRequestRouter:
             )
         except Exception as exc:
             execution_finished_at = time.perf_counter()
+            if isinstance(exc, CancellationUnavailableError) and self.lifecycle.consume_superseded_cancel():
+                return PivotServiceResponse(
+                    status="stale",
+                    profile=build_profile(
+                        execution_started_at=execution_started_at,
+                        execution_finished_at=execution_finished_at,
+                        cancellation_outcome="stale_response_dropped",
+                    ),
+                )
             if self.debug:
                 print(f"Pivot execution failed: {exc}")
             return PivotServiceResponse(

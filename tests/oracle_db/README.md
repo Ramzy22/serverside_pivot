@@ -12,9 +12,9 @@ Each pytest worker connects to `FREEPDB1` through the engine's `IbisBackend` Ora
 
 The suite compares ordered row paths, measures, subtotals, pivot cells, page sizes, total row counts, and grand totals against the repository's independent Python reference. The cases include case-insensitive and aggregate filters, Oracle empty-string handling, a page past the end, and a filter matching zero records. Monetary sums must match exactly. Decimal averages allow half a cent because the Arrow result has scale two.
 
-The 17 scenarios also cover minimum and maximum, the leaf-partial strategy, all-data totals, collapsed hierarchy nodes, NULL membership filters, zero-size pages, and subtotals after their children. Mixed-case quoted identifiers and a NOT NULL source dimension exercise Oracle metadata handling and the nullable dimensions introduced by totals.
+The scenarios also cover minimum and maximum, leaf partials, ragged paths, pivot cell sorting, all-data totals, collapsed hierarchy nodes, NULL membership filters, zero-size pages, and subtotals after their children. Mixed-case quoted identifiers and a NOT NULL source dimension exercise metadata handling and the nullable dimensions introduced by totals. Additional cases verify that bound queries over registered SQL run on pooled Oracle connections and that cancelling one lease leaves another usable.
 
-The pinned image uses Oracle 23.26.4 (26ai). The runner uses four pytest workers at most, with a separate committed table per worker. A successful local run on this image reported `17 passed`.
+The pinned image uses Oracle 23.26.4 (26ai). The runner uses four pytest workers at most, with a separate committed table per worker. Oracle 19c SQL generation is covered separately by `tests/core/test_oracle19_sql.py`.
 
 The test command returns pytest's exit code. Connection, SQL, capability, and parity errors fail the live suite. Ordinary repository test runs skip these cases unless `PIVOT_TEST_ORACLE_URI` is set.
 

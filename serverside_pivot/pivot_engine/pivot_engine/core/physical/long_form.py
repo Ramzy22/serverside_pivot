@@ -454,7 +454,8 @@ def block(query: PivotQuery, relation: Any, depth: int, *, native: bool,
                     else ibis.null().cast(schema[k].copy(nullable=True)) for k in (*q.rows, *q.columns)}
             parts.append(agg.select(**cols, **{m.alias: agg[m.alias] for m in q.measures},
                                     **{n: agg[n] for n in extras},
-                                    **{DEPTH: ibis.literal(d, type="int16"), CELL: ibis.literal(cell)}))
+                                    **{DEPTH: ibis.literal(d, type="int16"),
+                                       CELL: ibis.literal(int(cell), type="int16")}))
     expr = parts[0]
     for p in parts[1:]:
         expr = expr.union(p, distinct=False)
@@ -574,7 +575,7 @@ def empty_cells(query: PivotQuery, relation: Any) -> Dict[Any, Any]:
         labels = [None] if axis is None else [None, *[m.label for m in axis.members]]
         out = {}
         for i, label in enumerate(labels):
-            source = prepared.filter(False)
+            source = prepared.limit(0)
             if label is not None and axis is not None:
                 one = source.aggregate(__n=source.count())
                 source = one.select(**{k: (ibis.literal(label).cast(t) if k == axis.label else ibis.null().cast(t))
@@ -586,7 +587,7 @@ def empty_cells(query: PivotQuery, relation: Any) -> Dict[Any, Any]:
             for j, m in enumerate(q.measures):
                 name = f"e{i}_{j}"
                 values[name] = ua._lower(m, source, plan, (*q.rows, *q.columns),
-                                        condition=ibis.literal(False), cell=cell)
+                                        condition=ua._never(), cell=cell)
                 names[label, m.alias] = name
             expr = source.aggregate(**values)
             verify_scoped(expr)
@@ -607,13 +608,15 @@ def view(query: PivotQuery, relation: Any, blocks: Dict[int, Any], *, parameteri
     extras = member_columns(schema, q)
     def selected(d: int, restriction: Any = None, cell: bool = False) -> Any:
         t = blocks[d]
+        flag = cell if t[CELL].type().is_boolean() else int(cell)
         if d == 0 and synthetic_total:
-            empty = t.filter(False)
+            empty = t.limit(0)
             one = empty.aggregate(__n=empty.count())
             return one.select(**{k: ibis.null().cast(schema[k]) for k in q.rows},
                               **{m.alias: ibis.null().cast(t[m.alias].type()) for m in q.measures},
-                              **{DEPTH: ibis.literal(0, type="int16"), CELL: ibis.literal(False)})
-        t = t.filter((t[DEPTH] == d) & (t[CELL] == cell))
+                              **{DEPTH: ibis.literal(0, type="int16"),
+                                 CELL: ibis.literal(False if isinstance(flag, bool) else 0, type=t[CELL].type())})
+        t = t.filter((t[DEPTH] == d) & (t[CELL] == flag))
         return ua.restrict(t, restriction, schema)
 
     def aggregate(keys: Sequence[str], restriction: Any) -> Any:
@@ -640,7 +643,7 @@ def view(query: PivotQuery, relation: Any, blocks: Dict[int, Any], *, parameteri
             cells = cells.filter(ua._member_condition(cells, schema, query.columns, tuple(member)))
             name = f"__cell{len(keys)}_{n}"
             lookup = cells.select(**{f"__lk{j}": cells[k] for j, k in enumerate(keys)},
-                                  **{name: cells[s.field], "__found": ibis.literal(True)})
+                                  **{name: cells[s.field], "__found": ibis.literal(1)})
             joined = result.left_join(lookup, ua._lookup_predicates(result, lookup, keys, "__lk"))
             val = joined[name]
             measure = next(m for m in q.measures if m.alias == s.field)
@@ -691,7 +694,7 @@ def view(query: PivotQuery, relation: Any, blocks: Dict[int, Any], *, parameteri
     for d, t in blocks.items():
         if d == 0 and 1 in blocks and blocks[0] is blocks[1]:
             continue
-        part = t.filter(t[CELL])
+        part = t.filter(t[CELL] if t[CELL].type().is_boolean() else t[CELL] == 1)
         cells = part if cells is None else cells.union(part, distinct=False)
     if not query.columns:
         return nodes

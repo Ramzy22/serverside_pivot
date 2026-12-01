@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-01
+
+### Fixed
+
+- Generate Oracle 19c-compatible SQL for ragged hierarchies and pivot cells.
+- Cancel Oracle pivot statements on their own pooled connections and return stale responses for superseded requests.
+- Require explicit dataset registration by default after the first Oracle dataset is registered.
+
+### Changed
+
+- Bind engine-owned Oracle path, filter, column-member, and window values while preserving the registered SQL's literals.
+- Reuse repeated registered base queries through a shared CTE and add an opt-in path-restricted leaf aggregation strategy.
+
 ## [0.1.0] - 2026-11-28
 
 ### Changed

@@ -26,6 +26,54 @@ from pivot_engine.scalable_pivot_controller import ScalablePivotController
 from pivot_engine.security import User, get_current_user
 
 
+def test_registered_only_catalog_enforces_explicit_registration():
+    import ibis
+
+    from pivot_engine.backends.table_catalog import IbisTableCatalog
+
+    con = ibis.duckdb.connect()
+    try:
+        con.create_table("backing", {"amount": [1]})
+        catalog = IbisTableCatalog(con, registered_only=True)
+        catalog.register_table("published", con.table("backing"))
+        assert catalog.resolve_table("published").columns == ("amount",)
+        with pytest.raises(ValueError, match="not registered"):
+            catalog.resolve_table("missing")
+        with pytest.raises(ValueError, match="not registered"):
+            catalog.get_schema_and_columns("missing")
+    finally:
+        con.disconnect()
+
+
+def test_oracle_catalog_defaults_to_explicit_registration_once_a_dataset_is_published():
+    import ibis
+    from pivot_engine.backends.table_catalog import IbisTableCatalog
+
+    relation = ibis.table({"amount": "int64"}, name="ledger")
+
+    class Oracle:
+        name = "oracle"
+
+        def table(self, name):
+            return relation
+
+    con = Oracle()
+    strict = IbisTableCatalog(con)
+    assert strict.resolve_table("ledger") is relation
+    assert strict.get_schema_and_columns("ledger")[1] == ["amount"]
+    strict.register_table("published", relation)
+    assert strict.resolve_table("published") is relation
+    strict.unregister_table("published")
+    with pytest.raises(ValueError, match="not registered"):
+        strict.resolve_table("missing")
+    with pytest.raises(ValueError, match="not registered"):
+        strict.get_schema_and_columns("ledger")
+
+    mixed = IbisTableCatalog(con, registered_only=False)
+    mixed.register_table("published", relation)
+    assert mixed.resolve_table("ledger") is relation
+
+
 def _production_env(monkeypatch):
     monkeypatch.setenv("ENV", "production")
     monkeypatch.setenv("PIVOT_PUBLIC_ORIGIN", "https://pivot.example.test")

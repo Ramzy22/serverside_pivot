@@ -51,8 +51,10 @@ class IbisTableCatalog:
         default_schema: Optional[str] = None,
         schema_cache_ttl: Optional[float] = None,
         schema_ttl_seconds: Optional[float] = None,
+        registered_only: Optional[bool] = None,
     ) -> None:
         self._con = con
+        self._registered_only = registered_only
         self.default_database = default_database or os.environ.get("BACKEND_DATABASE") or None
         self.default_schema = default_schema or os.environ.get("BACKEND_SCHEMA") or None
         effective_ttl = schema_cache_ttl if schema_cache_ttl is not None else schema_ttl_seconds
@@ -98,6 +100,10 @@ class IbisTableCatalog:
         if not key:
             raise ValueError("table_name must be a non-empty string")
         with self._lock:
+            if self._registered_only is None and getattr(self._con, "name", None) == "oracle":
+                self._registered_only = True
+                self._schema_cache.clear()
+                self._table_expr_cache.clear()
             self._registered_tables[key] = table_expr
             if backend is not None:
                 self._registered_backends[key] = backend
@@ -163,6 +169,8 @@ class IbisTableCatalog:
     def _resolve_base(self, key: str, con: Optional[Any]) -> Any:
         with self._lock:
             registered = self._registered_tables.get(key)
+            if registered is None and self._registered_only:
+                raise ValueError(f"Dataset {key!r} is not registered")
         if registered is not None:
             return registered
 
@@ -234,6 +242,8 @@ class IbisTableCatalog:
         now = time.monotonic()
         if self.schema_cache_ttl > 0 and not force_refresh:
             with self._lock:
+                if self._registered_only and key not in self._registered_tables:
+                    raise ValueError(f"Dataset {key!r} is not registered")
                 cached = self._schema_cache.get(key)
                 if cached is not None and cached[2] > now:
                     return cached[0], list(cached[1])

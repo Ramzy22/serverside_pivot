@@ -334,7 +334,7 @@ def pivot_long_with_data(
                 m[0]: targets_by_j[j] for m, j in members.items()
             }
             for i in range(num_rows):
-                if is_cells[i] is not True:
+                if not is_cells[i]:
                     continue
                 tlist = members_1.get(col_vals[i])
                 if tlist is not None:
@@ -347,7 +347,7 @@ def pivot_long_with_data(
                 m: targets_by_j[j] for m, j in members.items()
             }
             for i in range(num_rows):
-                if is_cells[i] is not True:
+                if not is_cells[i]:
                     continue
                 tlist = members_n.get(tuple(cl[i] for cl in col_lists))
                 if tlist is not None:

@@ -515,3 +515,55 @@ def test_a_lease_sees_the_in_memory_tables_of_its_expression():
     assert result.to_pylist() == [{"s": 4}]
     assert backend.execution_metrics()["discarded_leases"] == 0
     backend.close()
+@pytest.mark.asyncio
+async def test_oracle_request_cancels_only_the_lease_and_releases_after_cleanup():
+    from threading import Event
+    import ibis
+    from pivot_engine.core.exec import materialize
+
+    started, interrupted, released = Event(), Event(), Event()
+
+    class Cursor:
+        def execute(self, sql, parameters=None):
+            started.set()
+            assert interrupted.wait(5)
+            raise RuntimeError("cancelled by test driver")
+
+        def close(self):
+            pass
+
+    class Lease:
+        def cursor(self):
+            return Cursor()
+
+        def cancel(self):
+            interrupted.set()
+
+    class Pool:
+        def acquire(self):
+            return lease
+
+        def release(self, conn):
+            assert conn is lease and interrupted.is_set()
+            released.set()
+
+    class Oracle:
+        name = "oracle"
+
+    lease = Lease()
+    backend = IbisBackend(connection=Oracle(), oracle_pool=Pool())
+    expr = ibis.table({"amount": "int64"}, "ledger")
+    worker = asyncio.create_task(backend.run_statements(lambda: materialize(expr)))
+    try:
+        assert backend.cancellation_status()["available"]
+        assert await asyncio.to_thread(started.wait, 5)
+        worker.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await worker
+        assert released.is_set()
+    finally:
+        if not worker.done():
+            worker.cancel()
+            interrupted.set()
+            await asyncio.gather(worker, return_exceptions=True)
+        backend.close()

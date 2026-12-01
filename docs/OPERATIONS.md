@@ -37,10 +37,14 @@ not be returned in Dash, REST, WebSocket, React, or Streamlit responses.
 
 ## Supported backends
 
-DuckDB is the currently supported production cancellation adapter. It is
-covered for direct SQL and Ibis expressions. Ibis adapters without an exact,
-documented physical connection cancellation capability can run only without a
-hard database deadline and advertise `cancellation_unavailable`.
+DuckDB cancellation covers direct SQL and Ibis expressions. Oracle pivot-core
+reads use a dedicated python-oracledb pooled connection per statement when Ibis
+was opened with a username and password. Applications can also supply a
+configured driver pool with `IbisBackend(oracle_pool=pool)`. Use
+`oracle_cancellation=False` for connections whose reads rely on session-local
+objects or session settings that pooled connections cannot reproduce. Other
+Ibis adapters advertise `cancellation_unavailable` when a physical statement
+cannot be interrupted.
 
 PostgreSQL support requires a separate opt-in integration adapter and service
 test. That adapter must target the exact driver connection, issue native
@@ -48,6 +52,25 @@ test. That adapter must target the exact driver connection, issue native
 transaction, and prove the connection is usable or discarded after timeout.
 Do not enable PostgreSQL hard deadlines based only on an application-level
 `asyncio.wait_for` wrapper.
+
+## Oracle pivot configuration
+
+Oracle pivot reads bind engine-owned path, filter, member, and window values
+where supported. Oracle DATE, TIMESTAMP, and INTERVAL literals retain their
+native syntax. The registered base SQL keeps its original literals. If bind
+peeking produces a worse plan for your workload, set `bind_values=False` on
+`ScalablePivotController` or `IbisBackend`.
+
+Set `oracle_restrict_leaf_partials=True` to try separate coarse and
+path-restricted leaf aggregates for partially expanded row-only hierarchies
+with mergeable measures. Compare result parity, scan statistics, and elapsed
+time against the default strategy on the production data distribution.
+
+Use explicit dataset permissions for a request-facing controller. An Oracle
+catalog requires registration after its first `register_ibis_table` call.
+Set `registered_only=True` to require registration from startup on any
+backend. Set `registered_only=False` only if the controller deliberately
+serves both named registrations and individually authorized physical tables.
 
 ## Worker memory envelope
 

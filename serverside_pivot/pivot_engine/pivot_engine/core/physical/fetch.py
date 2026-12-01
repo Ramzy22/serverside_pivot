@@ -40,14 +40,20 @@ def to_pyarrow(expr: Any, backend: Optional[Any] = None) -> Any:
     name = str(getattr(backend, "name", ""))
     if name == "sqlite":
         return _sqlite_to_pyarrow(backend, expr)
-    if name != "oracle":
-        return backend.to_pyarrow(expr)
+    if name == "oracle":
+        backend._run_pre_execute_hooks(expr.as_table())
+        return oracle_to_pyarrow(expr, backend.con)
+    return backend.to_pyarrow(expr)
+
+
+def oracle_to_pyarrow(expr: Any, connection: Any, *, statement: Optional[Tuple[str, dict[str, Any]]] = None) -> Any:
+    from ..authority.verifier import verify_scoped
+    from .oracle_parameters import compile_statement
+
+    verify_scoped(expr)
     table_expr = expr.as_table()
     schema = table_expr.schema()
     floating = [i for i, dtype in enumerate(schema.types) if dtype.is_floating()]
-    if not floating:
-        return backend.to_pyarrow(expr)
-    backend._run_pre_execute_hooks(table_expr)
     arrow_schema = schema.to_pyarrow()
     struct = schema.as_struct().to_pyarrow()
 
@@ -58,8 +64,18 @@ def to_pyarrow(expr: Any, backend: Optional[Any] = None) -> Any:
                 out[i] = float(out[i])
         return tuple(out)
 
-    batches = [pa.RecordBatch.from_struct_array(pa.array([row(r) for r in batch], type=struct))
-               for batch in backend._cursor_batches(table_expr, params=None, limit=None, chunk_size=1_000_000)]
+    sql, params = statement if statement is not None else compile_statement(table_expr)
+    cursor = connection.cursor()
+    try:
+        if params:
+            cursor.execute(sql, params)
+        else:
+            cursor.execute(sql)
+        batches = []
+        while batch := cursor.fetchmany(8192):
+            batches.append(pa.RecordBatch.from_struct_array(pa.array([row(r) for r in batch], type=struct)))
+    finally:
+        cursor.close()
     table = pa.Table.from_batches(batches, schema=arrow_schema)
     return expr.__pyarrow_result__(table.rename_columns(list(table_expr.columns)).cast(arrow_schema))
 

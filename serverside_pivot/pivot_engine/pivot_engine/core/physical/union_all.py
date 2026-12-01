@@ -24,6 +24,8 @@ from ..logical import Level, LogicalPlan
 from ..registry import type_family
 from .capabilities import backend_name, native_null_safe_semi_join, window_functions
 from .lowering import lower as lower_measure
+from .oracle_parameters import literal as engine_literal
+from .oracle_parameters import membership
 from .parameters import ParentPaths
 
 __all__ = ["AggregateProvider", "DEPTH", "LevelAggregate", "ORD", "Restriction", "TOTAL", "build", "filtered",
@@ -67,41 +69,50 @@ def _predicate(table: Any, p: Any) -> Any:
     return _leaf_predicate(table, p)
 
 
+def _never() -> Any:
+    # Oracle 19c accepts a comparison here, even though SQL FALSE isn't a value.
+    return ibis.literal(0) == 1
+
+
 def _leaf_predicate(table: Any, p: Predicate) -> Any:
     col = table[p.field]
     if p.op in STRING_OPS:
         text, needle = (col, p.value) if p.case_sensitive else (col.lower(), p.value.lower())
+        value = engine_literal(needle, slot=f"filter:{p.field}:{p.op}")
         if p.op == "contains":
-            hit = text.contains(needle)
+            hit = text.contains(value)
         elif p.op == "not_contains":
-            hit = ~text.contains(needle)
+            hit = ~text.contains(value)
         elif p.op == "starts_with":  # an exact prefix: Ibis lowers startswith to LIKE on SQLite, unescaped
-            hit = text.substr(0, len(needle)) == needle
+            hit = text.substr(0, engine_literal(len(needle), slot="prefix_length")) == value
         else:
-            hit = text.right(len(needle)) == needle if needle else ibis.literal(True)
-        return col.notnull() & hit.fill_null(False)  # never matches NULL
+            if not needle:
+                return col.notnull()
+            hit = text.right(engine_literal(len(needle), slot="suffix_length")) == value
+        return col.notnull() & hit
     if p.op == "between":
         low, high = p.value
         if low is None or high is None:
-            return ibis.literal(False)
-        return col.notnull() & (col >= low) & (col <= high)
+            return _never()
+        return col.notnull() & (col >= engine_literal(low, slot=f"filter:{p.field}:low")) & (
+            col <= engine_literal(high, slot=f"filter:{p.field}:high"))
     if p.op in _CMP:
         if p.value is None:  # SQL: comparison with NULL is never true
-            return ibis.literal(False)
+            return _never()
         if (not p.case_sensitive and p.op in CASE_FOLDING_OPS and isinstance(p.value, str)
                 and col.type().is_string()):
-            return col.notnull() & _CMP[p.op](col.lower(), p.value.lower())
-        return col.notnull() & _CMP[p.op](col, p.value)
+            return col.notnull() & _CMP[p.op](col.lower(), engine_literal(p.value.lower(), slot=f"filter:{p.field}"))
+        return col.notnull() & _CMP[p.op](col, engine_literal(p.value, slot=f"filter:{p.field}"))
     if p.op == "in":
         values = [v for v in p.value if v is not None]
-        term = col.isin(values) if values else ibis.literal(False)
+        term = membership(col, values, slot=f"filter:{p.field}:in") if values else _never()
         return (term | col.isnull()) if any(v is None for v in p.value) else term
     if p.op == "not_in":  # set semantics (REQ-NULL-003): NULL stays unless listed
         values = [v for v in p.value if v is not None]
         null_listed = any(v is None for v in p.value)
         if not values:
-            return col.notnull() if null_listed else ibis.literal(True)
-        outside = col.notin(values).fill_null(False)
+            return col.notnull() if null_listed else ~_never()
+        outside = membership(col, values, negate=True, slot=f"filter:{p.field}:not_in")
         return (outside & col.notnull()) if null_listed else (outside | col.isnull())
     if p.op in {"is_empty", "is_not_empty"}:  # REQ-NULL-004
         # Oracle returns NULL for a trimmed string of spaces.
@@ -258,7 +269,7 @@ def _lower(m: Any, table: Any, plan: LogicalPlan, keys: Sequence[str], condition
     if axis.label not in keys:  # above the label: the members' aggregations differ, no value
         # A reduction (not a literal), so a global aggregate still yields its one row over no records.
         first = lower_measure(axis.members[0].measure(), table, condition)
-        return ibis.ifelse(ibis.literal(False), first.cast(dtype), ibis.null().cast(dtype))
+        return ibis.ifelse(_never(), first.cast(dtype), ibis.null().cast(dtype))
     value = ibis.null().cast(dtype)
     for member in reversed(axis.members):
         if fixed is not None and member.label != fixed:
@@ -298,7 +309,8 @@ def _member_condition(table: Any, schema: Any, columns: Sequence[str], member: T
     """Null-safe typed equality to one column member (a NULL member is the NULL group)."""
     cond = None
     for k, v in zip(columns, member, strict=True):
-        term = table[k].isnull() if v is None else table[k].identical_to(ibis.literal(v, type=schema[k]))
+        column = table[k]
+        term = column.isnull() if v is None else column.identical_to(engine_literal(v, schema[k], slot=f"member:{k}"))
         cond = term if cond is None else (cond & term)
     return cond
 
@@ -368,10 +380,11 @@ def with_ragged(relation: Any, ragged: Any) -> Any:
             ok = ok & ~col.isnan()
         if ragged.missing is None:
             if schema[f].is_string():
-                ok = ok & (col != "")
+                ok = ok & (col.length() > 0)
         else:
             ok = ok & ~col.isin(list(ragged.missing))
-        present.append(ok.fill_null(False))
+        # Used only in CASE predicates, where UNKNOWN already takes the ELSE branch.
+        present.append(ok)
     counts, running = [], ibis.literal(0, type="int64")
     for ok in present:
         running = running + ok.ifelse(1, 0)
@@ -470,7 +483,8 @@ def _eligible(e0: Any, plan: LogicalPlan) -> Any:
             grouped = groups.group_by(keys).aggregate(**_measures(groups, plan, [f.measure for f in filters], keys))
             cond = None
             for f in filters:
-                term = _CMP[f.op](grouped[f.measure], f.value)
+                threshold = engine_literal(f.value, slot=f"measure:{level_no}:{f.measure}")
+                term = _CMP[f.op](grouped[f.measure], threshold)
                 cond = term if cond is None else (cond & term)
             passing = _semi_join_on_keys(e, grouped.filter(cond), keys)
             e = passing.union(e.filter(e[row_keys[-1]].isnull()), distinct=False) if ragged else passing
@@ -482,7 +496,7 @@ def _eligible(e0: Any, plan: LogicalPlan) -> Any:
 _LITERAL_GROUPS = 64
 
 
-def restrict(relation: Any, restriction: Restriction, schema: Any) -> Any:
+def restrict(relation: Any, restriction: Restriction, schema: Any, *, literal_only: bool = False) -> Any:
     """The records of ``relation`` under the restriction's parent paths (null-safe), before any aggregation.
 
     A literal predicate (one key: ``IN`` plus ``IS NULL``; several: ``k0 = v AND ...`` per first-key
@@ -494,7 +508,7 @@ def restrict(relation: Any, restriction: Restriction, schema: Any) -> Any:
     if isinstance(paths, ParentPaths):
         return paths.restrict(relation, keys, schema)
     ordered = sorted(paths, key=repr)
-    if len(keys) > 1 and len({p[0] for p in ordered}) > _LITERAL_GROUPS:
+    if not literal_only and len(keys) > 1 and len({p[0] for p in ordered}) > _LITERAL_GROUPS:
         return _semi_join_on_keys(relation, _paths_table(ordered, keys, schema), keys)
     return relation.filter(_path_predicate(relation, list(keys), ordered, schema))
 
@@ -503,7 +517,7 @@ def _path_predicate(relation: Any, keys: List[str], paths: List[Tuple[Any, ...]]
     column = relation[keys[0]]
     if len(keys) == 1:
         values = [p[0] for p in paths if p[0] is not None]
-        terms = [column.isin([ibis.literal(v, type=schema[keys[0]]) for v in values])] if values else []
+        terms = [membership(column, values, dtype=schema[keys[0]], slot=f"path:{keys[0]}")] if values else []
         if any(p[0] is None for p in paths):
             terms.append(column.isnull())
         return _any(terms)
@@ -512,14 +526,15 @@ def _path_predicate(relation: Any, keys: List[str], paths: List[Tuple[Any, ...]]
         groups.setdefault(p[0], []).append(p[1:])
     terms = []
     for value, rest in groups.items():
-        head = column.isnull() if value is None else column == ibis.literal(value, type=schema[keys[0]])
+        head = column.isnull() if value is None else column == engine_literal(
+            value, schema[keys[0]], slot=f"path:{keys[0]}:{len(terms)}")
         terms.append(head & _path_predicate(relation, keys[1:], rest, schema))
     return _any(terms)
 
 
 def _any(terms: List[Any]) -> Any:
     if not terms:
-        return ibis.literal(False)
+        return _never()
     out = terms[0]
     for term in terms[1:]:
         out = out | term
@@ -896,9 +911,9 @@ def windowed(ordered: Any, window: Any, *, grand_total: bool = False) -> Any:
     op = ordered.op()
     rows = op.parent.to_expr() if isinstance(op, ibis.expr.operations.Sort) else ordered  # filter before the sort
     position = rows[ORD]
-    keep = position >= window.offset
+    keep = position >= engine_literal(window.offset, slot="window_start")
     if window.limit is not None:
-        keep = keep & (position < window.offset + window.limit)
+        keep = keep & (position < engine_literal(window.offset + window.limit, slot="window_end"))
     keep = keep | (position == 0)
     if grand_total:
         keep = keep | (rows[DEPTH] == 0)

@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import ibis
 
 from ..logical import LogicalPlan
+from .oracle_parameters import literal as engine_literal
 from .union_all import (
     _CMP,
     AggregateProvider,
@@ -60,7 +61,7 @@ def _minimum(schema: Any, field: str) -> str:
     return f"__min_{list(schema.names).index(field)}"
 
 
-def partials(source: Any, plan: LogicalPlan) -> Any:
+def partials(source: Any, plan: LogicalPlan, keys: Optional[Sequence[str]] = None) -> Any:
     """The partials of an already prepared, row-filtered E0 relation (never E), at :func:`grain`.
 
     Besides the measures' statistics it carries the partial MIN of each
@@ -71,8 +72,8 @@ def partials(source: Any, plan: LogicalPlan) -> Any:
     metrics = _partials(source, plan)
     schema = source.schema()
     metrics.update({_minimum(schema, by): source[by].min() for by in sorted({by for _dim, by in plan.member_keys})})
-    keys = grain(plan)
-    return source.group_by(keys).aggregate(**metrics) if keys else source.aggregate(**metrics)
+    keys = grain(plan) if keys is None else keys
+    return source.group_by(list(keys)).aggregate(**metrics) if keys else source.aggregate(**metrics)
 
 
 def _partials(source: Any, plan: LogicalPlan) -> Dict[str, Any]:
@@ -115,9 +116,13 @@ def _merge(leaf: Any, plan: LogicalPlan, schema: Any) -> Dict[str, Any]:
     return out
 
 
-def _provider(raw: Any, plan: LogicalPlan) -> AggregateProvider:
+def _provider(raw: Any, plan: LogicalPlan, *, split: bool = False) -> AggregateProvider:
     schema = raw.schema()
-    leaf = partials(raw, plan)  # the one scan; every lookup below merges it
+    keys = grain(plan)
+    last = plan.levels[-1]
+    parent = last.parent_restriction() if split else None
+    leaf = partials(restrict(raw, parent, schema, literal_only=split), plan)
+    coarse = partials(raw, plan, keys[:-1]) if split else leaf
     # Every passing-group lookup is independently evaluated against E0,
     # never against the result of a preceding measure filter.
     passing = []
@@ -130,7 +135,8 @@ def _provider(raw: Any, plan: LogicalPlan) -> AggregateProvider:
                                         next(m.agg for m in plan.query.measures if m.alias == f.measure), None)
                       for f in selected}
             grouped = leaf.group_by(keys).aggregate(**values)
-            terms = [_CMP[f.op](grouped[f.measure], f.value) for f in selected]
+            terms = [_CMP[f.op](grouped[f.measure], engine_literal(f.value, slot=f"measure:{depth}:{f.measure}"))
+                     for f in selected]
             condition = terms[0]
             for term in terms[1:]:
                 condition = condition & term
@@ -141,8 +147,13 @@ def _provider(raw: Any, plan: LogicalPlan) -> AggregateProvider:
             cube = _semi_join_on_keys(cube, groups, keys)
         return cube
 
+    def partial_records(keys: Sequence[str], restriction: Restriction) -> Any:
+        if split and len(keys) == last.depth and restriction == parent:
+            return leaf
+        return restrict(coarse, restriction, schema, literal_only=split)
+
     def records(keys: Sequence[str], restriction: Restriction) -> Any:
-        cube = restrict(leaf, restriction, schema)
+        cube = partial_records(keys, restriction)
         return eligible(cube) if plan.values_from == "E" else cube
 
     def aggregate(keys: Sequence[str], restriction: Restriction) -> Any:
@@ -164,7 +175,7 @@ def _provider(raw: Any, plan: LogicalPlan) -> AggregateProvider:
         return cube.group_by(list(keys)).aggregate(**metrics)
 
     def eligible_records(keys: Sequence[str], restriction: Restriction) -> Any:
-        return eligible(restrict(leaf, restriction, schema))
+        return eligible(partial_records(keys, restriction))
 
     return AggregateProvider(raw, schema, eligible_records, aggregate, member_min, cell_values)
 
@@ -173,6 +184,24 @@ def lower(plan: LogicalPlan, relation: Any) -> Any:
     if not supports(plan, prepared(relation, plan.query).schema()):
         raise ValueError("leaf_partials does not support this query; use union_all")
     return build(plan, relation, None, _provider)
+
+
+def restricted_supports(plan: LogicalPlan, schema: Any) -> bool:
+    return (supports(plan, schema) and not plan.query.columns and not plan.filters_by_level
+            and not plan.member_keys and bool(plan.levels)
+            and plan.levels[-1].depth >= 2 and bool(plan.levels[-1].visible_parents))
+
+
+def restricted_lower(plan: LogicalPlan, relation: Any) -> Any:
+    if not restricted_supports(plan, prepared(relation, plan.query).schema()):
+        raise ValueError("restricted_leaf_partials requires a partially expanded, mergeable hierarchy")
+    return build(plan, relation, None, lambda raw, logical: _provider(raw, logical, split=True))
+
+
+def restricted_tree_of(plan: LogicalPlan, relation: Any) -> Tuple[Any, List[Any]]:
+    if not restricted_supports(plan, prepared(relation, plan.query).schema()):
+        raise ValueError("restricted_leaf_partials requires a partially expanded, mergeable hierarchy")
+    return tree(plan, relation, None, lambda raw, logical: _provider(raw, logical, split=True))
 
 
 def tree_of(plan: LogicalPlan, relation: Any) -> Tuple[Any, List[Any]]:
