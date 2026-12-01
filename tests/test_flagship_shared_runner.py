@@ -90,6 +90,30 @@ def test_recovery_mappings_require_real_busy_admission_and_generation_checks():
                    for assertion in SHARED_ASSERTIONS[test_id])
 
 
+def test_superseded_response_mapping_covers_both_cancellation_paths():
+    assertions = SHARED_ASSERTIONS["shared.runtime-error.superseded-response"]
+    assert {assertion.node for assertion in assertions} == {
+        "tests/test_runtime_service.py::test_runtime_service_cancels_superseded_viewport_work[True]",
+        "tests/test_runtime_service.py::test_runtime_service_cancels_superseded_viewport_work[False]",
+    }
+    assert all("tests/test_runtime_service.py" in assertion.sources for assertion in assertions)
+
+
+def test_every_shared_mapping_collects_exact_node_ids():
+    import subprocess
+    import sys
+
+    repo_root = Path(__file__).resolve().parents[1]
+    unique_nodes = sorted({assertion.node for assertions in SHARED_ASSERTIONS.values() for assertion in assertions})
+    completed = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", "--disable-warnings", *unique_nodes],
+        cwd=repo_root, capture_output=True, text=True, check=False,
+    )
+    assert completed.returncode == 0, completed.stdout + "\n" + completed.stderr
+    collected = [line.strip() for line in completed.stdout.splitlines() if line.strip().startswith("tests/") and "::" in line]
+    assert sorted(collected) == unique_nodes
+
+
 def test_run_rejects_evidence_outside_current_run(tmp_path):
     class Binding:
         run_id = "current"

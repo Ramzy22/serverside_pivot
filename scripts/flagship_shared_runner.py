@@ -122,11 +122,11 @@ SHARED_ASSERTIONS: Mapping[str, tuple[SharedAssertion, ...]] = {
             ("tests/__init__.py", "tests/test_runtime_service.py"),
         ),
     ),
-    "shared.runtime-error.superseded-response": (
+    "shared.runtime-error.superseded-response": tuple(
         SharedAssertion(
-            "tests/test_runtime_service.py::test_runtime_service_cancels_superseded_viewport_work",
+            f"tests/test_runtime_service.py::test_runtime_service_cancels_superseded_viewport_work[{native_cancel}]",
             ("tests/__init__.py", "tests/test_runtime_service.py"),
-        ),
+        ) for native_cancel in ("True", "False")
     ),
     "shared.copy-all-records.complete-scope": tuple(
         SharedAssertion(
