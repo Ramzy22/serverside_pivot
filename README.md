@@ -177,6 +177,8 @@ Paired in-process DuckDB server benchmark (`scripts/benchmark_core_vs_aggrid.py`
 
 See [`docs/BENCHMARK.md`](docs/BENCHMARK.md) for the full `200k` / `1M` / `10M` tables, methodology, cold-first timings, cache-hit latencies, and exact reproduction commands (`python scripts/benchmark_core_vs_aggrid.py --sizes 200000,1000000 --runs 5`).
 
+The [analytical correctness report](docs/semantics/CORRECTNESS_REPORT.md) describes the release checks for exact values, hierarchy totals, engine parity, pagination, live updates, and exports.
+
 ---
 
 ## ⚡ Quickstart

@@ -318,14 +318,21 @@ class BaselineComparisonService:
                 else (cg.path_values if cg is not None else (bg.path_values if bg is not None else CanonicalPathCodec.decode(cpath)))
             )
             depth = 0 if is_gt else max(0, len(path_vals) - 1)
+            parent_path = CanonicalPathCodec.encode(path_vals[:-1]) if path_vals else None
 
             cur_scalars = (
-                engine.materialize_row_scalars(cg, col_keys=effective_col_keys, grand_total_group=cur_gt)
+                engine.materialize_row_scalars(
+                    cg, col_keys=effective_col_keys, grand_total_group=cur_gt,
+                    parent_group=current_groups.get(parent_path) if parent_path is not None else None,
+                )
                 if cg is not None
                 else {}
             )
             base_scalars = (
-                engine.materialize_row_scalars(bg, col_keys=effective_col_keys, grand_total_group=base_gt)
+                engine.materialize_row_scalars(
+                    bg, col_keys=effective_col_keys, grand_total_group=base_gt,
+                    parent_group=baseline_groups.get(parent_path) if parent_path is not None else None,
+                )
                 if bg is not None
                 else {}
             )

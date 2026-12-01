@@ -505,6 +505,13 @@ class RuntimeExportService:
                 and not math.isfinite(float(value))
             ):
                 return f'<c r="{ref}"{style_attr}/>'
+            # Spreadsheet numeric cells round at 15 significant digits.
+            # An explicitly typed inline string preserves the exact value.
+            if (type(value) is int and abs(value) >= 10**15) or (
+                isinstance(value, Decimal) and len("".join(map(str, value.as_tuple().digits)).rstrip("0")) > 15
+            ):
+                text = format(value, "f") if isinstance(value, Decimal) else str(value)
+                return f'<c r="{ref}"{style_attr} t="inlineStr"><is><t>{_xml_text(text)}</t></is></c>'
             if _is_number(value):
                 return f'<c r="{ref}"{style_attr}><v>{html.escape(str(value), quote=True)}</v></c>'
             if isinstance(value, bool):

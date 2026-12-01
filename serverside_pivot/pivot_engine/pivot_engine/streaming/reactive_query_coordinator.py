@@ -766,6 +766,12 @@ class SharedLiveQuery:
             self.last_applied_revision = max(self.last_applied_revision, final_rev)
             gt_changed = GRAND_TOTAL_CANONICAL_PATH in dirty_paths
             gt_dependents_dirty = gt_changed and self.engine.graph.has_grand_total_dependents
+            if DependencyScope.SCOPE_PARENT in self.engine.graph.scope.values():
+                changed_parents = dirty_paths | added_paths | removed_paths
+                dirty_paths.update(
+                    key for key, group in self.groups.items()
+                    if group.path_values and CanonicalPathCodec.encode(group.path_values[:-1]) in changed_parents
+                )
 
             return LiveQueryDelta(
                 source_revision=self.last_applied_revision,
@@ -814,8 +820,10 @@ class SharedLiveQuery:
             for cpath, grp in self.groups.items():
                 if cpath == GRAND_TOTAL_CANONICAL_PATH or grp.row_count <= 0:
                     continue
+                parent_path = CanonicalPathCodec.encode(grp.path_values[:-1])
                 scalars = self.engine.materialize_row_scalars(
-                    grp, col_keys=effective_col_keys, grand_total_group=gt_group
+                    grp, col_keys=effective_col_keys, grand_total_group=gt_group,
+                    parent_group=self.groups.get(parent_path),
                 )
                 row_dict: Dict[str, Any] = {
                     "_canonicalPath": cpath,
@@ -830,11 +838,6 @@ class SharedLiveQuery:
                     if idx < len(grp.path_values):
                         row_dict[dim] = grp.path_values[idx]
                 rows_by_path[cpath] = row_dict
-                parent_path = (
-                    GRAND_TOTAL_CANONICAL_PATH
-                    if len(grp.path_values) <= 1
-                    else CanonicalPathCodec.encode(grp.path_values[:-1])
-                )
                 children_by_parent.setdefault(parent_path, []).append((cpath, row_dict))
 
             # Order siblings: either frozen_row_order (in_place Sort Lock) or live_sort
@@ -857,30 +860,31 @@ class SharedLiveQuery:
                             pair[1]["_path"],
                         ),
                     )
-                if sort_specs:
-                    first = sort_specs[0]
-                    s_field = str(first.get("field") or first.get("id") or "")
-                    desc = str(first.get("order") or ("desc" if first.get("desc") else "asc")).lower() == "desc"
+                def member_key(pair: Tuple[str, Dict[str, Any]]) -> Any:
+                    row = pair[1]
+                    value = normalize_numeric(row.get(row_dims[row["depth"]])) if row_dims else None
+                    return (value is None, value, pair[0])
 
-                    def _cmp_key(pair: Tuple[str, Dict[str, Any]]):
-                        val = normalize_numeric(pair[1].get(s_field))
-                        if val is None:
-                            return (1, 0.0, "", pair[1]["_path"])
-                        if isinstance(val, (int, float, Decimal)) and not isinstance(val, bool):
-                            fval = float(val)
-                            return (0, -fval if desc else fval, "", pair[1]["_path"])
-                        sval = str(val).lower()
-                        # For string desc we invert ordinals cleanly via helper
-                        return (0, 0.0, sval, pair[1]["_path"])
-
-                    ordered = sorted(items, key=_cmp_key)
-                    # Handle string descending cleanly
-                    if desc and ordered:
-                        sample = normalize_numeric(ordered[0][1].get(s_field))
-                        if isinstance(sample, str):
-                            ordered = sorted(items, key=lambda p: (p[1].get(s_field) is None, str(p[1].get(s_field) or "").lower()), reverse=True)
-                    return ordered
-                return sorted(items, key=lambda pair: pair[1]["_path"])
+                ordered = sorted(items, key=member_key)
+                level_dim = row_dims[ordered[0][1]["depth"]] if ordered and row_dims else None
+                for rule in reversed(sort_specs or ()):
+                    field = str(rule.get("field") or rule.get("id") or "")
+                    if field in row_dims and field != level_dim:
+                        continue
+                    desc = str(rule.get("order") or ("desc" if rule.get("desc") else "asc")).lower() == "desc"
+                    absolute = rule.get("absoluteSort") or rule.get("absolute_sort")
+                    present, missing = [], []
+                    for item in ordered:
+                        value = normalize_numeric(item[1].get(field))
+                        if value is None:
+                            missing.append(item)
+                        else:
+                            if absolute and isinstance(value, (int, float, Decimal)):
+                                value = abs(value)
+                            present.append((value, item))
+                    ranked = [item for _, item in sorted(present, key=lambda pair: pair[0], reverse=desc)]
+                    ordered = missing + ranked if rule.get("nullsFirst") or rule.get("nulls_first") else ranked + missing
+                return ordered
 
             expanded_set = set(expanded_paths) if expanded_paths is not None else None
             if expanded_set is not None and "__ALL__" in expanded_set:

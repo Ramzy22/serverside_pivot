@@ -595,7 +595,7 @@ class LevelTableStore:
 
         with self.lock:
             prune_total = prune_total and bool(query.rows) and not any(
-                d.func == "percent_of_total" for d in query.derived)
+                d.func in {"percent_of_total", "percent_of_parent"} for d in query.derived)
             full = logical_plan(replace(query, expanded=None, window=Window()))
             depths = [level.depth for level in full.levels if level.depth != 0 or
                       not (prune_total or any(x.depth == 1 for x in full.levels))]

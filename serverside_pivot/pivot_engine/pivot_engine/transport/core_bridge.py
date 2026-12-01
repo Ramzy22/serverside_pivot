@@ -522,7 +522,7 @@ def _ragged(spec: Any, rows: Sequence[str], families: Dict[str, str], subtotals:
 
 HIDDEN = "__base_"
 _WINDOWS = {"rank": "rank", "dense_rank": "dense_rank", "cumulative": "cumulative", "running_avg": "moving_avg",
-            "moving_avg": "moving_avg", "percent_of_total": "percent_of_total",
+            "moving_avg": "moving_avg", "percent_of_total": "percent_of_total", "percent_of_parent": "percent_of_parent",
             "percent_of_grand_total": "percent_of_total"}
 
 

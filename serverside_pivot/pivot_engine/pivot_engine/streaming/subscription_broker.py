@@ -41,6 +41,7 @@ from ..diff.snapshot_provider import (
 )
 from ..types.pivot_spec import PivotSpec
 from .exact_measure_engine import (
+    CanonicalPathCodec,
     GRAND_TOTAL_CANONICAL_PATH,
     GRAND_TOTAL_DISPLAY_PATH,
     encode_wire_value,
@@ -315,7 +316,8 @@ class SubscriptionBroker:
                 if cpath == GRAND_TOTAL_CANONICAL_PATH or grp.row_count <= 0:
                     continue
                 scalars = sub.live_query.engine.materialize_row_scalars(
-                    grp, col_keys=effective_col_keys, grand_total_group=gt_grp
+                    grp, col_keys=effective_col_keys, grand_total_group=gt_grp,
+                    parent_group=groups.get(CanonicalPathCodec.encode(grp.path_values[:-1])),
                 )
                 rd: Dict[str, Any] = {
                     "_canonicalPath": cpath,

@@ -53,6 +53,11 @@ export interface PivotQuery {
     }[]
   ];
   filters?: Filter[];
+  resultFilters?: {
+    field: string;
+    op: "=" | "!=" | "<" | "<=" | ">" | ">=";
+    value: number;
+  }[];
   measureFilters?: {
     level: number;
     measure: string;
@@ -98,7 +103,7 @@ export interface PivotQuery {
   columnMembers?: unknown[][];
   derived?: {
     alias: string;
-    func: "ratio" | "percent_of_total" | "rank" | "dense_rank" | "cumulative" | "moving_avg";
+    func: "ratio" | "percent_of_total" | "percent_of_parent" | "rank" | "dense_rank" | "cumulative" | "moving_avg";
     of: string;
     of2?: string | null;
     desc?: boolean;

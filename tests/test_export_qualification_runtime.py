@@ -1,4 +1,5 @@
 import os
+from decimal import Decimal
 
 import pytest
 
@@ -52,3 +53,20 @@ def test_runtime_exports_fixture_with_order_filter_totals_numeric_and_unicode(ex
     finally:
         if os.path.exists(payload["contentPath"]):
             os.remove(payload["contentPath"])
+
+
+def test_runtime_xlsx_preserves_values_beyond_excel_numeric_precision():
+    from openpyxl import load_workbook
+
+    response = qualification_response()
+    response.data = [{"_id": "Exact", "sales_sum": Decimal("-1234567890123456.1234"), "units_sum": 2**53 + 1}]
+    payload = RuntimeExportService().build_export_payload(
+        response, qualification_state(), {"format": "xlsx", "colIds": EXPECTED_ORDER}
+    )
+    workbook = load_workbook(payload["contentPath"], read_only=True)
+    try:
+        row = list(workbook.active.values)[-1]
+        assert row == ("Exact", "-1234567890123456.1234", "9007199254740993")
+    finally:
+        workbook.close()
+        os.remove(payload["contentPath"])

@@ -31,7 +31,7 @@ export interface EmitOptions {
 }
 
 export class EmitterUnsupported extends Error {
-    public constructor(message: string) {
+    public constructor(message: string, public readonly fallbackAllowed = true) {
         super(`emitter does not support: ${message}`);
         this.name = 'EmitterUnsupported';
     }
@@ -652,6 +652,7 @@ export function emitPivotSql(query: PivotQuery, options: EmitOptions): string {
     const page = `${limit !== null ? ` LIMIT ${limit}` : ''}${offset || limit !== null ? ` OFFSET ${offset}` : ''}`;
     const orderSql = order.length ? order.join(', ') : '1';
     if (!derived.length) {
+        if (query.resultFilters?.length) throw new EmitterUnsupported('result filters require a derived measure');
         return `WITH ${ctes.join(',\n')}\nSELECT ${finalCols} FROM ${tree} ORDER BY ${orderSql}${page}`;
     }
 
@@ -677,6 +678,11 @@ export function emitPivotSql(query: PivotQuery, options: EmitOptions): string {
                 const total = quoteIdent(`__gt_${d.of}`);
                 return `CASE WHEN ${total} IS NULL OR ${total} = 0 THEN CAST(NULL AS DOUBLE) ELSE CAST(${v} AS DOUBLE) / CAST(${total} AS DOUBLE) END`;
             }
+            case 'percent_of_parent': {
+                const match = [`p.${DEPTH} = o.${DEPTH} - 1`,
+                    ...rows.map((k, j) => `p.${quoteIdent(k)} IS NOT DISTINCT FROM o.${quoteIdent(`__p${j}`)}`)].join(' AND ');
+                return `CAST(${v} AS DOUBLE) / NULLIF(CAST((SELECT p.${v} FROM __ordered p WHERE ${match}) AS DOUBLE), 0)`;
+            }
             case 'rank':
             case 'dense_rank': {
                 const fn = d.func === 'rank' ? 'RANK' : 'DENSE_RANK';
@@ -695,5 +701,13 @@ export function emitPivotSql(query: PivotQuery, options: EmitOptions): string {
         }
     });
     ctes.push(`__derived AS (SELECT o.*, ${derived.map((d, i) => `${exprs[i]} AS ${quoteIdent(d.alias)}`).join(', ')} FROM ${base})`);
-    return `WITH ${ctes.join(',\n')}\nSELECT ${finalCols} FROM __derived ORDER BY __ord${page}`;
+    const resultFilters = (query.resultFilters || []).map(({ field, op, value }) => {
+        if (!rows.length || !['=', '!=', '<', '<=', '>', '>='].includes(op) || typeof value !== 'number'
+            || !Number.isFinite(value) || Math.abs(value) > Number.MAX_SAFE_INTEGER) {
+            throw new EmitterUnsupported('invalid result filter');
+        }
+        return `${quoteIdent(field)} ${op === '!=' ? '<>' : op} ${literal(value, undefined)}`;
+    });
+    const resultWhere = resultFilters.length ? ` WHERE ${DEPTH} <> ${rows.length} OR (${resultFilters.join(' AND ')})` : '';
+    return `WITH ${ctes.join(',\n')}\nSELECT ${finalCols} FROM __derived${resultWhere} ORDER BY __ord${page}`;
 }

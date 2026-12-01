@@ -16,7 +16,7 @@ This module owns Component 3A of the streaming and analytical diff architecture:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, localcontext
 import json
 import math
 import re
@@ -63,6 +63,7 @@ class DependencyScope(StrEnum):
     SCOPE_SELF = "scope_self"
     SCOPE_ROW_TOTAL = "scope_row_total"
     SCOPE_GRAND_TOTAL = "scope_grand_total"
+    SCOPE_PARENT = "scope_parent"
     SCOPE_GLOBAL_RANK = "scope_global_rank"
 
 
@@ -130,24 +131,29 @@ def values_equal(left: Any, right: Any, *, float_tol: float = 1e-12) -> bool:
             return da == db
         except (InvalidOperation, ValueError):
             return False
-    if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool) and not isinstance(b, bool):
-        return math.isclose(float(a), float(b), rel_tol=float_tol, abs_tol=float_tol)
+    if isinstance(a, float) and isinstance(b, float):
+        return math.isclose(a, b, rel_tol=float_tol, abs_tol=float_tol)
     return a == b
+
+
+def _decimal_add(a: Any, b: Any, *, subtract: bool = False) -> Decimal:
+    da = a if isinstance(a, Decimal) else Decimal(str(a))
+    db = b if isinstance(b, Decimal) else Decimal(str(b))
+    exponent = min(int(da.as_tuple().exponent), int(db.as_tuple().exponent))
+    with localcontext() as context:
+        context.prec = max(da.adjusted(), db.adjusted()) - exponent + 2
+        return da - db if subtract else da + db
 
 
 def _add_exact(a: Any, b: Any) -> Any:
     if isinstance(a, Decimal) or isinstance(b, Decimal):
-        da = a if isinstance(a, Decimal) else Decimal(str(a))
-        db = b if isinstance(b, Decimal) else Decimal(str(b))
-        return da + db
+        return _decimal_add(a, b)
     return a + b
 
 
 def _sub_exact(a: Any, b: Any) -> Any:
     if isinstance(a, Decimal) or isinstance(b, Decimal):
-        da = a if isinstance(a, Decimal) else Decimal(str(a))
-        db = b if isinstance(b, Decimal) else Decimal(str(b))
-        return da - db
+        return _decimal_add(a, b, subtract=True)
     return a - b
 
 
@@ -155,7 +161,9 @@ def _mul_exact(a: Any, b: Any) -> Any:
     if isinstance(a, Decimal) or isinstance(b, Decimal):
         da = a if isinstance(a, Decimal) else Decimal(str(a))
         db = b if isinstance(b, Decimal) else Decimal(str(b))
-        return da * db
+        with localcontext() as context:
+            context.prec = len(da.as_tuple().digits) + len(db.as_tuple().digits)
+            return da * db
     return a * b
 
 
@@ -334,8 +342,10 @@ def classify_measure(measure: Measure) -> Tuple[MeasureAlgebraClass, DependencyS
     formula_expr = getattr(measure, "formula", None) or getattr(measure, "expression", None)
 
     scope = DependencyScope.SCOPE_SELF
-    if window_fn in {"percent_of_grand_total", "percent_of_col"}:
+    if window_fn in {"percent_of_total", "percent_of_grand_total", "percent_of_col"}:
         scope = DependencyScope.SCOPE_GRAND_TOTAL
+    elif window_fn == "percent_of_parent":
+        scope = DependencyScope.SCOPE_PARENT
     elif window_fn == "percent_of_row":
         scope = DependencyScope.SCOPE_ROW_TOTAL
     elif window_fn in {"rank", "dense_rank", "running_sum", "cumulative_sum"}:
@@ -900,6 +910,7 @@ class ExactMeasureEngine:
         *,
         col_keys: Sequence[str],
         grand_total_group: Optional[GroupSufficientStats] = None,
+        parent_group: Optional[GroupSufficientStats] = None,
     ) -> Dict[str, Any]:
         """Materialize scalar values (base measures, formulas, and window ratios)."""
         result: Dict[str, Any] = {}
@@ -948,6 +959,11 @@ class ExactMeasureEngine:
                         val = None
                     else:
                         val = normalize_numeric(_div_exact(raw_val, denom))
+                elif scope == DependencyScope.SCOPE_PARENT:
+                    parent_cell = parent_group.cells.get((ck, m.alias)) if parent_group else None
+                    denom = parent_cell.value() if parent_cell is not None else None
+                    val = None if raw_val is None or denom is None or _is_zero(denom) else (
+                        float(raw_val) / float(denom))
                 else:
                     val = raw_val
                 local_scalars[m.alias] = val

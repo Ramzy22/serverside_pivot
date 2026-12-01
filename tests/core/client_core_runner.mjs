@@ -20,7 +20,9 @@ const conn = {
         send({ sql });
         const reply = await next();
         if (reply.error) throw new Error(reply.error);
-        return { toArray: () => reply.rows };
+        return { toArray: () => reply.rows.map((row) => Object.fromEntries(Object.entries(row).map(
+            ([key, value]) => [key, value?.__testBigInt === undefined ? value : BigInt(value.__testBigInt)]
+        ))) };
     },
 };
 
@@ -31,7 +33,7 @@ for (;;) {
         const result = await runClientCore(plan, conn, table);
         send({ result });
     } catch (err) {
-        if (err instanceof EmitterUnsupported) send({ unsupported: err.message });
+        if (err instanceof EmitterUnsupported) send({ unsupported: err.message, fallbackAllowed: err.fallbackAllowed });
         else send({ error: String((err && err.stack) || err) });
     }
 }
