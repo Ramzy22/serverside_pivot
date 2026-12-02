@@ -191,14 +191,14 @@ def sql(
     has_measure_sort = any(s.field in measures_by_alias and s.member is None for s in q.sort)
     cell_sorts = [(idx, s) for idx, s in enumerate(q.sort) if s.field in measures_by_alias and s.member is not None]
     mk_sorts = [(idx, s) for idx, s in enumerate(q.sort) if s.by and s.field in q.rows]
-    has_pct_total = any(d.func == 'percent_of_total' for d in q.derived)
+    has_denominator_lookup = any(d.func in {'percent_of_total', 'percent_of_parent'} for d in q.derived)
 
     need_n_mat = (
         synthetic_total
         or (has_measure_sort and q.subtotals != 'none')
         or bool(cell_sorts)
         or bool(mk_sorts)
-        or has_pct_total
+        or has_denominator_lookup
     )
     if need_n_mat:
         ctes.append('n AS MATERIALIZED (' + nodes_sql + ')')
@@ -432,6 +432,14 @@ def sql(
             elif d.func == 'percent_of_total':
                 den = f'(SELECT {quote(d.of)} FROM n WHERE {quote(DEPTH)} = 0)'  # nosec B608
                 val = f'CASE WHEN {den} IS NULL OR {den} = 0 THEN NULL ELSE {v}::DOUBLE / {den}::DOUBLE END'
+            elif d.func == 'percent_of_parent':
+                match = ' AND '.join([
+                    f'p.{quote(DEPTH)} = o.{quote(DEPTH)} - 1',
+                    *(f'p.{k} IS NOT DISTINCT FROM CASE WHEN o.{quote(DEPTH)} > {i + 1} THEN o.{k} END'
+                      for i, k in enumerate(dims)),
+                ])
+                den = f'(SELECT p.{quote(d.of)} FROM n p WHERE {match})'  # nosec B608
+                val = f'{v}::DOUBLE / NULLIF({den}::DOUBLE, 0)'
             elif d.func in {'rank', 'dense_rank'}:
                 direction = 'DESC' if d.desc else 'ASC'
                 val = (f'CASE WHEN {v} IS NULL THEN NULL ELSE {d.func}() OVER '
@@ -451,6 +459,18 @@ def sql(
         derived_cte = 'derived AS (SELECT o.*, ' + ', '.join(expressions) + ' FROM ordered o)'  # nosec B608
         ctes.append(derived_cte)
         read_from = 'derived'
+
+    if q.result_filters:
+        checks = ' AND '.join(
+            f'{quote(p.field)} {"<>" if p.op == "!=" else p.op} {sg.exp.convert(p.value).sql(dialect="duckdb")}'
+            for p in q.result_filters
+        )
+        ctes.append(
+            f'result_filtered AS (SELECT * EXCLUDE ({quote(ORD)}, {quote(TOTAL)}), '  # nosec B608
+            f'row_number() OVER (ORDER BY {quote(ORD)}) - 1 AS {quote(ORD)}, count(*) OVER () AS {quote(TOTAL)} '
+            f'FROM {read_from} WHERE {quote(DEPTH)} <> {len(dims)} OR ({checks}))'
+        )
+        read_from = 'result_filtered'
 
     page_cte_ord = (
         f'page AS (SELECT * FROM {read_from} WHERE {quote(ORD)} = 0 OR {quote(DEPTH)} = 0 OR '  # nosec B608

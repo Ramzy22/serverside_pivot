@@ -9,11 +9,9 @@ core, and must reproduce the oracle exactly, including every conformance vector.
 from __future__ import annotations
 
 import json
-import math
 import pathlib
 import shutil
 import subprocess
-from decimal import Decimal
 
 import duckdb
 import pyarrow as pa
@@ -24,6 +22,7 @@ from pivot_engine.core.ir import MeasureFilter, MeasureRef, PivotQuery, to_wire
 from pivot_engine.core.registry import type_family
 
 from ..oracle.ir_adapter import oracle_rows
+from ..oracle.equivalence import equivalent as _same
 from .test_core_semantics import _ARROW, RECORDS, VECTORS, _table, examples, queries
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -74,14 +73,6 @@ def _run(emit, query: PivotQuery, table: pa.Table):
         depth = int(rec.pop("__depth"))
         out.append((tuple(rec[k] for k in query.rows[:depth]), rec))
     return out
-
-
-def _same(a, b):
-    if a is None or b is None:
-        return a is None and b is None
-    if isinstance(a, (int, float, Decimal)) and isinstance(b, (int, float, Decimal)):
-        return math.isclose(float(a), float(b), rel_tol=1e-9, abs_tol=1e-9)
-    return a == b
 
 
 def _assert_equal(got, expected):

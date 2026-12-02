@@ -385,7 +385,8 @@ def _try_direct_grouping_block(
 
 
 def meaning(query: PivotQuery) -> PivotQuery:
-    return replace(query, expanded=None, window=Window(), sort=(), column_members=(), derived=(), subtotals="before")
+    return replace(query, expanded=None, window=Window(), sort=(), column_members=(), derived=(),
+                   result_filters=(), subtotals="before")
 
 
 def plain(query: PivotQuery) -> PivotQuery:
@@ -750,7 +751,9 @@ def read(query: PivotQuery, relation: Any, grand_total: bool, *, prune_total: bo
     from .capabilities import level_tables
 
     native = level_tables(relation._find_backend())
-    prune_total = prune_total and bool(query.rows) and not any(d.func == "percent_of_total" for d in query.derived)
+    prune_total = prune_total and bool(query.rows) and not any(
+        d.func in {"percent_of_total", "percent_of_parent"} for d in query.derived
+    )
     if not window_functions(relation):
         # A non-window engine returns the long tree once. Paging and count
         # are derived from that same materialization at the Arrow edge.

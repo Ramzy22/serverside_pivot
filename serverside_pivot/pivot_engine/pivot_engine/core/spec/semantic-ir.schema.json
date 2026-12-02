@@ -77,6 +77,19 @@
         "$ref": "#/$defs/filter"
       }
     },
+    "resultFilters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field", "op", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "field": {"type": "string"},
+          "op": {"enum": ["=", "!=", "<", "<=", ">", ">="]},
+          "value": {"type": "number", "minimum": -9007199254740991, "maximum": 9007199254740991}
+        }
+      }
+    },
     "measureFilters": {
       "type": "array",
       "items": {
@@ -225,6 +238,7 @@
             "enum": [
               "ratio",
               "percent_of_total",
+              "percent_of_parent",
               "rank",
               "dense_rank",
               "cumulative",

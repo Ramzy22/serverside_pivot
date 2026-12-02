@@ -22,6 +22,7 @@ def to_oracle(query: Any) -> Query:
         measures=[Measure(m.alias, m.agg, m.field, m.weight, m.q, getattr(m, "order_by", None),
                           getattr(m, "expr", None)) for m in query.measures],
         filters=[_filter(f) for f in query.filters],
+        result_filters=[_filter(f) for f in query.result_filters],
         measure_filters=[MeasureFilter(f.level, f.measure, f.op, f.value, getattr(f, "cells", False))
                         for f in query.measure_filters],
         totals=query.totals,

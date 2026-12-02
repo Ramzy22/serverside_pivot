@@ -570,7 +570,14 @@ def test_rls_isolation_on_shared_pivot_spec():
 
 
 # 16 & 17. Blocker 1C: Freeze Snapshot historical consistency + fail-closed expiry + Pause Live scroll resume
-def test_frozen_historical_export_vs_pause_live_and_expiry():
+def test_frozen_historical_export_vs_pause_live_and_expiry(monkeypatch):
+    from types import SimpleNamespace
+    from pivot_engine.diff import snapshot_provider
+
+    now = time.time()
+    monkeypatch.setattr(snapshot_provider, "time", SimpleNamespace(
+        time=lambda: now, strftime=time.strftime, localtime=time.localtime,
+    ))
     _, source, snapshots, _, _, broker = _make_stack(_base_trades_table())
     spec = PivotSpec(table="trades", rows=["desk"], measures=[Measure(field="pnl", agg="sum", alias="pnl_sum")])
     sub, snap = broker.subscribe(spec=spec, viewport=ViewportWindow(start_row=0, end_row=10))
@@ -589,8 +596,8 @@ def test_frozen_historical_export_vs_pause_live_and_expiry():
     assert scrolled["sourceRevision"] == 1
     assert next(r for r in scrolled["rows"] if r["_id"] == "Equities")["pnl_sum"] == pytest.approx(300.0)
 
-    # Wait for snapshot TTL expiry -> must fail closed with SnapshotExpiredError!
-    time.sleep(0.2)
+    # Advance the snapshot clock past expiry independently of CI timing.
+    now += 1
     with pytest.raises(SnapshotExpiredError):
         broker.poll_updates(sub.subscription_id)
 

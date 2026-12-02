@@ -8,6 +8,35 @@ cites it (`tests/test_requirements_traceability.py`).
 
 The key words MUST, MUST NOT and SHOULD are used as in RFC 2119.
 
+## Analytical execution order
+
+1. Pin the source revision and apply dataset authorization. Prepare categories,
+   measure axes, and ragged paths before applying row predicates.
+2. Evaluate level and cell measure predicates independently over the row-filtered
+   records. Their intersection determines node eligibility. The `totals`
+   option selects visible records or all row-filtered records for aggregation.
+3. Aggregate each hierarchy node and pivot cell from its own record set. A
+   physical strategy can merge exact sufficient states for that set. Use
+   valid-observation counts for AVG, complete pairs for weighted averages,
+   and mergeable statistical states for sample variance and standard
+   deviation. Exact distinct counts and distribution statistics require the
+   underlying values or an equivalent exact state. Formulas divide or
+   combine the aggregates of the node being evaluated.
+4. Establish deterministic sibling order and evaluate ranks, cumulative
+   calculations, and hierarchical denominators on the eligible tree.
+   Expansion does not change a sibling's population. A measure predicate
+   applied in step 2 changes who participates in the ranking.
+5. Optional semantic IR `resultFilters` apply numeric comparisons to
+   deepest-level rows after derived measures. They preserve ranks, totals,
+   and ancestors. The same cutoff placed here can hide the highest-ranked
+   row without promoting the next row. Slice row and column windows after
+   this step. Cache, export, and chart
+   paths must preserve the analytical values of the selected revision.
+   Formatting, units and presentation rounding happen at the final edge.
+
+See the [analytical correctness report](CORRECTNESS_REPORT.md) for measured
+coverage, numerical comparison rules, and release evidence.
+
 ---
 
 ## 1. Security (REQ-SEC)
@@ -38,7 +67,7 @@ Definitions, for a request over dataset `D`:
 | REQ-TOT-003 | `totals = visible` (default): every subtotal and grand total is `agg(E ∩ n)` and is computed from records, never by re-aggregating child aggregates (avg, distinct, median and min/max over filtered children all depend on this). |
 | REQ-TOT-004 | `totals = all_data`: subtotals and grand total are `agg(E₀ ∩ n)`. |
 | REQ-TOT-005 | Expansion state never changes eligibility or totals. It only changes which rows are materialized. |
-| REQ-TOT-006 | The grand total is the same on every page, on a cache hit, and with or without measure filters. |
+| REQ-TOT-006 | For the same revision, authorization and query, the grand total is identical across pages and cache reuse. Changing measure filters may change `visible` totals under REQ-TOT-003. |
 | REQ-TOT-007 | A measure filter that names no level (the UI's column filter on a measure) applies at the deepest row level; parents and the grand total are then visible totals (REQ-TOT-003). A flat AND group that mixes dimension and measure conditions is the conjunction of its parts: each dimension condition is a row filter (it defines E0), each measure condition a measure filter at the deepest level, whatever the term order. An OR group, or a nested group, that names a measure has no exact meaning and is a typed error. A `having` entry is a level-less measure filter of the same kind; one that names a non-measure field is a typed error. Filter operators accept the edge spellings (`eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `equals`, ...) as synonyms of the same operators. |
 | REQ-TOT-008 | When totals are enabled, the grand total row always exists, even over an empty E (its measures follow the registry's empty-input rules), so `total_rows` is at least 1. |
 
@@ -52,7 +81,7 @@ Definitions, for a request over dataset `D`:
 | REQ-AGG-004 | Decimal inputs keep exact decimal arithmetic. Integer sums do not overflow silently. They widen, or they error. |
 | REQ-AGG-005 | Window measures: `rank` is 1-based, ordered by the measure with ties sharing a rank, and partitioned by the parent node. Moving averages use exactly the declared frame. |
 | REQ-AGG-006 | `stddev` and `variance` are the sample statistics and are NULL with fewer than two inputs. `percentile` takes `q` in [0, 1] and interpolates linearly (QUANTILE_CONT). `weighted_avg` uses only complete (value, weight) pairs and is NULL when their total weight is 0. |
-| REQ-AGG-007 | Derived measures are computed over the visible tree. A `ratio` is `num / den`, and a NULL or zero denominator gives the declared `null_value` (default NULL). `percent_of_total` divides by the grand total's value. `cumulative` and `moving_avg` run over siblings in display order within the declared rows frame (default: from the first sibling to the node), ignoring NULLs. |
+| REQ-AGG-007 | Derived measures are computed over the visible tree before the viewport is applied. A `ratio` is `num / den`, and a NULL or zero denominator gives the declared `null_value` (default NULL). `percent_of_total` divides by the grand total's value. `percent_of_parent` divides by the same measure at the immediate parent, including the grand total for a depth-one node. A missing parent, a NULL or zero denominator, or the grand total itself gives NULL. `cumulative` and `moving_avg` run over siblings in display order within the declared rows frame (default: from the first sibling to the node), ignoring NULLs. |
 | REQ-AGG-008 | `first` / `last` need an order field. Among the node's records where both the value and the order value are present, `first` is the value at the smallest order value and `last` the value at the largest. Ties at that order value resolve to the smallest (`first`) or largest (`last`) value, so the result is always the same. With no such record the result is NULL. A `first` / `last` measure without an order field is a typed validation error: an arbitrary record is never returned. |
 | REQ-AGG-009 | `array_agg` collects a node's non-NULL values into a list in a defined order. With an order field, the list is ordered by it, and ties at one order value are ordered by the value. Records whose order value is NULL are skipped. Without an order field, the list is ordered by the value itself; a struct value orders by its fields in turn, so `{x, y}` points are ordered by `x`. With no such record the result is NULL. A series is shown, never compared or computed with: a measure filter, a sort or a derived measure over a series measure is a typed validation error. |
 | REQ-AGG-010 | A formula measure is an expression over other measures, evaluated on each node's own values: a group row, a pivot cell, the row-total column and the grand total alike. A total is the formula of the total's measures, never a sum of its children's formula values, so North with sales 200 and cost 140 has margin (200 − 140) / 200 = 0.3. The expression has numbers, references to measures or other formulas, `+ − × ÷`, a power with a constant exponent, unary minus, `abs`, `ceil`, `floor`, `trunc` (legacy `int`), `round` to 0–12 digits (half away from zero) and `min` and `max` of 2–8 operands. A NULL operand makes the result NULL. So do division by zero, a negative base with a fractional exponent, zero with a negative exponent and any result that is not finite. A formula that names an unknown measure, cannot be parsed, or lies in or depends on a reference cycle is NULL. A formula can be sorted on and filtered on like a measure; a formula over a series measure is a typed validation error. |

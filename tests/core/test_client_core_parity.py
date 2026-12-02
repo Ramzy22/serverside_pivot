@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import math
 import pathlib
 import shutil
 import subprocess
@@ -28,6 +27,7 @@ from pivot_engine.runtime.models import PivotRequestContext, PivotViewState
 from pivot_engine.tanstack_adapter import create_tanstack_adapter
 
 from .test_core_semantics import examples
+from ..oracle.equivalence import equivalent as _same
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FRONTEND = ROOT / "serverside_pivot"
@@ -94,6 +94,8 @@ def client(tmp_path_factory):
                 return msg
             try:
                 rows = con.execute(msg["sql"]).fetch_arrow_table().to_pylist()
+                rows = [{k: {"__testBigInt": str(v)} if type(v) is int and abs(v) > 2**53 - 1 else v
+                         for k, v in row.items()} for row in rows]
                 reply = {"rows": rows}
             except duckdb.Error as exc:
                 reply = {"error": str(exc)}
@@ -103,6 +105,13 @@ def client(tmp_path_factory):
     yield run
     proc.stdin.close()
     proc.wait(timeout=10)
+
+
+def test_unsafe_wasm_integer_cannot_fall_back_to_lossy_memory(client):
+    table = pa.table({"r": ["A"], "n": pa.array([2**53 + 1], pa.int64())})
+    reply = client({"rowFields": ["r"], "valConfigs": [{"field": "n", "agg": "sum"}]}, table)
+    assert "integer result beyond 2^53" in reply["unsupported"]
+    assert reply["fallbackAllowed"] is False
 
 
 def _table(records):
@@ -122,14 +131,6 @@ def _server(state, table: pa.Table):
     ctx = PivotRequestContext(table=TABLE, trigger_prop="pivot.viewport", start_row=0, end_row=1000,
                               viewport_active=True, needs_col_schema=True, include_grand_total=True)
     return asyncio.run(service.process_async(view, ctx))
-
-
-def _same(a, b):
-    if a is None or b is None:
-        return a is None and b is None
-    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
-        return math.isclose(float(a), float(b), rel_tol=1e-9, abs_tol=1e-9)
-    return a == b
 
 
 def _split(rows):

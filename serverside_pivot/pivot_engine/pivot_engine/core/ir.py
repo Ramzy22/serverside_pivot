@@ -232,7 +232,9 @@ class Window:
     limit: Optional[int] = None
 
 
-DERIVED_FUNCS = frozenset({"ratio", "percent_of_total", "rank", "dense_rank", "cumulative", "moving_avg"})
+DERIVED_FUNCS = frozenset({
+    "ratio", "percent_of_total", "percent_of_parent", "rank", "dense_rank", "cumulative", "moving_avg",
+})
 
 
 def check_filter(f: Any, schema: Mapping[str, str]) -> None:
@@ -439,6 +441,7 @@ class DerivedMeasure:
 
     * ``ratio``: ``of / of2``; a NULL or zero denominator gives ``null_value``.
     * ``percent_of_total``: ``of`` divided by the grand total's ``of``.
+    * ``percent_of_parent``: ``of`` divided by the immediate parent's ``of``. Missing parents give NULL.
     * ``rank`` / ``dense_rank``: 1-based among siblings (same parent node) by
       ``of`` (largest first unless ``desc=False``); ties share a rank; a NULL
       ``of`` has no rank.
@@ -478,6 +481,7 @@ class PivotQuery:
     categories: Tuple[Category, ...] = ()  # REQ-DIM-001: computed before filters, in order
     unpivot: Optional[Unpivot] = None  # REQ-DIM-002: the measure axis, after the categories
     ragged: Optional[Ragged] = None  # REQ-DIM-005: a ragged hierarchy; rows are its positional columns
+    result_filters: Tuple[Predicate, ...] = ()  # deepest rows, after derived measures and before paging
 
     def cells(self) -> List[Tuple[int, Tuple[Any, ...], MeasureRef, str]]:
         """(member index, member, measure, output column) for every pivot cell."""
@@ -705,6 +709,19 @@ class PivotQuery:
                 start, end = d.frame
                 if start is not None and end is not None and start > end:
                     raise IRValidationError(f"frame start {start} is after its end {end}.")
+        if self.result_filters and (not self.rows or not self.derived):
+            raise IRValidationError("result filters require a row hierarchy and a derived measure.")
+        derived_aliases = {d.alias for d in self.derived}
+        for predicate in self.result_filters:
+            if not isinstance(predicate, Predicate) or predicate.op not in {"=", "!=", "<", "<=", ">", ">="}:
+                raise IRValidationError("result filters require a numeric comparison.")
+            if predicate.field not in derived_aliases and (predicate.field not in aliases or not _numeric_sort_target(
+                predicate.field, self.rows, self.measures, schema
+            )):
+                raise IRValidationError(f"result filter target {predicate.field!r} is not a numeric measure.")
+            value = predicate.value
+            if (type(value) not in (int, float) or abs(value) > 2**53 - 1 or not math.isfinite(value)):
+                raise IRValidationError("result filter value must be a finite number in the safe integer range.")
         return self
 
 
@@ -742,6 +759,7 @@ def from_wire(obj: Mapping[str, Any], *, dataset: Optional[str] = None) -> Pivot
                 for m in obj["measures"]
             ),
             filters=tuple(_filter_from_wire(f) for f in obj.get("filters", ())),
+            result_filters=tuple(Predicate(f["field"], f["op"], f["value"]) for f in obj.get("resultFilters", ())),
             measure_filters=tuple(
                 MeasureFilter(int(f["level"]), f["measure"], f["op"], f["value"], bool(f.get("cells", False)))
                 for f in obj.get("measureFilters", ())
@@ -806,6 +824,10 @@ def to_wire(query: PivotQuery) -> Dict[str, Any]:
     }
     if query.expanded is not None:
         out["expanded"] = sorted((list(p) for p in query.expanded), key=repr)
+    if query.result_filters:
+        out["resultFilters"] = [
+            {"field": p.field, "op": p.op, "value": p.value} for p in query.result_filters
+        ]
     if query.subtotals != "before":  # default omitted: existing wire forms and vectors are unchanged
         out["subtotals"] = query.subtotals
     if query.categories:

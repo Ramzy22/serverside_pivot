@@ -29,7 +29,11 @@ def _sum(values: List[Any]) -> Any:
     if not values:
         return None
     if any(isinstance(v, Decimal) for v in values):
-        return sum((Decimal(str(v)) for v in values), Decimal(0))
+        terms = [Decimal(str(v)).as_tuple() for v in values]
+        scale = min(int(t.exponent) for t in terms)
+        coefficient = sum((-1 if t.sign else 1) * int("".join(map(str, t.digits)))
+                          * 10 ** (int(t.exponent) - scale) for t in terms)
+        return Decimal((int(coefficient < 0), tuple(map(int, str(abs(coefficient)))), scale))
     if all(isinstance(v, int) and not isinstance(v, bool) for v in values):
         return sum(values)
     return math.fsum(float(v) for v in values)
@@ -225,6 +229,7 @@ class Query:
     unpivot: Optional[Tuple[str, str, str, Sequence[Tuple[str, str, int]], bool]] = None
     # REQ-DIM-005: (fields, missing values or None); the rows are __rag1..n
     ragged: Optional[Tuple[Sequence[str], Optional[Sequence[Any]]]] = None
+    result_filters: Sequence[Pred] = ()
 
 
 # ----------------------------------------------------------------- engine
@@ -563,7 +568,7 @@ def _flat(query: Query, e: Sequence[Record], source: Sequence[Record]) -> List[R
     out.append(Row((), _measures(query, source)))
     if query.derived:
         _derive(query, out)
-    return out
+    return _filtered_results(query, out)
 
 
 def pivot(query: Query, data: Sequence[Record]) -> List[Row]:
@@ -619,7 +624,13 @@ def pivot(query: Query, data: Sequence[Record]) -> List[Row]:
         out.append(grand_total)
     if query.derived:
         _derive(query, out)
-    return out
+    return _filtered_results(query, out)
+
+
+def _filtered_results(query: Query, rows: List[Row]) -> List[Row]:
+    return [row for row in rows if len(row.path) < len(query.rows) or all(
+        predicate(row.values) for predicate in query.result_filters
+    )]
 
 
 def _derive(query: Query, out: List[Row]) -> None:
@@ -628,6 +639,7 @@ def _derive(query: Query, out: List[Row]) -> None:
     for row in out:  # siblings appear in display order (pre- or post-order alike)
         siblings.setdefault(("p", len(row.path)) + tuple(row.path[:-1]), []).append(row)
     grand = next(r for r in out if r.path == ()).values
+    nodes = {row.path: row.values for row in out}
     for d in query.derived:
         for group in siblings.values():
             values = [r.values[d.of] for r in group]
@@ -639,6 +651,10 @@ def _derive(query: Query, out: List[Row]) -> None:
                         None if v is None else float(v) / float(den))
                 elif d.func == "percent_of_total":
                     total = grand[d.of]
+                    row.values[d.alias] = None if total is None or total == 0 or v is None else float(v) / float(total)
+                elif d.func == "percent_of_parent":
+                    parent = nodes.get(row.path[:-1], {}) if row.path else {}
+                    total = parent.get(d.of)
                     row.values[d.alias] = None if total is None or total == 0 or v is None else float(v) / float(total)
                 elif d.func in {"rank", "dense_rank"}:
                     if v is None:

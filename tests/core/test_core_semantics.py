@@ -9,11 +9,9 @@ REQ-NULL-003.
 from __future__ import annotations
 
 import json
-import math
 import dataclasses
 import os
 import pathlib
-from decimal import Decimal
 
 import ibis
 import pyarrow as pa
@@ -34,6 +32,7 @@ from ..oracle.oracle import Pred as OPred
 from ..oracle.oracle import PredGroup as OPredGroup
 from ..oracle.oracle import Query as OQuery
 from ..oracle.oracle import pivot as oracle_pivot
+from ..oracle.equivalence import equivalent as _same
 
 
 
@@ -50,14 +49,6 @@ def _con(table: pa.Table):
     con = ibis.duckdb.connect()
     con.create_table("t", table)
     return con
-
-
-def _same(a, b):
-    if a is None or b is None:
-        return a is None and b is None
-    if isinstance(a, (int, float, Decimal)) and isinstance(b, (int, float, Decimal)):
-        return math.isclose(float(a), float(b), rel_tol=1e-9, abs_tol=1e-9)
-    return a == b
 
 
 def _core(con, query):
@@ -256,7 +247,9 @@ def queries(draw):
     filters = tuple(draw(st.lists(FILTERS, max_size=2)))
     derived = ()
     if not series and draw(st.booleans()):  # REQ-AGG-005 / REQ-AGG-007
-        func = draw(st.sampled_from(["ratio", "percent_of_total", "rank", "dense_rank", "cumulative", "moving_avg"]))
+        func = draw(st.sampled_from([
+            "ratio", "percent_of_total", "percent_of_parent", "rank", "dense_rank", "cumulative", "moving_avg",
+        ]))
         if draw(st.booleans()):  # several derived measures share one tree (mixed joins and windows)
             derived = (DerivedMeasure("pt", "percent_of_total", alias), DerivedMeasure("rk", "rank", alias))
         elif func == "ratio":

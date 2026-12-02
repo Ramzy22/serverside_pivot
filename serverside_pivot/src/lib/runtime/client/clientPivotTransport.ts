@@ -217,6 +217,10 @@ export class ClientPivotTransport implements ClientPivotTransportInterface {
             }
 
             const plan = ClientSqlPlanner.compile(request, defaultTable);
+            if (plan.valConfigs.some((measure) => measure.windowFn === 'percent_of_parent')) {
+                return ClientResponsePostProcessor.buildEnvelope(plan, 'export', 'error', {},
+                    { message: 'unsupported_query' });
+            }
             const executed = await this.executor.execute(plan);
             const prepared = ClientResponsePostProcessor.prepareExport(plan, executed);
 
@@ -307,6 +311,11 @@ export class ClientPivotTransport implements ClientPivotTransportInterface {
             const served = await this.serveDataFromCore(plan, options);
             if (served) return served;
         }
+        if (plan.valConfigs.some((measure) => measure.windowFn === 'percent_of_parent')) {
+            return ClientResponsePostProcessor.buildEnvelope(plan, plan.kind, 'error', {}, {
+                message: 'unsupported_query',
+            });
+        }
         const executed = await this.executor.execute(plan);
         return ClientResponsePostProcessor.buildResponse(plan, executed);
     }
@@ -346,6 +355,10 @@ export class ClientPivotTransport implements ClientPivotTransportInterface {
         } catch (err) {
             if (err instanceof EmitterUnsupported) {
                 this.executor.recordCoreOutcome({ served: false, reason: err.message });
+                if (!err.fallbackAllowed) {
+                    return ClientResponsePostProcessor.buildEnvelope(plan, 'data', 'error', {},
+                        { message: 'unsupported_query' });
+                }
                 return null;
             }
             throw err;

@@ -114,6 +114,8 @@ def canonical(query: PivotQuery) -> str:
     }
     if query.subtotals != "before":  # default omitted: existing plan identities are unchanged
         body["subtotals"] = query.subtotals
+    if query.result_filters:
+        body["resultFilters"] = [_canonical_filter(f, scalar) for f in query.result_filters]
     if query.categories:  # REQ-DIM-001: the rules are part of the query's meaning
         body["categories"] = [[c.name, [[_canonical_filter(r.when, scalar), CanonicalScalarCodec.encode(r.label)]
                                         for r in c.rules], CanonicalScalarCodec.encode(c.fallback)]

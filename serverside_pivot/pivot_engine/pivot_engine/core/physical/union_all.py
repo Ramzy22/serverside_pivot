@@ -657,6 +657,17 @@ def _with_derived(union: Any, order: List[Any], plan: LogicalPlan) -> Tuple[Any,
     if grand:
         totals = union.filter(union[DEPTH] == 0).select(**{f"__gt_{a}": union[a] for a in grand})
         union = union.cross_join(totals)
+    parent_measures = sorted({d.of for d in q.derived if d.func == "percent_of_parent"})
+    if parent_measures:
+        lookup = union.select(
+            **{"__parent_depth": union[DEPTH]},
+            **{f"__lk{j}": union[k] for j, k in enumerate(q.rows)},
+            **{f"__parent_{a}": union[a] for a in parent_measures},
+        )
+        match = [union[DEPTH] == lookup["__parent_depth"] + 1,
+                 *_lookup_predicates(union, lookup, list(parents), "__lk")]
+        joined = union.left_join(lookup, match)
+        union = joined.select(*union.columns, *(f"__parent_{a}" for a in parent_measures))
     partition = [union[DEPTH], *(union[name] for name in parents)]  # after the join: one relation
     exprs: Dict[str, Any] = {}
     for d in q.derived:
@@ -666,8 +677,9 @@ def _with_derived(union: Any, order: List[Any], plan: LogicalPlan) -> Tuple[Any,
             fallback = ibis.literal(None if d.null_value is None else float(d.null_value), type="float64")
             exprs[d.alias] = ibis.ifelse(den.isnull() | (den == 0), fallback,
                                          value.cast("float64") / den.cast("float64"))
-        elif d.func == "percent_of_total":
-            total = union[f"__gt_{d.of}"]
+        elif d.func in {"percent_of_total", "percent_of_parent"}:
+            prefix = "__gt_" if d.func == "percent_of_total" else "__parent_"
+            total = union[f"{prefix}{d.of}"]
             exprs[d.alias] = ibis.ifelse(total.isnull() | (total == 0), ibis.null().cast("float64"),
                                          value.cast("float64") / total.cast("float64"))
         elif d.func in {"rank", "dense_rank"}:
@@ -681,6 +693,10 @@ def _with_derived(union: Any, order: List[Any], plan: LogicalPlan) -> Tuple[Any,
             agg = value.sum() if d.func == "cumulative" else value.cast("float64").mean()
             exprs[d.alias] = agg.over(w)
     union = union.mutate(**exprs)
+    if q.result_filters:
+        matches = ibis.and_(*[_leaf_predicate(union, p) for p in q.result_filters])
+        union = union.filter((union[DEPTH] != len(q.rows)) | matches)
+        union = union.mutate(**{ORD: ibis.row_number().over(order_by=union[ORD])})
     keep = [c for c in union.columns if not c.startswith("__p") and not c.startswith("__gt_")]
     union = union.select(*keep)
     return union, [union[ORD]]

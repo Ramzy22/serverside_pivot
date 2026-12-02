@@ -37,6 +37,7 @@ const AGG: Record<string, string> = {
 const WINDOWS: Record<string, string> = {
     rank: 'rank', dense_rank: 'dense_rank', cumulative: 'cumulative', running_avg: 'moving_avg',
     moving_avg: 'moving_avg', percent_of_total: 'percent_of_total', percent_of_grand_total: 'percent_of_total',
+    percent_of_parent: 'percent_of_parent',
 };
 const CLAUSE_OPS: Record<string, string> = {
     eq: '=', equals: '=', '=': '=', ne: '!=', not_eq: '!=', not_equals: '!=', '!=': '!=',
@@ -281,7 +282,7 @@ function memberLabel(member: unknown[]): string {
 function plain(value: unknown): unknown {
     if (typeof value === 'bigint') {
         const n = Number(value);
-        if (!Number.isSafeInteger(n)) throw new EmitterUnsupported('integer result beyond 2^53');
+        if (!Number.isSafeInteger(n)) throw new EmitterUnsupported('integer result beyond 2^53', false);
         return n;
     }
     return value;
