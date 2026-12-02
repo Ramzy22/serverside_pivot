@@ -121,12 +121,16 @@ class LevelTableStore:
 
         with self.lock:
             target = f'{lf.quote(self.catalog)}.{lf.quote(self.schema)}.{lf.quote(item.name)}'
-            materialize(BoundStatement(item.relation, f'DROP TABLE IF EXISTS {target}',
-                                       kind="drop", verified_capabilities=True))
-            unregister(item.relation)
-            self.blocks.pop(key, None)
-            self.mk_tables.pop(key, None)
-            self.views.clear()
+            try:
+                materialize(BoundStatement(item.relation, f'DROP TABLE IF EXISTS {target}',
+                                           kind="drop", verified_capabilities=True))
+            finally:
+                unregister(item.relation)
+                if self.blocks.get(key) is item:
+                    self.blocks.pop(key, None)
+                if self.mk_tables.get(key) is item:
+                    self.mk_tables.pop(key, None)
+                self.views.clear()
 
     def invalidate(self, dataset: Optional[str] = None) -> None:
         with self.lock:
@@ -144,7 +148,7 @@ class LevelTableStore:
         from ..exec import materialize
 
         if not self._created:
-            materialize(BoundStatement(expr, f'CREATE SCHEMA {lf.quote(self.catalog)}.{lf.quote(self.schema)}',
+            materialize(BoundStatement(expr, f'CREATE SCHEMA IF NOT EXISTS {lf.quote(self.catalog)}.{lf.quote(self.schema)}',
                                        kind="create", verified_capabilities=True))
             self._created = True
 
@@ -420,45 +424,54 @@ class LevelTableStore:
         missing = None if parents is None else parents - block.parents
         if missing == frozenset():
             return
-        if (depth == 1 and missing is None and not block.tried_unfiltered
-                and self._try_fill_from_unfiltered_lv1(block, query, relation)):
-            return
-        need_exclude = depth > 1 and missing is None and bool(block.parents)
-        use_single = depth == 2 and missing is not None and len(missing) == 1
-        if need_exclude:
-            if block.insert_excluding is None:
-                lowered = lf.block(query, relation, depth, native=True, parents=ParentPaths(depth, exclude=True),
-                                   include_total=block.include_total)
-                block.insert_excluding = self._insert(block, lowered)
-            stmt = block.insert_excluding
-        elif use_single:
-            if block.insert_single is None:
-                lowered = lf.block(query, relation, depth, native=True, parents=ParentPaths(depth, exclude=False),
-                                   include_total=block.include_total, single_parent=True)
-                block.insert_single = self._insert(block, lowered)
-            stmt = block.insert_single
-        else:
-            if block.insert is None:
-                parent_spec = ParentPaths(depth, exclude=False) if depth > 1 else None
-                lowered = lf.block(query, relation, depth, native=True, parents=parent_spec,
-                                   include_total=block.include_total)
-                block.insert = self._insert(block, lowered)
-            stmt = block.insert
-        raw_params: Dict[str, Any] = dict(stmt.params)
-        if depth > 1:
-            raw_params.update(parent_bindings("parents", depth, missing, depth - 1))
-            if use_single and missing is not None:
-                raw_params[f"parent_{depth}"] = next(iter(missing))[0]
+        try:
+            if (depth == 1 and missing is None and not block.tried_unfiltered
+                    and self._try_fill_from_unfiltered_lv1(block, query, relation)):
+                return
+            need_exclude = depth > 1 and missing is None and bool(block.parents)
+            use_single = depth == 2 and missing is not None and len(missing) == 1
             if need_exclude:
-                raw_params.update(parent_bindings("exclude", depth, block.parents, depth - 1))
-        params = used_parameters(stmt.sql, raw_params)
-        result = materialize(replace(stmt, params=params))
-        inserted = int(result.column(0)[0].as_py()) if result.num_rows else 0
-        block.nbytes += max(64, inserted * max(64, len(block.relation.columns) * 16))
-        if missing is None:
-            block.complete = True
-        else:
-            block.parents.update(missing)
+                if block.insert_excluding is None:
+                    lowered = lf.block(query, relation, depth, native=True, parents=ParentPaths(depth, exclude=True),
+                                       include_total=block.include_total)
+                    block.insert_excluding = self._insert(block, lowered)
+                stmt = block.insert_excluding
+            elif use_single:
+                if block.insert_single is None:
+                    lowered = lf.block(query, relation, depth, native=True, parents=ParentPaths(depth, exclude=False),
+                                       include_total=block.include_total, single_parent=True)
+                    block.insert_single = self._insert(block, lowered)
+                stmt = block.insert_single
+            else:
+                if block.insert is None:
+                    parent_spec = ParentPaths(depth, exclude=False) if depth > 1 else None
+                    lowered = lf.block(query, relation, depth, native=True, parents=parent_spec,
+                                       include_total=block.include_total)
+                    block.insert = self._insert(block, lowered)
+                stmt = block.insert
+            raw_params: Dict[str, Any] = dict(stmt.params)
+            if depth > 1:
+                raw_params.update(parent_bindings("parents", depth, missing, depth - 1))
+                if use_single and missing is not None:
+                    raw_params[f"parent_{depth}"] = next(iter(missing))[0]
+                if need_exclude:
+                    raw_params.update(parent_bindings("exclude", depth, block.parents, depth - 1))
+            params = used_parameters(stmt.sql, raw_params)
+            result = materialize(replace(stmt, params=params))
+            inserted = int(result.column(0)[0].as_py()) if result.num_rows else 0
+            block.nbytes += max(64, inserted * max(64, len(block.relation.columns) * 16))
+            if missing is None:
+                block.complete = True
+            else:
+                block.parents.update(missing)
+        except BaseException:
+            # A cancelled or failed INSERT may still have committed before cancellation was
+            # observed; retire the block so the next read rebuilds cleanly without duplicates.
+            if self.blocks.get(block.key) is block:
+                self.blocks.pop(block.key, None)
+            unregister(block.relation)
+            self.views.clear()
+            raise
 
     def _member_key_tables(self, query: PivotQuery, relation: Any) -> Tuple[Dict[Tuple[int, str], str], List[Any]]:
         """Lazily build and cache small `(keys..., __mk)` tables ONLY when `SortKey.by` is requested."""
@@ -584,7 +597,7 @@ class LevelTableStore:
                 col_lists = [res.column(i).to_pylist() for i in range(len(query.columns))]
                 return tuple(zip(*col_lists, strict=True)) if col_lists and col_lists[0] is not None else ()
             finally:
-                if block.key in self.blocks:
+                if self.blocks.get(block.key) is block:
                     self.cache.put(block.key, block)
 
     def read(self, query: PivotQuery, relation: Any, grand_total: bool, *,
@@ -656,5 +669,5 @@ class LevelTableStore:
                 # Tables stay pinned through the whole read; eviction drops
                 # complete tables only after the statement relinquishes them.
                 for block in blocks.values():
-                    if block.key in self.blocks:
+                    if self.blocks.get(block.key) is block:
                         self.cache.put(block.key, block)

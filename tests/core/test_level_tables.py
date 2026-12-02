@@ -157,3 +157,56 @@ def test_level_budget_evicts_whole_tables_and_missing_blocks_are_rebuilt():
     assert store.cache.used_bytes('level') <= 1
     assert not store.blocks
     assert con.list_tables(database=store.schema) == []
+
+
+def test_schema_creation_cancellation_after_commit_recovers_on_next_read():
+    from pivot_engine.backends.execution import QueryCancelledError
+    from pivot_engine.core.physical.level_tables import BoundStatement
+
+    con = _connect('duckdb', _facts())
+    fired = {'done': False}
+
+    def run(statement):
+        result = statement.to_pyarrow()
+        if not fired['done'] and isinstance(statement, BoundStatement) and statement.sql.startswith('CREATE SCHEMA'):
+            fired['done'] = True
+            raise QueryCancelledError()
+        return result
+
+    try:
+        with core.statement_runner(run):
+            with pytest.raises(QueryCancelledError):
+                core.execute(_query(), con.table)
+            actual = core.execute(_query(), con.table)
+        reference = core.execute(_query(), con.table, strategy='union_all')
+        _assert_equal([(r['path'], r['values']) for r in actual.records()],
+                      [(r['path'], r['values']) for r in reference.records()])
+    finally:
+        _disconnect(con)
+
+
+def test_fill_cancellation_after_commit_retires_block_without_duplicate_rows():
+    from pivot_engine.backends.execution import QueryCancelledError
+    from pivot_engine.core.physical.level_tables import BoundStatement
+
+    con = _connect('duckdb', _facts())
+    fired = {'done': False}
+
+    def run(statement):
+        result = statement.to_pyarrow()
+        if not fired['done'] and isinstance(statement, BoundStatement) and statement.kind == 'insert':
+            fired['done'] = True
+            raise QueryCancelledError()
+        return result
+
+    try:
+        with core.statement_runner(run):
+            with pytest.raises(QueryCancelledError):
+                core.execute(_query(), con.table)
+            actual = core.execute(_query(), con.table)
+        reference = core.execute(_query(), con.table, strategy='union_all')
+        _assert_equal([(r['path'], r['values']) for r in actual.records()],
+                      [(r['path'], r['values']) for r in reference.records()])
+        assert actual.total == reference.total
+    finally:
+        _disconnect(con)
