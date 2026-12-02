@@ -585,7 +585,15 @@ export function useCoreRuntimeStage(props: any, payloadTransport?: any) {
     const persistedRowPinning = stage.loadPersistedState('rowPinning', stage.initialRowPinning);
     return getPinnedSideForRow(persistedRowPinning, GRAND_TOTAL_ROW_ID);
   });
-  [stage.layoutMode, stage.setLayoutMode] = useState(() => normalizeLayoutModeValue(stage.loadPersistedState('layoutMode', 'hierarchy')));
+  [stage.layoutMode, stage.setLayoutMode] = useState(() => {
+    const initialRestoredView = stage.viewState && typeof stage.viewState === 'object'
+      ? (stage.viewState.state && typeof stage.viewState.state === 'object' ? stage.viewState.state : stage.viewState)
+      : null;
+    if (initialRestoredView && typeof initialRestoredView.layoutMode === 'string') {
+      return normalizeLayoutModeValue(initialRestoredView.layoutMode);
+    }
+    return normalizeLayoutModeValue(stage.loadPersistedState('layoutMode', 'hierarchy'));
+  });
   ({
     viewMode: stage.viewMode,
     setViewMode: stage.setViewMode,

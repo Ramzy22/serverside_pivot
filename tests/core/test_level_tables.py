@@ -187,7 +187,7 @@ def test_schema_creation_cancellation_after_commit_recovers_on_next_read():
 
 def test_fill_cancellation_after_commit_retires_block_without_duplicate_rows():
     from pivot_engine.backends.execution import QueryCancelledError
-    from pivot_engine.core.physical.level_tables import BoundStatement
+    from pivot_engine.core.physical.level_tables import BoundStatement, store_for
 
     con = _connect('duckdb', _facts())
     fired = {'done': False}
@@ -203,10 +203,14 @@ def test_fill_cancellation_after_commit_retires_block_without_duplicate_rows():
         with core.statement_runner(run):
             with pytest.raises(QueryCancelledError):
                 core.execute(_query(), con.table)
+            store = store_for(con)
+            assert len(store._orphan_tables) == 1
             actual = core.execute(_query(), con.table)
         reference = core.execute(_query(), con.table, strategy='union_all')
         _assert_equal([(r['path'], r['values']) for r in actual.records()],
                       [(r['path'], r['values']) for r in reference.records()])
         assert actual.total == reference.total
+        assert not store._orphan_tables
+        assert con.list_tables(database=store.schema) == [b.name for b in store.blocks.values()]
     finally:
         _disconnect(con)

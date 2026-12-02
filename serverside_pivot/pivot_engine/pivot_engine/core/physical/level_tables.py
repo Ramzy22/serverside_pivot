@@ -113,8 +113,19 @@ class LevelTableStore:
         self.mk_tables: Dict[CacheKey, MemberKeyTable] = {}
         self.revisions: Dict[str, int] = {}
         self.views: OrderedDict[Any, Tuple[Any, str, Any]] = OrderedDict()
+        self._orphan_tables: List[Tuple[str, Any]] = []
         self.cache = CacheManager(budgets={"level": budget}, on_evict=self._drop)
         self._created = False
+
+    def _drain_orphans(self) -> None:
+        from ..exec import materialize
+
+        while self._orphan_tables:
+            name, relation = self._orphan_tables[0]
+            target = self._table_ref(name)
+            materialize(BoundStatement(relation, f'DROP TABLE IF EXISTS {target}',
+                                       kind="drop", verified_capabilities=True))
+            self._orphan_tables.pop(0)
 
     def _drop(self, key: CacheKey, item: Any) -> None:
         from ..exec import materialize
@@ -124,6 +135,9 @@ class LevelTableStore:
             try:
                 materialize(BoundStatement(item.relation, f'DROP TABLE IF EXISTS {target}',
                                            kind="drop", verified_capabilities=True))
+            except BaseException:
+                self._orphan_tables.append((item.name, item.relation))
+                raise
             finally:
                 unregister(item.relation)
                 if self.blocks.get(key) is item:
@@ -137,6 +151,8 @@ class LevelTableStore:
             for name in ([dataset] if dataset is not None else {k.dataset for k in (*self.blocks, *self.mk_tables)}):
                 self.revisions[name] = self.revisions.get(name, 0) + 1
             self.cache.invalidate(dataset=dataset, tiers=("level",))
+            if self._created:
+                self._drain_orphans()
 
     def _meaning(self, query: PivotQuery) -> PivotQuery:
         return lf.meaning(query)
@@ -352,53 +368,57 @@ class LevelTableStore:
         ctas_complete = False
         ctas_tried = False
         ctas_nbytes = 4096
-        if (depth == 1 and unfiltered_base is not None and include_total
-                and all(m.agg in _ADDITIVE_AGGS for m in meaning.measures)):
-            params: Dict[str, Any] = {}
-            where_sql = lf.direct_filter_sql(meaning.filters, unfiltered_base.relation.schema(), params)
-            if where_sql is not None:
-                ctas_tried = True
-                base_ref = self._table_ref(unfiltered_base.name)
-                extra_where = f' AND ({where_sql})' if where_sql else ''
-                select_sql = f'SELECT * FROM {base_ref} WHERE {lf.quote(DEPTH)} = 1{extra_where}'  # noqa: S608  # nosec B608
-                agg_map = {"sum": "SUM", "min": "MIN", "max": "MAX", "count": "SUM"}
-                col_exprs = []
-                for c in unfiltered_base.relation.columns:
-                    if c in meaning.rows:
-                        col_exprs.append(f'CAST(NULL AS {lf.duck_type(block_schema[c])})')
-                    elif c in meaning.columns:
-                        col_exprs.append(lf.quote(c))
-                    elif c == DEPTH:
-                        col_exprs.append('0::SMALLINT')
-                    elif c == lf.CELL:
-                        col_exprs.append(lf.quote(lf.CELL))
-                    else:
-                        m = next(x for x in meaning.measures if x.alias == c)
-                        col_exprs.append(f'CAST({agg_map[m.agg]}({lf.quote(c)}) AS {lf.duck_type(block_schema[c])})')
-                gb = ', '.join([*(lf.quote(c) for c in meaning.columns), lf.quote(lf.CELL)])
-                ctas_sql = (
-                    f'CREATE TABLE {target} AS WITH __m AS MATERIALIZED ({select_sql}) '  # noqa: S608  # nosec B608
-                    f'SELECT * FROM __m UNION ALL '
-                    f'SELECT {", ".join(col_exprs)} FROM __m GROUP BY {gb}'
-                )
-                ctas_res = materialize(BoundStatement(
-                    unfiltered_base.relation, ctas_sql, used_parameters(ctas_sql, params),
-                    kind="insert", verified_capabilities=True,
-                ))
-                inserted = int(ctas_res.column(0)[0].as_py()) if ctas_res.num_rows else 0
-                if inserted > 0:
-                    ctas_complete = True
-                    ctas_nbytes = max(64, inserted * max(64, len(block_schema) * 16))
+        try:
+            if (depth == 1 and unfiltered_base is not None and include_total
+                    and all(m.agg in _ADDITIVE_AGGS for m in meaning.measures)):
+                params: Dict[str, Any] = {}
+                where_sql = lf.direct_filter_sql(meaning.filters, unfiltered_base.relation.schema(), params)
+                if where_sql is not None:
+                    ctas_tried = True
+                    base_ref = self._table_ref(unfiltered_base.name)
+                    extra_where = f' AND ({where_sql})' if where_sql else ''
+                    select_sql = f'SELECT * FROM {base_ref} WHERE {lf.quote(DEPTH)} = 1{extra_where}'  # noqa: S608  # nosec B608
+                    agg_map = {"sum": "SUM", "min": "MIN", "max": "MAX", "count": "SUM"}
+                    col_exprs = []
+                    for c in unfiltered_base.relation.columns:
+                        if c in meaning.rows:
+                            col_exprs.append(f'CAST(NULL AS {lf.duck_type(block_schema[c])})')
+                        elif c in meaning.columns:
+                            col_exprs.append(lf.quote(c))
+                        elif c == DEPTH:
+                            col_exprs.append('0::SMALLINT')
+                        elif c == lf.CELL:
+                            col_exprs.append(lf.quote(lf.CELL))
+                        else:
+                            m = next(x for x in meaning.measures if x.alias == c)
+                            col_exprs.append(f'CAST({agg_map[m.agg]}({lf.quote(c)}) AS {lf.duck_type(block_schema[c])})')
+                    gb = ', '.join([*(lf.quote(c) for c in meaning.columns), lf.quote(lf.CELL)])
+                    ctas_sql = (
+                        f'CREATE TABLE {target} AS WITH __m AS MATERIALIZED ({select_sql}) '  # noqa: S608  # nosec B608
+                        f'SELECT * FROM __m UNION ALL '
+                        f'SELECT {", ".join(col_exprs)} FROM __m GROUP BY {gb}'
+                    )
+                    ctas_res = materialize(BoundStatement(
+                        unfiltered_base.relation, ctas_sql, used_parameters(ctas_sql, params),
+                        kind="insert", verified_capabilities=True,
+                    ))
+                    inserted = int(ctas_res.column(0)[0].as_py()) if ctas_res.num_rows else 0
+                    if inserted > 0:
+                        ctas_complete = True
+                        ctas_nbytes = max(64, inserted * max(64, len(block_schema) * 16))
+                else:
+                    columns = ", ".join(f'{lf.quote(k)} {lf.duck_type(t)}'
+                                        for k, t in block_schema.items())
+                    materialize(BoundStatement(proof, f'CREATE TABLE {target} ({columns})', kind="create",
+                                               verified_capabilities=True))
             else:
                 columns = ", ".join(f'{lf.quote(k)} {lf.duck_type(t)}'
                                     for k, t in block_schema.items())
                 materialize(BoundStatement(proof, f'CREATE TABLE {target} ({columns})', kind="create",
                                            verified_capabilities=True))
-        else:
-            columns = ", ".join(f'{lf.quote(k)} {lf.duck_type(t)}'
-                                for k, t in block_schema.items())
-            materialize(BoundStatement(proof, f'CREATE TABLE {target} ({columns})', kind="create",
-                                       verified_capabilities=True))
+        except BaseException:
+            self._orphan_tables.append((name, proof))
+            raise
 
         table = DatabaseTable(name, block_schema, self.backend,
                               Namespace(catalog=self.catalog, database=self.schema)).to_expr()
@@ -466,9 +486,11 @@ class LevelTableStore:
                 block.parents.update(missing)
         except BaseException:
             # A cancelled or failed INSERT may still have committed before cancellation was
-            # observed; retire the block so the next read rebuilds cleanly without duplicates.
+            # observed; retire the block and queue its table for deferred DROP on the next
+            # healthy operation so no rows are duplicated and no orphan tables leak.
             if self.blocks.get(block.key) is block:
                 self.blocks.pop(block.key, None)
+            self._orphan_tables.append((block.name, block.relation))
             unregister(block.relation)
             self.views.clear()
             raise
@@ -516,12 +538,16 @@ class LevelTableStore:
             columns = ", ".join(f'{lf.quote(k)} {lf.duck_type(t)}'
                                 for k, t in mk_schema.items())
             target = self._table_ref(name)
-            materialize(BoundStatement(agg, f'CREATE TABLE {target} ({columns})', kind="create",
-                                       verified_capabilities=True))
-            res = materialize(BoundStatement(
-                agg, f'INSERT INTO {target} {agg_sql}',  # noqa: S608
-                used_parameters(agg_sql, fparams), kind="insert", verified_capabilities=True,
-            ))
+            try:
+                materialize(BoundStatement(agg, f'CREATE TABLE {target} ({columns})', kind="create",
+                                           verified_capabilities=True))
+                res = materialize(BoundStatement(
+                    agg, f'INSERT INTO {target} {agg_sql}',  # noqa: S608
+                    used_parameters(agg_sql, fparams), kind="insert", verified_capabilities=True,
+                ))
+            except BaseException:
+                self._orphan_tables.append((name, agg))
+                raise
             inserted = int(res.column(0)[0].as_py()) if res.num_rows else 0
             table = DatabaseTable(name, mk_schema, self.backend,
                                   Namespace(catalog=self.catalog, database=self.schema)).to_expr()
@@ -554,6 +580,8 @@ class LevelTableStore:
         from . import native_view
 
         with self.lock:
+            if self._created:
+                self._drain_orphans()
             block = self._block(query, relation, 1, include_total=True)
             try:
                 self._fill(block, None, 1, query, relation)
@@ -607,6 +635,8 @@ class LevelTableStore:
         from . import native_view
 
         with self.lock:
+            if self._created:
+                self._drain_orphans()
             prune_total = prune_total and bool(query.rows) and not any(
                 d.func in {"percent_of_total", "percent_of_parent"} for d in query.derived)
             full = logical_plan(replace(query, expanded=None, window=Window()))

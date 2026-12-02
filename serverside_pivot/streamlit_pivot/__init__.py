@@ -91,7 +91,7 @@ def _get_component() -> Any:
                 manager.register_from_manifest(
                     ComponentManifest(
                         name="serverside-pivot",
-                        version="0.1.1",
+                        version="0.1.2",
                         components=[
                             ComponentConfig(
                                 name="pivot_workspace",

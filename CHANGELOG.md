@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-02
+
+### Added
+
+- Analytical correctness contract, independent Python reference oracle, and reproducible correctness certification harness (`docs/semantics/SEMANTICS.md`, `docs/semantics/CORRECTNESS_REPORT.md`, `scripts/certify_analytical_correctness.py`, `.github/workflows/analytical-correctness.yml`).
+- Deferred orphan-table cleanup in `LevelTableStore` so DuckDB level tables created or filled during cancelled or failed requests are dropped on the next healthy operation or invalidation.
+
+### Fixed
+
+- Enforced analytical calculation semantics across level tables, long-form/union-all/native-view SQL, client SQL emitter, streaming exact measures, baseline comparisons, and XLSX precision preservation.
+- Made `LevelTableStore` schema initialization, block retirement on cancelled fills, and cache eviction resilient to mid-statement cancellation.
+- Initialized frontend `layoutMode` directly from `viewState.layoutMode` on first render to avoid a redundant initial viewport request and abort cycle on mount.
+
 ## [0.1.1] - 2026-12-01
 
 ### Fixed
