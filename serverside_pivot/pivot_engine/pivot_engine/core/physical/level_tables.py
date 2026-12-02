@@ -164,7 +164,8 @@ class LevelTableStore:
         from ..exec import materialize
 
         if not self._created:
-            materialize(BoundStatement(expr, f'CREATE SCHEMA IF NOT EXISTS {lf.quote(self.catalog)}.{lf.quote(self.schema)}',
+            schema_ref = f'{lf.quote(self.catalog)}.{lf.quote(self.schema)}'
+            materialize(BoundStatement(expr, f'CREATE SCHEMA IF NOT EXISTS {schema_ref}',
                                        kind="create", verified_capabilities=True))
             self._created = True
 
@@ -391,7 +392,8 @@ class LevelTableStore:
                             col_exprs.append(lf.quote(lf.CELL))
                         else:
                             m = next(x for x in meaning.measures if x.alias == c)
-                            col_exprs.append(f'CAST({agg_map[m.agg]}({lf.quote(c)}) AS {lf.duck_type(block_schema[c])})')
+                            cast_type = lf.duck_type(block_schema[c])
+                            col_exprs.append(f'CAST({agg_map[m.agg]}({lf.quote(c)}) AS {cast_type})')
                     gb = ', '.join([*(lf.quote(c) for c in meaning.columns), lf.quote(lf.CELL)])
                     ctas_sql = (
                         f'CREATE TABLE {target} AS WITH __m AS MATERIALIZED ({select_sql}) '  # noqa: S608  # nosec B608
