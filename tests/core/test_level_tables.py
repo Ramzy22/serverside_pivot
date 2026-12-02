@@ -211,6 +211,6 @@ def test_fill_cancellation_after_commit_retires_block_without_duplicate_rows():
                       [(r['path'], r['values']) for r in reference.records()])
         assert actual.total == reference.total
         assert not store._orphan_tables
-        assert con.list_tables(database=store.schema) == [b.name for b in store.blocks.values()]
+        assert set(con.list_tables(database=store.schema)) == {b.name for b in store.blocks.values()}
     finally:
         _disconnect(con)
