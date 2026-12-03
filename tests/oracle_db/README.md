@@ -10,11 +10,13 @@ Compose starts Oracle Free, waits for its database health check, and runs pytest
 
 Each pytest worker connects to `FREEPDB1` through the engine's `IbisBackend` Oracle URI connector, creates a uniquely named ledger table, and commits 192 sales and refunds. The seed includes repeated buyers, missing prices, case variants, blank channels, and fixed-point amounts. The fixture checks the inserted row and non-NULL channel counts before running the pivot core and drops its own table at teardown.
 
-The suite compares ordered row paths, measures, subtotals, pivot cells, page sizes, total row counts, and grand totals against the repository's independent Python reference. The cases include case-insensitive and aggregate filters, Oracle empty-string handling, a page past the end, and a filter matching zero records. Monetary sums must match exactly. Decimal averages allow half a cent because the Arrow result has scale two.
+The suite compares ordered row paths, measures, subtotals, pivot cells, page sizes, total row counts, and grand totals against the repository's independent Python reference. The cases include case-insensitive and aggregate filters, Oracle empty-string handling, a page past the end, and a filter matching zero records. Monetary sums must match exactly. Decimal averages are compared at the declared widened scale. A separate precision case checks adjacent cent values beyond JavaScript's exact integer range, a fractional-cent average, and a filter that depends on that fraction.
 
 The scenarios also cover minimum and maximum, leaf partials, ragged paths, pivot cell sorting, all-data totals, collapsed hierarchy nodes, NULL membership filters, zero-size pages, and subtotals after their children. Mixed-case quoted identifiers and a NOT NULL source dimension exercise metadata handling and the nullable dimensions introduced by totals. Additional cases verify that bound queries over registered SQL run on pooled Oracle connections and that cancelling one lease leaves another usable.
 
-The pinned image uses Oracle 23.26.4 (26ai). The runner uses four pytest workers at most, with a separate committed table per worker. Oracle 19c SQL generation is covered separately by `tests/core/test_oracle19_sql.py`.
+The shared measure suite covers every registered aggregation and derived measure, formulas, per-member measures, and filters before and after derived calculations. Oracle's Ibis compiler currently issues typed capability refusals for `first`, `last`, and `array_agg`. Every other shared Oracle case must return the reference values.
+
+The pinned image uses Oracle 23.26.4 (26ai). The runner uses four pytest workers at most, with a separate committed table per worker. The command also runs the Oracle 19c SQL compilation checks. The analytical certification workflow provisions Oracle Free and includes these tests in its evidence.
 
 The test command returns pytest's exit code. Connection, SQL, capability, and parity errors fail the live suite. Ordinary repository test runs skip these cases unless `PIVOT_TEST_ORACLE_URI` is set.
 

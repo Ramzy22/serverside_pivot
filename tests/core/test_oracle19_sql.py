@@ -4,11 +4,22 @@ import ibis
 from ibis.backends.sql.compilers.oracle import OracleCompiler
 from pivot_engine.core.exec import compile_query
 from pivot_engine.core.ir import MeasureRef, PivotQuery, Ragged, Window
-from pivot_engine.core.physical import long_form, union_all
+from pivot_engine.core.physical import long_form, lowering, union_all
 
 
 def sql(expr):
     return OracleCompiler().to_sqlglot(expr).sql(dialect="oracle")
+
+
+def test_fixed_point_average_compiles_with_fractional_headroom(monkeypatch):
+    monkeypatch.setattr(lowering, "backend_name", lambda _: "oracle")
+    relation = ibis.table({"amount": "decimal(24, 2)", "full": "decimal(38, 2)"}, name="ledger")
+    average = lowering.lower(MeasureRef("mean", "avg", "amount"), relation)
+    assert average.type() == ibis.dtype("decimal(38, 14)")
+    assert 'CAST(AVG("t0"."amount") AS NUMBER(38, 14))' in sql(relation.aggregate(mean=average))
+    full_avg = lowering.lower(MeasureRef("mean", "avg", "full"), relation)
+    assert full_avg.type() == ibis.dtype("decimal(38, 2)")
+    assert lowering.widened_decimal_scale(40, 2) == 2
 
 
 def test_ragged_presence_compiles_as_predicates():
@@ -41,7 +52,10 @@ def test_oracle_pivot_without_grand_total_compiles_without_boolean_constants():
 
 
 def test_oracle_engine_binds_reuse_sql_without_binding_base_literals():
-    from pivot_engine.core.physical.oracle_parameters import bind_values, compile_statement
+    from pivot_engine.core.physical.oracle_parameters import (
+        bind_values,
+        compile_statement,
+    )
 
     table = ibis.table({"desk": "string", "book": "string", "amount": "int64"}, name="ledger")
     base = table.filter(table.desk != "policy")
@@ -60,8 +74,12 @@ def test_oracle_engine_binds_reuse_sql_without_binding_base_literals():
 
 
 def test_oracle_membership_pads_for_cursor_reuse_and_splits_at_1000():
+    from pivot_engine.core.physical.oracle_parameters import (
+        bind_values,
+        compile_statement,
+        membership,
+    )
     from sqlglot import exp, parse_one
-    from pivot_engine.core.physical.oracle_parameters import bind_values, compile_statement, membership
 
     ledger = ibis.table({"desk": "int64"}, name="ledger")
     with bind_values(True):

@@ -10007,7 +10007,7 @@ function Ec({ variant: t = "panel", height: n = void 0, width: e = void 0, style
 }
 const CS = Je.lazy(() => import(
   /* webpackChunkName: "pivot-sidebar" */
-  "./SidebarPanel-B_8G7Faa.js"
+  "./SidebarPanel-CFOAsMkR.js"
 ).then((t) => ({ default: t.SidebarPanel })));
 function RS({ toolbar: t }) {
   const {
@@ -12073,7 +12073,7 @@ function sC({
 }
 const aC = Je.lazy(() => import(
   /* webpackChunkName: "pivot-detail-inline" */
-  "./InlineDetailPanel-C6LhxV_7.js"
+  "./InlineDetailPanel-CN_xBds8.js"
 )), lC = (t) => t.totalBg || t.select || t.background, Rf = (t, n, e) => {
   const r = [], o = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Set(), l = (u) => {
     if (!u) return 1;
@@ -13621,13 +13621,13 @@ function fC({ error: t, onRetry: n, theme: e }) {
 }
 const pC = Je.lazy(() => Promise.resolve().then(() => dP).then((t) => ({ default: t.LiveStreamDiffBar }))), hC = Je.lazy(() => Promise.resolve().then(() => mP).then((t) => ({ default: t.LiveExplainSidePanel }))), gC = Je.lazy(() => import(
   /* webpackChunkName: "pivot-detail-drawer" */
-  "./DetailDrawer-Bq-5KUHL.js"
+  "./DetailDrawer-CBY0mLbW.js"
 )), mC = Je.lazy(() => import(
   /* webpackChunkName: "pivot-detail-sidepanel" */
-  "./DetailSidePanel-BeUhTECW.js"
+  "./DetailSidePanel-CSQPS_rY.js"
 )), yC = Je.lazy(() => import(
   /* webpackChunkName: "pivot-edit-panel" */
-  "./EditSidePanel-nqrocj4O.js"
+  "./EditSidePanel-pL5gfJxo.js"
 ));
 function bC({ canvas: t, compact: n = !1 }) {
   const {
@@ -13986,17 +13986,17 @@ const yp = (t, n = 4) => {
 };
 Je.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CV84DJes.js"
+  "./PivotCharts-DC10w-RZ.js"
 ).then((t) => ({ default: t.PivotChartModal })));
 const CC = Je.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CV84DJes.js"
+  "./PivotCharts-DC10w-RZ.js"
 ).then((t) => ({ default: t.PivotChartPanel }))), RC = Je.lazy(() => import(
   /* webpackChunkName: "pivot-context-menu" */
-  "./ContextMenu-YuOKQo9V.js"
+  "./ContextMenu-DNMP9EOX.js"
 )), _C = Je.lazy(() => import(
   /* webpackChunkName: "pivot-sparkline-detail" */
-  "./SparklineDetailGraph-AjZlyuqJ.js"
+  "./SparklineDetailGraph-HZEs9DSf.js"
 ).then((t) => ({ default: t.SparklineDetailGraph }))), kC = () => /* @__PURE__ */ g.jsx(Ec, { variant: "chart" }), MC = (t) => /* @__PURE__ */ g.jsx(Je.Suspense, { fallback: /* @__PURE__ */ g.jsx(kC, {}), children: /* @__PURE__ */ g.jsx(CC, { ...t }) }), EC = 720;
 function PC({ zoomLevel: t, showToolbar: n, sidebarEnabled: e, sidebarOpen: r, controls: o, canvas: a, fontFamily: l, fontSize: u, children: f }) {
   const d = Je.useRef(
@@ -16970,13 +16970,13 @@ function p1({
 const h1 = 48;
 Je.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CV84DJes.js"
+  "./PivotCharts-DC10w-RZ.js"
 ).then((t) => ({
   default: t.PivotChartModal
 })));
 Je.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CV84DJes.js"
+  "./PivotCharts-DC10w-RZ.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 })));
@@ -22891,7 +22891,7 @@ let Tf = null;
 function r_() {
   return Tf || (Tf = import(
     /* webpackChunkName: "pivot-client-core" */
-    "./clientCoreRuntime-DMACC09f.js"
+    "./clientCoreRuntime-CYXQ1dNX.js"
   )), Tf;
 }
 class vc {
@@ -23150,13 +23150,13 @@ const o_ = [], If = (t) => {
 }, jf = !1;
 Je.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CV84DJes.js"
+  "./PivotCharts-DC10w-RZ.js"
 ).then((t) => ({
   default: t.PivotChartModal
 })));
 Je.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CV84DJes.js"
+  "./PivotCharts-DC10w-RZ.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 })));
@@ -37317,13 +37317,13 @@ const ol = "__ALL__", ls = (...t) => {
 };
 Je.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CV84DJes.js"
+  "./PivotCharts-DC10w-RZ.js"
 ).then((t) => ({
   default: t.PivotChartModal
 })));
 Je.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CV84DJes.js"
+  "./PivotCharts-DC10w-RZ.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 })));
@@ -41697,12 +41697,12 @@ function TE({
 }
 const IE = Je.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CV84DJes.js"
+  "./PivotCharts-DC10w-RZ.js"
 ).then((t) => ({
   default: t.PivotChartModal
 }))), jE = Je.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CV84DJes.js"
+  "./PivotCharts-DC10w-RZ.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 }))), mv = () => /* @__PURE__ */ g.jsx(Ec, { variant: "chart" }), DE = (t) => /* @__PURE__ */ g.jsx(Je.Suspense, { fallback: /* @__PURE__ */ g.jsx(mv, {}), children: /* @__PURE__ */ g.jsx(IE, { ...t }) }), _b = (t) => /* @__PURE__ */ g.jsx(Je.Suspense, { fallback: /* @__PURE__ */ g.jsx(mv, {}), children: /* @__PURE__ */ g.jsx(jE, { ...t }) });

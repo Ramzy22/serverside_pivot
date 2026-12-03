@@ -22,6 +22,7 @@ from ..logical import Level
 from ..logical import plan as logical_plan
 from . import union_all as ua
 from .capabilities import check_capabilities, window_functions
+from .lowering import widened_decimal_scale
 from .parameters import BoundStatement, ParentPaths, filters, parameter_sql, parent_bindings, value
 
 CELL = "__is_cell"
@@ -113,6 +114,36 @@ def direct_filter_sql(predicates: Sequence[Any], schema: Any, params: Dict[str, 
     return " AND ".join(clauses)
 
 
+def _duckdb_decimal_avg_sql(col_sql: str, precision: Optional[int], scale: int) -> Tuple[str, Any]:
+    """Exact fixed-point decimal AVG in DuckDB SQL matching ``lowering._duckdb_decimal_avg``."""
+    target_s = widened_decimal_scale(precision, scale)
+    extra = target_s - scale
+    pow_e = 10**extra
+    pow_t = 10**target_s
+    u = f"CAST(REPLACE(CAST(SUM({col_sql}) AS VARCHAR), '.', '') AS HUGEINT)"
+    n = f"CAST(NULLIF(COUNT({col_sql}), 0) AS HUGEINT)"
+    abs_u = f"ABS({u})"
+    q = f"divide({abs_u}, {n})"
+    r = f"mod({abs_u}, {n})"
+    frac_num = f"({r} * CAST('{pow_e}' AS HUGEINT))"
+    frac_q = f"divide({frac_num}, {n})"
+    frac_r = f"mod({frac_num}, {n})"
+    scaled_abs = (
+        f"({q} * CAST('{pow_e}' AS HUGEINT) + {frac_q} "
+        f"+ CASE WHEN {frac_r} * CAST(2 AS HUGEINT) >= {n} THEN CAST(1 AS HUGEINT) ELSE CAST(0 AS HUGEINT) END)"
+    )
+    sign = f"(CASE WHEN {u} < CAST(0 AS HUGEINT) AND {scaled_abs} > CAST(0 AS HUGEINT) THEN '-' ELSE '' END)"
+    if target_s == 0:
+        formatted = f"({sign} || CAST({scaled_abs} AS VARCHAR))"
+    else:
+        formatted = (
+            f"({sign} || CAST(divide({scaled_abs}, CAST('{pow_t}' AS HUGEINT)) AS VARCHAR) "
+            f"|| '.' || LPAD(CAST(mod({scaled_abs}, CAST('{pow_t}' AS HUGEINT)) AS VARCHAR), {target_s}, '0'))"
+        )
+    sql = f"CASE WHEN COUNT({col_sql}) = 0 THEN NULL ELSE CAST({formatted} AS DECIMAL(38, {target_s})) END"
+    return sql, ibis.dtype(f"decimal(38, {target_s})")
+
+
 def _direct_agg_sql_and_type(m: Any, schema: Any) -> Optional[Tuple[str, Any]]:
     """Direct DuckDB SQL expression and exact Ibis output dtype for standard aggregations."""
     if m.agg == "count":
@@ -137,8 +168,9 @@ def _direct_agg_sql_and_type(m: Any, schema: Any) -> Optional[Tuple[str, Any]]:
     if m.agg == "avg":
         if col_t.is_boolean():
             return None
-        dt = col_t.copy(nullable=True) if col_t.is_decimal() else ibis.dtype("float64")
-        return f"AVG({col})", dt
+        if col_t.is_decimal() and col_t.scale is not None:
+            return _duckdb_decimal_avg_sql(col, col_t.precision, int(col_t.scale))
+        return f"AVG({col})", ibis.dtype("float64")
     if m.agg == "min":
         return f"MIN({col})", col_t.copy(nullable=True)
     if m.agg == "max":

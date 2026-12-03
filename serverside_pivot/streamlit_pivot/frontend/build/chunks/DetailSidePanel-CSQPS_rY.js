@@ -1,6 +1,6 @@
-import { j as e } from "./index-CRtBHPW4.js";
+import { j as e } from "./index-CqwvVLBd.js";
 import "./charts-DthW1Q8W.js";
-import { D as l } from "./DetailSurfaceContent-HjEjbPMb.js";
+import { D as l } from "./DetailSurfaceContent-3oisbt6L.js";
 function m({
   detailState: i,
   onClose: n,

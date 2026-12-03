@@ -8,16 +8,83 @@ a lowering (or the reverse) can never ship.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict
+from typing import Any, Callable, Dict, Optional
 
 import ibis
 
 from ..registry import REGISTRY, Registry
 from .capabilities import backend_name
 
-__all__ = ["LOWERINGS", "check_drift", "lower"]
+__all__ = ["LOWERINGS", "check_drift", "lower", "widened_decimal_scale"]
 
 Lowering = Callable[[Any, Any, Any], Any]  # (column or None for count(*), table, measure) -> Ibis scalar
+
+
+@ibis.udf.scalar.builtin(name="divide")  # type: ignore[untyped-decorator]  # Ibis decorators are untyped
+def _duck_div(a: int, b: int) -> int:  # type: ignore[empty-body]
+    """DuckDB integer division truncated toward zero (preserves HUGEINT when given HUGEINT operands)."""
+
+
+@ibis.udf.scalar.builtin(name="mod")  # type: ignore[untyped-decorator]  # Ibis decorators are untyped
+def _duck_mod(a: int, b: int) -> int:  # type: ignore[empty-body]
+    """DuckDB integer remainder with dividend sign (preserves HUGEINT when given HUGEINT operands)."""
+
+
+def widened_decimal_scale(precision: Optional[int], scale: int) -> int:
+    """Preserve the input integer range and add up to 12 fractional digits within precision 38."""
+    eff_precision = precision if precision is not None else 38
+    return scale + min(12, max(0, 38 - eff_precision))
+
+
+def _duckdb_decimal_avg(col: Any, dtype: Any) -> Any:
+    """Exact fixed-point decimal AVG on DuckDB (avoids DuckDB's lossy DOUBLE AVG(DECIMAL)).
+
+    Matches Oracle's widened NUMBER(38, scale + min(12, max(0, 38 - precision))) with
+    round-half-away-from-zero semantics.
+    """
+    scale = int(dtype.scale)
+    target_scale = widened_decimal_scale(dtype.precision, scale)
+    extra = target_scale - scale
+    pow_e = 10**extra
+
+    total = col.sum()
+    cnt = col.count()
+    # In DuckDB, SUM(BIGINT) evaluates in HUGEINT (128-bit exact integer).
+    zero_h = col.notnull().ifelse(ibis.literal(0, type="int64"), ibis.literal(0, type="int64")).sum().coalesce(0)
+    abs_digits = total.abs().cast("string").replace(".", "").lpad(39, "0")
+    ten13 = ibis.literal(10**13, type="int64") + zero_h
+    h0 = abs_digits.substr(0, 13).cast("int64") + zero_h
+    h1 = abs_digits.substr(13, 13).cast("int64") + zero_h
+    h2 = abs_digits.substr(26, 13).cast("int64") + zero_h
+    abs_u = (h0 * ten13 + h1) * ten13 + h2
+
+    n = cnt.nullif(0) + zero_h
+    q = _duck_div(abs_u, n)
+    r = _duck_mod(abs_u, n)
+    pe = ibis.literal(pow_e, type="int64") + zero_h
+    frac_num = r * pe
+    frac_q = _duck_div(frac_num, n)
+    frac_r = _duck_mod(frac_num, n)
+    two = ibis.literal(2, type="int64") + zero_h
+    one = ibis.literal(1, type="int64") + zero_h
+    round_up = (frac_r * two >= n).ifelse(one, zero_h)
+    scaled_abs = q * pe + frac_q + round_up
+
+    sign = ((total < 0) & (scaled_abs > zero_h)).ifelse("-", "")
+    if target_scale == 0:
+        formatted = sign + scaled_abs.cast("string")
+    else:
+        pt = one
+        rem = target_scale
+        while rem > 0:
+            step = min(18, rem)
+            pt = pt * (ibis.literal(10**step, type="int64") + zero_h)
+            rem -= step
+        whole = _duck_div(scaled_abs, pt).cast("string")
+        frac = _duck_mod(scaled_abs, pt).cast("string").lpad(target_scale, "0")
+        formatted = sign + whole + "." + frac
+    target_type = dtype.copy(precision=38, scale=target_scale)
+    return (cnt == 0).ifelse(ibis.null().cast(target_type), formatted.cast(target_type))
 
 
 def _sum(col: Any, _t: Any, _m: Any) -> Any:
@@ -29,13 +96,17 @@ def _count(col: Any, t: Any, _m: Any) -> Any:
 
 
 def _avg(col: Any, t: Any, _m: Any) -> Any:
-    mean = col.mean()
-    dtype = mean.type()
-    if dtype.is_decimal() and dtype.scale is not None and backend_name(t) == "oracle":
-        # Oracle AVG can return more fractional digits than the Arrow decimal
-        # schema accepts. Round in SQL before the driver supplies the Decimal.
-        return mean.round(dtype.scale)
-    return mean
+    col_dtype = col.type()
+    if col_dtype.is_decimal() and col_dtype.scale is not None:
+        name = backend_name(t)
+        if name == "oracle":
+            # AVG can produce more fractional digits than the input. Preserve its
+            # integer range and add up to 12 fractional digits in Oracle's NUMBER.
+            scale = widened_decimal_scale(col_dtype.precision, int(col_dtype.scale))
+            return col.mean().cast(col_dtype.copy(precision=38, scale=scale))
+        if name == "duckdb":
+            return _duckdb_decimal_avg(col, col_dtype)
+    return col.mean()
 
 
 def _weighted_avg(col: Any, t: Any, m: Any, weight: Any = None) -> Any:
@@ -98,7 +169,7 @@ def lower(measure: Any, table: Any, condition: Any = None) -> Any:
         column = None if measure.field is None else table[measure.field]
         return LOWERINGS[measure.agg](column, table, measure)
     if measure.field is None:  # count(*) of the matching records
-        return ibis.ifelse(condition, 1, ibis.null()).count()
+        return table.count(where=condition)
     column = condition.ifelse(table[measure.field], ibis.null())
     if measure.agg == "weighted_avg":
         return _weighted_avg(column, table, measure, condition.ifelse(table[measure.weight], ibis.null()))

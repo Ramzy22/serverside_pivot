@@ -3,18 +3,24 @@
 import asyncio
 import os
 from dataclasses import replace
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from threading import Event
 from uuid import uuid4
 
 import pytest
-
 from pivot_engine.backends.ibis_backend import IbisBackend
 from pivot_engine.core.exec import execute
-from pivot_engine.core.ir import MeasureFilter, MeasureRef, PivotQuery, Predicate, Ragged, SortKey, Window
+from pivot_engine.core.ir import (
+    MeasureFilter,
+    MeasureRef,
+    PivotQuery,
+    Predicate,
+    Ragged,
+    SortKey,
+    Window,
+)
 
 from ..oracle.ir_adapter import oracle_rows
-
 
 TABLE = "SalesLedger"
 BASE = PivotQuery(
@@ -188,8 +194,7 @@ def assert_values(actual, expected):
     assert actual.keys() == expected.keys()
     for key, value in expected.items():
         if key == "mean" and value is not None:
-            # Ibis exposes AVG(NUMBER(12,2)) at the input scale in Arrow.
-            # Allow rounding a fractional cent only for this measure.
-            assert abs(Decimal(str(actual[key])) - value) <= Decimal("0.005"), key
+            assert isinstance(actual[key], Decimal), key
+            assert actual[key] == value.quantize(Decimal("1e-14"), rounding=ROUND_HALF_UP), key
         else:
             assert actual[key] == value, key

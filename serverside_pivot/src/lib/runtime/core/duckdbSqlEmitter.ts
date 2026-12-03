@@ -158,6 +158,58 @@ function predicate(f: Filter, columns: Record<string, ColumnInfo>): string {
 
 // ------------------------------------------------------------------ aggregation (registry lowerings)
 
+function parseDecimalType(sqlType: string): { precision: number; scale: number } | null {
+    const match = /^DECIMAL\(\s*(\d+)\s*,\s*(\d+)\s*\)$/i.exec(sqlType.trim());
+    if (!match) return null;
+    return { precision: Number(match[1]), scale: Number(match[2]) };
+}
+
+function widenedDecimalScale(precision: number, scale: number): number {
+    return scale + Math.min(12, Math.max(0, 38 - precision));
+}
+
+function pow10String(exp: number): string {
+    return `1${'0'.repeat(exp)}`;
+}
+
+function decimalAvgSql(x: string, precision: number, scale: number): string {
+    const targetScale = widenedDecimalScale(precision, scale);
+    const extra = targetScale - scale;
+    const powE = pow10String(extra);
+    const powT = pow10String(targetScale);
+    const u = `CAST(REPLACE(CAST(SUM(${x}) AS VARCHAR), '.', '') AS HUGEINT)`;
+    const n = `CAST(NULLIF(COUNT(${x}), 0) AS HUGEINT)`;
+    const absU = `ABS(${u})`;
+    const q = `divide(${absU}, ${n})`;
+    const r = `mod(${absU}, ${n})`;
+    const fracNum = `(${r} * CAST('${powE}' AS HUGEINT))`;
+    const fracQ = `divide(${fracNum}, ${n})`;
+    const fracR = `mod(${fracNum}, ${n})`;
+    const scaledAbs = `(${q} * CAST('${powE}' AS HUGEINT) + ${fracQ} + CASE WHEN ${fracR} * CAST(2 AS HUGEINT) >= ${n} THEN CAST(1 AS HUGEINT) ELSE CAST(0 AS HUGEINT) END)`;
+    const sign = `(CASE WHEN ${u} < CAST(0 AS HUGEINT) AND ${scaledAbs} > CAST(0 AS HUGEINT) THEN '-' ELSE '' END)`;
+    const formatted = targetScale === 0
+        ? `(${sign} || CAST(${scaledAbs} AS VARCHAR))`
+        : `(${sign} || CAST(divide(${scaledAbs}, CAST('${powT}' AS HUGEINT)) AS VARCHAR) || '.' || LPAD(CAST(mod(${scaledAbs}, CAST('${powT}' AS HUGEINT)) AS VARCHAR), ${targetScale}, '0'))`;
+    return `(CASE WHEN COUNT(${x}) = 0 THEN NULL ELSE CAST(${formatted} AS DECIMAL(38, ${targetScale})) END)`;
+}
+
+function measureResultColumn(query: PivotQuery, alias: string, columns: Record<string, ColumnInfo>): ColumnInfo | undefined {
+    const m = query.measures.find((item) => item.alias === alias);
+    if (!m || !m.field) return undefined;
+    const col = columns[m.field];
+    if (!col || col.family !== 'decimal') return undefined;
+    const parsed = parseDecimalType(col.sqlType);
+    if (!parsed) return col;
+    if (m.agg === 'avg') {
+        return { family: 'decimal', sqlType: `DECIMAL(38, ${widenedDecimalScale(parsed.precision, parsed.scale)})` };
+    }
+    if (m.agg === 'sum') {
+        return { family: 'decimal', sqlType: `DECIMAL(38, ${parsed.scale})` };
+    }
+    if (m.agg === 'min' || m.agg === 'max') return col;
+    return undefined;
+}
+
 function aggregate(m: Measure, condition: string | null, columns: Record<string, ColumnInfo>): string {
     const masked = (name: string) => (condition ? `CASE WHEN ${condition} THEN ${quoteIdent(name)} END` : quoteIdent(name));
     if (!m.field) {
@@ -170,7 +222,11 @@ function aggregate(m: Measure, condition: string | null, columns: Record<string,
         // Typed as Ibis types it: an integer sum is BIGINT (DuckDB would widen it to HUGEINT).
         case 'sum': return columns[m.field] && columns[m.field].family === 'integer' ? `CAST(SUM(${x}) AS BIGINT)` : `SUM(${x})`;
         case 'count': return `COUNT(${x})`;
-        case 'avg': return `AVG(${x})`;
+        case 'avg': {
+            const info = columns[m.field];
+            const dec = info && info.family === 'decimal' ? parseDecimalType(info.sqlType) : null;
+            return dec ? decimalAvgSql(x, dec.precision, dec.scale) : `AVG(${x})`;
+        }
         case 'min': return `MIN(${x})`;
         case 'max': return `MAX(${x})`;
         case 'count_distinct': return `COUNT(DISTINCT ${x})`;
@@ -506,7 +562,7 @@ export function emitPivotSql(query: PivotQuery, options: EmitOptions): string {
         const conds = filters.map((f) => {
             if (!COMPARISONS.has(f.op)) throw new EmitterUnsupported(`measure filter ${f.op}`);
             if (f.value === null || f.value === undefined) return 'FALSE';
-            return `${quoteIdent(f.measure)} ${f.op} ${literal(f.value, undefined)}`;
+            return `${quoteIdent(f.measure)} ${f.op} ${literal(f.value, measureResultColumn(query, f.measure, columns))}`;
         });
         const name = `__mf${level}${cellGrain ? 'c' : ''}`;
         // REQ-DIM-005: in a ragged hierarchy only records with a node at this level are filtered by it.

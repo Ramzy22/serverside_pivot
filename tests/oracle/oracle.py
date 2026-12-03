@@ -11,7 +11,7 @@ import re
 import math
 import statistics
 from dataclasses import dataclass, field
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 Record = Mapping[str, Any]
@@ -43,7 +43,10 @@ def _avg(values: List[Any]) -> Any:
     if not values:
         return None
     if any(isinstance(v, Decimal) for v in values):
-        return _sum(values) / Decimal(len(values))
+        total = _sum(values)
+        with localcontext() as ctx:
+            ctx.prec = max(50, len(total.as_tuple().digits) + 20)
+            return total / Decimal(len(values))
     return math.fsum(float(v) for v in values) / len(values)
 
 

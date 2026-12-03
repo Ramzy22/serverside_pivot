@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 from contextvars import ContextVar
+from decimal import Decimal
 from typing import Any, Iterator
 
 import ibis
@@ -30,6 +31,11 @@ class OracleBind(ops.Scalar):  # type: ignore[misc]  # Ibis does not ship type i
 
 
 def literal(value: Any, dtype: Any = None, *, slot: str = "") -> Any:
+    if dtype is None and isinstance(value, Decimal) and value.is_finite():
+        exp = value.as_tuple().exponent
+        scale = -exp if isinstance(exp, int) and exp < 0 else 0
+        if max(len(value.as_tuple().digits), scale) <= 38:
+            dtype = dt.Decimal(38, scale)
     expr = ibis.literal(value, type=dtype)
     op = expr.op()
     if binding.get() and value is not None and (op.dtype.is_string() or op.dtype.is_numeric()):

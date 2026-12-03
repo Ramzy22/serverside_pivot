@@ -20,7 +20,7 @@ services:
         FROM python:3.12-slim
         COPY pyproject.toml /tmp/pyproject.toml
         RUN python -c "import tomllib; print('\n'.join(tomllib.load(open('/tmp/pyproject.toml','rb'))['project']['dependencies']))" > /tmp/requirements.txt && \
-            pip install --no-cache-dir -r /tmp/requirements.txt 'ibis-framework[oracle]' 'pytest>=8,<9' 'pytest-xdist>=3.6,<4' dash
+            pip install --no-cache-dir -r /tmp/requirements.txt 'ibis-framework[oracle]' 'pytest>=8,<9' 'pytest-xdist>=3.6,<4' hypothesis dash
     depends_on:
       oracle:
         condition: service_healthy
@@ -32,7 +32,18 @@ services:
       - ../../serverside_pivot/pivot_engine:/repo/serverside_pivot/pivot_engine:ro
       - ../../tests:/repo/tests:ro
       - ../../pytest.ini:/repo/pytest.ini:ro
-    command: ["python", "-m", "pytest", "-n", "auto", "--maxprocesses=4", "-v", "tests/core/test_oracle_database.py"]
+    command:
+      - python
+      - -m
+      - pytest
+      - -n
+      - auto
+      - --maxprocesses=4
+      - -v
+      - tests/core/test_oracle_database.py
+      - tests/core/test_measure_contract.py::test_oracle_measure_contract
+      - tests/core/test_measure_contract.py::test_oracle_fixed_point_measures_keep_low_digits
+      - tests/core/test_oracle19_sql.py
 
   # The flagship runtime on Oracle, for the React host (see README.md). Not started by `run verify`.
   runtime:

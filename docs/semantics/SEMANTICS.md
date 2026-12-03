@@ -76,7 +76,7 @@ Definitions, for a request over dataset `D`:
 | Id | Requirement |
 |---|---|
 | REQ-AGG-001 | Every aggregation is defined once in the registry (`spec/aggregation-registry.json`), with its input types, its state, merge/retract/finalize, and its empty-input and all-NULL results. An unknown aggregation is an error. It MUST NOT silently fall back to `sum`. |
-| REQ-AGG-002 | NULL inputs are ignored by `sum`, `avg`, `min`, `max`, `count(col)`, `count_distinct`, `median`, `percentile` and `string_agg`. `count(*)` counts rows. `sum` of an empty or all-NULL input is NULL. `count` of one is 0. |
+| REQ-AGG-002 | NULL inputs are ignored by `sum`, `avg`, `min`, `max`, `count(col)`, `count_distinct`, `median`, `percentile` and `array_agg`. `count(*)` counts rows. `sum` of an empty or all-NULL input is NULL. `count(col)` returns 0 for an empty or all-NULL input. |
 | REQ-AGG-003 | `count_distinct` is exact by default. Approximate distinct is an explicit, labelled opt-in. |
 | REQ-AGG-004 | Decimal inputs keep exact decimal arithmetic. Integer sums do not overflow silently. They widen, or they error. |
 | REQ-AGG-005 | Window measures: `rank` is 1-based, ordered by the measure with ties sharing a rank, and partitioned by the parent node. Moving averages use exactly the declared frame. |
@@ -158,4 +158,10 @@ Definitions, for a request over dataset `D`:
 | REQ-BACK-001 | Default NULL ordering is NULLS LAST for ascending and descending sorts, on every backend. |
 | REQ-BACK-002 | String comparison and grouping use binary, case-sensitive collation. |
 | REQ-BACK-003 | Timestamps are compared in UTC. Each backend states its decimal scale and rounding in its capability entry. |
-| REQ-BACK-004 | On every supported backend a query either returns exactly the oracle's rows or is refused before it runs with a typed `unsupported_query` error (`BackendCapabilityError`) that names the missing operations. A wrong value, a raw driver error or a partial result is a defect. DuckDB, the reference backend, never refuses. Certified locally on DuckDB, SQLite and Polars. |
+| REQ-BACK-004 | On every supported backend a query either returns the reference rows under the documented numeric rules or is refused before it runs with a typed `unsupported_query` error (`BackendCapabilityError`) that names the missing operations. A wrong value, a raw driver error or a partial result is a defect. DuckDB, the reference backend, never refuses. The measure certification covers DuckDB, SQLite, Polars, client-emitted SQL, and live Oracle Free in CI. |
+
+Fixed-point `AVG` on DuckDB, the TypeScript SQL emitter, and Oracle uses a
+precision-38 decimal and adds up to 12 fractional digits to the input scale,
+subject to the source's full integer range (`scale + min(12, max(0, 38 - precision))`),
+rounding half away from zero to the widened scale. Oracle Free stores empty
+`VARCHAR2` values as NULL, so its reference cases start from that same stored input.

@@ -11,16 +11,25 @@ partials, per-level aggregation, and the client SQL emitter.
 
 ## Release evidence
 
-Run `python scripts/certify_analytical_correctness.py --profile release --output-dir artifacts/analytical-correctness`
-or dispatch the **Analytical correctness** workflow. The output includes
-JUnit evidence, machine-readable counts and a Markdown report. The smoke
-profile runs the same suites with a smaller generation budget. Both profiles
-fail on a skipped required test, an unexpected result or a missing report.
+Dispatch the **Analytical correctness** workflow to certify the local engines
+and a live Oracle Free database in one run. With `PIVOT_TEST_ORACLE_URI` set,
+the same command can use an existing Oracle test database locally.
+
+```sh
+python scripts/certify_analytical_correctness.py --oracle --profile release --output-dir artifacts/analytical-correctness
+```
+
+Use `--profile smoke` for a smaller generation budget. Omitting `--oracle`
+runs the local engines and records that live Oracle was omitted. Both profiles
+emit JUnit XML, JSON counts and a Markdown report. A skipped required test,
+an unexpected result or missing evidence fails the run.
 
 | Area | Acceptance evidence |
 |---|---|
 | Generated analytical configurations | At least 10,000 passing generated examples across the reference and cross-engine suites in the release profile. Runs of the same configuration on different execution paths count as separate observations. |
-| Cross-engine | Every selected test passes. Ibis on DuckDB, SQLite and Polars, and the TypeScript client's emitted SQL on DuckDB. Typed refusals for unsupported operations are checked separately from values. |
+| Cross-engine | Generated cases and conformance vectors on Ibis DuckDB, SQLite and Polars, conformance of TypeScript-emitted SQL on DuckDB, and client request and transport parity. |
+| Measure contract | Every registered aggregation, every derived measure, formula and measure-axis values, empty cells, visible and all-data totals, and derived values on paged and filtered views. The shared cases run on the local Ibis backends, the TypeScript SQL emitter, and live Oracle when required. The matrix allows only named, case-specific capability refusals and JUnit records them separately from numerical comparisons. |
+| Oracle | Live Oracle Free executes the shared cases and a decimal precision regression, plus its ledger, bound-statement and cancellation suites. The Oracle 19c dialect checks are compilation tests. [Oracle test runner](../../tests/oracle_db/README.md) |
 | Viewport and caching | Pages reconstruct the unpaged result. Expansion, warm level tables, compile-cache eviction, source order and the physical strategy preserve the analytical result. |
 | Live and history | Committed mutations and duplicate deliveries match independent recomputation. Additional cases exercise revision races, group moves, rebootstrap and frozen exports. |
 | Export | The workbook and CSV validators compare values, column order and types against independent expected results. |
@@ -29,17 +38,17 @@ Exact values such as integers, decimals and categories are compared by value.
 Server-generated XLSX files write values beyond Excel's 15-digit numeric
 precision as text to preserve every digit.
 Floating results use relative and absolute tolerances of `1e-9` in the core
-and emitter suites. This profile measures execution of client SQL on DuckDB.
-Browser transport, hosted databases and chart presentation need their own
-qualification evidence. Coverage for non-finite values, timezone buckets,
-and custom collations varies by backend. The JavaScript core refuses unsafe
-BigInt conversions. Plain JavaScript numbers already rounded by the caller
-cannot be reconstructed.
+and emitter suites. The automated client transport check executes its SQL on
+native DuckDB. Browser WASM, hosted warehouses beyond the live Oracle job,
+and chart presentation require their own qualification evidence. Coverage for
+non-finite values, timezone buckets, and custom collations varies by backend.
+The JavaScript core refuses unsafe BigInt conversions. Plain JavaScript numbers
+already rounded by the caller cannot be reconstructed.
 
 These gates are empirical evidence for the cases run. Certification requires
 the report for the exact commit, with the profile and observed counts shown.
 
-## Local smoke results
+## Historical local smoke results
 
 The smoke profile passed on `839737b` with 65 passing tests, zero failures,
 and zero skips. The 10,000-example release profile remains unverified.
