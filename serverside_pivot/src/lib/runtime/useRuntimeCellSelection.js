@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { captureCellAnchor, resolveAnchorRow, resolveAnchorColumn } from './cellSelectionAnchor';
 import { isEditableKeyboardEvent } from '../hooks/usePivotNormalization';
 import { getDisplayOrderedLeafColumns, isSelectableDisplayColumn } from './displayColumnOrder';
@@ -39,6 +39,25 @@ export function useRuntimeCellSelection({
   table,
   tableRef,
 }) {
+  const isDraggingRef = useRef(Boolean(isDragging));
+  const prevIsDraggingRef = useRef(isDragging);
+  if (!Object.is(prevIsDraggingRef.current, isDragging)) {
+    prevIsDraggingRef.current = isDragging;
+    isDraggingRef.current = Boolean(isDragging);
+  }
+  const dragStartRef = useRef(dragStart ?? null);
+  const prevDragStartRef = useRef(dragStart);
+  if (!Object.is(prevDragStartRef.current, dragStart)) {
+    prevDragStartRef.current = dragStart;
+    dragStartRef.current = dragStart ?? null;
+  }
+  const isFillingRef = useRef(Boolean(isFilling));
+  const prevIsFillingRef = useRef(isFilling);
+  if (!Object.is(prevIsFillingRef.current, isFilling)) {
+    prevIsFillingRef.current = isFilling;
+    isFillingRef.current = Boolean(isFilling);
+  }
+
   /** @type {(...args: any[]) => any} */
   const captureAnchor = useCallback((rowIndex, colIndex) => captureCellAnchor(
     getDisplayRows(), getDisplayOrderedLeafColumns(table), rowIndex, colIndex, selectionScopeKey
@@ -103,6 +122,9 @@ export function useRuntimeCellSelection({
   }, [getDisplayRows, table, selectionScopeKey]);
 
   useEffect(() => {
+    isDraggingRef.current = false;
+    dragStartRef.current = null;
+    isFillingRef.current = false;
     setSelectedCells({});
     setLastSelected(null);
     setDragStart(null);
@@ -152,8 +174,10 @@ export function useRuntimeCellSelection({
       if (visibleRowsAll.length > 0 && visibleLeafColumnsAll.length > 0) {
         /** @type {any} */
         const firstDisplayIndex = displayColumns.indexOf(visibleLeafColumnsAll[0]);
-        setLastSelected(captureAnchor(0, firstDisplayIndex));
-        setDragStart(captureAnchor(0, firstDisplayIndex));
+        const firstAnchor = captureAnchor(0, firstDisplayIndex);
+        dragStartRef.current = firstAnchor;
+        setLastSelected(firstAnchor);
+        setDragStart(firstAnchor);
       }
       return;
     }
@@ -280,10 +304,12 @@ export function useRuntimeCellSelection({
       /** @type {any} */
       const value = nextRowObj.getValue(nextColObj.id);
       if (e.shiftKey && e.key.startsWith('Arrow')) {
-        setSelectedCells(selectRange(dragStart || lastSelected, captureAnchor(nextRow, nextDisplayCol)));
+        setSelectedCells(selectRange(dragStartRef.current || dragStart || lastSelected, captureAnchor(nextRow, nextDisplayCol)));
       } else {
+        const nextAnchor = captureAnchor(nextRow, nextDisplayCol);
+        dragStartRef.current = nextAnchor;
         setSelectedCells({ [key]: value });
-        setDragStart(captureAnchor(nextRow, nextDisplayCol));
+        setDragStart(nextAnchor);
       }
       setLastSelected(captureAnchor(nextRow, nextDisplayCol));
       scrollToDisplayRow(nextRow);
@@ -311,10 +337,13 @@ export function useRuntimeCellSelection({
       }
       return;
     }
+    const anchor = captureAnchor(rowIndex, colIndex);
     isSelectAllServerRef.current = false;
+    isDraggingRef.current = true;
+    dragStartRef.current = anchor;
     setIsDragging(true);
-    setDragStart(captureAnchor(rowIndex, colIndex));
-    setLastSelected(captureAnchor(rowIndex, colIndex));
+    setDragStart(anchor);
+    setLastSelected(anchor);
     /** @type {any} */
     let clickedRow = null;
     if (tableRef.current && typeof tableRef.current.getRow === 'function') {
@@ -340,35 +369,38 @@ export function useRuntimeCellSelection({
 
   /** @type {(...args: any[]) => any} */
   const handleCellMouseEnter = useCallback((rowIndex, colIndex) => {
-    if (isDragging && dragStart) {
-      setSelectedCells(selectRange(dragStart, captureAnchor(rowIndex, colIndex)));
+    const activeDragStart = dragStartRef.current;
+    if (isDraggingRef.current && activeDragStart) {
+      setSelectedCells(selectRange(activeDragStart, captureAnchor(rowIndex, colIndex)));
     }
-    if (isFilling && dragStart) {
+    if (isFillingRef.current && activeDragStart) {
       setFillRange({
-        rStart: Math.min(dragStart.rowIndex, rowIndex),
-        rEnd: Math.max(dragStart.rowIndex, rowIndex),
-        cStart: Math.min(dragStart.colIndex, colIndex),
-        cEnd: Math.max(dragStart.colIndex, colIndex),
+        rStart: Math.min(activeDragStart.rowIndex, rowIndex),
+        rEnd: Math.max(activeDragStart.rowIndex, rowIndex),
+        cStart: Math.min(activeDragStart.colIndex, colIndex),
+        cEnd: Math.max(activeDragStart.colIndex, colIndex),
       });
     }
-  }, [captureAnchor, dragStart, isDragging, isFilling, selectRange, setFillRange, setSelectedCells]);
+  }, [captureAnchor, selectRange, setFillRange, setSelectedCells]);
 
   /** @type {(...args: any[]) => any} */
   const handleFillMouseDown = useCallback(event => {
     event.stopPropagation();
     event.preventDefault();
+    isFillingRef.current = true;
     setIsFilling(true);
   }, [setIsFilling]);
 
   /** @type {(...args: any[]) => any} */
   const handleFillMouseUp = useCallback(() => {
-    if (isFilling && fillRange && setProps && dragStart
-      && (dragStart.scopeKey === undefined || dragStart.scopeKey === selectionScopeKey)) {
+    const activeDragStart = dragStartRef.current;
+    if (isFillingRef.current && fillRange && setProps && activeDragStart
+      && (activeDragStart.scopeKey === undefined || activeDragStart.scopeKey === selectionScopeKey)) {
       /** @type {any} */
       const displayRows = getDisplayRows();
-      const startRow = displayRows[dragStart.rowIndex];
+      const startRow = displayRows[activeDragStart.rowIndex];
       /** @type {any} */
-      const startValue = startRow ? startRow.getVisibleCells()[dragStart.colIndex].getValue() : undefined;
+      const startValue = startRow ? startRow.getVisibleCells()[activeDragStart.colIndex].getValue() : undefined;
       /** @type {any[]} */
       const updates = [];
       /** @type {any} */
@@ -382,6 +414,7 @@ export function useRuntimeCellSelection({
       }
       if (updates.length > 0) dispatchBatchUpdateRequest(updates, 'fill');
     }
+    isFillingRef.current = false;
     setIsFilling(false);
     setFillRange(null);
   }, [selectionScopeKey, dispatchBatchUpdateRequest, dragStart, fillRange, getDisplayRows, isFilling, setFillRange, setIsFilling, setProps, table]);
@@ -389,9 +422,13 @@ export function useRuntimeCellSelection({
   useEffect(() => {
     /** @returns {any} */
     const handleMouseUp = () => {
+      const wasFilling = isFillingRef.current;
+      if (wasFilling) handleFillMouseUp();
+      isDraggingRef.current = false;
+      dragStartRef.current = null;
+      isFillingRef.current = false;
       setIsDragging(false);
       setDragStart(null);
-      if (isFilling) handleFillMouseUp();
     };
     window.addEventListener('mouseup', handleMouseUp);
     return () => window.removeEventListener('mouseup', handleMouseUp);

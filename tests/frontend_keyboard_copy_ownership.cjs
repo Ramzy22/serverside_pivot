@@ -10,7 +10,7 @@ const babel = dependencies('@babel/core');
 const presetEnv = dependencies('@babel/preset-env');
 const presetReact = dependencies('@babel/preset-react');
 
-function harness({serverAll = false} = {}) {
+function harness({serverAll = false, columns = ['A']} = {}) {
     const writes = [], cache = new Map(), slots = [];
     const previousWindow = Object.getOwnPropertyDescriptor(global, 'window');
     let cursor = 0, pending = [], dirty = false, selection;
@@ -20,6 +20,11 @@ function harness({serverAll = false} = {}) {
     // One shared hook cursor models React's ordered callback/effect slots.
     // Commit changed effects only, running their previous cleanup first.
     const hooks = {
+        useRef(initial) {
+            const index = cursor++;
+            if (!slots[index]) slots[index] = {ref: {current: initial}};
+            return slots[index].ref;
+        },
         useCallback(fn, deps) {
             const index = cursor++, previous = slots[index];
             if (previous && sameDeps(previous.deps, deps)) return previous.fn;
@@ -51,8 +56,8 @@ function harness({serverAll = false} = {}) {
         return module.exports;
     }
     const {useRuntimeCellSelection} = load(path.join(frontend, 'src/lib/runtime/useRuntimeCellSelection.js'));
-    const row = {id:'0', original:{__virtualIndex:0}, getValue:() => 42};
-    const table = {getVisibleLeafColumns:() => [{id:'A'}], getRow:() => row};
+    const row = {id:'0', original:{__virtualIndex:0}, getValue:col => ({A:42,B:84,C:126}[col])};
+    const table = {getVisibleLeafColumns:() => columns.map(id => ({id})), getRow:() => row};
     const state = {
         selectedCells:{'stale:A':99}, lastSelected:{rowId:'stale'}, dragStart:{rowId:'stale'},
         isDragging:true, isFilling:true, fillRange:{rStart:99}, hoveredRowPath:'stale',
@@ -123,7 +128,7 @@ function harness({serverAll = false} = {}) {
         if (prevented) event.preventDefault();
         return event;
     }
-    return {writes,grid,windowTarget,key,payload,cleanup:() => {
+    return {writes,grid,windowTarget,key,payload,state,getSelection:() => selection,render,cleanup:() => {
         grid.removeEventListener('keydown', gridListener);
         for (const slot of slots) slot?.cleanup?.();
         if (previousWindow) Object.defineProperty(global, 'window', previousWindow);
@@ -173,3 +178,21 @@ for (const editable of ['INPUT','TEXTAREA','SELECT']) {
         } finally {h.cleanup();}
     });
 }
+
+test('same-tick mousedown and mouseenter extends selection before React commits and stops on mouseup', () => {
+    const h = harness({columns: ['A', 'B', 'C']});
+    try {
+        h.windowTarget.dispatchEvent(new Event('mouseup'));
+        h.render();
+        assert.equal(h.state.isDragging, false);
+        assert.equal(h.state.dragStart, null);
+        // Dispatch mousedown -> mouseenter -> mouseup -> stray mouseenter without any render in between.
+        const current = h.getSelection();
+        current.handleCellMouseDown({button:0}, 0, 0, '0', 'A', 42);
+        current.handleCellMouseEnter(0, 1);
+        assert.deepEqual(h.state.selectedCells, {'0:A':42, '0:B':84});
+        h.windowTarget.dispatchEvent(new Event('mouseup'));
+        current.handleCellMouseEnter(0, 2);
+        assert.deepEqual(h.state.selectedCells, {'0:A':42, '0:B':84});
+    } finally {h.cleanup();}
+});

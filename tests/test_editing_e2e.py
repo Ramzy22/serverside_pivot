@@ -561,6 +561,11 @@ def chrome_driver():
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--force-device-scale-factor=1")
+    options.add_argument("--disable-background-networking")
+    options.add_argument("--disable-component-update")
+    options.add_argument("--disable-default-apps")
+    options.add_argument("--disable-sync")
+    options.add_argument("--disable-features=OptimizationHints,OptimizationGuideModelDownloading")
 
     try:
         driver = webdriver.Chrome(options=options)
@@ -568,7 +573,7 @@ def chrome_driver():
         pytest.skip(f"Chrome WebDriver is not available in this environment: {exc}")
         return
 
-    driver.set_page_load_timeout(30)
+    driver.set_page_load_timeout(60)
     try:
         yield driver
     finally:

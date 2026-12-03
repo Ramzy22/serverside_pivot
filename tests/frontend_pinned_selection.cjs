@@ -7,7 +7,7 @@ const frontendRoot = path.resolve(__dirname, '../serverside_pivot');
 const babel = require(path.join(frontendRoot, 'node_modules/@babel/core'));
 const presetEnv = require(path.join(frontendRoot, 'node_modules/@babel/preset-env'));
 const {createTable, getCoreRowModel} = require(path.join(frontendRoot, 'node_modules/@tanstack/react-table'));
-const hooks = {useCallback: fn => fn, useMemo: fn => fn(), useEffect: () => {}};
+const hooks = {useCallback: fn => fn, useMemo: fn => fn(), useEffect: () => {}, useRef: initial => ({current: initial})};
 
 function loadRuntime(name) {
     const filename = path.join(frontendRoot, 'src/lib/runtime', name + '.js');
