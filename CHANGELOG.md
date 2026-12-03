@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-03
+
+### Added
+
+- Shared cross-engine measure contract suite (`tests/core/test_measure_contract.py`) certifying every registered aggregation, every derived measure, formula and measure-axis values, empty cells, zero denominators, string inputs, cell-grain measure filters, and fixed-point decimal precision across DuckDB, SQLite, Polars, the TypeScript SQL emitter, and live Oracle Free.
+- Live Oracle Free service container integration in `.github/workflows/analytical-correctness.yml` and `--oracle` certification support in `scripts/certify_analytical_correctness.py` with JUnit capability-refusal accounting.
+
+### Fixed
+
+- Preserved exact fixed-point decimal `AVG` precision across Oracle, DuckDB (`lowering.py` and `long_form.py`), and the TypeScript DuckDB SQL emitter (`duckdbSqlEmitter.ts`) at precision 38 with up to 12 added fractional digits rounded half away from zero.
+- Typed untyped finite `Decimal` literals at precision 38 in `core/physical/oracle_parameters.py` and in `duckdbSqlEmitter.ts` measure filters so large fixed-point thresholds do not overflow DuckDB's default `DECIMAL(18, 3)` inference.
+- Lowered filtered `count(*)` via `table.count(where=condition)` for native dialect compilation across backends.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added
