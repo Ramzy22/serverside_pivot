@@ -108,5 +108,5 @@ class CatalogStore:
 
 
 def catalog_meaning(query: PivotQuery) -> PivotQuery:
-    return replace(query, rows=(), expanded=None, window=Window(), column_members=(), sort=(),
+    return replace(query, rows=(), expanded=None, collapsed=frozenset(), window=Window(), column_members=(), sort=(),
                    measure_filters=(), subtotals="before", ragged=None)

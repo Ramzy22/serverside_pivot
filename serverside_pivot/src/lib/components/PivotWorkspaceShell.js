@@ -56,6 +56,9 @@ function PivotWorkspaceFrame({ zoomLevel, showToolbar, sidebarEnabled, sidebarOp
     const frameRef = React.useRef(/** @type {HTMLDivElement | null} */ (null));
     const [compactLayout, setCompactLayout] = React.useState(false);
     const [compactDrawerOpen, setCompactDrawerOpen] = React.useState(false);
+    const [narrowPanel, setNarrowPanel] = React.useState(false);
+    const sidePanel = canvas.sidePanel;
+    const panelBreakpoint = sidePanel?.responsive?.below;
     React.useEffect(() => {
         const frameEl = frameRef.current;
         if (!frameEl || typeof ResizeObserver !== 'function') return undefined;
@@ -64,12 +67,13 @@ function PivotWorkspaceFrame({ zoomLevel, showToolbar, sidebarEnabled, sidebarOp
             const width = entry && entry.contentRect ? entry.contentRect.width : frameEl.clientWidth;
             if (width > 0) {
                 setCompactLayout(width < COMPACT_LAYOUT_MAX_WIDTH_PX);
+                setNarrowPanel(typeof panelBreakpoint === 'number' && width < panelBreakpoint);
                 canvas?.onWorkspaceResize?.(width);
             }
         });
         observer.observe(frameEl);
         return () => observer.disconnect();
-    }, [canvas?.onWorkspaceResize]);
+    }, [canvas?.onWorkspaceResize, panelBreakpoint]);
     React.useEffect(() => {
         setCompactDrawerOpen(false);
     }, [compactLayout]);
@@ -79,6 +83,7 @@ function PivotWorkspaceFrame({ zoomLevel, showToolbar, sidebarEnabled, sidebarOp
         : toolbar ? { ...toolbar, compact: false } : toolbar;
     const sidebarVisible = Boolean(sidebarEnabled) && (compactLayout ? compactDrawerOpen : Boolean(sidebarOpen));
     const sidebar = controls && controls.sidebar;
+    const panelPosition = (narrowPanel && sidePanel?.responsive?.mode) || sidePanel?.panel.position || 'right';
     return (
         <div
             ref={frameRef}
@@ -89,7 +94,8 @@ function PivotWorkspaceFrame({ zoomLevel, showToolbar, sidebarEnabled, sidebarOp
                 remain usable even if the table renderer hits an error state. */}
             {showToolbar && <PivotWorkspaceToolbar toolbar={toolbarControls} />}
             <PivotErrorBoundary>
-                <div style={{display:'flex', flex:1, overflow:'hidden', position: 'relative', fontFamily, fontSize}}>
+                <div style={{display:'flex', flexDirection: panelPosition === 'bottom' ? 'column' : 'row', flex:1, minHeight: 0, overflow:'hidden', position: 'relative', fontFamily, fontSize}}>
+                    <div style={{display: 'flex', flex: 1, minWidth: 0, minHeight: 0, overflow: 'hidden', position: 'relative'}}>
                     {sidebarVisible && !compactLayout && (
                         <PivotWorkspaceSidebar sidebar={sidebar} />
                     )}
@@ -106,10 +112,36 @@ function PivotWorkspaceFrame({ zoomLevel, showToolbar, sidebarEnabled, sidebarOp
                             </div>
                         </>
                     )}
+                    </div>
+                    {sidePanel && <PivotCustomSidePanel key={sidePanel.panel.id} sidePanel={sidePanel} position={panelPosition} theme={canvas.theme} />}
                 </div>
                 {children}
             </PivotErrorBoundary>
         </div>
+    );
+}
+
+/** @param {{ sidePanel: NonNullable<import('../runtime/runtimeDomains').WorkspacePresentation['sidePanel']>, position: 'right' | 'bottom' | 'drawer', theme: any }} props */
+function PivotCustomSidePanel({ sidePanel, position, theme }) {
+    const { panel, context } = sidePanel;
+    const border = `1px solid ${theme.panelBorder || theme.border}`;
+    const padding = theme.panelPadding ?? 12;
+    const positionStyle = position === 'right'
+        ? { width: panel.width ?? 320, maxWidth: '100%', borderLeft: border }
+        : { width: '100%', maxHeight: '45%', borderTop: border };
+    return (
+        <aside aria-label={panel.label} data-pivot-side-panel={panel.id} data-panel-position={position} style={{
+            display: 'flex', flexDirection: 'column', flexShrink: 0, boxSizing: 'border-box', minHeight: 0,
+            background: theme.panelBg || theme.surfaceBg || theme.background, color: theme.panelText || theme.text,
+            boxShadow: theme.panelShadow, ...positionStyle,
+            ...(position === 'drawer' ? { position: 'absolute', inset: 'auto 0 0', zIndex: 85 } : null),
+        }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding, borderBottom: border, fontWeight: 600, background: theme.panelHeaderBg || theme.headerBg }}>
+                {panel.icon != null && <span aria-hidden="true">{panel.icon}</span>}
+                {panel.label}
+            </div>
+            <div style={{ minHeight: 0, overflow: 'auto', padding }}>{panel.render(context)}</div>
+        </aside>
     );
 }
 const GOOGLE_FONTS_IMPORT_STYLE = `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@300;500&family=Plus+Jakarta+Sans:wght@300;500;800&display=swap');\n`;
@@ -150,8 +182,7 @@ const baseAnimationStyles = `
 }
 [data-pivot-workspace-root][data-header-controls="never"] .sp-header-control,
 [data-pivot-workspace-root][data-header-controls="never"] .sp-header-drag-handle { display: none !important; }
-/* Header controls reveal with opacity/transform only: nothing in the header
-   changes size on hover, so labels never reflow or re-truncate. */
+/* Overlay controls occupy no space in the label layout. */
 [data-pivot-workspace-root] .sp-header-drag-handle {
     position: absolute;
     left: 2px;
@@ -159,32 +190,29 @@ const baseAnimationStyles = `
     font-size: 11px;
     line-height: 1;
     cursor: grab;
-    opacity: 0;
+    display: none;
+    opacity: 0.45;
     transform: translateY(-50%);
     pointer-events: none;
-    transition: opacity var(--sp-dur-fast, 140ms) var(--sp-ease-apple, cubic-bezier(0.22, 1, 0.36, 1));
 }
 [data-pivot-workspace-root] [role="columnheader"]:hover > .sp-header-drag-handle,
 [data-pivot-workspace-root] [role="columnheader"]:focus-within > .sp-header-drag-handle {
-    opacity: 0.45;
+    display: block;
 }
 [data-pivot-workspace-root] .sp-header-actions {
     position: absolute;
     top: 1px;
     bottom: 1px;
-    display: flex;
+    display: none;
     align-items: center;
     gap: 2px;
     padding: 0 6px;
     background: inherit;
     z-index: 2;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--sp-dur-fast, 140ms) var(--sp-ease-apple, cubic-bezier(0.22, 1, 0.36, 1)), transform var(--sp-dur-fast, 140ms) var(--sp-ease-apple, cubic-bezier(0.22, 1, 0.36, 1));
 }
-[data-pivot-workspace-root] .sp-header-actions[data-side="right"] { right: 1px; transform: translateX(4px); }
-[data-pivot-workspace-root] .sp-header-actions[data-side="left"] { left: 1px; transform: translateX(-4px); }
-/* Soft edge so the cluster fades over the label instead of clipping it. */
+[data-pivot-workspace-root] .sp-header-actions[data-side="right"] { right: 1px; }
+[data-pivot-workspace-root] .sp-header-actions[data-side="left"] { left: 1px; }
+/* Soft edge where the cluster overlays the label. */
 [data-pivot-workspace-root] .sp-header-actions::before {
     content: '';
     position: absolute;
@@ -206,24 +234,20 @@ const baseAnimationStyles = `
 }
 [data-pivot-workspace-root] [role="columnheader"]:hover > .sp-header-actions,
 [data-pivot-workspace-root] [role="columnheader"]:focus-within > .sp-header-actions {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
+    display: flex;
 }
 [data-pivot-workspace-root] .sp-header-compact-actions {
     position: absolute;
     inset: auto 1px 1px;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--sp-dur-fast, 140ms) var(--sp-ease-apple, cubic-bezier(0.22, 1, 0.36, 1));
+    background: inherit;
+    z-index: 2;
 }
 [data-pivot-workspace-root] [role="columnheader"]:hover > .sp-header-compact-actions,
 [data-pivot-workspace-root] [role="columnheader"]:focus-within > .sp-header-compact-actions {
-    opacity: 1;
-    pointer-events: auto;
+    display: flex;
 }
 [data-pivot-workspace-root] .sp-header-compact-actions > .sp-header-control {
     flex-shrink: 1 !important;

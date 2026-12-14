@@ -1,10 +1,12 @@
 import type { PayloadReference, RuntimeTransportRequestOptions } from '../httpTransport';
-import { RUNTIME_SCHEMA_VERSION, type JsonObject, type RuntimeRequestV1, type RuntimeResponseV1 } from '../runtimeContract';
+import { RUNTIME_SCHEMA_VERSION, type JsonObject, type JsonValue, type RuntimeRequestV1, type RuntimeResponseV1 } from '../runtimeContract';
 import {
     buildPreparedExportPayload,
+    ClientExportBuilder,
     ClientResponsePostProcessor,
     encodeBytesBase64,
     encodeBytesToUtf8,
+    type ClientVisibleTree,
 } from './clientResponsePostProcessor';
 import { ClientSqlPlanner } from './clientSqlPlanner';
 import { ClientSubscriptionEngine } from './clientSubscriptionEngine';
@@ -12,10 +14,12 @@ import { applyCustomDimensionsToDataset, DuckDbWasmExecutor } from './duckdbWasm
 import type { BaselineDescriptor, StreamUpdateBatch } from '../streamingTypes';
 import type {
     ClientEngineTelemetry,
+    ClientExecutedDataset,
     ClientPivotTransportInterface,
     ClientRuntimeConfig,
     DrillThroughQuery,
     DrillThroughResult,
+    LogicalPivotPlan,
 } from './types';
 
 export interface ClientPivotTransportOptions extends ClientRuntimeConfig {
@@ -50,6 +54,7 @@ interface SheetJsModuleLike {
 }
 
 const MAX_RETAINED_CLIENT_EXPORTS = 25;
+const MAX_CLIENT_TREE_BYTES = 16 * 1024 * 1024;
 let cachedXlsxWriterPromise: Promise<SheetJsModuleLike> | null = null;
 
 function defaultLoadXlsxWriter(): Promise<SheetJsModuleLike> {
@@ -62,6 +67,7 @@ function defaultLoadXlsxWriter(): Promise<SheetJsModuleLike> {
 }
 
 type ClientCoreModule = typeof import('../core/clientCoreRuntime');
+type ClientCoreResult = import('../core/clientCoreRuntime').ClientCoreResult;
 let cachedClientCorePromise: Promise<ClientCoreModule> | null = null;
 
 /** The semantic core's client runtime (IR -> DuckDB SQL): fetched only once client mode serves a read. */
@@ -72,6 +78,58 @@ function loadClientCore(): Promise<ClientCoreModule> {
     return cachedClientCorePromise;
 }
 
+interface PreparedClientTree {
+    executed: ClientExecutedDataset;
+    result: ClientVisibleTree;
+    sqlBacked?: boolean;
+}
+
+function treeKey(plan: LogicalPivotPlan): string | undefined {
+    const {
+        start, end, colStart, colEnd, needsColSchema, version, windowSeq, stateEpoch, abortGeneration,
+        sessionId, clientInstance, intent, rawRequest, sql, ...meaning
+    } = plan;
+    try {
+        return JSON.stringify(meaning, (_key, value) => {
+            if (typeof value === 'number' && !Number.isFinite(value)) throw new TypeError('Non-finite query value');
+            return value;
+        });
+    } catch {
+        return undefined;
+    }
+}
+
+function treeFits(tree: PreparedClientTree, budget: number): boolean {
+    const seen = new WeakSet<object>();
+    const visit = (value: unknown): boolean => {
+        budget -= 32;
+        if (typeof value === 'string') budget -= value.length * 2;
+        if (budget < 0) return false;
+        if (value === null || value === undefined) return true;
+        if (typeof value === 'bigint') {
+            budget -= value.toString().length * 2;
+            return budget >= 0;
+        }
+        if (typeof value !== 'object') return typeof value !== 'function' && typeof value !== 'symbol';
+        if (seen.has(value)) return true;
+        seen.add(value);
+        const prototype = Object.getPrototypeOf(value);
+        if (prototype === Date.prototype) return true;
+        if (prototype !== Object.prototype && prototype !== Array.prototype && prototype !== null) return false;
+        for (const key of Object.keys(value)) {
+            const descriptor = Object.getOwnPropertyDescriptor(value, key);
+            budget -= key.length * 2;
+            if (!descriptor || !('value' in descriptor) || !visit(descriptor.value)) return false;
+        }
+        return true;
+    };
+    try {
+        return visit(tree);
+    } catch {
+        return false;
+    }
+}
+
 export class ClientPivotTransport implements ClientPivotTransportInterface {
     private executor: DuckDbWasmExecutor;
     private config: ClientRuntimeConfig;
@@ -79,6 +137,21 @@ export class ClientPivotTransport implements ClientPivotTransportInterface {
     private exportStore: Map<string, StoredClientExport>;
     private exportJobStore: Map<string, StoredClientExportJob>;
     private subscriptionEngine: ClientSubscriptionEngine;
+    private dataRevision = 0;
+
+    public getDataRevision(): number {
+        return this.dataRevision;
+    }
+
+    private invalidateData(): void {
+        this.dataRevision++;
+        this.visibleTree = undefined;
+    }
+
+    private visibleTree?: {
+        key: string;
+        promise: Promise<{ tree: PreparedClientTree | 'unsupported'; retained: boolean }>;
+    };
 
     public constructor(options: ClientPivotTransportOptions = {}) {
         const { data = [], ...config } = options;
@@ -89,17 +162,20 @@ export class ClientPivotTransport implements ClientPivotTransportInterface {
         this.exportStore = new Map();
         this.exportJobStore = new Map();
         this.subscriptionEngine = new ClientSubscriptionEngine(initialRows, (updatedRows) => {
+            this.invalidateData();
             this.executor.setData(updatedRows);
         });
     }
 
     /** Release DuckDB-Wasm resources (the transport stays usable and re-initialises lazily). */
     public dispose(): void {
+        this.invalidateData();
         this.executor.dispose();
     }
 
     public setData(rows: Array<{ [key: string]: unknown }>): void {
         const nextRows = Array.isArray(rows) ? rows : [];
+        this.invalidateData();
         this.executor.setData(nextRows);
         this.subscriptionEngine.setRows(nextRows);
     }
@@ -133,6 +209,10 @@ export class ClientPivotTransport implements ClientPivotTransportInterface {
     }
 
     public updateConfig(config: Partial<ClientRuntimeConfig>): void {
+        if (Object.keys(config).some((key) => {
+            const name = key as keyof ClientRuntimeConfig;
+            return !Object.is(this.config[name], config[name]);
+        })) this.invalidateData();
         this.config = { ...this.config, ...config };
         this.executor.updateConfig(config);
     }
@@ -217,23 +297,31 @@ export class ClientPivotTransport implements ClientPivotTransportInterface {
             }
 
             const plan = ClientSqlPlanner.compile(request, defaultTable);
-            if (plan.valConfigs.some((measure) => measure.windowFn === 'percent_of_parent')) {
+            const requiresCore = plan.valConfigs.some((measure) => measure.windowFn?.toLowerCase() === 'percent_of_parent');
+            const core = requiresCore
+                ? await this.executeFromCore(ClientExportBuilder.buildDataPlan(plan), options)
+                : null;
+            if (core === 'unsupported' || (requiresCore && !core)) {
                 return ClientResponsePostProcessor.buildEnvelope(plan, 'export', 'error', {},
                     { message: 'unsupported_query' });
             }
-            const executed = await this.executor.execute(plan);
-            const prepared = ClientResponsePostProcessor.prepareExport(plan, executed);
+            const executed = core?.executed ?? await this.executor.execute(plan);
+            const prepared = ClientResponsePostProcessor.prepareExport(plan, executed, core?.result);
 
             let storedContent: string | Uint8Array;
             let byteLength = 0;
             let base64Data = '';
 
             if (prepared.format === 'xlsx') {
-                const XLSX = await this.loadXlsxWriter();
+                const [XLSX, { normalizeXlsxLargeNumbers, xlsxCellValue }] = await Promise.all([
+                    this.loadXlsxWriter(),
+                    import(/* webpackChunkName: "pivot-xlsx" */ '../../utils/xlsxValues'),
+                ]);
+                const largeNumbers = normalizeXlsxLargeNumbers(reqPayload.xlsxLargeNumbers);
                 if (options.signal && options.signal.aborted) {
                     throw new DOMException('Request aborted', 'AbortError');
                 }
-                const aoa = [...prepared.headerRows, ...prepared.rows];
+                const aoa = [...prepared.headerRows, ...prepared.rows.map(row => row.map(value => xlsxCellValue(value, largeNumbers)))];
                 const worksheet = XLSX.utils.aoa_to_sheet(aoa);
                 if (prepared.merges.length > 0) {
                     worksheet['!merges'] = prepared.merges;
@@ -308,10 +396,30 @@ export class ClientPivotTransport implements ClientPivotTransportInterface {
 
         const plan = ClientSqlPlanner.compile(request, defaultTable);
         if (plan.kind === 'data') {
-            const served = await this.serveDataFromCore(plan, options);
-            if (served) return served;
+            const { tree, retained } = request.payload.intent === 'analysis' && !Array.isArray(request.payload.locatePath)
+                ? { tree: await this.prepareTree(plan), retained: false }
+                : await this.readTree(plan);
+            if (options.signal?.aborted) throw new DOMException('Request aborted', 'AbortError');
+            if (tree === 'unsupported') {
+                return ClientResponsePostProcessor.buildEnvelope(plan, 'data', 'error', {}, { message: 'unsupported_query' });
+            }
+            const response = ClientResponsePostProcessor.buildDataResponse(plan, tree.executed, tree.result, retained);
+            if (plan.includeSourceRows && tree.sqlBacked && Array.isArray(response.payload.data)) {
+                const connection = await this.executor.coreConnection(plan.table);
+                if (connection) {
+                    const { readClientSourceRows } = await loadClientCore();
+                    const rows = response.payload.data as JsonObject[];
+                    const sources = await readClientSourceRows(plan, connection, rows);
+                    if (options.signal?.aborted) throw new DOMException('Request aborted', 'AbortError');
+                    for (const row of rows) {
+                        const source = typeof row._rowKey === 'string' && sources.get(row._rowKey);
+                        if (source) row._sourceRow = source as Record<string, JsonValue>;
+                    }
+                }
+            }
+            return response;
         }
-        if (plan.valConfigs.some((measure) => measure.windowFn === 'percent_of_parent')) {
+        if (plan.valConfigs.some((measure) => measure.windowFn?.toLowerCase() === 'percent_of_parent')) {
             return ClientResponsePostProcessor.buildEnvelope(plan, plan.kind, 'error', {}, {
                 message: 'unsupported_query',
             });
@@ -320,15 +428,45 @@ export class ClientPivotTransport implements ClientPivotTransportInterface {
         return ClientResponsePostProcessor.buildResponse(plan, executed);
     }
 
-    /**
-     * Answer a data request with the semantic core: the IR is emitted as DuckDB SQL and run on the
-     * DuckDB-Wasm connection. ``null`` (legacy path) only when DuckDB cannot run here or the request
-     * uses a feature the core does not express; the reason is in the telemetry.
-     */
-    private async serveDataFromCore(
-        plan: ReturnType<typeof ClientSqlPlanner.compile>,
+    private async readTree(plan: LogicalPivotPlan): Promise<{ tree: PreparedClientTree | 'unsupported'; retained: boolean }> {
+        const key = typeof structuredClone === 'function' ? treeKey(plan) : undefined;
+        if (key === undefined || key.length * 2 >= MAX_CLIENT_TREE_BYTES) {
+            this.visibleTree = undefined;
+            return { tree: await this.prepareTree(plan), retained: false };
+        }
+        if (this.visibleTree?.key === key) {
+            const ready = await this.visibleTree.promise;
+            if (ready.retained || ready.tree === 'unsupported') return ready;
+            return { tree: await this.prepareTree(plan), retained: false };
+        }
+        const promise = this.prepareTree(plan).then((tree) => {
+            const retained = tree !== 'unsupported' && treeFits(tree, MAX_CLIENT_TREE_BYTES - key.length * 2);
+            if (!retained && this.visibleTree?.promise === promise) this.visibleTree = undefined;
+            return { tree, retained };
+        }, (error) => {
+            if (this.visibleTree?.promise === promise) this.visibleTree = undefined;
+            throw error;
+        });
+        this.visibleTree = { key, promise };
+        return promise;
+    }
+
+    private async prepareTree(plan: LogicalPivotPlan): Promise<PreparedClientTree | 'unsupported'> {
+        const core = await this.executeFromCore(plan, {});
+        if (core) return core;
+        if (plan.valConfigs.some((measure) => measure.windowFn?.toLowerCase() === 'percent_of_parent')) {
+            return 'unsupported';
+        }
+        const executed = await this.executor.execute(plan);
+        const result = ClientResponsePostProcessor.buildVisibleTree(plan, executed);
+        return { executed: { ...executed, filteredRows: [], allRows: [] }, result };
+    }
+
+    /** Run the semantic core on DuckDB-Wasm. A null result lets the caller decide whether it can fall back. */
+    private async executeFromCore(
+        plan: LogicalPivotPlan,
         options: RuntimeTransportRequestOptions
-    ): Promise<RuntimeResponseV1 | null> {
+    ): Promise<{ executed: ClientExecutedDataset; result: ClientCoreResult; sqlBacked: true } | 'unsupported' | null> {
         const conn = await this.executor.coreConnection(plan.table);
         if (!conn) {
             this.executor.recordCoreOutcome({ served: false, reason: 'duckdb unavailable' });
@@ -343,7 +481,7 @@ export class ClientPivotTransport implements ClientPivotTransportInterface {
             }
             const executionMs = Math.max(0.05, Date.now() - started);
             this.executor.recordCoreOutcome({ served: true, sql: result.sql, executionMs });
-            return ClientResponsePostProcessor.buildDataResponse(plan, {
+            const executed: ClientExecutedDataset = {
                 filteredRows: [],
                 allRows: [],
                 availableFields: this.executor.getAvailableFields(),
@@ -351,15 +489,12 @@ export class ClientPivotTransport implements ClientPivotTransportInterface {
                 engineUsed: 'duckdb-wasm',
                 executionMs,
                 lastSql: result.sql,
-            }, { rows: result.rows, grandTotalRow: result.grandTotalRow });
+            };
+            return { executed, result, sqlBacked: true };
         } catch (err) {
             if (err instanceof EmitterUnsupported) {
                 this.executor.recordCoreOutcome({ served: false, reason: err.message });
-                if (!err.fallbackAllowed) {
-                    return ClientResponsePostProcessor.buildEnvelope(plan, 'data', 'error', {},
-                        { message: 'unsupported_query' });
-                }
-                return null;
+                return err.fallbackAllowed ? null : 'unsupported';
             }
             throw err;
         }

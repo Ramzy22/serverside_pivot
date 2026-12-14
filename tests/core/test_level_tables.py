@@ -4,10 +4,12 @@ from dataclasses import replace
 import ibis
 import pyarrow as pa
 import pytest
-from hypothesis import HealthCheck, given, settings, strategies as st
-
+import sqlglot as sg
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 from pivot_engine.core import exec as core
 from pivot_engine.core.ir import MeasureRef, PivotQuery, Predicate, SortKey, Window
+
 from .test_core_semantics import _assert_equal, _oracle, examples
 from .test_cross_backend import _connect, _disconnect
 
@@ -63,6 +65,59 @@ def test_new_expansions_bind_parents_and_reuse_sql_without_memtables():
     assert all(not s.expr.op().find(__import__('ibis').expr.operations.InMemoryTable) for s in reads + writes)
     assert store_for(con).cache.used_bytes('level') > 0
     _disconnect(con)
+
+
+def test_topn_closes_different_parents_with_one_view_and_no_new_inserts():
+    from pivot_engine.core.physical.level_tables import BoundStatement, store_for
+
+    con = _connect('duckdb', _facts())
+    statements = []
+
+    def run(stmt):
+        statements.append(stmt)
+        return stmt.to_pyarrow()
+
+    try:
+        query = replace(_query(), expanded=None, window=Window(0, 20))
+        full = core.execute(query, con.table).records()
+        with core.statement_runner(run):
+            for parent in ('A', 'B', None, 'A'):
+                page = core.execute(replace(query, collapsed=frozenset({(parent,)})), con.table)
+                expected = [r for r in full if len(r['path']) <= 1 or r['path'][0] != parent]
+                assert page.records() == expected
+                assert page.total == len(expected)
+            assert core.execute(query, con.table).records() == full
+        assert len(store_for(con).views) == 2
+        assert len(statements) == 5
+        assert all(isinstance(s, BoundStatement) and s.kind == 'read' and 'page_body' in s.sql
+                   for s in statements)
+    finally:
+        _disconnect(con)
+
+
+def test_topn_page_numbering_uses_the_same_order_as_the_limited_input():
+    from pivot_engine.core.physical.level_tables import BoundStatement
+
+    con = _connect('duckdb', _facts())
+    reads = []
+
+    def run(statement):
+        if isinstance(statement, BoundStatement) and statement.kind == 'read':
+            reads.append(statement.sql)
+        return statement.to_pyarrow()
+
+    query = replace(_query(), sort=(SortKey('r', desc=True),), window=Window(1, 2))
+    try:
+        with core.statement_runner(run):
+            frame = core.execute(query, con.table, grand_total=True)
+        assert [row['path'] for row in frame.records()] == [('B',), ('A',)]
+        statement = sg.parse_one(reads[-1], read='duckdb')
+        page = next(cte.this for cte in statement.ctes if cte.alias_or_name == 'page_body')
+        numbered_order = page.find(sg.exp.Window).args.get('order')
+        limited_order = page.args['from_'].this.this.args['order']
+        assert numbered_order == limited_order
+    finally:
+        _disconnect(con)
 
 
 @pytest.mark.parametrize('backend', ['duckdb', 'sqlite', 'polars'])

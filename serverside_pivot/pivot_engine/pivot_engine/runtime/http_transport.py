@@ -361,6 +361,9 @@ class RuntimeHttpGateway:
             trigger_prop=_COMMAND_TRIGGER_PROPS[str(request["kind"])],
             viewport=payload,
         )
+        if request["kind"] == "data" and payload.get("intent") == "analysis":
+            # An independently awaited read does not replace the grid viewport.
+            context = replace(context, intent="analysis")
         return replace(
             context,
             # Do not trust the browser-provided session namespace.
@@ -581,6 +584,8 @@ class RuntimeHttpGateway:
                 if kind == "export" and status == "error"
                 else {}
             )
+            if status == "error" and result.error_code:
+                payload = {**payload, "code": result.error_code}
 
         response = build_runtime_response(
             kind=kind,
@@ -672,9 +677,21 @@ class RuntimeHttpGateway:
             principal=principal,
             row_scope=row_scope,
         )
-        if kind == "export" and _object(request.get("payload")).get("action") in {"start", "status", "cancel"}:
+        payload = _object(request.get("payload"))
+        if kind == "export" and payload.get("action") in {"status", "cancel"}:
             return self._process_export_job(request, context, state)
         service = self._runtime_service_getter()
+        # Bind before export jobs and filter options, which do not pass through process_async.
+        bind_parameters = getattr(service, "bind_dataset_parameters", None)
+        if callable(bind_parameters):
+            try:
+                context = bind_parameters(context)
+            except ValueError as exc:
+                raise RuntimeContractError(str(exc), code="invalid_dataset_parameters") from exc
+        elif context.dataset_parameters:
+            raise RuntimeContractError("Invalid dataset parameters.", code="invalid_dataset_parameters")
+        if kind == "export" and payload.get("action") == "start":
+            return self._process_export_job(request, context, state)
         if request["kind"] == "filter_options":
             result = await self._process_filter_options(
                 service, state, context, _object(request.get("payload"))
@@ -797,7 +814,7 @@ def register_runtime_http_transport(
                 kind=kind,
                 request_id=request_id,
                 status="error",
-                payload={},
+                payload={"code": exc.code},
                 message=str(exc),
             )
             return JSONResponse(

@@ -27,7 +27,7 @@ from .physical.oracle_parameters import bind_values, binding
 from .registry import type_family
 
 __all__ = ["canonical", "clear_compile_cache", "compile_query", "compiled_sql",
-           "execute", "execute_async", "fingerprint", "materialize",
+           "execute", "execute_async", "fingerprint", "locate_row", "materialize",
            "measure_expr", "record_predicate", "records", "scope_fingerprint", "statement_runner"]
 
 Resolver = Callable[[str], Any]
@@ -114,6 +114,8 @@ def canonical(query: PivotQuery) -> str:
     }
     if query.subtotals != "before":  # default omitted: existing plan identities are unchanged
         body["subtotals"] = query.subtotals
+    if query.collapsed:
+        body["collapsed"] = sorted(CanonicalPathCodec.encode(path) for path in query.collapsed)
     if query.result_filters:
         body["resultFilters"] = [_canonical_filter(f, scalar) for f in query.result_filters]
     if query.categories:  # REQ-DIM-001: the rules are part of the query's meaning
@@ -240,19 +242,39 @@ def _tree(query: PivotQuery, resolve: Resolver, strategy: Optional[str]) -> Any:
     return tree
 
 
+def locate_row(query: PivotQuery, resolve: Resolver, path: Tuple[Any, ...]) -> Optional[int]:
+    """Return one zero-based grid position, excluding the synthetic total."""
+    from .frame import ORD
+    from .physical.union_all import locate
+
+    if not 0 < len(path) <= len(query.rows):
+        return None
+    backend = resolve(query.dataset)._find_backend()
+    enabled = getattr(backend, "name", None) == "oracle" and getattr(backend, "_pivot_bind_values", True)
+    with bind_values(enabled):
+        ordered = _tree(query, resolve, None)
+        statement = locate(ordered, list(query.rows[:len(path)]), path)
+        verify_scoped(statement)
+        result = materialize(statement)
+        if not result.num_rows:
+            return None
+        return int(result[ORD][0].as_py()) - int(query.subtotals == "before")
+
+
 def execute(query: PivotQuery, resolve: Resolver, *, strategy: Optional[str] = None,
-            grand_total: bool = False, prune_total: bool = False, _need_arrow: bool = True) -> ResultFrame:
+            grand_total: bool = False, prune_total: bool = False, _need_arrow: bool = True,
+            _level_store: Any = None) -> ResultFrame:
     """The window's rows, with ``total`` and (``grand_total``) the grand total: one statement on a backend
     with window functions, else the window, the count and the grand total read from the same tree."""
     relation = resolve(query.dataset)
     backend = relation._find_backend()
     enabled = getattr(backend, "name", None) == "oracle" and getattr(backend, "_pivot_bind_values", True)
     with bind_values(enabled):
-        return _execute_resolved(query, relation, strategy, grand_total, prune_total, _need_arrow)
+        return _execute_resolved(query, relation, strategy, grand_total, prune_total, _need_arrow, _level_store)
 
 
 def _execute_resolved(query: PivotQuery, relation: Any, strategy: Optional[str],
-                      grand_total: bool, prune_total: bool, _need_arrow: bool) -> ResultFrame:
+                      grand_total: bool, prune_total: bool, _need_arrow: bool, level_store: Any) -> ResultFrame:
     from .physical.union_all import windowed
 
     if strategy is None:
@@ -261,8 +283,10 @@ def _execute_resolved(query: PivotQuery, relation: Any, strategy: Optional[str],
 
         query.validate({name: type_family(dtype) for name, dtype in relation.schema().items()})
         backend = relation._find_backend()
-        if level_tables(backend):
-            table, col_data = store_for(backend).read(
+        if level_store is None and level_tables(backend):
+            level_store = store_for(backend)
+        if level_store is not None:
+            table, col_data = level_store.read(
                 query, relation, grand_total, prune_total=prune_total, build_table=_need_arrow
             )
             return _frame([table], query, grand_total, col_data=col_data, build_table=_need_arrow)
@@ -403,7 +427,7 @@ def _column_members(query: PivotQuery, resolve: Resolver, *, limit: Optional[int
         if o.total is not None and o.total in aliases:
             # The member's own value: a one-level tree over E0 (no measure filters, no column pivot).
             one_level = replace(query, rows=(c,), columns=(), column_members=(), measure_filters=(), sort=(),
-                                expanded=None, window=Window(), subtotals="before", ragged=None)
+                                expanded=None, collapsed=frozenset(), window=Window(), subtotals="before", ragged=None)
             tree = compile_query(one_level, resolve)
             name = f"__corder{i}"
             source = attach(source, tree.filter(tree[DEPTH] == 1).select(c, **{name: tree[o.total]}), c, name)

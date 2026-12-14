@@ -24,6 +24,7 @@ export type ExportPayload = JsonObject &
   unknown & {
     action?: "start" | "status" | "cancel";
     jobId?: string;
+    xlsxLargeNumbers?: "text" | "number";
     [k: string]: unknown;
   };
 

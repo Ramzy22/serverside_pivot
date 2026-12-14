@@ -1,5 +1,9 @@
 /** Public entry point for a standalone React host. */
 export { PivotWorkspace } from './components/PivotWorkspace';
+export type { PivotApi, PivotRowNode, PivotRowPath, PivotCellClickedEvent, PivotRowClickedEvent, PivotRowGroupOpenedEvent } from './runtime/pivotRowNodes';
+export type { PivotMeasureRenderer, PivotMeasureRendererParams, PivotHierarchyRendererParams, PivotHeaderRendererParams, PivotCellClassParams } from './runtime/pivotRowNodes';
+export type { PivotSidePanel, PivotSidePanelContext, PivotSidePanelResponsive } from './runtime/pivotRowNodes';
+export type { PivotAggregateQuery, PivotAggregateFilter, PivotAggregateResult, PivotCellHistory, PivotCellHistoryOptions } from './runtime/pivotRowNodes';
 export {
     HttpPivotTransport,
     LatestViewportScheduler,

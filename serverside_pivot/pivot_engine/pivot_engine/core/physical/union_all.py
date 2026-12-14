@@ -372,17 +372,21 @@ def with_ragged(relation: Any, ragged: Any) -> Any:
     dtype = first if len(dtypes) == 1 else widened
     if dtype is None:
         raise ValueError(f"ragged hierarchy fields of different types: {sorted(map(str, dtypes))}")
+    # NULL and NaN are always missing (notnull/isnan below). Listing them would put NULL inside
+    # NOT IN, which is UNKNOWN for every record and so ends every path at the root.
+    listed = None if ragged.missing is None else [
+        v for v in ragged.missing if v is not None and not (isinstance(v, float) and v != v)]
     present = []
     for f in ragged.fields:
         col = relation[f]
         ok = col.notnull()
         if schema[f].is_floating():
             ok = ok & ~col.isnan()
-        if ragged.missing is None:
+        if listed is None:
             if schema[f].is_string():
                 ok = ok & (col.length() > 0)
-        else:
-            ok = ok & ~col.isin(list(ragged.missing))
+        elif listed:
+            ok = ok & ~col.isin(listed)
         # Used only in CASE predicates, where UNKNOWN already takes the ELSE branch.
         present.append(ok)
     counts, running = [], ibis.literal(0, type="int64")
@@ -611,6 +615,9 @@ def tree(
     union = parts[0]
     for part in parts[1:]:
         union = union.union(part, distinct=False)
+    for depth, paths in q.collapsed_by_depth().items():
+        descendants = _path_predicate(union, list(q.rows[:depth]), sorted(paths, key=repr), schema).fill_null(False)
+        union = union.filter((union[DEPTH] <= depth) | ~descendants)
     union, ancestor = (union, {}) if q.subtotals == "none" else _with_ancestor_measures(union, parts, plan)
     union, member_key = _with_member_keys(union, source, plan, provider)
     union, cell_sort = _with_cell_sorts(union, source, plan, provider)
@@ -905,6 +912,16 @@ def ordered_tree(plan: LogicalPlan, relation: Any, union: Any, order: List[Any])
     else:
         ordered = (union.order_by(order) if order else union).select(*output_columns(plan))
     return ordered
+
+
+def locate(ordered: Any, keys: List[str], path: Tuple[Any, ...]) -> Any:
+    """Filter after row numbering so the ordinal belongs to the entire visible tree."""
+    if ORD not in ordered.columns:
+        raise ValueError("Row location requires a backend with window functions.")
+    op = ordered.op()
+    rows = op.parent.to_expr() if isinstance(op, ibis.expr.operations.Sort) else ordered
+    matches = _path_predicate(rows, keys, [path], rows.schema())
+    return rows.filter((rows[DEPTH] == len(path)) & matches).select(ORD).limit(1)
 
 
 def windowed(ordered: Any, window: Any, *, grand_total: bool = False) -> Any:

@@ -43,6 +43,7 @@ function hooks() {
     let pending = [];
     const same = (a, b) => a && b && a.length === b.length && b.every((v, i) => Object.is(v, a[i]));
     const api = {...React,
+        forwardRef: render => props => render(props, null),
         useRef(value) {const index = cursor++; return slots[index] ||= {current: value};},
         useState(value) {
             const index = cursor++;

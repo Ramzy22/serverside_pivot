@@ -482,6 +482,15 @@ class PivotQuery:
     unpivot: Optional[Unpivot] = None  # REQ-DIM-002: the measure axis, after the categories
     ragged: Optional[Ragged] = None  # REQ-DIM-005: a ragged hierarchy; rows are its positional columns
     result_filters: Tuple[Predicate, ...] = ()  # deepest rows, after derived measures and before paging
+    collapsed: FrozenSet[Tuple[Any, ...]] = frozenset()  # keep these nodes, hide their descendants
+
+    def collapsed_by_depth(self) -> Dict[int, FrozenSet[Tuple[Any, ...]]]:
+        if self.subtotals == "none":
+            return {}
+        roots: Dict[int, set[Tuple[Any, ...]]] = {}
+        for path in self.collapsed:
+            roots.setdefault(len(path), set()).add(path)
+        return {depth: frozenset(paths) for depth, paths in sorted(roots.items())}
 
     def cells(self) -> List[Tuple[int, Tuple[Any, ...], MeasureRef, str]]:
         """(member index, member, measure, output column) for every pivot cell."""
@@ -668,6 +677,9 @@ class PivotQuery:
             for path in self.expanded:
                 if not isinstance(path, tuple) or not 1 <= len(path) < max(1, len(self.rows)):
                     raise IRValidationError(f"expanded path {path!r} is not a parent path.")
+        for path in self.collapsed:
+            if not isinstance(path, tuple) or not 1 <= len(path) < max(1, len(self.rows)):
+                raise IRValidationError(f"collapsed path {path!r} is not a parent path.")
         if len(set(self.columns)) != len(self.columns):
             raise IRValidationError("column dimensions must be unique.")
         for name in self.columns:
@@ -776,6 +788,7 @@ def from_wire(obj: Mapping[str, Any], *, dataset: Optional[str] = None) -> Pivot
                 tuple(obj["ragged"]["fields"]),
                 None if obj["ragged"].get("missing") is None else tuple(obj["ragged"]["missing"])),
             expanded=None if expanded is None else frozenset(tuple(p) for p in expanded),
+            collapsed=frozenset(tuple(p) for p in obj.get("collapsed", ())),
             window=Window(int(window.get("offset", 0)), window.get("limit")),
             columns=tuple(obj.get("columns", ())),
             column_members=tuple(tuple(m) for m in obj.get("columnMembers", ())),
@@ -824,6 +837,8 @@ def to_wire(query: PivotQuery) -> Dict[str, Any]:
     }
     if query.expanded is not None:
         out["expanded"] = sorted((list(p) for p in query.expanded), key=repr)
+    if query.collapsed:
+        out["collapsed"] = sorted((list(p) for p in query.collapsed), key=repr)
     if query.result_filters:
         out["resultFilters"] = [
             {"field": p.field, "op": p.op, "value": p.value} for p in query.result_filters

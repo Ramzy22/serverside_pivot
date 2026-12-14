@@ -155,7 +155,7 @@ def test_runtime_domains_supply_frozen_stage_inputs_without_retaining_a_runtime_
         assert "const stageInput = freeze({" in source
         assert "const runtime = {" not in source
     assert "useCommandRuntimeStage(stageInput, transport)" in command_source
-    assert "useViewportRuntimeStage(stageInput, transport)" in viewport_source
+    assert "useViewportRuntimeStage(stageInput, transport, rowEvents)" in viewport_source
     assert "useWorkspaceRuntimeStage(stageInput)" in workspace_source
 
 
@@ -367,7 +367,7 @@ def test_legacy_consumers_receive_transport_callbacks_only_through_explicit_port
     domains_source = _source("runtime/runtimeDomains.ts")
 
     assert "transportDomain.port" in interactions_source
-    assert "export function useViewportRuntimeStage(input, transport)" in viewport_source
+    assert "export function useViewportRuntimeStage(input, transport, rowEvents?: PivotRowOptions)" in viewport_source
     assert "transport.profiling.recordQueued" in viewport_source
     assert "export function useWorkspaceRuntimeStage(input)" in workspace_source
     assert "recordProfilerResponse: transport.profiling.recordResponse" in transport_source

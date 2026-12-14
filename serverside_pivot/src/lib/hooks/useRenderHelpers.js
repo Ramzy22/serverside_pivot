@@ -8,7 +8,7 @@ import { buildEditedCellVisualStyle, mergeStateStyles, withAlpha, resolveDepthTo
 import { formatDisplayLabel } from '../utils/helpers';
 import { EDITED_CELL_FORMAT_KEY } from '../utils/formatting';
 import { findSortSpecifier, isAbsoluteSortSpecifier, shouldUseAbsoluteSort } from '../utils/sorting';
-import { createTextWidthMeasurer, measureLongestHeaderWord } from '../utils/pivotLayoutUtils';
+import { createTextWidthMeasurer, HEADER_ITEM_GAP, measureLongestHeaderWord, SORT_ARROW_SIZE } from '../utils/pivotLayoutUtils';
 import {
     HEADER_STYLE_CONFIG_KEYS,
     addHeaderCandidate,
@@ -72,6 +72,10 @@ export function useRenderHelpers({
     isDarkTheme,
     handleCellMouseDown,
     handleCellMouseEnter,
+    onApiCellClick,
+    publicSelectedRowIds,
+    rowApiRenderRevision,
+    publicRowPresentation,
     handleContextMenu,
     handleFillMouseDown,
     visibleLeafColIndexMap,
@@ -266,6 +270,7 @@ export function useRenderHelpers({
 
         const row = cellLike.row;
         const col = cellLike.column;
+        const isPublicRowSelected = publicSelectedRowIds?.has(String(row.id));
         /** @type {any} */
         const rowSpanState = renderOptions.rowSpan || null;
         /** @type {any} */
@@ -334,6 +339,10 @@ export function useRenderHelpers({
                     ? resolveCellDisplayValue(rowPath, col.id, rawCellValue)
                     : rawCellValue
             );
+        const node = publicRowPresentation?.nodes.get(String(row.id));
+        const customCellClass = node && !isReportConfigGutter && !col.columnDef?.meta?.isSchemaPlaceholder
+            ? publicRowPresentation?.getCellClass?.(node, col.id, resolvedCellValue)
+            : undefined;
         /** @type {Record<string, any>} */
         const displayCellLike = {
             ...cellLike,
@@ -350,6 +359,9 @@ export function useRenderHelpers({
             cell: displayCellLike,
             getValue: displayCellLike.getValue,
             renderValue: displayCellLike.renderValue,
+            ...(node && (publicRowPresentation?.cellRenderers || publicRowPresentation?.hierarchyInnerRenderer) ? {
+                publicCell: { node, cellRenderers: publicRowPresentation.cellRenderers, hierarchyInnerRenderer: publicRowPresentation.hierarchyInnerRenderer },
+            } : {}),
         };
         displayCellLike.getContext = () => displayCellContext;
         /** @type {any} */
@@ -507,9 +519,17 @@ export function useRenderHelpers({
                 const resetValue = resolvedCellValue === null || typeof resolvedCellValue !== 'object'
                     ? String(resolvedCellValue)
                     : '';
+                const renderTemplate = col.columnDef.cell;
                 cellContent = (
                     <CellErrorBoundary resetKey={`${cellLike.id}:${editedCellEpoch}:${resetValue}`}>
-                        <SafeCellContent render={() => flexRender(col.columnDef.cell, displayCellLike.getContext())} />
+                        <SafeCellContent render={() => {
+                            const context = displayCellLike.getContext();
+                            // A selection update can rebuild the column templates during mousedown.
+                            // Keep the rendered target mounted until the browser dispatches click.
+                            return onApiCellClick && typeof renderTemplate === 'function'
+                                ? renderTemplate(context)
+                                : flexRender(renderTemplate, context);
+                        }} />
                     </CellErrorBoundary>
                 );
                 if (
@@ -658,9 +678,11 @@ export function useRenderHelpers({
             <div
                 key={cellLike.id}
                 role="gridcell"
-                aria-selected={isSelected}
+                aria-selected={isSelected || isPublicRowSelected}
+                className={customCellClass}
                 data-rowid={row.id}
                 data-colid={col.id}
+                data-selected-row={isPublicRowSelected ? 'true' : undefined}
                 data-measure={dataMeasureAttr}
                 data-databar={dataBarEl ? 'true' : undefined}
                 data-databar-variant={dataBarEl ? resolvedDataBarVariant : undefined}
@@ -670,6 +692,11 @@ export function useRenderHelpers({
                 data-report-config-gutter={isReportConfigGutter ? 'true' : undefined}
                 onMouseDown={isReportConfigGutter ? undefined : (e) => handleCellMouseDown(e, virtualRowIndex, colIndex, row.id, col.id, resolvedCellValue)}
                 onMouseEnter={isReportConfigGutter ? undefined : () => handleCellMouseEnter(virtualRowIndex, colIndex)}
+                onClick={!onApiCellClick || isReportConfigGutter ? undefined : (e) => {
+                    if (!e.defaultPrevented && window.getSelection?.()?.isCollapsed !== false) {
+                        onApiCellClick(String(row.id), col.id, resolvedCellValue, e.nativeEvent);
+                    }
+                }}
                 style={{
                     ...baseCellStyle,
                     ...(resolvedCellFontFamily ? { fontFamily: resolvedCellFontFamily } : {}),
@@ -710,6 +737,10 @@ export function useRenderHelpers({
                                             ? (theme.text || undefined)
                                             : (isTotalCol ? themeBgs.totalText : (theme.textSec || theme.text))),
                     ...finalCellStateStyle,
+                    ...(isPublicRowSelected && !isSelected ? {
+                        backgroundColor: theme.selectedRowBg || theme.select,
+                        boxShadow: `inset 0 1px ${theme.selectedRowBorder || theme.primary}, inset 0 -1px ${theme.selectedRowBorder || theme.primary}`,
+                    } : {}),
                     position: !disableSticky && cellStateStyle.position === 'sticky' ? 'sticky' : 'relative',
                     zIndex: rowSpanHeight
                         ? Math.max(Number(cellStateStyle.zIndex) || 0, 6)
@@ -745,6 +776,10 @@ export function useRenderHelpers({
         isDarkTheme,
         handleCellMouseDown,
         handleCellMouseEnter,
+        onApiCellClick,
+        publicSelectedRowIds,
+        rowApiRenderRevision,
+        publicRowPresentation,
         handleContextMenu,
         handleFillMouseDown,
         visibleLeafColIndexMap,
@@ -823,7 +858,7 @@ export function useRenderHelpers({
     const headerContentBaseStyle = useMemo(() => ({
         display: 'flex',
         alignItems: 'center',
-        gap: '3px',
+        gap: HEADER_ITEM_GAP,
         width: '100%',
         padding: 0,
         overflow: 'hidden',
@@ -1452,7 +1487,7 @@ export function useRenderHelpers({
             </div>
         );
         // Control placement. 'always': controls sit inline after the label.
-        // 'hover': they live in an overlay cluster that fades in over the
+        // 'hover': they live in an overlay cluster that appears over the
         // label's far end, so revealing them never reflows or re-truncates the
         // label. An active filter stays visible inline in every mode.
         const usesHoverCluster = headerControlsMode === 'hover' && !compactHeaderControls && !isGroupHeader && !isEmptyPlaceholder;
@@ -1482,9 +1517,6 @@ export function useRenderHelpers({
                     : (effectiveHeaderWrap ? 'auto' : computedHeaderHeight),
                 minHeight: computedHeaderHeight,
                 cursor: isEmptyPlaceholder ? 'default' : 'pointer',
-                ...(compactHeaderControls ? {
-                    padding: `0 ${toCssPx(theme.headerPaddingX ?? theme.cellPaddingX, '12px')} ${compactActionsHeight + 1}px`,
-                } : {}),
                 // Position is handled by getHeaderStickyStyle or spanning wrapper
                 position: isSpanningHeaderCell ? 'absolute' : (headerStateStyle.position || 'relative'),
                 ...(isSpanningHeaderCell ? {
@@ -1616,7 +1648,7 @@ export function useRenderHelpers({
                     const headerPadPx = headerPadding * 2 + 8;
                     /** @type {any} */
                     const visibleControlsReserve = (
-                        (!isGroupHeader && isSorted && sortIndicatorMode === 'arrow' ? 16 : 0)
+                        (!isGroupHeader && isSorted && sortIndicatorMode === 'arrow' ? SORT_ARROW_SIZE + HEADER_ITEM_GAP : 0)
                         + (shouldShowSortPriorityBadge && showSortPriorityBadge ? 18 : 0)
                         + (shouldShowAbsoluteSortBadge && !absoluteSortBadgeHoverOnly && !compactHeaderControls ? 26 : 0)
                         + (headerControlsMode === 'always' && !isGroupHeader && !isEmptyPlaceholder ? 34 : 0)
@@ -1639,6 +1671,7 @@ export function useRenderHelpers({
                     );
                     /** @type {any} */
                     const displayedHeaderLabel = useShortHeaderLabel ? configuredShortLabel : fullHeaderLabel;
+                    const customHeader = publicRowPresentation?.headerRenderer;
                     return (
                         <span
                             style={{ ...headerTextStyle, textAlign: resolvedHeaderTextAlign }}
@@ -1646,8 +1679,14 @@ export function useRenderHelpers({
                             data-header-text="true"
                         >
                             {isEmptyPlaceholder ? null : (displayedHeaderLabel !== null
-                                ? displayedHeaderLabel
-                                : flexRender(header.column.columnDef.header, header.getContext()))}
+                                ? (customHeader
+                                    ? <CellErrorBoundary resetKey={header.id}>
+                                        <SafeCellContent render={() => customHeader({ colId: String(header.column.id), label: displayedHeaderLabel })} />
+                                      </CellErrorBoundary>
+                                    : displayedHeaderLabel)
+                                : flexRender(header.column.columnDef.header, customHeader ? {
+                                    ...header.getContext(), publicHeaderRenderer: customHeader,
+                                } : header.getContext()))}
                         </span>
                     );
                 })()}
@@ -1656,7 +1695,7 @@ export function useRenderHelpers({
                 {inlineFilterControl}
 
                 {!isGroupHeader && isSorted && sortIndicatorMode === 'arrow' && (
-                    <span style={{display: 'inline-flex', alignItems: 'center', color: sortIconColor}}>
+                    <span style={{display: 'inline-flex', alignItems: 'center', color: sortIconColor, flexShrink: 0}}>
                         {isSorted === 'asc' ? <Icons.SortAsc/> : <Icons.SortDesc/>}
                     </span>
                 )}
@@ -1832,6 +1871,7 @@ export function useRenderHelpers({
         headerContentBaseStyle,
         headerTextStyle,
         moreVertStyle,
+        publicRowPresentation?.headerRenderer,
         sortPriorityBadgeStyle,
         absoluteSortBadgeStyle,
         measureHeaderLabelWidth,

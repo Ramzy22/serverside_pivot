@@ -21,6 +21,7 @@ from ..ir import PivotQuery
 from ..registry import REGISTRY
 from . import long_form as lf
 from . import union_all as ua
+from .parameters import parent_bindings
 
 
 def dtype(t: Any) -> str:
@@ -67,16 +68,22 @@ def sort_params(query: PivotQuery) -> Dict[str, Any]:
     return params
 
 
-def _parent_filter_sql(keys: Sequence[str], alias: str, depth: int, schema: Any) -> str:
+def collapse_params(query: PivotQuery) -> Dict[str, Any]:
+    return {key: value for depth, paths in query.collapsed_by_depth().items()
+            for key, value in parent_bindings('closed', depth, paths, depth).items()}
+
+
+def _parent_filter_sql(keys: Sequence[str], alias: str, depth: int, schema: Any, prefix: str = 'parents') -> str:
+    parameter = f'${prefix}_{depth}'
     if len(keys) == 1:
         col = f'{alias}.{lf.quote(keys[0])}'
         t = dtype(schema[keys[0]])
-        return (f'($parents_{depth} IS NULL OR '
-                f'list_contains(CAST($parents_{depth} AS {t}[]), {col}) OR '
-                f'($parents_{depth}_null AND {col} IS NULL))')
+        return (f'({parameter} IS NULL OR '
+                f'list_contains(CAST({parameter} AS {t}[]), {col}) OR '
+                f'({parameter}_null AND {col} IS NULL))')
     typ = path_type(keys, schema)
-    return (f'($parents_{depth} IS NULL OR '
-            f'list_contains(CAST($parents_{depth} AS {typ}[]), {path(keys, alias)}))')
+    return (f'({parameter} IS NULL OR '
+            f'list_contains(CAST({parameter} AS {typ}[]), {path(keys, alias)}))')
 
 
 def _column_window_sql(columns: Sequence[str], alias: str, schema: Any) -> str:
@@ -178,7 +185,11 @@ def sql(
         'b AS (' + ' UNION ALL '.join(sources) + ')'
     ]
 
-    nodes_sql = f'SELECT * FROM b WHERE NOT {quote(lf.CELL)}'  # nosec B608
+    node_conditions = [f'NOT b.{quote(lf.CELL)}']
+    for depth in q.collapsed_by_depth():
+        inside = _parent_filter_sql(q.rows[:depth], 'b', depth, schema, prefix='closed')
+        node_conditions.append(f'(b.{quote(DEPTH)} <= {depth} OR NOT COALESCE({inside}, FALSE))')
+    nodes_sql = 'SELECT * FROM b WHERE ' + ' AND '.join(node_conditions)  # nosec B608
     if synthetic_total:
         empty = ', '.join(
             f'CAST(NULL AS {dtype(t)}) AS {quote(k)}' if k not in {DEPTH, lf.CELL}
@@ -347,7 +358,7 @@ def sql(
             seen_n.add(table.op())
             op = table.op()
             name = '.'.join(quote(n) for n in (op.namespace.catalog, op.namespace.database, op.name) if n is not None)
-            conds = [f'NOT b.{quote(lf.CELL)}']
+            conds = node_conditions.copy()
             if depth > 1:
                 conds.append(_parent_filter_sql(q.rows[:depth - 1], 'b', depth, schema))
             node_src = f'SELECT {node_cols_b} FROM {name} b WHERE ' + ' AND '.join(conds)  # nosec B608
@@ -360,7 +371,8 @@ def sql(
             node_sources.append('SELECT ' + ', '.join(empty_parts))
         tot_cte = f'tot AS (SELECT count(*) AS {quote(TOTAL)} FROM nodes)'  # nosec B608
         page_body_cte = (
-            f'page_body AS (SELECT n.*, (row_number() OVER () - 1 + $offset)::BIGINT AS {quote(ORD)} '  # nosec B608
+            f'page_body AS (SELECT n.*, '  # nosec B608
+            f'(row_number() OVER ({order_sql}) - 1 + $offset)::BIGINT AS {quote(ORD)} '
             f'FROM (SELECT * FROM nodes n {order_sql} '
             f'LIMIT COALESCE($limit, 9223372036854775807) OFFSET $offset) n)'
         )

@@ -1,5 +1,7 @@
 // @ts-nocheck -- composed leaf hooks are progressively typed at their owners.
 // Viewport-stage composition. Focused sub-hooks own individual state groups.
+import { reconcileColumnPins } from './columnPinning';
+import { useRowTransitions } from './useRowTransitions';
 import React, { useMemo, useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { useReactTable, getCoreRowModel, getExpandedRowModel, getGroupedRowModel, getPaginationRowModel } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
@@ -9,7 +11,7 @@ import { compareFilterOptionValues } from '../utils/filterOptions';
 import { buildThemeCssVars, getStyles, resolveDepthToken, toCssPx, toFiniteNumber } from '../utils/styles';
 import { computeCompactFitThemeOverrides, computeFitToWidthLayout, createTextWidthMeasurer, measureColumnFitMetric, measureHeaderLabel, measureLongestHeaderWord } from '../utils/pivotLayoutUtils';
 import Icons from '../utils/Icons';
-import { MAX_AUTO_SIZE_SAMPLE_ROWS, MAX_PENDING_ROW_TRANSITIONS, GRAND_TOTAL_ROW_ID, isGrandTotalRow, resolveTransportRowId, normalizeRowPinningState, getPinnedSideForRow } from '../hooks/usePivotNormalization';
+import { MAX_AUTO_SIZE_SAMPLE_ROWS, GRAND_TOTAL_ROW_ID, isGrandTotalRow, resolveTransportRowId, normalizeRowPinningState, getPinnedSideForRow } from '../hooks/usePivotNormalization';
 const DEFAULT_SERVER_SIDE_BLOCK_SIZE = 48;
 const EXPAND_ALL_STATE_KEY = '__ALL__';
 const normalizeLayoutModeValue = value => {
@@ -50,6 +52,9 @@ import { useRuntimeColumnMeasurement } from '../runtime/useRuntimeColumnMeasurem
 import { useRuntimeSelectionFormatting } from '../runtime/useRuntimeSelectionFormatting';
 import { useRuntimeViewSnapshot } from '../runtime/useRuntimeViewSnapshot';
 import { useRuntimeDisplayNavigation } from '../runtime/useRuntimeDisplayNavigation';
+import { usePivotRowApi } from './usePivotRowApi';
+import type { PivotRowOptions } from './pivotRowNodes';
+import { encodedGridRowId } from './rowIdentity';
 import { getDisplayOrderedLeafColumns } from './displayColumnOrder';
 import { useRuntimeViewRestoreScroll } from '../runtime/useRuntimeViewRestoreScroll';
 import { createRuntimeExportCommands } from '../runtime/createRuntimeExportCommands';
@@ -67,95 +72,13 @@ const PivotChartModal = props => <React.Suspense fallback={<PivotChartFallback /
 const PivotChartPanel = props => <React.Suspense fallback={<PivotChartFallback />}>
         <LazyPivotChartPanel {...props} />
     </React.Suspense>;
-export function useViewportRuntimeStage(input, transport) {
+export function useViewportRuntimeStage(input, transport, rowEvents?: PivotRowOptions) {
   // Viewport-only assembly must not mutate the command domain. Its local
   // work is confined to this render pass and the exported snapshot is frozen.
   const stage = { ...input };
   useEffect(() => {
-    stage.setColumnPinning(prev => {
-      let nextLeft = [...(prev.left || [])];
-      let changed = false;
-      const shouldPinHierarchy = stage.layoutMode === 'hierarchy' && stage.rowFields.length > 0 || stage.pivotMode === 'report';
-      const shouldShowReportConfigGutter = stage.pivotMode === 'report' && stage.showReportConfigColumn !== false && !stage.immersiveMode;
-
-      // 1. Enforce Hierarchy Pinning
-      if (shouldPinHierarchy) {
-        if (!nextLeft.includes('hierarchy')) {
-          nextLeft = ['hierarchy', ...nextLeft];
-          changed = true;
-        }
-      } else if (nextLeft.includes('hierarchy')) {
-        const rightSet = new Set(Array.isArray(prev.right) ? prev.right : []);
-        const replacementFields = (stage.layoutMode === 'outline' || stage.layoutMode === 'tabular')
-          && Array.isArray(stage.rowFields)
-          ? stage.rowFields.filter(id => id && !rightSet.has(id) && !nextLeft.includes(id))
-          : [];
-        const expandedLeft = [];
-        nextLeft.forEach(id => {
-          if (id === 'hierarchy') {
-            replacementFields.forEach(rf => expandedLeft.push(rf));
-          } else {
-            expandedLeft.push(id);
-          }
-        });
-        nextLeft = expandedLeft;
-        changed = true;
-      }
-
-      // 2. Keep report row settings in a detached gutter immediately left of the hierarchy.
-      if (shouldShowReportConfigGutter) {
-        if (!nextLeft.includes('__report_config__')) {
-          const hierarchyIndex = nextLeft.indexOf('hierarchy');
-          if (hierarchyIndex >= 0) {
-            nextLeft.splice(hierarchyIndex, 0, '__report_config__');
-          } else {
-            nextLeft.push('__report_config__');
-          }
-          changed = true;
-        }
-        const reportConfigIndex = nextLeft.indexOf('__report_config__');
-        const hierarchyIndex = nextLeft.indexOf('hierarchy');
-        if (reportConfigIndex >= 0 && hierarchyIndex >= 0 && reportConfigIndex !== hierarchyIndex - 1) {
-          nextLeft.splice(reportConfigIndex, 1);
-          const nextHierarchyIndex = nextLeft.indexOf('hierarchy');
-          nextLeft.splice(nextHierarchyIndex, 0, '__report_config__');
-          changed = true;
-        }
-      } else if (nextLeft.includes('__report_config__')) {
-        nextLeft = nextLeft.filter(id => id !== '__report_config__');
-        changed = true;
-      }
-
-      // 3. Enforce Row Number Pinning (User Request: Always utmost left)
-      if (stage.showRowNumbers) {
-        if (!nextLeft.includes('__row_number__')) {
-          nextLeft = ['__row_number__', ...nextLeft];
-          changed = true;
-        }
-        // Ensure it is first (utmost left)
-        const idx = nextLeft.indexOf('__row_number__');
-        if (idx > 0) {
-          nextLeft.splice(idx, 1);
-          nextLeft.unshift('__row_number__');
-          changed = true;
-        }
-      } else {
-        // If hidden, remove from pinned? (Optional, but clean)
-        if (nextLeft.includes('__row_number__')) {
-          nextLeft = nextLeft.filter(id => id !== '__row_number__');
-          changed = true;
-        }
-      }
-      if (changed) {
-        debugLog('Pinning Enforcement Triggered', nextLeft);
-        return {
-          ...prev,
-          left: nextLeft
-        };
-      }
-      return prev;
-    });
-  }, [stage.immersiveMode, stage.layoutMode, stage.pivotMode, stage.rowFields.length, stage.showReportConfigColumn, stage.showRowNumbers]);
+    stage.setColumnPinning(prev => reconcileColumnPins(prev, stage));
+  }, [stage.immersiveMode, stage.layoutMode, stage.pivotMode, stage.rowFields, stage.showReportConfigColumn, stage.showRowNumbers]);
   stage.columnSortMetadataRef = useRef(new Map());
   useEffect(() => {
     const cache = stage.columnSortMetadataRef.current;
@@ -1026,10 +949,14 @@ export function useViewportRuntimeStage(input, transport) {
     clientRuntimeActive: Boolean(stage.clientRuntimeActive),
     groupAllowUnbalanced: Boolean(stage.groupAllowUnbalanced),
     unbalancedValues: stage.unbalancedValues || null,
+    includeSourceRows: stage.props.includeSourceRows === true,
+    timeField: stage.props.timeField,
+    asOf: stage.props.asOf,
+    datasetParameters: stage.props.datasetParameters,
     showGrandTotal: stage.showGrandTotal ?? null,
     viewMode: stage.viewMode,
     treeConfig: stage.treeConfig || null,
-  }), [stage.sorting, stage.filters, stage.rowFields, stage.colFields, stage.valConfigs, stage.customDimensions, stage.clientRuntimeActive, stage.groupAllowUnbalanced, stage.unbalancedValues, stage.showGrandTotal, stage.viewMode, stage.treeConfig]);
+  }), [stage.sorting, stage.filters, stage.rowFields, stage.colFields, stage.valConfigs, stage.customDimensions, stage.clientRuntimeActive, stage.groupAllowUnbalanced, stage.unbalancedValues, stage.showGrandTotal, stage.viewMode, stage.treeConfig, stage.props.includeSourceRows, stage.props.timeField, stage.props.asOf, stage.props.datasetParameters]);
   stage.serverSideViewportResetKey = useMemo(() => JSON.stringify({
     sorting: stage.sorting,
     filters: stage.filters,
@@ -1040,10 +967,14 @@ export function useViewportRuntimeStage(input, transport) {
     clientRuntimeActive: Boolean(stage.clientRuntimeActive),
     groupAllowUnbalanced: Boolean(stage.groupAllowUnbalanced),
     unbalancedValues: stage.unbalancedValues || null,
+    includeSourceRows: stage.props.includeSourceRows === true,
+    timeField: stage.props.timeField,
+    asOf: stage.props.asOf,
+    datasetParameters: stage.props.datasetParameters,
     showGrandTotal: stage.showGrandTotal ?? null,
     viewMode: stage.viewMode,
     treeConfig: stage.treeConfig || null,
-  }), [stage.sorting, stage.filters, stage.rowFields, stage.colFields, stage.valConfigs, stage.customDimensions, stage.clientRuntimeActive, stage.groupAllowUnbalanced, stage.unbalancedValues, stage.showGrandTotal, stage.viewMode, stage.treeConfig]);
+  }), [stage.sorting, stage.filters, stage.rowFields, stage.colFields, stage.valConfigs, stage.customDimensions, stage.clientRuntimeActive, stage.groupAllowUnbalanced, stage.unbalancedValues, stage.showGrandTotal, stage.viewMode, stage.treeConfig, stage.props.includeSourceRows, stage.props.timeField, stage.props.asOf, stage.props.datasetParameters]);
   stage.effectiveRowCount = stage.serverSidePinsGrandTotal && stage.rowCount ? Math.max(stage.rowCount - 1, 0) : stage.rowCount;
   stage.statusRowCount = stage.serverSidePinsGrandTotal && stage.rowCount ? Math.max(stage.rowCount - 1, 0) : stage.rowCount;
   const recordProfilerQueuedRequest = transport && transport.profiling && typeof transport.profiling.recordQueued === 'function'
@@ -1105,7 +1036,8 @@ export function useViewportRuntimeStage(input, transport) {
     grandTotalRow: stage.grandTotalRow,
     loadedRows: stage.loadedRows,
     requestUrgentColumnViewport: stage.requestUrgentColumnViewport,
-    requestVisibleViewportRefresh: stage.requestVisibleViewportRefresh
+    requestVisibleViewportRefresh: stage.requestVisibleViewportRefresh,
+    refreshLoadedRows: stage.refreshLoadedRows,
   } = useServerSideRowModel({
     parentRef: stage.parentRef,
     serverSide: stage.serverSide,
@@ -1423,31 +1355,8 @@ export function useViewportRuntimeStage(input, transport) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitToWidthEnabled, stage.autoSizeBounds.maxWidth, stage.colFields, stage.fontFamily, stage.fontSize, stage.getDisplayHeaderTextStackForColumn, stage.getRenderedCellWidthForColumn, stage.getRenderedHeaderWidthForColumn, stage.queueHeaderFitValidation, stage.rowFields, stage.theme, stage.uiConfig?.wrapHeaders, stage.valConfigs]);
-  stage.pendingRowTransitionTimersRef = useRef(new Map());
-  const clearTimersForRowPath = useCallback((rowPath) => {
-    const entry = stage.pendingRowTransitionTimersRef.current.get(rowPath);
-    if (!entry) return;
-    if (entry.hairlineTimer) clearTimeout(entry.hairlineTimer);
-    if (entry.bandTimer) clearTimeout(entry.bandTimer);
-    stage.pendingRowTransitionTimersRef.current.delete(rowPath);
-  }, []);
-  const clearAllPendingRowTransitions = useCallback(() => {
-    stage.pendingRowTransitionTimersRef.current.forEach(entry => {
-      if (!entry) return;
-      if (entry.hairlineTimer) clearTimeout(entry.hairlineTimer);
-      if (entry.bandTimer) clearTimeout(entry.bandTimer);
-    });
-    stage.pendingRowTransitionTimersRef.current.clear();
-    stage.setPendingRowTransitions(prev => (prev && prev.size > 0 ? new Map() : prev));
-  }, [stage.setPendingRowTransitions]);
-  useEffect(() => () => {
-    stage.pendingRowTransitionTimersRef.current.forEach(entry => {
-      if (!entry) return;
-      if (entry.hairlineTimer) clearTimeout(entry.hairlineTimer);
-      if (entry.bandTimer) clearTimeout(entry.bandTimer);
-    });
-    stage.pendingRowTransitionTimersRef.current.clear();
-  }, []);
+  const { toggle: toggleRowTransition, clear: clearAllPendingRowTransitions } =
+    useRowTransitions(stage.setPendingRowTransitions);
   useEffect(() => {
     if (!stage.serverSide || !stage.structuralInFlight) return;
     const pending = stage.structuralPendingVersionRef.current;
@@ -1528,6 +1437,8 @@ export function useViewportRuntimeStage(input, transport) {
   stage.getRowId = useCallback((row, relativeIndex) => {
     if (!row) return `skeleton_${relativeIndex}`; // Handle skeleton rows
     if (isGrandTotalRow(row)) return GRAND_TOTAL_ROW_ID;
+    const encoded = encodedGridRowId(row);
+    if (encoded !== undefined) return encoded;
     if (stage.serverSide && typeof row.__virtualIndex === 'number') {
       return row._path || (row.id ? row.id : String(row.__virtualIndex));
     }
@@ -1552,28 +1463,12 @@ export function useViewportRuntimeStage(input, transport) {
   stage.getIsRowExpanded = useCallback(row => {
     if (!row.original) return false;
     if (row.original && row.original._isTotal) return false;
-    if (stage.serverSide) {
-      // 1. Explicit Local State (Optimistic)
-      // We check if the key exists in the expanded object to respect user interactions
-      if (stage.expanded && Object.prototype.hasOwnProperty.call(stage.expanded, row.id)) {
-        return !!stage.expanded[row.id];
-      }
-
-      // 2. "Expand All" mode. The object form retains this default while
-      // recording explicit false overrides for individually collapsed rows.
-      if (stage.expanded === true || stage.expanded && stage.expanded[EXPAND_ALL_STATE_KEY] === true) return true;
-
-      // 3. Server State (Fallback/Source of Truth)
-      // If local state doesn't know about this row yet (e.g. initial load), trust the server
-      if (row.original._is_expanded !== undefined) {
-        return row.original._is_expanded;
-      }
+    if (stage.expanded && Object.prototype.hasOwnProperty.call(stage.expanded, row.id)) {
+      return !!stage.expanded[row.id];
     }
-
-    // Standard Client-Side Logic
-    if (stage.expanded === true) return true;
-    // Otherwise check if this specific row is expanded
-    return !!stage.expanded[row.id];
+    // Explicit overrides take precedence over Expand All and server defaults.
+    if (stage.expanded === true || stage.expanded && stage.expanded[EXPAND_ALL_STATE_KEY] === true) return true;
+    return Boolean(stage.serverSide && row.original._is_expanded);
   }, [stage.expanded, stage.serverSide]);
   stage.normalizeExpandedStateForTreeDefaults = useCallback((nextExpanded, previousExpanded) => {
     if (!stage.serverSide || stage.viewMode !== 'tree' || !stage.treeHasDefaultExpansion) return nextExpanded;
@@ -1637,7 +1532,10 @@ export function useViewportRuntimeStage(input, transport) {
     return state;
   }, [stage.sorting, stage.expanded, stage.columnPinning, stage.rowPinning, stage.rowFields, stage.viewMode, stage.columnVisibility, stage.effectiveColumnOrder, stage.columnSizing, stage.tableData, stage.effectiveGrandTotalPinState, stage.getStableDataRowId, compactHierarchyWidth, stage.paginationConfig.enabled, stage.paginationState]);
   const lastExpandAllActionRef = useRef<{ shouldExpand: boolean; at: number } | null>(null);
+  const rowScope = JSON.stringify([stage.tableName, stage.viewMode, stage.rowFields]);
+  const suspendedDefaultsScope = useRef<string | null>(null);
   stage.handleExpandAllRows = shouldExpand => {
+    suspendedDefaultsScope.current = rowScope;
     // Guard against rapid repeat clicks of the same action: a duplicate click
     // before the server responds could wipe the cache while React batches away
     // the identical expanded state, leaving no request queued. Opposite clicks
@@ -1772,7 +1670,7 @@ export function useViewportRuntimeStage(input, transport) {
       const rawExpanded = typeof updater === 'function' ? updater(updaterBase) : updater;
       let toggledExpandedPath = null;
       let normalizedRawExpanded = rawExpanded;
-      if (usesExpandAllDefault && rawExpanded && typeof rawExpanded === 'object' && rawExpanded !== true) {
+      if (usesExpandAllDefault && typeof updater === 'function' && rawExpanded && typeof rawExpanded === 'object') {
         const updaterKeys = new Set([...Object.keys(updaterBase || {}), ...Object.keys(rawExpanded)]);
         toggledExpandedPath = [...updaterKeys].find(key => !!(updaterBase && updaterBase[key]) !== !!rawExpanded[key]) || null;
         const previousOverrides = stage.expanded && typeof stage.expanded === 'object' ? stage.expanded : {};
@@ -1797,53 +1695,19 @@ export function useViewportRuntimeStage(input, transport) {
         const oldExp = stage.expanded && typeof stage.expanded === 'object' ? stage.expanded : {};
         const newExp = newExpanded || {};
         const allKeys = new Set([...Object.keys(oldExp), ...Object.keys(newExp)]);
-        const changedPath = toggledExpandedPath || [...allKeys].find(key => key !== EXPAND_ALL_STATE_KEY && (Object.prototype.hasOwnProperty.call(oldExp, key) !== Object.prototype.hasOwnProperty.call(newExp, key) || !!oldExp[key] !== !!newExp[key]));
+        const changedPaths = [...allKeys].filter(key => key !== EXPAND_ALL_STATE_KEY && (Object.prototype.hasOwnProperty.call(oldExp, key) !== Object.prototype.hasOwnProperty.call(newExp, key) || !!oldExp[key] !== !!newExp[key]));
+        const changedPath = toggledExpandedPath || (changedPaths.length === 1 ? changedPaths[0] : null);
         if (changedPath) {
-          const isNowExpanded = usesExpandAllDefault ? !!(rawExpanded && rawExpanded[changedPath]) : !!(newExpanded && newExpanded[changedPath]);
-          clearTimersForRowPath(changedPath);
-          if (!isNowExpanded) {
-            stage.setPendingRowTransitions(prev => {
-              if (!prev || !prev.has(changedPath)) return prev;
-              const next = new Map(prev);
-              next.delete(changedPath);
-              return next;
-            });
-          } else {
-            // Hybrid 2-tier loader with 80ms grace window: fast local DuckDB-Wasm or
-            // cached expansions complete silently without a 1-frame shimmer flash, while
-            // queries exceeding 80ms show the hairline sweep and >=250ms escalate to the band.
-            const hairlineTimer = setTimeout(() => {
-              stage.setPendingRowTransitions(prev => {
-                const next = new Map(prev);
-                next.set(changedPath, 'hairline');
-                while (next.size > MAX_PENDING_ROW_TRANSITIONS) {
-                  const oldestKey = next.keys().next().value;
-                  next.delete(oldestKey);
-                }
-                return next;
-              });
-            }, 80);
-            const bandTimer = setTimeout(() => {
-              stage.pendingRowTransitionTimersRef.current.delete(changedPath);
-              stage.setPendingRowTransitions(prev => {
-                const next = new Map(prev);
-                next.set(changedPath, 'band');
-                while (next.size > MAX_PENDING_ROW_TRANSITIONS) {
-                  const oldestKey = next.keys().next().value;
-                  next.delete(oldestKey);
-                }
-                return next;
-              });
-            }, 250);
-            stage.pendingRowTransitionTimersRef.current.set(changedPath, { hairlineTimer, bandTimer });
-          }
+          const isNowExpanded = newExpanded === true || (newExp[EXPAND_ALL_STATE_KEY] === true
+            ? newExp[changedPath] !== false : Boolean(newExp[changedPath]));
+          toggleRowTransition(changedPath, isNowExpanded);
         }
 
         // -1 signals "row not in viewport — do a full cache clear".
         let anchorBlock = -1;
         let expandedRowVirtualIndex = undefined;
         if (changedPath) {
-          const toggledRow = stage.renderedData.find(r => r && r._path === changedPath);
+          const toggledRow = stage.renderedData.find((row, index) => row && stage.getRowId(row, index) === changedPath);
           if (toggledRow && typeof toggledRow.__virtualIndex === 'number') {
             anchorBlock = Math.floor(toggledRow.__virtualIndex / stage.serverSideBlockSize);
             // Record the virtual index for viewport anchor preservation.
@@ -2164,8 +2028,18 @@ export function useViewportRuntimeStage(input, transport) {
         canSort: Boolean(col.getIsSorted()),
         sortIndicator: sortIndicatorMode,
         measureBodyText: (text, row) => measureBodyText(text, row, colId),
-        measureHeaderText,
-        measureGroupHeaderText,
+        measureHeaderText: (text) => measureHeaderLabel(text, {
+          measureText: measureHeaderText,
+          fontSize: baseHeaderPx,
+          theme: fitBaseTheme,
+          measureSubHeader: !['hierarchy', '__row_number__', '__report_config__'].includes(colId),
+        }),
+        measureGroupHeaderText: (text) => measureHeaderLabel(text, {
+          measureText: measureGroupHeaderText,
+          fontSize: baseGroupPx,
+          theme: fitBaseTheme,
+          measureSubHeader: false,
+        }),
         cellPaddingX,
         headerPaddingX,
         numericPaddingRight,
@@ -2352,6 +2226,7 @@ export function useViewportRuntimeStage(input, transport) {
     table: stage.table,
     tableName: stage.tableName,
     theme: stage.theme,
+    xlsxLargeNumbers: stage.props.export?.xlsxLargeNumbers,
   });
   stage.buildServerExportPayload = exportCommands.buildServerExportPayload;
   stage.cancelActiveExportRequest = exportCommands.cancelActiveExportRequest;
@@ -2595,10 +2470,114 @@ export function useViewportRuntimeStage(input, transport) {
   });
   stage.activeRowVirtualizer = stage.serverSide ? stage.rowVirtualizer : stage.clientRowVirtualizer;
   stage.activeRowVirtualizerRef.current = stage.activeRowVirtualizer;
+
+  const rowApiEntries = useMemo(() => {
+    if (!rowEvents) return [];
+    const entries = new Map();
+    if (stage.serverSide) {
+      stage.loadedRows.forEach((row, index) => {
+        if (!row) return;
+        const id = String(stage.getRowId(row, index));
+        const entry = { id, original: row };
+        entries.set(id, { id, row, group: stage.getRowCanExpand(entry), expanded: stage.getIsRowExpanded(entry) });
+      });
+    }
+    stage.table.getCoreRowModel().flatRows.forEach((row) => {
+      if (!row.original) return;
+      const id = String(row.id);
+      entries.set(id, { id, row: row.original, group: row.getCanExpand(), expanded: row.getIsExpanded() });
+    });
+    return [...entries.values()];
+  }, [Boolean(rowEvents), stage.serverSide, stage.loadedRows, stage.getRowId, stage.getRowCanExpand,
+    stage.getIsRowExpanded, stage.table.getCoreRowModel()]);
+  const scrollToRowIndex = (index: number) => {
+    stage.expansionScrollRestoreRef.current = null;
+    if (stage.expansionScrollRestoreRafRef.current !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(stage.expansionScrollRestoreRafRef.current);
+      stage.expansionScrollRestoreRafRef.current = null;
+    }
+    stage.activeRowVirtualizer.scrollToIndex(index, { align: 'start' });
+  };
+  const rowInteraction = usePivotRowApi({
+    options: rowEvents,
+    entries: rowApiEntries,
+    rowFields: stage.rowFields,
+    groupAllowUnbalanced: stage.groupAllowUnbalanced,
+    scope: rowScope,
+    defaultsReady: suspendedDefaultsScope.current !== rowScope && !stage.structuralInFlight && !stage.isRequestPending,
+    navigationScope: `${rowScope}:${stage.serverSideCacheKey}`,
+    navigationReady: !stage.structuralInFlight,
+    scrollToIndex: stage.serverSide ? scrollToRowIndex : undefined,
+    expansion: stage.expanded,
+    setExpansion: next => stage.table.setExpanded(next),
+    setAllExpanded: stage.handleExpandAllRows,
+    scrollTo: (id) => {
+      if ([...stage.effectiveTopRows, ...stage.effectiveBottomRows].some(row => String(row.id) === id)) return true;
+      if (stage.serverSide) {
+        if (stage.structuralInFlight) return false;
+        const entry = rowApiEntries.find(item => item.id === id);
+        const index = entry?.row.__virtualIndex;
+        if (typeof index !== 'number') return false;
+        // The list starts below sticky headers and pinned rows. Align to the
+        // start so the row clears those offsets even in a short viewport.
+        scrollToRowIndex(index);
+        return true;
+      }
+      const index = stage.effectiveCenterRows.findIndex(row => String(row.id) === id);
+      if (index >= 0) {
+        stage.activeRowVirtualizer.scrollToIndex(index, { align: 'start' });
+        return true;
+      }
+      if (stage.paginationConfig.enabled) {
+        const pageIndex = stage.table.getPrePaginationRowModel().rows.findIndex(row => String(row.id) === id);
+        if (pageIndex >= 0) stage.table.setPageIndex(Math.floor(pageIndex / stage.paginationState.pageSize));
+      }
+      return false;
+    },
+    refresh: (ids) => {
+      if (!stage.serverSide) return;
+      if (ids === undefined) {
+        stage.requestVisibleViewportRefresh();
+        return;
+      }
+      const requested = new Set(ids);
+      stage.refreshLoadedRows(rowApiEntries.filter(entry => requested.has(entry.id)).map(entry => entry.row.__virtualIndex));
+    },
+  });
+  stage.rowApi = rowInteraction.api;
+  stage.onApiCellClick = rowInteraction.click;
+  stage.publicSelectedRowIds = rowInteraction.selected;
+  stage.rowApiRenderRevision = rowInteraction.renderRevision;
+  stage.publicRowPresentation = rowInteraction.presentation;
+  stage.getPublicRowProps = rowInteraction.presentation?.getRowProps;
+  const panel = rowEvents?.sidePanels?.find(item => item.id === rowEvents.openSidePanel);
+  const detailRenderer = rowEvents?.detailRenderer;
+  const selectedRows = panel || detailRenderer ? rowInteraction.api.getSelectedRows() : [];
+  stage.sidePanel = panel ? {
+    panel,
+    responsive: rowEvents?.sidePanelResponsive,
+    context: { api: rowInteraction.api, selected: selectedRows },
+  } : undefined;
+  const detailNode = detailRenderer ? selectedRows.find(node => !node.total) : undefined;
+  const detailCenterIndex = detailNode && !stage.detailSurface
+    ? stage.effectiveCenterRows.findIndex(row => String(row.id) === detailNode.id) : -1;
+  const detailIndex = detailCenterIndex < 0 ? undefined : stage.serverSide
+    ? stage.effectiveCenterRows[detailCenterIndex]?.original?.__virtualIndex : detailCenterIndex;
+  const detailHeight = stage.detailConfig.inlineHeight;
+  stage.publicRowDetail = detailRenderer && detailNode && typeof detailIndex === 'number'
+    ? { node: detailNode, render: detailRenderer, height: detailHeight } : undefined;
   useLayoutEffect(() => {
     if (stage.serverSide) return;
     stage.activeRowVirtualizer.measure();
   }, [stage.serverSide, stage.activeRowVirtualizer, stage.effectiveCenterRows.length, stage.rowHeight]);
+  const detailVirtualizer = stage.activeRowVirtualizer;
+  const virtualRowCount = stage.serverSide ? stage.effectiveRowCount : stage.effectiveCenterRows.length;
+  const baseRowHeight = stage.rowHeight;
+  useLayoutEffect(() => {
+    if (typeof detailIndex !== 'number' || detailIndex < 0 || detailIndex >= virtualRowCount) return;
+    detailVirtualizer.resizeItem(detailIndex, baseRowHeight + detailHeight);
+    return () => detailVirtualizer.resizeItem(detailIndex, baseRowHeight);
+  }, [detailIndex, detailVirtualizer, detailHeight, baseRowHeight, virtualRowCount]);
   stage.rowModelLookup = useMemo(() => {
     const lookup = new Map();
     [...stage.effectiveTopRows, ...stage.effectiveCenterRows, ...stage.effectiveBottomRows].forEach(row => {

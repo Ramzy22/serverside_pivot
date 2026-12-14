@@ -139,9 +139,12 @@ def values_equal(left: Any, right: Any, *, float_tol: float = 1e-12) -> bool:
 def _decimal_add(a: Any, b: Any, *, subtract: bool = False) -> Decimal:
     da = a if isinstance(a, Decimal) else Decimal(str(a))
     db = b if isinstance(b, Decimal) else Decimal(str(b))
-    exponent = min(int(da.as_tuple().exponent), int(db.as_tuple().exponent))
     with localcontext() as context:
-        context.prec = max(da.adjusted(), db.adjusted()) - exponent + 2
+        if da.is_finite() and db.is_finite():
+            exponent = min(int(da.as_tuple().exponent), int(db.as_tuple().exponent))
+            context.prec = max(da.adjusted(), db.adjusted()) - exponent + 2
+        else:
+            context.traps[InvalidOperation] = False
         return da - db if subtract else da + db
 
 
@@ -162,7 +165,10 @@ def _mul_exact(a: Any, b: Any) -> Any:
         da = a if isinstance(a, Decimal) else Decimal(str(a))
         db = b if isinstance(b, Decimal) else Decimal(str(b))
         with localcontext() as context:
-            context.prec = len(da.as_tuple().digits) + len(db.as_tuple().digits)
+            if da.is_finite() and db.is_finite():
+                context.prec = len(da.as_tuple().digits) + len(db.as_tuple().digits)
+            else:
+                context.traps[InvalidOperation] = False
             return da * db
     return a * b
 
@@ -177,6 +183,16 @@ def _div_exact(a: Any, b: Any) -> Any:
     if b == 0:
         return None
     return a / b
+
+
+def _percent_ratio(numerator: Any, denominator: Any) -> float | None:
+    """Use the core SQL DOUBLE division rule for derived percentages."""
+    if numerator is None or denominator is None:
+        return None
+    divisor = float(denominator)
+    if divisor == 0:
+        return None
+    return normalize_numeric(float(numerator) / divisor)
 
 
 def _is_zero(value: Any) -> bool:
@@ -948,22 +964,12 @@ class ExactMeasureEngine:
                 raw_val = cell.value() if cell is not None else None
                 scope = self.graph.scope[m.alias]
                 if scope == DependencyScope.SCOPE_GRAND_TOTAL:
-                    denom = gt_base.get((ck, m.alias))
-                    if raw_val is None or denom is None or _is_zero(denom):
-                        val = None
-                    else:
-                        val = normalize_numeric(_div_exact(raw_val, denom))
+                    val = _percent_ratio(raw_val, gt_base.get((ck, m.alias)))
                 elif scope == DependencyScope.SCOPE_ROW_TOTAL:
-                    denom = row_totals.get(m.alias)
-                    if raw_val is None or denom is None or _is_zero(denom):
-                        val = None
-                    else:
-                        val = normalize_numeric(_div_exact(raw_val, denom))
+                    val = _percent_ratio(raw_val, row_totals.get(m.alias))
                 elif scope == DependencyScope.SCOPE_PARENT:
                     parent_cell = parent_group.cells.get((ck, m.alias)) if parent_group else None
-                    denom = parent_cell.value() if parent_cell is not None else None
-                    val = None if raw_val is None or denom is None or _is_zero(denom) else (
-                        float(raw_val) / float(denom))
+                    val = _percent_ratio(raw_val, parent_cell.value() if parent_cell is not None else None)
                 else:
                     val = raw_val
                 local_scalars[m.alias] = val

@@ -63,7 +63,7 @@ class PivotQueryExecutor:
         from .transport.core_bridge import core_pivot_table, run_core_read
 
         controller = self._controller
-        cached = None if force_refresh else controller.cached_core_result(spec)
+        cached = controller.cached_core_result(spec, force_refresh=force_refresh)
         if cached is not None:
             return cached
         epoch = controller.core_epoch()  # before the read: a write during it voids the store

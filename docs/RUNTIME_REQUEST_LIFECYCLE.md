@@ -1,6 +1,6 @@
 # Runtime Request Lifecycle
 
-This is the contract for server-side viewport, structural, chart, and detail requests.
+This is the contract for server-side viewport, structural, chart, analysis, and detail requests.
 
 ## Identity
 
@@ -21,9 +21,15 @@ Every profiled runtime request should carry these identifiers end to end:
 
 - `data`: viewport and structural data refreshes.
 - `chart`: chart requests.
+- `analysis` allows concurrent time, aggregate, history, and position lookups.
 - `None`: export, drill, update, and other operations that must not be superseded as viewport work.
 
-The key is `(sessionId, clientInstance, lifecycleLane)`. Requests from a different component instance or lane must not cancel each other.
+The key is `(sessionId, clientInstance, lifecycleLane)`. Component instances are isolated. Grid and chart requests supersede earlier requests in their own lane. Analysis reads share the grid's `stateEpoch` and `abortGeneration` without advancing `windowSeq`. An analysis read may precede the structural request for a new epoch. The server rejects older generations at registration and again before delivery. A newer generation also cancels outstanding analysis tasks for that instance on the same worker.
+
+On a new epoch, a chart request initializes only the chart sequence.
+Unused sequences start at `-1` internally so the first request can use
+sequence zero even if the previous epoch had a high grid sequence. A grid request that starts a new epoch likewise resets
+the chart sequence. Both local and Redis gates enforce this rule.
 
 ## Registration And Freshness
 
@@ -33,7 +39,7 @@ After backend execution, `RuntimeRequestCoordinator.response_is_current()` is ch
 
 ## In-Process Cancellation
 
-Before data execution, `PivotRuntimeService` calls `replace_active_request_task()`. A newer task in the same `(sessionId, clientInstance, lane)` cancels the older in-process task. If the older task receives `CancelledError` and `consume_superseded_cancel()` returns true, the service returns `status="stale"` instead of surfacing cancellation as an error.
+Before data execution, `PivotRuntimeService` calls `replace_active_request_task()`. For the data and chart lanes, a newer task in the same `(sessionId, clientInstance, lane)` cancels the older in-process task. If the older task receives `CancelledError` and `consume_superseded_cancel()` returns true, the service returns `status="stale"` instead of surfacing cancellation as an error.
 
 ## Cache Ownership
 
@@ -59,7 +65,7 @@ When profiling is enabled, `profile.request` must include:
 
 - `not_cancelled`: request was not rejected or superseded by the runtime lifecycle.
 - `stale_registration_rejected`: the server gate rejected the request before backend execution.
-- `superseded_cancelled`: a newer same-lane request cancelled this task in process.
+- `superseded_cancelled`: a newer request superseded the task or invalidated its analysis generation.
 - `stale_response_dropped`: backend work completed, but the response failed the final freshness check.
 
 When adapter profiling is present, `profile.adapter.responseCacheKey` and `profile.adapter.cacheGeneration` must also be present.

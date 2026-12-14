@@ -1,7 +1,7 @@
-"""DuckDB's native, direct-aggregate level tier.
+"""DuckDB storage and page construction for scoped sibling blocks.
 
-Each table holds complete sibling blocks. Native parameter lists restrict both
-missing-block inserts and visible reads; no Arrow relation is registered.
+DuckDB sources use native INSERT SELECT. Oracle sources supply Arrow batches.
+Bound parent lists restrict visible reads in both cases.
 Explicit physical strategies continue to execute the reference paths.
 """
 
@@ -124,7 +124,7 @@ class LevelTableStore:
             name, relation = self._orphan_tables[0]
             target = self._table_ref(name)
             materialize(BoundStatement(relation, f'DROP TABLE IF EXISTS {target}',
-                                       kind="drop", verified_capabilities=True))
+                                       kind="drop", verified_capabilities=True, target=self.backend))
             self._orphan_tables.pop(0)
 
     def _drop(self, key: CacheKey, item: Any) -> None:
@@ -134,7 +134,7 @@ class LevelTableStore:
             target = f'{lf.quote(self.catalog)}.{lf.quote(self.schema)}.{lf.quote(item.name)}'
             try:
                 materialize(BoundStatement(item.relation, f'DROP TABLE IF EXISTS {target}',
-                                           kind="drop", verified_capabilities=True))
+                                           kind="drop", verified_capabilities=True, target=self.backend))
             except BaseException:
                 self._orphan_tables.append((item.name, item.relation))
                 raise
@@ -166,7 +166,7 @@ class LevelTableStore:
         if not self._created:
             schema_ref = f'{lf.quote(self.catalog)}.{lf.quote(self.schema)}'
             materialize(BoundStatement(expr, f'CREATE SCHEMA IF NOT EXISTS {schema_ref}',
-                                       kind="create", verified_capabilities=True))
+                                       kind="create", verified_capabilities=True, target=self.backend))
             self._created = True
 
     def distinct_values_for_field(self, dataset: str, source_op: Any, field: str) -> Optional[List[Dict[str, Any]]]:
@@ -357,7 +357,7 @@ class LevelTableStore:
                 block_schema = unfiltered_base.relation.schema()
                 proof = relation
             else:
-                lowered = lf.block(query, relation, depth, native=True, include_total=include_total)
+                lowered = self._lower(query, relation, depth, include_total)
                 block_schema = lowered.schema
                 proof = lowered.expr
         self._ensure_schema(proof)
@@ -412,12 +412,12 @@ class LevelTableStore:
                     columns = ", ".join(f'{lf.quote(k)} {lf.duck_type(t)}'
                                         for k, t in block_schema.items())
                     materialize(BoundStatement(proof, f'CREATE TABLE {target} ({columns})', kind="create",
-                                               verified_capabilities=True))
+                                               target=self.backend, verified_capabilities=True))
             else:
                 columns = ", ".join(f'{lf.quote(k)} {lf.duck_type(t)}'
                                     for k, t in block_schema.items())
                 materialize(BoundStatement(proof, f'CREATE TABLE {target} ({columns})', kind="create",
-                                           verified_capabilities=True))
+                                           target=self.backend, verified_capabilities=True))
         except BaseException:
             self._orphan_tables.append((name, proof))
             raise
@@ -427,20 +427,21 @@ class LevelTableStore:
         register(table, query.dataset)
         block = Block(key, name, table, None, relation.op(), meaning, depth, include_total,
                       complete=ctas_complete, nbytes=ctas_nbytes, tried_unfiltered=ctas_tried)
-        if lowered is not None:
+        if lowered is not None and lowered.sql:
             block.insert = self._insert(block, lowered)
         self.blocks[key] = block
         return block
 
+    def _lower(self, query: PivotQuery, relation: Any, depth: int, include_total: bool) -> lf.LongBlock:
+        return lf.block(query, relation, depth, native=True, include_total=include_total)
+
     def _insert(self, block: Block, lowered: lf.LongBlock) -> BoundStatement:
         target = self._table_ref(block.name)
-        sql = f'INSERT INTO {target} {lowered.sql}'  # noqa: S608
+        sql = f'INSERT INTO {target} BY NAME {lowered.sql}'  # noqa: S608
         return BoundStatement(lowered.expr, sql, lowered.params, kind="insert", verified_capabilities=True)
 
     def _fill(self, block: Block, parents: Optional[FrozenSet[Tuple[Any, ...]]], depth: int,
               query: PivotQuery, relation: Any) -> None:
-        from ..exec import materialize
-
         if block.complete:
             return
         missing = None if parents is None else parents - block.parents
@@ -450,38 +451,7 @@ class LevelTableStore:
             if (depth == 1 and missing is None and not block.tried_unfiltered
                     and self._try_fill_from_unfiltered_lv1(block, query, relation)):
                 return
-            need_exclude = depth > 1 and missing is None and bool(block.parents)
-            use_single = depth == 2 and missing is not None and len(missing) == 1
-            if need_exclude:
-                if block.insert_excluding is None:
-                    lowered = lf.block(query, relation, depth, native=True, parents=ParentPaths(depth, exclude=True),
-                                       include_total=block.include_total)
-                    block.insert_excluding = self._insert(block, lowered)
-                stmt = block.insert_excluding
-            elif use_single:
-                if block.insert_single is None:
-                    lowered = lf.block(query, relation, depth, native=True, parents=ParentPaths(depth, exclude=False),
-                                       include_total=block.include_total, single_parent=True)
-                    block.insert_single = self._insert(block, lowered)
-                stmt = block.insert_single
-            else:
-                if block.insert is None:
-                    parent_spec = ParentPaths(depth, exclude=False) if depth > 1 else None
-                    lowered = lf.block(query, relation, depth, native=True, parents=parent_spec,
-                                       include_total=block.include_total)
-                    block.insert = self._insert(block, lowered)
-                stmt = block.insert
-            raw_params: Dict[str, Any] = dict(stmt.params)
-            if depth > 1:
-                raw_params.update(parent_bindings("parents", depth, missing, depth - 1))
-                if use_single and missing is not None:
-                    raw_params[f"parent_{depth}"] = next(iter(missing))[0]
-                if need_exclude:
-                    raw_params.update(parent_bindings("exclude", depth, block.parents, depth - 1))
-            params = used_parameters(stmt.sql, raw_params)
-            result = materialize(replace(stmt, params=params))
-            inserted = int(result.column(0)[0].as_py()) if result.num_rows else 0
-            block.nbytes += max(64, inserted * max(64, len(block.relation.columns) * 16))
+            self._load(block, missing, depth, query, relation)
             if missing is None:
                 block.complete = True
             else:
@@ -496,6 +466,43 @@ class LevelTableStore:
             unregister(block.relation)
             self.views.clear()
             raise
+
+    def _load(self, block: Block, missing: Optional[FrozenSet[Tuple[Any, ...]]], depth: int,
+              query: PivotQuery, relation: Any) -> None:
+        from ..exec import materialize
+
+        need_exclude = depth > 1 and missing is None and bool(block.parents)
+        use_single = depth == 2 and missing is not None and len(missing) == 1
+        if need_exclude:
+            if block.insert_excluding is None:
+                lowered = lf.block(query, relation, depth, native=True, parents=ParentPaths(depth, exclude=True),
+                                   include_total=block.include_total)
+                block.insert_excluding = self._insert(block, lowered)
+            stmt = block.insert_excluding
+        elif use_single:
+            if block.insert_single is None:
+                lowered = lf.block(query, relation, depth, native=True, parents=ParentPaths(depth, exclude=False),
+                                   include_total=block.include_total, single_parent=True)
+                block.insert_single = self._insert(block, lowered)
+            stmt = block.insert_single
+        else:
+            if block.insert is None:
+                parent_spec = ParentPaths(depth, exclude=False) if depth > 1 else None
+                lowered = lf.block(query, relation, depth, native=True, parents=parent_spec,
+                                   include_total=block.include_total)
+                block.insert = self._insert(block, lowered)
+            stmt = block.insert
+        raw_params: Dict[str, Any] = dict(stmt.params)
+        if depth > 1:
+            raw_params.update(parent_bindings("parents", depth, missing, depth - 1))
+            if use_single and missing is not None:
+                raw_params[f"parent_{depth}"] = next(iter(missing))[0]
+            if need_exclude:
+                raw_params.update(parent_bindings("exclude", depth, block.parents, depth - 1))
+        params = used_parameters(stmt.sql, raw_params)
+        result = materialize(replace(stmt, params=params))
+        inserted = int(result.column(0)[0].as_py()) if result.num_rows else 0
+        block.nbytes += max(64, inserted * max(64, len(block.relation.columns) * 16))
 
     def _member_key_tables(self, query: PivotQuery, relation: Any) -> Tuple[Dict[Tuple[int, str], str], List[Any]]:
         """Lazily build and cache small `(keys..., __mk)` tables ONLY when `SortKey.by` is requested."""
@@ -542,7 +549,7 @@ class LevelTableStore:
             target = self._table_ref(name)
             try:
                 materialize(BoundStatement(agg, f'CREATE TABLE {target} ({columns})', kind="create",
-                                           verified_capabilities=True))
+                                           target=self.backend, verified_capabilities=True))
                 res = materialize(BoundStatement(
                     agg, f'INSERT INTO {target} {agg_sql}',  # noqa: S608
                     used_parameters(agg_sql, fparams), kind="insert", verified_capabilities=True,
@@ -644,17 +651,20 @@ class LevelTableStore:
             full = logical_plan(replace(query, expanded=None, window=Window()))
             depths = [level.depth for level in full.levels if level.depth != 0 or
                       not (prune_total or any(x.depth == 1 for x in full.levels))]
-            blocks = {d: self._block(query, relation, d, include_total=not prune_total) for d in depths}
             visible = {level.depth: level.visible_parents for level in logical_plan(query).levels}
+            blocks: Dict[int, Block] = {}
             try:
-                for d, block in blocks.items():
+                for d in depths:
+                    block = blocks[d] = self._block(query, relation, d, include_total=not prune_total)
                     if d in visible:
                         self._fill(block, visible[d], d, query, relation)
                 mk_refs, mk_rels = self._member_key_tables(query, relation)
-                view_query = replace(query, expanded=None, window=Window(), column_members=(), sort=())
+                view_query = replace(query, expanded=None, collapsed=frozenset(), window=Window(),
+                                     column_members=(), sort=())
                 sort_sig = native_view.sort_signature(query)
                 view_key = (
                     canonical(view_query),
+                    tuple(sorted(query.collapsed_by_depth())),
                     sort_sig,
                     tuple(b.name for b in blocks.values()),
                     tuple(sorted(mk_refs.items())),
@@ -689,7 +699,11 @@ class LevelTableStore:
                         self.views.popitem(last=False)
                 self.views.move_to_end(view_key)
                 proof, sql, out_schema = cached
-                raw_params = {**lf.bindings(query, depths), **native_view.sort_params(query)}
+                raw_params = {
+                    **lf.bindings(query, depths),
+                    **native_view.sort_params(query),
+                    **native_view.collapse_params(query),
+                }
                 params = used_parameters(sql, raw_params)
                 result = materialize(BoundStatement(
                     proof, sql, params, kind="read", schema=out_schema, verified_capabilities=True,

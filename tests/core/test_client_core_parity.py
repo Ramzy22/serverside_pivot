@@ -11,6 +11,9 @@ same order, with the same values and the same grand total.
 from __future__ import annotations
 
 import asyncio
+import base64
+import csv
+import io
 import json
 import pathlib
 import shutil
@@ -189,6 +192,36 @@ def test_client_core_keys_are_canonical(client):
     assert keys == [(("",), ""), (("", 3), "|||3"), ((None,), ""), ((None, 3), "|||3")]
 
 
+def test_client_core_temporal_keys_and_paths_match_the_server(client):
+    """Fractional seconds and zone offsets get the server's text in keys, paths and expansion."""
+    import datetime as dt
+
+    utc = dt.timezone.utc
+    table = pa.table({
+        "z": pa.array([dt.datetime(2024, 7, 1, 10, 0, 0, 500000, tzinfo=utc), dt.datetime(2024, 1, 1, tzinfo=utc),
+                       dt.datetime(2024, 1, 1, tzinfo=utc)], pa.timestamp("us", tz="UTC")),
+        "t": pa.array([dt.datetime(2024, 1, 1, 10, 0, 0, 500000), dt.datetime(2024, 1, 1, 10), None], pa.timestamp("us")),
+        "v": pa.array([1.0, 2.0, 4.0]),
+    })
+
+    def compare(expanded):
+        state = {"rowFields": ["z", "t"], "colFields": [], "valConfigs": [{"field": "v", "agg": "sum"}],
+                 "sorting": [], "filters": {}, "expanded": expanded}
+        reply = client(state, table)
+        assert "result" in reply, reply
+        server, _ = _split(_server(state, table).data or [])
+        # _id differs for NULL members ('null' on the client, '' on the server), independently of time.
+        pick = lambda rows: [(r["_rowKey"], r["_path"], r["_id"] if r["_path"].split("|||")[-1] else None, r["depth"])  # noqa: E731
+                             for r in rows]
+        assert pick(reply["result"]["rows"]) == pick(server)
+        return server
+
+    full = compare(True)
+    assert any(".500000" in row["_rowKey"] for row in full)
+    opened = next(row["_path"] for row in full if row["depth"] == 0 and ".5" in row["_path"])
+    assert len(compare({opened: True})) == 3  # two groups, one opened with a single child
+
+
 # --------------------------------------------------------------------------- the real transport
 
 
@@ -200,8 +233,8 @@ def transport(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("client_transport")
     out = tmp / "transport.mjs"
     src = FRONTEND / "src" / "lib" / "runtime" / "client" / "clientPivotTransport.ts"
-    subprocess.run([str(ESBUILD), str(src), "--bundle", "--format=esm", "--platform=node", f"--outfile={out}",
-                    "--external:xlsx*"], check=True, capture_output=True)
+    subprocess.run([str(ESBUILD), str(src), "--bundle", "--format=esm", "--platform=node", f"--outfile={out}"],
+                   check=True, capture_output=True)
     proc = subprocess.Popen([node, str(pathlib.Path(__file__).with_name("client_transport_runner.mjs")), str(out)],
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
     files = tmp / "files"
@@ -249,6 +282,139 @@ def test_client_transport_serves_data_from_the_core(transport):
     assert gt["v_sum"] == 16.0
 
 
+def test_client_core_preserves_typed_time_members_and_slice_filters(transport):
+    rows = [{"cob": "2026-12-02", "amount": 3}, {"cob": "2026-12-03", "amount": 8}]
+    request = {
+        "kind": "data",
+        "state": {"rowFields": ["cob"], "valConfigs": [{"field": "amount", "agg": "sum", "alias": "net"}],
+                  "filters": {"__pivot_query_filter_0": {"conditions": [{"field": "cob", "type": "eq", "value": "2026-12-02"}]}}},
+        "payload": {"start": 0, "end": 20, "intent": "analysis"},
+    }
+    reply = transport(rows, request)
+    assert reply["telemetry"]["coreServed"] is True, reply.get("telemetry")
+    data, _ = _split(reply["response"]["payload"]["data"])
+    assert [(row["cob"], row["net"]) for row in data] == [("2026-12-02", 3)]
+    from pivot_engine.core.identity import CanonicalPathCodec
+    from datetime import date
+
+    assert CanonicalPathCodec.decode(data[0]["_rowKey"]) == (date(2026, 12, 2),)
+
+
+def test_client_core_returns_source_rows_only_for_single_record_leaves(transport):
+    rows = [{"r": "A", "v": 1, "note": "first"}, {"r": "A", "v": 2, "note": "second"},
+            {"r": "B", "v": 3, "note": "single"}, {"r": "B", "v": 9, "note": "filtered"}]
+    request = {
+        "kind": "data",
+        "state": {"rowFields": ["r"], "valConfigs": [{"field": "v", "agg": "sum"}],
+                  "filters": {"v": {"type": "lt", "value": 8}}},
+        "payload": {"start": 0, "end": 10, "includeSourceRows": True},
+    }
+    reply = transport(rows, request)
+    assert reply["telemetry"]["coreServed"] is True
+    body, _ = _split(reply["response"]["payload"]["data"])
+    assert [(row["r"], row.get("_sourceRow")) for row in body] == [("A", None), ("B", rows[2])]
+
+
+def test_client_core_reuses_tree_across_row_and_column_windows(transport):
+    rows = [{"r": "a", "c": "x", "v": 2}, {"r": "b", "c": "y", "v": 8}]
+    base = {"rowFields": ["r"], "colFields": ["c"], "valConfigs": [{"field": "v", "agg": "sum"}]}
+
+    def step(row, col, changes=None, **kwargs):
+        return dict(kwargs, request={
+            "kind": "data", "state": {**base, **(changes or {})},
+            "payload": {"start": row, "end": row, "col_start": col, "col_end": col},
+        })
+
+    reply = transport(rows, [
+        step(0, 0), step(1, 1), step(0, 0, {"sorting": [{"id": "r", "desc": True}]}),
+        step(0, 0, rows=[{"r": "new", "c": "x", "v": 21}]),
+    ])
+    assert "results" in reply, reply
+    first, second, reordered, replaced = reply["results"]
+    assert [entry["response"]["data"][0]["_path"] for entry in reply["results"]] == ["a", "b", "b", "new"]
+    assert first["response"]["data"][0]["x_v_sum"] == 2
+    assert second["response"]["data"][0]["y_v_sum"] == 8
+    assert replaced["response"]["data"][0]["x_v_sum"] == 21
+    assert first["statements"] > 0 and second["statements"] == 0
+    assert reordered["statements"] > 0 and replaced["statements"] > 0
+
+
+def test_client_core_opens_typed_member_and_collapses_an_individual_group(transport):
+    rows = [{"r": None, "c": "x", "v": 2}, {"r": "", "c": "y", "v": 5}, {"r": "A", "c": "z", "v": 8}]
+
+    def step(expanded):
+        return {"request": {"kind": "data", "state": {
+            "rowFields": ["r", "c"], "valConfigs": [{"field": "v", "agg": "sum"}], "expanded": expanded,
+        }, "payload": {"start": 0, "end": 9, "include_grand_total": True}}}
+
+    results = transport(rows, [step({"@pivot-path:%5Bnull%5D": True}),
+                              step({"__ALL__": True, "@pivot-path:%5Bnull%5D": False})])["results"]
+    assert results[0]["statements"] and results[1]["statements"]
+    opened, closed = [result["response"]["data"] for result in results]
+    assert [row["c"] for row in opened if row["depth"] == 1] == ["x"]
+    assert [row["c"] for row in closed if row["depth"] == 1] == ["y", "z"]
+    assert next(row["v_sum"] for row in closed if row.get("_isTotal")) == 15
+
+
+@pytest.mark.parametrize("format", ["csv", "xlsx"])
+def test_client_export_calculates_parent_shares_before_slicing(transport, format):
+    rows = [
+        {"r": "A", "c": "x", "v": 2, "scope": "keep"},
+        {"r": "A", "c": "y", "v": 6, "scope": "keep"},
+        {"r": "A", "c": "w", "v": 100, "scope": "drop"},
+        {"r": "B", "c": "z", "v": 8, "scope": "keep"},
+        {"r": "Z", "c": "z", "v": 0, "scope": "keep"},
+    ]
+    measure = {"field": "v", "agg": "sum", "id": "share"}
+    if format == "xlsx":
+        measure["show_as"] = "PERCENT_OF_PARENT"
+    else:
+        measure["windowFn"] = "percent_of_parent"
+    request = {
+        "kind": "export",
+        "state": {
+            "rowFields": ["r", "c"],
+            "valConfigs": [measure],
+            "expanded": {"__ALL__": True, "A": False},
+            "filters": {"scope": {"operator": "AND", "conditions": [{"type": "equals", "value": "keep"}]}},
+        },
+        "payload": {
+            "format": format, "allRows": True, "colIds": ["hierarchy", "share"],
+            "start": 1, "end": 1, "styleOptions": {"headerLabels": {"hierarchy": "Group", "share": "Share"}},
+        },
+    }
+    if format == "xlsx":
+        request["payload"]["action"] = "start"
+    reply = transport(rows, request)
+    response = reply.get("response")
+    assert response and response["status"] == ("ok" if format == "csv" else "export_job"), reply
+    assert reply["telemetry"].get("coreServed") is True
+    if format == "csv":
+        parsed = list(csv.reader(io.StringIO(response["content"])))
+        assert parsed == [["Group", "Share"], ["A", "0.5"], ["  x", "0.25"], ["  y", "0.75"],
+                          ["B", "0.5"], ["  z", "1"], ["Z", "0"], ["  z", ""], ["Grand Total", ""]]
+        request["state"]["expanded"] = {"A": True}
+        request["payload"].update(allRows=False, partId="first-child", rowStart=1, rowEnd=2)
+        part = transport(rows, request)["response"]
+        assert part["status"] == "ok"
+        assert part["content"] == "Group,Share\n  x,0.25"
+        grid = transport(rows, {"kind": "data", "state": request["state"], "payload": {"start": 1, "end": 1}})
+        assert grid["telemetry"]["coreServed"] is True
+        assert [(row["_path"], row["share"]) for row in grid["response"]["payload"]["data"]
+                if not row.get("_isTotal") and row["_path"] != "__color_scale_stats__"] == [("A|||x", 0.25)]
+    else:
+        from openpyxl import load_workbook
+
+        assert response["payload"]["phase"] == "completed"
+        workbook = load_workbook(io.BytesIO(base64.b64decode(reply["download"])), read_only=True, data_only=True)
+        try:
+            assert list(workbook.active.values) == [("Group", "Share"), ("A", 0.5), ("  x", 0.25), ("  y", 0.75),
+                                                    ("B", 0.5), ("  z", 1), ("Z", 0), ("  z", None),
+                                                    ("Grand Total", None)]
+        finally:
+            workbook.close()
+
+
 def test_client_transport_falls_back_exactly_and_says_why(transport):
     rows = [{"r": "A", "v": 1.0}]
     request = {"kind": "data", "state": {"rowFields": ["r"], "colFields": [], "expanded": True,
@@ -258,6 +424,68 @@ def test_client_transport_falls_back_exactly_and_says_why(transport):
     assert "response" in reply, reply.get("error")
     assert reply["telemetry"]["coreServed"] is False
     assert "formula" in reply["telemetry"]["coreFallbackReason"]
+
+
+@pytest.mark.parametrize("view_mode", ["pivot", "table"])
+def test_fallback_path_attaches_source_rows_only_on_request(transport, view_mode):
+    """The in-memory fallback follows the server: no copy of each record unless asked, and the
+    retained tree is not shared between requests that differ in the opt-in."""
+    rows = [{"r": "A", "v": 1.0}, {"r": "B", "v": 2.0}, {"r": "B", "v": 3.0}]
+    state = {"rowFields": ["r"], "colFields": [], "expanded": True, "viewMode": view_mode,
+             "valConfigs": [{"field": "v", "agg": "formula", "formula": "v * 2", "id": "f"}]}
+
+    def step(opt_in):
+        payload = {"start": 0, "end": 50, **({"includeSourceRows": True} if opt_in else {})}
+        return {"request": {"kind": "data", "state": state, "payload": payload}}
+
+    reply = transport(rows, [step(False), step(True), step(False)])
+    assert "results" in reply, reply.get("error")
+    sources = []
+    for result in reply["results"]:
+        body, _ = _split(result["response"]["payload"]["data"])
+        sources.append([row.get("_sourceRow") for row in body if "_sourceRow" in row])
+    assert sources[0] == [] and sources[2] == []
+    assert rows[0] in sources[1]
+
+
+@pytest.mark.parametrize("values", [None, [], [None], ["One"], ["One", ""]])
+def test_fallback_ragged_paths_end_where_the_servers_do(transport, values):
+    """NULL always ends a path, an explicit list replaces "", and blanks are not trimmed (REQ-DIM-005)."""
+    rows = [{"r": "A", "b": "One", "v": 1.0}, {"r": "C", "b": None, "v": 2.0}, {"r": "D", "b": "", "v": 4.0},
+            {"r": "E", "b": " ", "v": 8.0}, {"r": "F", "b": "Two", "v": 16.0}]
+    state = {"rowFields": ["r", "b"], "colFields": [], "expanded": True, "groupAllowUnbalanced": True,
+             "valConfigs": [{"field": "v", "agg": "formula", "formula": "v * 2", "id": "f"}],
+             **({} if values is None else {"unbalancedValues": values})}
+    reply = transport(rows, {"kind": "data", "state": state, "payload": {"start": 0, "end": 50}})
+    assert reply["telemetry"]["coreServed"] is False  # the in-memory fallback
+    client, _ = _split(reply["response"]["payload"]["data"])
+
+    adapter = create_tanstack_adapter(backend_uri=":memory:")
+    adapter.controller.load_data_from_arrow(TABLE, pa.table({
+        "r": [x["r"] for x in rows], "b": pa.array([x["b"] for x in rows], pa.string()), "v": [x["v"] for x in rows]}))
+    view = PivotViewState(row_fields=["r", "b"], val_configs=[{"field": "v", "agg": "sum"}], expanded=True,
+                          group_allow_unbalanced=True, unbalanced_values=values)
+    ctx = PivotRequestContext(table=TABLE, viewport_active=True, start_row=0, end_row=50)
+    server, _ = _split(asyncio.run(PivotRuntimeService(adapter_getter=lambda: adapter).process_async(view, ctx)).data)
+    assert sorted(row["_path"] for row in client) == sorted(row["_path"] for row in server)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_ragged_group_identity_uses_present_values_and_preserves_totals(transport, reverse):
+    rows = [{"r": None, "b": "C", "v": 7}, {"r": "C", "b": None, "v": 3},
+            {"r": None, "b": None, "v": 5}, {"r": "A", "b": "One", "v": 1}]
+    if reverse:
+        rows.reverse()
+    state = {"rowFields": ["r", "b"], "expanded": True, "groupAllowUnbalanced": True,
+             "unbalancedValues": ["One"], "valConfigs": [{"field": "v", "agg": "sum"}]}
+    reply = transport(rows, {"kind": "data", "state": state,
+                             "payload": {"start": 0, "end": 50, "includeSourceRows": True}})
+    body, total = _split(reply["response"]["payload"]["data"])
+    assert [(r["_path"], r["_pathFields"], r["_pivotPath"], r["v_sum"]) for r in body] == [
+        ("A", ["r"], ["A"], 1), ("C", ["r"], ["C"], 10)]
+    assert total["v_sum"] == 16
+    assert body[0]["_sourceRow"]["v"] == 1
+    assert "_sourceRow" not in body[1]
 
 
 def test_client_transport_dispose_releases_and_reinitialises(transport):

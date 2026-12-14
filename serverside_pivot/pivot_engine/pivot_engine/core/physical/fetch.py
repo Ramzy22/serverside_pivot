@@ -1,11 +1,10 @@
 """A core statement's result as Arrow: the one place results cross from a database.
 
-Ibis 12's Oracle backend sets ``oracledb.defaults.fetch_decimals``, so every
-Oracle ``NUMBER`` arrives as a ``Decimal`` - including results Ibis types as
-``float64`` (an average, a ratio, a formula, a ``DOUBLE PRECISION`` cast),
-which pyarrow refuses to convert ("tried to convert to double").  On Oracle
-those floating columns are converted here; decimal and integer columns keep
-their exact values.
+Oracle requests the expression's Arrow schema when the driver can supply it.
+Oracle projects zoned timestamps as UTC before either driver path reads them.
+The cursor fallback handles older drivers. Ibis 12 sets
+``oracledb.defaults.fetch_decimals``, so the fallback converts Decimal values
+to float only for floating result columns.
 
 SQLite's parser has a fixed stack: a core tree nests enough derived tables
 (``FROM (SELECT ...)``) to overflow it ("parser stack overflow").  On SQLite
@@ -17,8 +16,8 @@ Ibis's ``to_pyarrow`` unchanged.
 
 from __future__ import annotations
 
-from decimal import Decimal
-from typing import Any, List, Optional, Sequence, Tuple
+from inspect import signature
+from typing import Any, Optional, Tuple
 
 import pyarrow as pa
 
@@ -46,38 +45,81 @@ def to_pyarrow(expr: Any, backend: Optional[Any] = None) -> Any:
     return backend.to_pyarrow(expr)
 
 
+def _supports_arrow(fetch: Any, schema: pa.Schema) -> bool:
+    # Require explicit types so NUMBER never takes an intermediate double.
+    # Zoned timestamps must already have been projected into naive UTC.
+    if not all(
+        pa.types.is_integer(t) or pa.types.is_floating(t) or pa.types.is_decimal(t)
+        or pa.types.is_string(t) or pa.types.is_binary(t) or pa.types.is_date(t)
+        or (pa.types.is_timestamp(t) and t.tz is None)
+        for t in schema.types
+    ):
+        return False
+    try:
+        return "requested_schema" in signature(fetch).parameters
+    except (TypeError, ValueError):
+        return False
+
+
+def _utc_projection(sql: str, schema: pa.Schema) -> tuple[str, pa.Schema]:
+    """Convert the instant in Oracle before the driver discards the stored offset."""
+    if not any(pa.types.is_timestamp(t) and t.tz for t in schema.types):
+        return sql, schema
+    columns = []
+    fields = []
+    for field in schema:
+        name = '"' + field.name.replace('"', '""') + '"'
+        if pa.types.is_timestamp(field.type) and field.type.tz:
+            columns.append(f"SYS_EXTRACT_UTC(pivot_out.{name}) AS {name}")
+            field = field.with_type(pa.timestamp(field.type.unit))
+        else:
+            columns.append(f"pivot_out.{name}")
+        fields.append(field)
+    return f"SELECT {', '.join(columns)} FROM ({sql}) pivot_out", pa.schema(fields)  # noqa: S608  # nosec B608
+
+
 def oracle_to_pyarrow(expr: Any, connection: Any, *, statement: Optional[Tuple[str, dict[str, Any]]] = None) -> Any:
     from ..authority.verifier import verify_scoped
-    from .oracle_parameters import compile_statement
+    from .oracle_parameters import ParentClob, compile_statement
 
     verify_scoped(expr)
     table_expr = expr.as_table()
-    schema = table_expr.schema()
-    floating = [i for i, dtype in enumerate(schema.types) if dtype.is_floating()]
-    arrow_schema = schema.to_pyarrow()
-    struct = schema.as_struct().to_pyarrow()
-
-    def row(values: Sequence[Any]) -> Tuple[Any, ...]:
-        out: List[Any] = list(values)
-        for i in floating:
-            if isinstance(out[i], Decimal):
-                out[i] = float(out[i])
-        return tuple(out)
-
+    arrow_schema = table_expr.schema().to_pyarrow()
     sql, params = statement if statement is not None else compile_statement(table_expr)
+    sql, driver_schema = _utc_projection(sql, arrow_schema)
+    if any(isinstance(v, ParentClob) for v in params.values()):
+        from oracledb import DB_TYPE_CLOB
+
+        # The temporary LOB belongs to this statement's lease. Never store
+        # a connection-specific object in the compiled parameter mapping.
+        params = {k: connection.createlob(DB_TYPE_CLOB, str(v)) if isinstance(v, ParentClob) else v
+                  for k, v in params.items()}
+    fetch = getattr(connection, "fetch_df_all", None)
+    size = 10_000
+    if callable(fetch) and _supports_arrow(fetch, driver_schema):
+        frame = fetch(sql, parameters=params or None, arraysize=size, requested_schema=driver_schema)
+        table = pa.table(frame).rename_columns(arrow_schema.names).cast(arrow_schema)
+        return expr.__pyarrow_result__(table)
+
     cursor = connection.cursor()
     try:
+        cursor.arraysize = cursor.prefetchrows = size
         if params:
             cursor.execute(sql, params)
         else:
             cursor.execute(sql)
         batches = []
-        while batch := cursor.fetchmany(8192):
-            batches.append(pa.RecordBatch.from_struct_array(pa.array([row(r) for r in batch], type=struct)))
+        while batch := cursor.fetchmany(size):
+            columns = []
+            for values, dtype in zip(zip(*batch, strict=True), arrow_schema.types, strict=True):
+                if pa.types.is_floating(dtype):
+                    values = tuple(float(v) if v is not None else None for v in values)
+                columns.append(pa.array(values, type=dtype))
+            batches.append(pa.RecordBatch.from_arrays(columns, schema=arrow_schema))
     finally:
         cursor.close()
     table = pa.Table.from_batches(batches, schema=arrow_schema)
-    return expr.__pyarrow_result__(table.rename_columns(list(table_expr.columns)).cast(arrow_schema))
+    return expr.__pyarrow_result__(table)
 
 
 def _sqlite_to_pyarrow(backend: Any, expr: Any) -> Any:

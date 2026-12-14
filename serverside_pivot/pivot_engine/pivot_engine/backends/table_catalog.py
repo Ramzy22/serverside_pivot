@@ -19,6 +19,8 @@ import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
+from ..core.physical.oracle_parameters import OracleCteMode, OracleDatasetParameters
+
 _logger = logging.getLogger(__name__)
 
 
@@ -66,6 +68,8 @@ class IbisTableCatalog:
         self._lock = threading.RLock()
         self._registered_tables: Dict[str, Any] = {}
         self._registered_backends: Dict[str, Any] = {}
+        self._oracle_cte_modes: dict[str, dict[str, OracleCteMode]] = {}
+        self._dataset_parameters: dict[str, OracleDatasetParameters] = {}
         self._schema_cache: Dict[str, Tuple[Any, List[str], float]] = {}
         self._table_expr_cache: Dict[str, Tuple[Any, Any, float]] = {}
 
@@ -94,6 +98,8 @@ class IbisTableCatalog:
         table_expr: Any,
         *,
         backend: Optional[Any] = None,
+        oracle_cte_modes: dict[str, OracleCteMode] | None = None,
+        parameters: OracleDatasetParameters | None = None,
     ) -> None:
         """Register a lazy Ibis table expression under ``table_name``."""
         key = str(table_name or "").strip()
@@ -105,8 +111,16 @@ class IbisTableCatalog:
                 self._schema_cache.clear()
                 self._table_expr_cache.clear()
             self._registered_tables[key] = table_expr
+            if parameters is not None:
+                self._dataset_parameters[key] = parameters
+            else:
+                self._dataset_parameters.pop(key, None)
             if backend is not None:
                 self._registered_backends[key] = backend
+            if oracle_cte_modes:
+                self._oracle_cte_modes[key] = dict(oracle_cte_modes)
+            else:
+                self._oracle_cte_modes.pop(key, None)
             self._schema_cache.pop(key, None)
             self._table_expr_cache.pop(key, None)
 
@@ -115,6 +129,8 @@ class IbisTableCatalog:
         key = str(table_name or "").strip()
         with self._lock:
             self._registered_tables.pop(key, None)
+            self._oracle_cte_modes.pop(key, None)
+            self._dataset_parameters.pop(key, None)
             backend = self._registered_backends.pop(key, None)
             self._schema_cache.pop(key, None)
             self._table_expr_cache.pop(key, None)
@@ -128,6 +144,14 @@ class IbisTableCatalog:
         key = str(table_name or "").strip()
         with self._lock:
             return key in self._registered_tables
+
+    def oracle_cte_modes(self, table_name: str) -> dict[str, OracleCteMode]:
+        with self._lock:
+            return dict(self._oracle_cte_modes.get(str(table_name).strip(), {}))
+
+    def parameters_for(self, table_name: str) -> OracleDatasetParameters | None:
+        with self._lock:
+            return self._dataset_parameters.get(str(table_name).strip())
 
     def invalidate(self, table_name: Optional[str] = None) -> None:
         """Invalidate cached schema metadata for one table or all tables."""

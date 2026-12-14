@@ -95,7 +95,7 @@ EXPECTED_DASH_PROP_NAMES = frozenset({
     'chartCanvasPanes', 'chartDefaults', 'chartDefinitions', 'chartEvent',
     'chartServerWindow', 'colFields', 'columnOrder', 'columnPinned',
     'columnPinning', 'columnSizing', 'columnVisibility', 'conditionalFormatting',
-    'customDimensions', 'data', 'decimalPlaces', 'defaultTheme',
+    'customDimensions', 'data', 'datasetParameters', 'decimalPlaces', 'defaultTheme',
     'defaultValueFormat', 'detailConfig', 'detailMode', 'diffConfig', 'drillEndpoint',
     'duckdbBundleUrl', 'editLifecycleEvent', 'editState', 'editingConfig', 'expanded',
     'fieldPanelSizes', 'filters', 'fitToWidth', 'grandTotalPosition', 'groupAllowUnbalanced',

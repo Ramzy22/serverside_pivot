@@ -1,6 +1,8 @@
+import asyncio
 from dataclasses import replace
 
 import ibis
+import pytest
 from ibis.backends.sql.compilers.oracle import OracleCompiler
 from pivot_engine.core.exec import compile_query
 from pivot_engine.core.ir import MeasureRef, PivotQuery, Ragged, Window
@@ -153,3 +155,156 @@ def test_oracle_reuses_opaque_base_sql_across_distinct_aggregates():
         assert statement.count("'policy'") == 1
     finally:
         con.disconnect()
+
+
+@pytest.mark.parametrize(("source", "options", "expected_hint", "wrapped"), [
+    ("SELECT * FROM physical_ledger WHERE cob_date = DATE '2026-12-01'",
+     {"oracle_partition_keys": ("cob_date",)}, "INLINE", False),
+    ("SELECT * FROM physical_ledger WHERE desk <> 'policy'",
+     {"oracle_partition_keys": ("cob_date",)}, None, False),
+    ("SELECT * FROM physical_ledger WHERE cob_date = DATE '2026-12-01'",
+     {"oracle_partition_keys": ("cob_date",), "oracle_cte": "auto"}, None, False),
+    ("SELECT /*+ INDEX(p LEDGER_COB_I) */ p.* FROM physical_ledger p",
+     {"oracle_cte": "inline"}, "INLINE", True),
+    ("SELECT * FROM physical_ledger UNION ALL SELECT * FROM backup_ledger",
+     {"oracle_cte": "materialize"}, "MATERIALIZE", True),
+])
+def test_registered_oracle_base_cte_uses_dataset_policy(source, options, expected_hint, wrapped):
+    from ibis.expr.operations import SQLQueryResult
+    from pivot_engine import create_tanstack_adapter
+    from pivot_engine.core.physical.oracle_parameters import (
+        bind_values,
+        compile_statement,
+    )
+    from pivot_engine.transport.core_bridge import run_core_read
+    from sqlglot import exp, parse_one
+
+    controller = create_tanstack_adapter(backend_uri=":memory:").controller
+    schema = ibis.schema({"desk": "string", "book": "string", "amount": "int64", "cob_date": "date"})
+    base = SQLQueryResult(source, schema, controller.con).to_expr()
+    query = PivotQuery(dataset="ledger", rows=("desk", "book"), expanded=frozenset({("west",)}),
+                       measures=(MeasureRef("unique_amounts", "count_distinct", "amount"),))
+
+    def compile_dataset(dataset):
+        def compile_read(resolve):
+            with bind_values(True):
+                return compile_statement(compile_query(replace(query, dataset=dataset), resolve))
+
+        return asyncio.run(run_core_read(controller, dataset, compile_read))
+
+    try:
+        controller.register_ibis_table("ledger", base, **options)
+        statement, binds = compile_dataset("ledger")
+        assert "west" in binds.values() and "'west'" not in statement
+        assert statement.count("physical_ledger") == 1
+        cte = next(cte for cte in parse_one(statement, read="oracle").ctes if cte.alias.startswith("pivot_base_"))
+        body = cte.this.copy()
+        hint = body.args.pop("hint", None)
+        assert (hint.expressions[0].name if hint else None) == expected_hint
+        if wrapped:
+            assert isinstance(body.args["from_"].this, exp.Subquery)
+            body = body.args["from_"].this.this
+        assert body.sql(dialect="oracle") == parse_one(source, read="oracle").sql(dialect="oracle")
+
+        controller.register_ibis_table("other", base, oracle_cte="auto")
+        other, _ = compile_dataset("other")
+        assert "/*+ INLINE */" not in other and "/*+ MATERIALIZE */" not in other
+
+        controller.register_ibis_table("ledger", base, oracle_cte="auto")
+        replaced, _ = compile_dataset("ledger")
+        assert "/*+ INLINE */" not in replaced and "/*+ MATERIALIZE */" not in replaced
+    finally:
+        controller.close()
+
+
+def test_registered_dataset_dates_are_bound_and_separate_read_scopes(monkeypatch):
+    from datetime import date
+
+    from pivot_engine import create_tanstack_adapter
+    from pivot_engine.core.authority.scope import scoped_execution
+    from pivot_engine.core.physical.oracle_parameters import compile_statement
+    from pivot_engine.runtime import PivotRequestContext, PivotRuntimeService, PivotViewState
+    from pivot_engine.transport.core_bridge import run_core_read
+
+    adapter = create_tanstack_adapter(backend_uri=":memory:")
+    controller = adapter.controller
+    schema = ibis.schema({"desk": "string", "amount": "int64", "cob_date": "date"})
+    source = "SELECT * FROM physical_ledger WHERE cob_date = :cob_date"
+    query = PivotQuery(dataset="ledger", rows=("desk",), measures=(MeasureRef("net", "sum", "amount"),))
+
+    try:
+        monkeypatch.setattr(controller.con, "name", "oracle")
+        controller.register_sql_dataset("ledger", source, schema=schema,
+                                        parameters={"cob_date": {"type": "date", "default": "2026-12-01"}},
+                                        oracle_partition_keys=("cob_date",))
+        service = PivotRuntimeService(lambda: adapter)
+        initial = PivotRequestContext(table="ledger")
+
+        def execute(values):
+            context = service.bind_dataset_parameters(replace(initial, dataset_parameters=values))
+            with scoped_execution(context.row_scope):
+                result = asyncio.run(run_core_read(controller, "ledger", lambda resolve: compile_statement(compile_query(query, resolve))))
+            return context.row_scope.scope_fingerprint, result
+
+        first_scope, (first_sql, first_binds) = execute(None)
+        second_scope, (second_sql, second_binds) = execute({"cob_date": "2026-12-02"})
+        assert first_scope != second_scope
+        assert first_sql == second_sql
+        assert "2026-12-01" not in first_sql and "2026-12-02" not in second_sql
+        assert date(2026, 12, 1) in first_binds.values()
+        assert date(2026, 12, 2) in second_binds.values()
+        assert execute({"cob_date": "2026-12-01"})[0] == first_scope
+        with pytest.raises(ValueError, match="Invalid dataset parameters"):
+            execute({"cob_date": "invalid"})
+        with pytest.raises(ValueError, match="Invalid dataset parameters"):
+            execute({"other": "2026-12-01"})
+
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from types import SimpleNamespace
+        from pivot_engine.runtime import PivotServiceResponse, RuntimeDatasetAuthorizer, register_runtime_http_transport
+
+        async def compile_runtime_read(_state, context):
+            assert context.row_scope.dataset_parameters["cob_date"] in {date(2026, 12, 1), date(2026, 12, 2)}
+            with scoped_execution(context.row_scope):
+                statement, binds = await run_core_read(
+                    controller, "ledger", lambda resolve: compile_statement(compile_query(query, resolve)),
+                )
+            assert statement == first_sql
+            return PivotServiceResponse(status="data", data=[{"day": next(iter(binds.values())).day}], total_rows=1)
+
+        monkeypatch.setattr(service._router, "process_async", compile_runtime_read)
+        assert asyncio.run(service.process_async(PivotViewState(), initial)).data == [{"day": 1}]
+        assert asyncio.run(service.process_async(
+            PivotViewState(), replace(initial, dataset_parameters={"cob_date": "2026-12-02"}),
+        )).data == [{"day": 2}]
+        invalid = asyncio.run(service.process_async(
+            PivotViewState(), replace(initial, dataset_parameters={"cob_date": "not-a-date"}),
+        ))
+        assert (invalid.status, invalid.error_code) == ("error", "invalid_dataset_parameters")
+        edit = asyncio.run(service.process_async(
+            PivotViewState(cell_update={"rowId": "a", "colId": "net", "value": 1}),
+            replace(initial, trigger_prop="pivot.cellUpdate"),
+        ))
+        assert (edit.status, edit.error_code) == ("error", "dataset_parameters_read_only")
+        # A bound grant is never bound twice, so its fingerprint is stable across entry points.
+        bound = service.bind_dataset_parameters(replace(initial, dataset_parameters={"cob_date": "2026-12-02"}))
+        assert service.bind_dataset_parameters(bound) is bound
+        app = FastAPI()
+        register_runtime_http_transport(
+            app, lambda: service,
+            current_user_dependency=lambda: SimpleNamespace(id="operator", role="viewer", attributes={}),
+            dataset_authorizer=RuntimeDatasetAuthorizer({
+                "ledger": {"roles": {"viewer"}, "operations": {"read"}, "rowSecurity": {"mode": "global"}},
+            }),
+        )
+        with TestClient(app) as http:
+            def post(values):
+                return http.post("/v1/runtime", json={
+                    "schemaVersion": 1, "kind": "data", "requestId": "oracle-cob", "table": "ledger",
+                    "payload": {"intent": "analysis", "start": 0, "end": 1, "datasetParameters": values},
+                })
+            assert post({"cob_date": "2026-12-02"}).json()["payload"]["data"] == [{"day": 2}]
+            assert post({"cob_date": "not-a-date"}).status_code == 422
+    finally:
+        controller.close()

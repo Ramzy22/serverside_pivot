@@ -11,6 +11,7 @@ function load(relative) {
     presets:[[req('@babel/preset-env'),{targets:{node:'current'},modules:'commonjs'}],req('@babel/preset-react')]}).code;
   const module = {exports:{}};
   new Function('module','exports','require',code)(module,module.exports,name=> {
+    if (name === '../runtime/rowIdentity') return require('./support/rowIdentity.cjs');
     if(name==='react' && relative==='runtime/useRuntimeViewRestoreScroll.js') return {useEffect:fn=>{global.restoreCleanup=fn();}};
     if(name==='react') return {useCallback:fn=>fn,useMemo:fn=>fn(),useRef:value=>({current:value}),useEffect:()=>{}};
     if(name.includes('sparklines')) return {normalizeSparklineValConfigsForView:value=>value};

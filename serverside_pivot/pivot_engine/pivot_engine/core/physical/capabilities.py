@@ -17,7 +17,7 @@ from ibis.common.exceptions import OperationNotDefinedError, UnsupportedOperatio
 from ibis.common.graph import Graph
 from ibis.expr.operations.udf import AggUDF, ScalarUDF
 
-from .oracle_parameters import OracleBind
+from .oracle_parameters import OracleBind, OracleParentMatch
 
 __all__ = ["BackendCapabilityError", "backend_name", "check_capabilities", "native_null_safe_semi_join",
            "refusing_untranslatable", "window_functions"]
@@ -26,7 +26,7 @@ __all__ = ["BackendCapabilityError", "backend_name", "check_capabilities", "nati
 # translate them as part of their parent and do not list them as operations.
 # Builtin UDFs (round, ceil, ...) are compiled by name, so backends do not list them either; a
 # non-SQL engine that cannot translate one is caught by the translation check below.
-_STRUCTURAL = (ops.SortKey, ScalarUDF, AggUDF, OracleBind)
+_STRUCTURAL = (ops.SortKey, ScalarUDF, AggUDF, OracleBind, OracleParentMatch)
 
 # Backends verified to run ``semi_join`` on ``IS NOT DISTINCT FROM`` predicates
 # (tests/core/test_cross_backend.py). Every other backend gets the portable

@@ -6,6 +6,52 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
+### Upgrade notes
+
+- Oracle `DATE` dimensions now retain the time of day. Recreate saved expansion keys that lost time or offset information in earlier versions.
+- Declare a decimal precision and scale for unconstrained Oracle `NUMBER` columns. See [Oracle column types](docs/OPERATIONS.md#oracle-column-types) for a registration example.
+
+### Added
+
+- Added `export.xlsxLargeNumbers` to choose between exact text and rounded numeric XLSX cells.
+- Added `PivotRuntimeService.prewarm()` to prepare DuckDB level tables for a pivot view before its first viewport read.
+- Added per-dataset Oracle CTE hints for registered SQL, including an inline default for declared partition-key filters.
+- Added React pivot row nodes, click and selection events, and a ref API for row lookup, expansion, selection, scrolling, and cell refresh.
+- Added React group expansion defaults, custom hierarchy, measure and header renderers, and row and cell styling callbacks.
+- Added controlled React side panels, responsive docking, inline detail for the selected row, and viewport row metadata.
+- Added React time slices, scoped aggregate queries, and cell history on the workspace ref.
+- Added typed request parameters for registered Oracle SQL datasets, `PivotWorkspace.datasetParameters`, and the Dash `datasetParameters` prop.
+- Added opt-in `includeSourceRows` for single-record SQL pivot leaves and direct position lookup for unloaded rows through `ensureRowVisible`.
+
+### Fixed
+
+- Oracle forced refresh invalidates dependent caches before synchronous and asynchronous reads. Level loads match columns by name.
+- Use one JSON bind and equality comparisons for Oracle parent filters, including paths with NULLs, to avoid repeated scans.
+- Preserve Oracle `DATE` times, zoned timestamp instants and wide integers. Unconstrained `NUMBER` columns require explicit decimal types via `register_oracle_table` or a registered SQL schema.
+- Handle non-finite Decimal values in live addition, subtraction and multiplication, and use the core SQL double-precision arithmetic for live percentage measures.
+- Preserve native DuckDB Top-N page order when assigning row numbers to the selected page.
+- Use the client semantic core for exports with `percent_of_parent`, including CSV and XLSX.
+- Keep hover and focus header controls out of the resting layout, and include rendered header lettering and the sort arrow in fit-to-width sizing.
+- Apply individual collapse overrides after Expand All while preserving the collapsed groups' aggregates.
+- Key client-mode measures by `alias`, then `id`, then `field_agg`, as the grid does, so aliased measures show their values.
+- Bind dataset parameters for every read route, including Dash requests, filter options and export jobs. Invalid values return `payload.code` `invalid_dataset_parameters` on every route, including Dash exports; edits to a parameterized dataset return `dataset_parameters_read_only`; a grant is never bound twice.
+- Parse dates and timestamps the same way on every supported Python, including a `Z` suffix and offsets without a colon, and reject out-of-range offsets such as `+01:60`.
+- Give client-mode timestamp members the server's text, so `_rowKey`, `_path` and expansion match for fractional seconds and zoned timestamps.
+- Attach `_sourceRow` in client mode only when `includeSourceRows` is set, as on the server.
+- Treat a NULL in `unbalancedValues` as the missing value it already is instead of ending every ragged path at the root.
+- End client-mode ragged paths where the server does: NULL is always missing, an explicit `unbalancedValues` list replaces `""`, and blank text is not trimmed.
+- Return HTTP 422 runtime contract errors with their `payload.code`.
+- Include `groupAllowUnbalanced` and `unbalancedValues` in the viewport response cache key, so changing them no longer returns the previous rows.
+
+### Changed
+
+- Cache scoped Oracle sibling groups in a private DuckDB per controller. Configure freshness with `oracle_level_ttl` and call `invalidate_dataset()` after upstream changes. Client mode retains its own bounded tree.
+- Fetch Oracle results with explicit Arrow types where supported. Preserve the cursor path for older drivers.
+- Keep Top-N paging active when closing groups and reuse the same SQL for different closed paths at the same depths.
+- Merge identical compacted paths in client ragged groups. Records with no path contribute only to totals, and groups with multiple records omit `_sourceRow`.
+
 ## [0.2.1] - 2026-12-03
 
 ### Added
@@ -21,6 +67,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [0.2.0] - 2026-12-02
 
+This release updates package versions and carries forward the changes in 0.1.2.
+
+## [0.1.2] - 2026-12-02
+
 ### Added
 
 - Analytical correctness contract, independent Python reference oracle, and reproducible correctness certification harness (`docs/semantics/SEMANTICS.md`, `docs/semantics/CORRECTNESS_REPORT.md`, `scripts/certify_analytical_correctness.py`, `.github/workflows/analytical-correctness.yml`).
@@ -29,21 +79,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- Enforced exact numeric preservation across core/reference equivalence checks, streaming `Decimal` arithmetic and large-integer diffs, client DuckDB-WASM safe-integer guards, and XLSX exports beyond Excel's 15-digit numeric precision.
+- Enforced analytical calculation semantics across level tables, long-form/union-all/native-view SQL, the client SQL emitter, streaming and baseline comparisons.
+- Preserved exact numeric values in core/reference equivalence checks, streaming `Decimal` arithmetic and large-integer diffs, client DuckDB-WASM safe-integer guards, and XLSX exports beyond Excel's 15-digit numeric precision.
 - Made `LevelTableStore` schema initialization, block retirement on cancelled fills, and cache eviction resilient to mid-statement cancellation.
-- Fixed live hierarchy sibling sorting (`NULLS LAST`) and initialized frontend `layoutMode` directly from `viewState.layoutMode` on first render to avoid redundant mount requests.
-
-## [0.1.2] - 2026-12-02
-
-### Added
-
-- Analytical correctness contract, independent Python reference oracle, and reproducible correctness certification harness (`docs/semantics/SEMANTICS.md`, `docs/semantics/CORRECTNESS_REPORT.md`, `scripts/certify_analytical_correctness.py`, `.github/workflows/analytical-correctness.yml`).
-- Deferred orphan-table cleanup in `LevelTableStore` so DuckDB level tables created or filled during cancelled or failed requests are dropped on the next healthy operation or invalidation.
-
-### Fixed
-
-- Enforced analytical calculation semantics across level tables, long-form/union-all/native-view SQL, client SQL emitter, streaming exact measures, baseline comparisons, and XLSX precision preservation.
-- Made `LevelTableStore` schema initialization, block retirement on cancelled fills, and cache eviction resilient to mid-statement cancellation.
+- Fixed live hierarchy sibling sorting to place nulls last.
 - Initialized frontend `layoutMode` directly from `viewState.layoutMode` on first render to avoid a redundant initial viewport request and abort cycle on mount.
 
 ## [0.1.1] - 2026-12-01

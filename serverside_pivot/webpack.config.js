@@ -1,4 +1,5 @@
 const path = require('path');
+const { ProvidePlugin } = require('webpack');
 const WebpackDashDynamicImport = require('@plotly/webpack-dash-dynamic-import');
 
 const dashPackageInfo = require('./serverside_pivot/package-info.json');
@@ -30,10 +31,13 @@ module.exports = {
         rules: [
             {
                 test: /\.[jt]sx?$/,
-                exclude: /node_modules\/(?!@tanstack)/,
+                exclude: /node_modules[\\/](?!@tanstack)/,
                 use: {
                     loader: 'babel-loader',
                     options: {
+                        // Let preset-env select transforms for the Dash targets.
+                        // The shared .babelrc forces legacy rewrites of ?. and ??.
+                        babelrc: false,
                         presets: [
                             // Match the modern-browser baseline of the shared
                             // Vite 6 React build; avoid unused ES5 async helpers.
@@ -41,12 +45,12 @@ module.exports = {
                                 targets: { chrome: '87', edge: '88', firefox: '78', safari: '14' },
                                 bugfixes: true,
                             }],
-                            '@babel/preset-react',
+                            ['@babel/preset-react', {
+                                runtime: 'classic',
+                                pragma: 'dashCreateElement',
+                                pragmaFrag: 'React.Fragment',
+                            }],
                             '@babel/preset-typescript'
-                        ],
-                        plugins: [
-                            '@babel/plugin-proposal-nullish-coalescing-operator',
-                            '@babel/plugin-proposal-optional-chaining'
                         ]
                     }
                 },
@@ -85,6 +89,9 @@ module.exports = {
         }
     },
     plugins: [
+        // Bind the Dash host's React factory once per module. The minifier
+        // can shorten this binding at every JSX call site.
+        new ProvidePlugin({ dashCreateElement: ['react', 'createElement'] }),
         new WebpackDashDynamicImport()
     ]
 };

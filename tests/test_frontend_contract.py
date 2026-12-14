@@ -595,7 +595,9 @@ def test_heavy_client_dependencies_are_loaded_only_by_the_features_that_need_the
     assert 'webpackChunkName: "pivot-xlsx"' in export_source
     assert 'xlsx/dist/xlsx.mini.min.js' in export_source
     assert 'webpackChunkName: "pivot-xlsx-html"' in export_source
-    assert "await loadXlsxWriter()" in export_source
+    xlsx_builder = export_source.split("export async function buildXlsxExport(", 1)[1].split("\nexport ", 1)[0]
+    assert "loadXlsxWriter()" in xlsx_builder
+    assert export_source.count("loadXlsxWriter()") == 2  # the definition and the call inside the builder
     assert "await loadXlsxHtmlParser()" in export_source
     assert "format === 'csv' ? exportPivotTableCsv : exportPivotTable" in export_command_source
 
@@ -1022,10 +1024,8 @@ def test_report_mode_supports_formatting_validation_debug_and_collapsed_levels()
     assert "debug: rowData._reportDebug || null" in report_selection_source
     assert "reportDef: Object.prototype.hasOwnProperty.call(snapshot, 'reportDef')" in component_source
     assert "showReportConfigColumn: stage.showReportConfigColumn !== false && !stage.immersiveMode" in component_source
-    assert (
-            "const shouldShowReportConfigGutter = stage.pivotMode === 'report' && "
-            "stage.showReportConfigColumn !== false && !stage.immersiveMode"
-    ) in component_source
+    # Gutter visibility and placement are exercised in frontend_boost_features.cjs.
+    assert "reconcileColumnPins(prev, stage)" in component_source
 
 
 def test_cell_formatting_persists_colors_borders_and_alignment():
@@ -4921,7 +4921,10 @@ def test_frontend_resilience_source_handles_reset_jank_cell_errors_and_keyboard_
     assert "class CellErrorBoundary extends React.Component" in safe_cell_content_source
     assert "data-pivot-cell-error=\"true\"" in safe_cell_content_source
     assert "function SafeCellContent({ render })" in safe_cell_content_source
-    assert "render={() => flexRender(col.columnDef.cell, displayCellLike.getContext())}" in render_helpers_source
+    cell_render = render_helpers_source.split("<CellErrorBoundary", 1)[1].split("</CellErrorBoundary>", 1)[0]
+    assert "<SafeCellContent render={() => {" in cell_render
+    assert "renderTemplate(context)" in cell_render
+    assert "flexRender(renderTemplate, context)" in cell_render
     assert "import { useCallback, useEffect, useMemo, useRef } from 'react';" in render_helpers_source
     assert "useEffect(() => { leafColumnsCacheRef.current = new Map(); }" in render_helpers_source
     assert "useMemo(() => { leafColumnsCacheRef.current = new Map(); }" not in render_helpers_source
@@ -4989,7 +4992,11 @@ async def test_virtual_scroll_reuses_cached_adjacent_row_blocks(adapter, monkeyp
 
 
 @pytest.mark.asyncio
-async def test_virtual_scroll_fetches_only_missing_row_blocks_when_adjacent_blocks_cached(adapter, monkeypatch):
+@pytest.mark.parametrize(("warm", "expected"), [
+    ([(0, 99), (200, 299)], [(100, 199)]),
+    ([(100, 199)], [(0, 299)]),
+])
+async def test_virtual_scroll_partial_cache_makes_progress(adapter, monkeypatch, warm, expected):
     request = TanStackRequest(
         operation=TanStackOperation.GET_DATA,
         table="sales_data",
@@ -5008,15 +5015,13 @@ async def test_virtual_scroll_fetches_only_missing_row_blocks_when_adjacent_bloc
 
     call_ranges = record_hierarchy_windows(adapter, monkeypatch)
 
-    await adapter.handle_virtual_scroll_request(
-        request, 0, 99, [], needs_col_schema=False, include_grand_total=False
-    )
-    await adapter.handle_virtual_scroll_request(
-        request, 200, 299, [], needs_col_schema=False, include_grand_total=False
-    )
+    for start, end in warm:
+        await adapter.handle_virtual_scroll_request(
+            request, start, end, [], needs_col_schema=False, include_grand_total=False, _allow_prefetch=False
+        )
     assembled = await adapter.handle_virtual_scroll_request(
         request, 0, 299, [], needs_col_schema=False, include_grand_total=False
     )
 
-    assert call_ranges == [(0, 99), (200, 299), (100, 199)]
+    assert call_ranges == warm + expected
     assert len(assembled.data) >= 300

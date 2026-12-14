@@ -11,17 +11,25 @@ from __future__ import annotations
 from decimal import Decimal
 
 import pyarrow as pa
+import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
-
 from pivot_engine.core.identity import CanonicalPathCodec
 from pivot_engine.core.ir import MeasureRef, PivotQuery
-from pivot_engine.streaming.exact_measure_engine import SufficientStatCell, values_equal
+from pivot_engine.streaming.exact_measure_engine import (
+    ExactMeasureEngine,
+    GroupSufficientStats,
+    SufficientStatCell,
+    _add_exact,
+    _mul_exact,
+    _sub_exact,
+    values_equal,
+)
 from pivot_engine.types.pivot_spec import Measure, PivotSpec
 
-from ..test_streaming_diff_correctness import _make_stack
-from ..oracle.ir_adapter import oracle_rows
 from ..oracle.equivalence import equivalent as _same
+from ..oracle.ir_adapter import oracle_rows
+from ..test_streaming_diff_correctness import _make_stack
 
 DIM = st.sampled_from(["A", "B", "a", "", None])
 VAL = st.one_of(st.none(), st.integers(-9, 9).map(float))
@@ -146,3 +154,38 @@ def test_live_decimal_sum_and_retraction_keep_low_digits():
     assert state.value() == Decimal("12345678901234567890123456789012.123457")
     state.apply_row_delta(old_val=cent, has_old=True)
     assert state.value() == amount
+
+
+@pytest.mark.parametrize(("operator", "a", "b", "expected"), [
+    (_add_exact, Decimal("1.5"), Decimal("NaN"), "NaN"),
+    (_add_exact, Decimal(1), float("inf"), "Infinity"),
+    (_sub_exact, Decimal("Infinity"), Decimal("Infinity"), "NaN"),
+    (_mul_exact, Decimal("NaN"), Decimal("NaN"), "NaN"),
+    (_mul_exact, Decimal("sNaN"), Decimal(2), "NaN"),
+    (_mul_exact, Decimal(0), Decimal("Infinity"), "NaN"),
+])
+def test_live_decimal_arithmetic_propagates_non_finite_values(operator, a, b, expected):
+    assert str(operator(a, b)) == expected
+
+
+@pytest.mark.parametrize("window", [
+    "percent_of_total", "percent_of_grand_total", "percent_of_col", "percent_of_row", "percent_of_parent",
+])
+@pytest.mark.parametrize(("other_value", "expected"), [(Decimal("0.2"), 0.1 / 0.3), (Decimal("-0.1"), None)])
+def test_live_percent_denominators_use_double_arithmetic(window, other_value, expected):
+    engine = ExactMeasureEngine([Measure(field="v", agg="sum", alias="share", window_func=window)])
+    raw = Decimal("0.1")
+    group = GroupSufficientStats('["Bond","A"]', ("Bond", "A"), 0, cells={
+        ("x", "share"): SufficientStatCell(agg="sum", total=raw, nn_count=1),
+        ("y", "share"): SufficientStatCell(agg="sum", total=other_value, nn_count=1),
+    })
+    parent = GroupSufficientStats('["Bond"]', ("Bond",), 0, cells={
+        ("x", "share"): SufficientStatCell(agg="sum", total=raw + other_value, nn_count=2),
+    })
+    result = engine.materialize_row_scalars(group, col_keys=["x", "y"], grand_total_group=parent, parent_group=parent)
+    actual = result["x_share"]
+    if expected is None:
+        assert actual is None
+    else:
+        assert isinstance(actual, float)
+        assert actual == expected

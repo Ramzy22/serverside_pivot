@@ -616,6 +616,7 @@ test('Regression: B1 same-label across unbalanced fields & B2 treeConfig.sortBy/
 const harnessCodeCache = new Map();
 
 function createRuntimeHarness() {
+    const scrollIndexes = [];
     const prevWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
     const prevDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
     const prevRaf = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame');
@@ -795,7 +796,8 @@ function createRuntimeHarness() {
                             })),
                             getTotalSize: () => count * estimateSize(0),
                             measure: () => {},
-                            scrollToIndex: () => {},
+                            resizeItem: () => {},
+                            scrollToIndex: index => scrollIndexes.push(index),
                             scrollToOffset: () => {},
                         }),
                     };
@@ -829,14 +831,14 @@ function createRuntimeHarness() {
     let lastWorkspace = null;
 
     function renderCycle(wsProps) {
-        const wsPass = wsScheduler.render(() => PivotWorkspace(wsProps));
+        const wsPass = wsScheduler.render(() => PivotWorkspace.render(wsProps, null));
         const rootElementProps = wsPass.result.props;
-        const { payloadTransport, ...runtimeProps } = rootElementProps;
+        const { payloadTransport, rowEvents, analysis, apiRef: _apiRef, ...runtimeProps } = rootElementProps;
         const rootPass = rootScheduler.render(() => {
             const core = useCoreRuntime(runtimeProps, payloadTransport);
-            const transport = useTransportRuntime(core);
+            const transport = useTransportRuntime(core, analysis);
             const commands = useCommandRuntime(core, transport);
-            const viewport = useViewportRuntime(commands, transport);
+            const viewport = useViewportRuntime(commands, transport, rowEvents);
             const workspaceDomain = useWorkspaceRuntime(viewport);
             useTransportResponseRuntime(core, transport, viewport, payloadTransport);
             useTransportChartRequestDispatch(workspaceDomain, transport);
@@ -859,6 +861,7 @@ function createRuntimeHarness() {
 
     return {
         ClientPivotTransport,
+        scrollIndexes,
         async settle(wsProps, passes = 5) {
             let result;
             for (let i = 0; i < passes; i += 1) {
@@ -1317,6 +1320,17 @@ test('Content-aware fitToWidth, configurable minFontSize, explicit fontSize pres
     assert.ok(compact.numericPaddingRight < 8);
 });
 
+test('Header sizing includes the 14px sort arrow and its gap only in arrow mode', () => {
+    const { measureColumnFitMetric } = loader.load('src/lib/utils/pivotLayoutUtils.js');
+    const measureText = (label) => label.length * 8;
+    const size = (sortIndicator) => measureColumnFitMetric({
+        columnId: 'sales_sum', headerLines: ['Long header'], measureBodyText: measureText,
+        measureHeaderText: measureText, rows: [{ sales_sum: 1 }], sortIndicator,
+    }).contentSize;
+    assert.equal(size('arrow') - size('none'), 17);
+    assert.equal(size('underline'), size('none'));
+});
+
 test('fitToWidth tightens padding before clipping at the font floor and scrolls when values still cannot fit', () => {
     const { computeFitToWidthLayout, measureColumnFitMetric } = loader.load('src/lib/utils/pivotLayoutUtils.js');
     const widestValue = '-$198,765,432';
@@ -1530,7 +1544,7 @@ test('header measurement applies the rendered transform, tracking, wrapping and 
     const { measureHeaderLabel } = loader.load('src/lib/utils/pivotLayoutUtils.js');
     const measureText = text => [...text].reduce((width, char) => width + (char === char.toUpperCase() ? 10 : 5), 0);
     assert.equal(measureHeaderLabel('Revenue', { measureText, fontSize: 10 }), 70 + 7 * .4);
-    assert.equal(measureHeaderLabel('Revenue', { measureText, fontSize: 10, canSort: true }), 70 + 7 * .4 + 14);
+    assert.equal(measureHeaderLabel('Revenue', { measureText, fontSize: 10, canSort: true }), 70 + 7 * .4 + 17);
     assert.equal(measureHeaderLabel('Net revenue', { measureText, fontSize: 10, wrap: true }), 70 + 7 * .4);
     assert.equal(measureHeaderLabel('Revenue', { measureText, measureSubHeader: false }), 40);
     assert.equal(measureHeaderLabel('Revenue', { measureText, theme: { headerTextTransform: 'none', headerLetterSpacing: '2px' } }), 54);
@@ -1567,6 +1581,365 @@ test('390px workspace clamps the pinned hierarchy without overwriting desktop si
         result.workspace.canvas.onWorkspaceResize(1200);
         result = await harness.settle(props);
         assert.equal(result.workspace.canvas.table.getColumn('hierarchy').getSize(), desktopWidth);
+    } finally {
+        harness.cleanup();
+    }
+});
+
+test('workspace row API uses the same row for callbacks, selection, and lookups', async () => {
+    const harness = createRuntimeHarness();
+    try {
+        const calls = [];
+        const props = {
+            data: [{ region: 'North', desk: 'Rates', sales: 120 }, { region: 'South', desk: 'Credit', sales: 80 }],
+            rowFields: ['region', 'desk'],
+            valConfigs: [{ field: 'sales', agg: 'sum', valueScale: 100 }],
+            performanceConfig: { clientEngine: 'memory' },
+            selectedRowIds: [],
+            onCellClicked: e => calls.push(['cell', e.node, e.colId, e.value]),
+            onSelectionChanged: nodes => calls.push(['selection', ...nodes]),
+            onRowClicked: e => calls.push(['row', e.node]),
+            onRowGroupOpened: e => calls.push(['group', e.node, e.expanded]),
+        };
+        let { viewport } = await harness.settle(props);
+        const api = viewport.rowApi;
+        const north = api.getRowNode('North');
+        assert.equal(north.group, true);
+        assert.equal(north.aggData.sales_sum, 120);
+        viewport.onApiCellClick('North', 'sales_sum', 120, {});
+        assert.deepEqual(calls, [['cell', north, 'sales_sum', 120], ['selection', north], ['row', north]]);
+        assert.equal(api.getSelectedRows().length, 0);
+
+        api.setRowExpanded(['North'], true);
+        ({ viewport } = await harness.settle({ ...props, selectedRowIds: ['North'] }, 5));
+        assert.strictEqual(viewport.rowApi, api);
+        const leaf = api.getRowNode('North|||Rates');
+        assert.deepEqual(leaf.path, ['North', 'Rates']);
+        assert.strictEqual(leaf.parent, api.getSelectedRows()[0]);
+        assert.equal(leaf.data.sales, 120);
+        assert.ok(calls.some(([type, node, expanded]) => type === 'group' && node.id === 'North' && expanded));
+        assert.ok(viewport.publicSelectedRowIds.has('North'));
+    } finally {
+        harness.cleanup();
+    }
+});
+
+test('ensureRowVisible locates an unloaded leaf in the expanded, sorted viewport', async () => {
+    const harness = createRuntimeHarness();
+    try {
+        const data = Array.from({ length: 600 }, (_, i) => ({ region: `Desk ${String(i).padStart(3, '0')}`, book: 'Credit', sales: i + 1 }));
+        const backend = new harness.ClientPivotTransport({ data, clientEngine: 'memory' });
+        const requests = [];
+        const props = {
+            table: 'sales', serverSide: true, rowFields: ['region', 'book'],
+            valConfigs: [{ field: 'sales', agg: 'sum' }], sorting: [{ id: 'sales_sum', desc: true }],
+            transport: { request: (request, options) => { requests.push(request); return backend.request(request, options); } },
+        };
+        const { viewport } = await harness.settle({ ...props, selectedRowIds: [] }, 12);
+        const api = viewport.rowApi;
+        assert.equal(api.getRowNode('Desk 003|||Credit'), undefined);
+        api.ensureRowVisible(['Desk 003', 'Credit']);
+        await harness.settle({ ...props, selectedRowIds: [] }, 20);
+        assert.equal(harness.scrollIndexes.at(-1), 597);
+        const lookups = requests.filter(req => req.payload.intent === 'analysis');
+        assert.equal(lookups.length, 1);
+        assert.deepEqual(lookups[0].payload.locatePath, ['Desk 003', 'Credit']);
+        assert.ok(lookups[0].state.expanded['Desk 003']);
+        assert.ok(requests.every(req => !req.payload.includeSourceRows));
+    } finally {
+        harness.cleanup();
+    }
+});
+
+test('default expansion opens newly loaded groups without reopening a manual collapse', async () => {
+    const harness = createRuntimeHarness();
+    try {
+        const data = [
+            { region: 'North', desk: 'Rates', book: 'Alpha', sales: 120 },
+            { region: 'South', desk: 'Credit', book: 'Beta', sales: 80 },
+        ];
+        const backend = new harness.ClientPivotTransport({ data, clientEngine: 'memory' });
+        const requests = [];
+        const transport = { request: (request, options) => {
+            requests.push(request);
+            return backend.request(request, options);
+        } };
+        const props = {
+            table: 'sales', serverSide: true, transport,
+            rowFields: ['region', 'desk', 'book'], valConfigs: [{ field: 'sales', agg: 'sum' }],
+            groupDefaultExpanded: -1,
+            isGroupOpenByDefault: node => node.aggData.sales_sum > 100,
+        };
+        const { viewport } = await harness.settle(props, 16);
+        const api = viewport.rowApi;
+        assert.equal(api.getRowNode('North|||Rates|||Alpha')?.aggData.sales_sum, 120);
+        assert.equal(api.getRowNode('South')?.expanded, false);
+        assert.ok(requests.some(req => req.state?.expanded?.['North|||Rates']));
+
+        api.setRowExpanded('North', false);
+        await harness.settle(props, 10);
+        assert.equal(api.getRowNode('North')?.expanded, false);
+        assert.equal(api.getRowNode('North|||Rates|||Alpha'), undefined);
+    } finally {
+        harness.cleanup();
+    }
+});
+
+test('numeric default expansion opens the requested number of client levels', async () => {
+    const harness = createRuntimeHarness();
+    try {
+        const props = {
+            data: [{ region: 'North', desk: 'Rates', book: 'Alpha', sales: 120 }],
+            rowFields: ['region', 'desk', 'book'], valConfigs: [{ field: 'sales', agg: 'sum' }],
+            performanceConfig: { clientEngine: 'memory' }, groupDefaultExpanded: 1,
+        };
+        const { viewport } = await harness.settle(props, 10);
+        assert.equal(viewport.rowApi.getRowNode('North')?.expanded, true);
+        assert.equal(viewport.rowApi.getRowNode('North|||Rates')?.expanded, false);
+        assert.equal(viewport.rowApi.getRowNode('North|||Rates|||Alpha'), undefined);
+    } finally {
+        harness.cleanup();
+    }
+});
+
+test('workspace renderers and styling hooks receive the node and unscaled aggregate values', async () => {
+    const harness = createRuntimeHarness();
+    const React = localRequire('react');
+    const { renderToStaticMarkup } = localRequire('react-dom/server');
+    try {
+        const calls = [];
+        const props = {
+            data: [{ region: 'North', sales: 120000, cost: 80000, period: 'Q1' }],
+            rowFields: ['region'], colFields: ['period'],
+            valConfigs: [
+                { field: 'sales', agg: 'sum', valueScale: 1000, unitSuffix: 'k', cellRenderer: args => {
+                    calls.push(args);
+                    return React.createElement('strong', { 'data-value-override': 'true' }, args.formatted);
+                } },
+                { field: 'cost', agg: 'sum' },
+            ],
+            hierarchyInnerRenderer: ({ node, label }) => React.createElement('em', null, `${label}-${node.level}`),
+            headerRenderer: ({ colId, label }) => React.createElement('span', { 'data-custom-header': colId }, label),
+            getRowClass: node => ['triage', node.leaf ? 'leaf' : 'group'],
+            getRowAttributes: node => ({ 'data-business-key': node.key, 'aria-hidden': 'true' }),
+            getCellClass: ({ colId, value, row }) => colId === 'Q1_sales_sum' && value > row.Q1_cost_sum ? 'driver' : undefined,
+            performanceConfig: { clientEngine: 'memory' },
+        };
+        let { viewport, workspace } = await harness.settle(props, 10);
+        const table = viewport.table.instance;
+        const row = table.getRow('North');
+        const measure = table.getColumn('Q1_sales_sum');
+        const render = col => renderToStaticMarkup(workspace.canvas.renderVirtualColumnCell(row, col, 0, false));
+        const valueCell = render(measure);
+        assert.match(valueCell, /class="driver"/);
+        assert.match(valueCell, /<strong data-value-override="true">120(?:\.0+)?k<\/strong>/);
+        assert.strictEqual(calls[0].node, viewport.rowApi.getRowNode('North'));
+        assert.equal(calls[0].value, 120000);
+        assert.match(render(table.getColumn('hierarchy')), /<em>North-0<\/em>/);
+        const header = table.getHeaderGroups().flatMap(group => group.headers).find(item => item.column.id === measure.id);
+        assert.match(renderToStaticMarkup(workspace.canvas.renderHeaderCell(header, header.depth)), /data-custom-header="Q1_sales_sum"/);
+        assert.deepEqual(workspace.canvas.getPublicRowProps('North'), {
+            className: 'triage leaf', 'data-business-key': 'North',
+        });
+        assert.equal(viewport.valConfigs[0].cellRenderer, undefined);
+
+        const changedMeasures = [{ ...props.valConfigs[0], cellRenderer: () => 'Updated renderer' }, props.valConfigs[1]];
+        ({ workspace } = await harness.settle({ ...props, valConfigs: changedMeasures }));
+        assert.match(render(measure), /Updated renderer/);
+    } finally {
+        harness.cleanup();
+    }
+});
+
+test('controlled panels receive selected rows and their server metadata', async () => {
+    const harness = createRuntimeHarness();
+    try {
+        const backend = new harness.ClientPivotTransport({
+            data: [{ region: 'North', sales: 120 }, { region: 'South', sales: 80 }],
+            clientEngine: 'memory',
+        });
+        const transport = { request: async (...args) => {
+            const response = await backend.request(...args);
+            return { ...response, payload: { ...response.payload, rowMeta: {
+                North: { category: 'rate move' }, South: { category: 'credit move' },
+            } } };
+        } };
+        const triage = { id: 'triage', label: 'Explanation', render: ({ selected }) => selected[0]?.meta?.category };
+        const props = {
+            table: 'sales', serverSide: true, transport, rowFields: ['region'],
+            valConfigs: [{ field: 'sales', agg: 'sum' }],
+            sidePanels: [triage], openSidePanel: 'triage', selectedRowIds: ['North'],
+            sidePanelResponsive: { below: 900, mode: 'bottom' },
+        };
+        let { workspace, viewport } = await harness.settle(props, 10);
+        assert.equal(workspace.canvas.sidePanel.panel, triage);
+        assert.equal(workspace.canvas.sidePanel.context.api, viewport.rowApi);
+        assert.equal(triage.render(workspace.canvas.sidePanel.context), 'rate move');
+        assert.equal(viewport.rowApi.getRowNode('North').aggData._rowMeta, undefined);
+
+        ({ workspace } = await harness.settle({ ...props, selectedRowIds: ['South'] }));
+        assert.equal(triage.render(workspace.canvas.sidePanel.context), 'credit move');
+        ({ workspace } = await harness.settle({ ...props, openSidePanel: null }));
+        assert.equal(workspace.canvas.sidePanel, undefined);
+    } finally {
+        harness.cleanup();
+    }
+});
+
+test('inline detail follows the selected center row in client and server mode', async () => {
+    for (const serverSide of [false, true]) {
+        const harness = createRuntimeHarness();
+        try {
+            const data = [{ region: 'North', sales: 120 }, { region: 'South', sales: 80 }];
+            const backend = new harness.ClientPivotTransport({ data, clientEngine: 'memory' });
+            const detailRenderer = node => `Detail for ${node.key}`;
+            const props = {
+                ...(serverSide ? { serverSide: true, table: 'sales', transport: { request: (...args) => backend.request(...args) } }
+                    : { data, performanceConfig: { clientEngine: 'memory' } }),
+                rowFields: ['region'], valConfigs: [{ field: 'sales', agg: 'sum' }],
+                detailRenderer, selectedRowIds: ['North'], detailConfig: { inlineHeight: 240 },
+            };
+            let { workspace, viewport } = await harness.settle(props, 10);
+            assert.strictEqual(workspace.canvas.publicRowDetail.node, viewport.rowApi.getRowNode('North'));
+            assert.equal(workspace.canvas.publicRowDetail.render(workspace.canvas.publicRowDetail.node), 'Detail for North');
+            assert.equal(workspace.canvas.publicRowDetail.height, 240);
+            ({ workspace } = await harness.settle({ ...props, selectedRowIds: [] }));
+            assert.equal(workspace.canvas.publicRowDetail, undefined);
+        } finally {
+            harness.cleanup();
+        }
+    }
+});
+
+test('latest time is refreshed at the same epoch and concurrent lookups share a read', async () => {
+    const { PivotAnalysis } = loader.load('src/lib/runtime/pivotAnalysis.ts');
+    let latest = 1;
+    let lookups = 0;
+    const slices = [];
+    const analysis = new PivotAnalysis({ async request(request) {
+        if (request.payload.intent === 'analysis') {
+            lookups++;
+            assert.equal(request.abortGeneration, 4);
+            return { status: 'data', payload: { data: [{ t: latest }], rowCount: 1 } };
+        }
+        slices.push(Object.values(request.state.filters)[0].conditions[0].value);
+        return { status: 'data', payload: { data: [] } };
+    } });
+    const request = { kind: 'data', clientInstance: 'grid', table: 'sales', stateEpoch: 2,
+        abortGeneration: 4, state: {}, payload: { timeField: 't', intent: 'viewport' } };
+    await Promise.all([analysis.request(request), analysis.request(request)]);
+    latest = 2;
+    await analysis.request(request);
+    assert.deepEqual(slices, [1, 1, 2]);
+    assert.equal(lookups, 2);
+    const client = new PivotAnalysis({ getDataRevision: () => latest, request: async request => {
+        if (request.payload.intent === 'analysis') {
+            lookups++;
+            return { status: 'data', payload: { data: [{ t: latest }], rowCount: 1 } };
+        }
+        slices.push(Object.values(request.state.filters)[0].conditions[0].value);
+        return { status: 'data', payload: { data: [] } };
+    } });
+    await client.request(request);
+    await client.request(request);
+    latest++;
+    await client.request(request);
+    assert.equal(lookups, 4);
+    assert.deepEqual(slices.slice(-3), [2, 2, 3]);
+});
+
+test('time slices, auxiliary aggregates, and cell history use the pivot data transport', async () => {
+    const harness = createRuntimeHarness();
+    try {
+        const props = {
+            data: [
+                { cob: '2026-12-01', region: 'North', book: 'Rates', period: 'Q1', sales: 120 },
+                { cob: '2026-12-02', region: 'North', book: 'Rates', period: 'Q1', sales: 180 },
+                { cob: '2026-12-02', region: 'North', book: 'Credit', period: 'Q2', sales: 90 },
+                { cob: '2026-12-03', region: 'South', book: 'Rates', period: 'Q1', sales: 80 },
+                { cob: '2026-12-03', region: 'North', book: 'Rates', period: 'Q2', sales: 40 },
+                { cob: null, region: 'North', book: 'Rates', period: 'Q1', sales: 999 },
+            ],
+            performanceConfig: { clientEngine: 'memory' },
+            timeField: 'cob', rowFields: ['region', 'book'], colFields: ['period'],
+            valConfigs: [{ field: 'sales', agg: 'sum' }],
+        };
+        let { viewport } = await harness.settle(props, 16);
+        assert.equal(viewport.rowApi.getRowNode('North').aggData.Q2_sales_sum, 40);
+        assert.equal(viewport.rowApi.getRowNode('North').aggData.Q1_sales_sum ?? null, null);
+        const q = { rowId: 'North', groupBy: ['book'], measures: ['sales_sum'] };
+        assert.deepEqual(await viewport.rowApi.aggregate(q), { columns: ['book', 'sales_sum'], rows: [['Rates', 40]] });
+
+        ({ viewport } = await harness.settle({ ...props, asOf: '2026-12-02' }, 17));
+        assert.equal(viewport.rowApi.getRowNode('North').aggData.Q1_sales_sum, 180);
+        assert.equal(viewport.rowApi.getRowNode('South'), undefined);
+        assert.deepEqual(await viewport.rowApi.aggregate({ ...q, filters: [{ field: 'book', type: 'eq', value: 'Credit' }] }), {
+            columns: ['book', 'sales_sum'], rows: [['Credit', 90]],
+        });
+        assert.deepEqual(await viewport.rowApi.cellHistory('North', 'Q1_sales_sum'), {
+            t: ['2026-12-01', '2026-12-02', '2026-12-03'], v: [120, 180, null],
+        });
+        assert.deepEqual(await viewport.rowApi.cellHistory('North', 'Q1_sales_sum', { from: '2026-12-02', to: '2026-12-02' }), {
+            t: ['2026-12-02'], v: [180],
+        });
+        ({ viewport } = await harness.settle(props, 16));
+        assert.equal(viewport.rowApi.getRowNode('North').aggData.Q2_sales_sum, 40);
+        assert.equal(viewport.rowApi.getRowNode('South').aggData.Q1_sales_sum, 80);
+    } finally {
+        harness.cleanup();
+    }
+});
+
+test('registered dataset parameter changes reload the viewport and flow to auxiliary reads', async () => {
+    const harness = createRuntimeHarness();
+    try {
+        const backend = new harness.ClientPivotTransport({ data: [
+            { cob: '2026-12-01', desk: 'Rates', pnl: 15 }, { cob: '2026-12-02', desk: 'Rates', pnl: 30 },
+        ], clientEngine: 'memory' });
+        const requests = [];
+        const transport = { request(request, options) {
+            requests.push(request);
+            return backend.request({ ...request, state: { ...request.state, filters: {
+                cob: { type: 'eq', value: request.payload.datasetParameters?.cob_date ?? '2026-12-01' },
+            } } }, options);
+        } };
+        const props = {
+            serverSide: true, table: 'positions', transport, rowFields: ['desk'],
+            valConfigs: [{ field: 'pnl', agg: 'sum' }], selectedRowIds: ['Rates'],
+        };
+        let { viewport } = await harness.settle(props, 10);
+        assert.equal(viewport.rowApi.getRowNode('Rates').aggData.pnl_sum, 15);
+        const parameters = { cob_date: '2026-12-02' };
+        ({ viewport } = await harness.settle({ ...props, datasetParameters: parameters }, 16));
+        assert.equal(viewport.rowApi.getRowNode('Rates').aggData.pnl_sum, 30);
+        assert.deepEqual(await viewport.rowApi.aggregate({ groupBy: ['desk'], measures: ['pnl_sum'] }), {
+            columns: ['desk', 'pnl_sum'], rows: [['Rates', 30]],
+        });
+        assert.deepEqual(requests.findLast(request => request.payload.intent === 'analysis').payload.datasetParameters, parameters);
+        ({ viewport } = await harness.settle(props, 16));
+        assert.equal(viewport.rowApi.getRowNode('Rates').aggData.pnl_sum, 15);
+    } finally {
+        harness.cleanup();
+    }
+});
+
+test('aggregating a ragged row retains its configured missing level', async () => {
+    const harness = createRuntimeHarness();
+    try {
+        const { viewport } = await harness.settle({
+            data: [
+                { region: 'North', desk: 'N/A', book: 'Rates', pnl: 15 },
+                { region: 'North', desk: 'Desk B', book: 'Rates', pnl: 25 },
+            ],
+            rowFields: ['region', 'desk', 'book'], valConfigs: [{ field: 'pnl', agg: 'sum' }],
+            groupAllowUnbalanced: true, unbalancedValues: [null, 'N/A'], groupDefaultExpanded: -1,
+            performanceConfig: { clientEngine: 'memory' },
+        }, 16);
+        const node = viewport.rowApi.getRowNode('North|||Rates');
+        assert.deepEqual(node.path, ['North', null, 'Rates']);
+        assert.deepEqual(await viewport.rowApi.aggregate({ rowId: node.id, measures: ['pnl_sum'] }), {
+            columns: ['pnl_sum'], rows: [[15]],
+        });
     } finally {
         harness.cleanup();
     }
@@ -2139,4 +2512,137 @@ test('rowMotion: buildSkeletonFillPlan smoothly cascades full-viewport queries a
     assert.equal(initialPlan.size, 2);
     assert.equal(initialPlan.get('APAC').delayMs, 0);
     assert.equal(initialPlan.get('EMEA').delayMs, SKELETON_FILL_STAGGER_MS);
+});
+
+test('analysis limits reject excessive aggregates and reset per call', async () => {
+    const { PivotAnalysis } = loader.load('src/lib/runtime/pivotAnalysis.ts');
+    let count = 10001;
+    let calls = 0;
+    const analysis = new PivotAnalysis({ async request({ payload }) {
+        if (payload.intent !== 'analysis') return { status: 'data', payload: {} };
+        calls++;
+        const data = Array.from({ length: Math.min(count, payload.end + 1) - payload.start },
+            (_, i) => ({ depth: 0, book: payload.start + i, sales_sum: 1 }));
+        return { status: 'data', payload: { data, rowCount: count } };
+    } });
+    await analysis.request({ kind: 'data', table: 'sales', payload: {},
+        state: { valConfigs: [{ field: 'sales', agg: 'sum' }] } });
+    const query = { groupBy: ['book'], measures: ['sales_sum'] };
+    await assert.rejects(analysis.aggregate(query), /analysis.*10000 rows/i);
+    assert.equal(calls, 1);
+    count = 10000;
+    assert.equal((await analysis.aggregate(query)).rows.length, count);
+});
+
+test('analysis limits share page budget across history snapshots and reject before fan-out', async () => {
+    const { PivotAnalysis } = loader.load('src/lib/runtime/pivotAnalysis.ts');
+    let calls = 0;
+    const analysis = new PivotAnalysis({ async request({ payload, state }) {
+        if (payload.intent !== 'analysis') return { status: 'data', payload: {} };
+        calls++;
+        const data = state.rowFields[0] === 't'
+            ? Array.from({ length: 64 }, (_, t) => ({ t }))
+            : [{ _path: 'North', sales_sum: 42 }];
+        return { status: 'data', payload: { data, rowCount: data.length } };
+    } });
+    await analysis.request({ kind: 'data', table: 'sales', payload: { timeField: 't', asOf: 1 },
+        state: { rowFields: ['region'], groupAllowUnbalanced: true } });
+    await assert.rejects(analysis.cellHistory('North', 'sales_sum'), /analysis.*64 pages/i);
+    assert.equal(calls, 1);
+    const history = await analysis.cellHistory('North', 'sales_sum', { to: 62 });
+    assert.equal(history.v.length, 63);
+    assert.equal(calls, 65);
+});
+
+test('runtime stages restore pivot fields and remove the report gutter when leaving report mode', async () => {
+    const harness = createRuntimeHarness();
+    try {
+        const props = { data: [{ region: 'North', sales: 1, desk: 'A' }], rowFields: ['region'],
+            reportDef: { levels: [{ field: 'desk' }] }, valConfigs: [{ field: 'sales', agg: 'sum' }],
+        };
+        let { viewport } = await harness.settle(props);
+        viewport.setShowRowNumbers(true);
+        viewport.applyViewMode('report');
+        ({ viewport } = await harness.settle(props));
+        assert.deepEqual(viewport.rowFields, ['desk']);
+        assert.deepEqual(viewport.columnPinning.left.slice(0, 3), ['__row_number__', '__report_config__', 'hierarchy']);
+        viewport.applyViewMode('pivot');
+        ({ viewport } = await harness.settle(props));
+        assert.deepEqual(viewport.rowFields, ['region']);
+        assert.equal(viewport.columnPinning.left.includes('__report_config__'), false);
+        assert.equal(viewport.frozenPivotConfig, null);
+    } finally {
+        harness.cleanup();
+    }
+});
+
+test('column pinning preserves user pins, avoids right duplicates and reuses stable state', () => {
+    const { reconcileColumnPins } = loader.load('src/lib/runtime/columnPinning.ts');
+    const before = { left: ['x', 'hierarchy', 'y', '__report_config__'], right: ['desk'] };
+    const options = { layoutMode: 'tabular', pivotMode: 'pivot', rowFields: ['desk', 'region'], showRowNumbers: true };
+    const after = reconcileColumnPins(before, options);
+    assert.deepEqual(after, { left: ['__row_number__', 'x', 'region', 'y'], right: ['desk'] });
+    assert.equal(reconcileColumnPins(after, options), after);
+    assert.equal(before.left[1], 'hierarchy');
+});
+
+test('pending row transitions cancel stale timers, cap active paths and clear on disposal', t => {
+    const { createRowTransitions } = loader.load('src/lib/runtime/useRowTransitions.ts');
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    let pending = new Map();
+    const controller = createRowTransitions(update => { pending = update(pending); }, 2);
+    controller.toggle('a', true);
+    t.mock.timers.tick(79);
+    assert.equal(pending.size, 0);
+    t.mock.timers.tick(1);
+    assert.equal(pending.get('a'), 'hairline');
+    controller.toggle('a', false);
+    t.mock.timers.tick(250);
+    assert.equal(pending.size, 0);
+    for (const id of ['b', 'c', 'd']) controller.toggle(id, true);
+    t.mock.timers.tick(250);
+    assert.deepEqual([...pending], [['c', 'band'], ['d', 'band']]);
+    controller.toggle('e', true);
+    controller.clear();
+    t.mock.timers.tick(300);
+    assert.equal(pending.size, 0);
+});
+
+test('analysis rejects a transport that stops before the reported total', async () => {
+    const { PivotAnalysis } = loader.load('src/lib/runtime/pivotAnalysis.ts');
+    const analysis = new PivotAnalysis({ async request({ payload }) {
+        const data = payload.start === 0 ? [{ depth: 0, book: 'A', sales_sum: 2 }] : [];
+        return { status: 'data', payload: { data, rowCount: 2 } };
+    } });
+    await analysis.request({ kind: 'data', table: 'sales', payload: {},
+        state: { valConfigs: [{ field: 'sales', agg: 'sum' }] } });
+    await assert.rejects(analysis.aggregate({ groupBy: ['book'], measures: ['sales_sum'] }), /incomplete/i);
+});
+
+test('an exact history interval scopes both timestamp discovery and grouped values', async () => {
+    const { PivotAnalysis } = loader.load('src/lib/runtime/pivotAnalysis.ts');
+    const time = '2026-12-01';
+    let reads = 0;
+    const analysis = new PivotAnalysis({ async request({ payload, state }) {
+        if (payload.intent !== 'analysis') return { status: 'data', payload: {} };
+        reads++;
+        const conditions = Object.values(state.filters).flatMap(f => f.conditions);
+        const scoped = conditions.some(f => f.field === 't' && f.type === 'eq' && f.value === time);
+        return { status: 'data', payload: { data: [{ t: time, sales_sum: 9 }], rowCount: scoped ? 1 : 10001 } };
+    } });
+    await analysis.request({ kind: 'data', table: 'sales', payload: { timeField: 't', asOf: time },
+        state: { rowFields: ['region'], viewMode: 'pivot' } });
+    assert.deepEqual(await analysis.cellHistory('North', 'sales_sum', { from: time, to: time }),
+        { t: [time], v: [9] });
+    assert.equal(reads, 2);
+});
+
+test('report gutter follows hierarchy and disappears in immersive or hidden mode', () => {
+    const { reconcileColumnPins } = loader.load('src/lib/runtime/columnPinning.ts');
+    const options = { layoutMode: 'hierarchy', pivotMode: 'report', rowFields: ['region'] };
+    const visible = reconcileColumnPins({ left: ['__report_config__', 'pinned', 'hierarchy'] }, options);
+    assert.deepEqual(visible.left, ['pinned', '__report_config__', 'hierarchy']);
+    for (const flags of [{ immersiveMode: true }, { showReportConfigColumn: false }]) {
+        assert.deepEqual(reconcileColumnPins(visible, { ...options, ...flags }).left, ['pinned', 'hierarchy']);
+    }
 });

@@ -102,6 +102,10 @@ class PivotRequestContext:
     # absent from frontend-derived state and never serialized back to clients.
     mutation_grant: Optional[Any] = field(default=None, repr=False, compare=False)
     accounting_account: WorkloadAccount = field(default=SYSTEM_ACCOUNT, repr=False, compare=False)
+    # Raw values for a registered SQL dataset's named parameters. They are
+    # untrusted request input: the runtime service validates them against the
+    # dataset's declared types and binds them into the row grant's fingerprint.
+    dataset_parameters: Optional[Any] = field(default=None, repr=False, compare=False)
 
     @classmethod
     def from_frontend(
@@ -159,6 +163,7 @@ class PivotRequestContext:
             layout_revision=layout_revision,
             layout_manifest=layout_manifest,
             pinned_column_ids=pinned_column_ids,
+            dataset_parameters=first_present(viewport_meta, "datasetParameters", "dataset_parameters"),
         )
 
     @property
@@ -194,6 +199,8 @@ class PivotServiceResponse:
     data_offset: Optional[int] = None
     data_version: Optional[int] = None
     message: Optional[str] = None
+    # A machine-readable reason for status="error"; hosts send it as payload.code.
+    error_code: Optional[str] = None
     color_scale_stats: Optional[Dict[str, Any]] = None
     col_schema: Optional[Dict[str, Any]] = None
     chart_data: Optional[Dict[str, Any]] = None

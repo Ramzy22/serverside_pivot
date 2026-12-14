@@ -9,6 +9,7 @@ import { getPivotPerformanceNow, recordPivotMeasure } from '../../utils/pivotPro
 import { usePivotRenderCounter } from '../../hooks/usePivotRenderCounter';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { isGrandTotalRow } from '../../hooks/usePivotNormalization';
+import { encodedGridRowId } from '../../runtime/rowIdentity';
 import {
     MAX_FLIP_DISTANCE_PX,
     MAX_SHEET_TRAVEL_PX,
@@ -183,6 +184,8 @@ export const PivotTableBody = React.memo(/** @param {any} p0 @returns {any} */ f
     // Render helpers
     renderCell,
     renderVirtualColumnCell,
+    getPublicRowProps,
+    publicRowDetail,
     renderHeaderCell,
     // Filter interaction
     handleHeaderFilter,
@@ -580,8 +583,9 @@ export const PivotTableBody = React.memo(/** @param {any} p0 @returns {any} */ f
         return theme.leafBg || defaultRowBg;
     }, [defaultRowBg, theme.groupBg, theme.leafBg, totalRowBg]);
     /** @type {(...args: any[]) => any} */
-    const getRowDataAttributes = React.useCallback((row) => {
+    const getRowDataAttributes = React.useCallback((row, baseClass) => {
         if (!row || !row.original) return {};
+        const custom = getPublicRowProps?.(String(row.id));
         /** @type {any} */
         const isTotal = Boolean(row.original._isTotal);
         /** @type {any} */
@@ -589,11 +593,13 @@ export const PivotTableBody = React.memo(/** @param {any} p0 @returns {any} */ f
         /** @type {any} */
         const isGroup = !isTotal && (Boolean(row.original._has_children) || (typeof row.getIsGrouped === 'function' && row.getIsGrouped()) || Boolean(row.subRows && row.subRows.length > 0));
         return {
+            ...custom,
+            ...(baseClass && { className: custom?.className ? `${baseClass} ${custom.className}` : baseClass }),
             'data-depth': Number.isFinite(depth) ? depth : 0,
             'data-leaf': !isTotal && !isGroup ? 'true' : 'false',
             'data-total': isTotal ? 'true' : 'false',
         };
-    }, []);
+    }, [getPublicRowProps]);
 
     /** @type {any} */
     const leftPinnedSectionStyle = React.useMemo(() => leftPinnedWidth > 0 ? ({
@@ -737,7 +743,7 @@ export const PivotTableBody = React.memo(/** @param {any} p0 @returns {any} */ f
             /** @type {any} */
             const rowId = isGrandTotalRow(cachedData)
                 ? '__grand_total__'
-                : (cachedData._path || (cachedData.id ? cachedData.id : String(virtualIndex)));
+                : (encodedGridRowId(cachedData) ?? (cachedData._path || (cachedData.id ? cachedData.id : String(virtualIndex))));
             return centerRowLookup.get(rowId) || null;
         }
         return effectiveCenterRows[virtualIndex] || null;
@@ -1985,7 +1991,7 @@ export const PivotTableBody = React.memo(/** @param {any} p0 @returns {any} */ f
                              if (isGrandTotalRow(cachedData)) {
                                  rowId = '__grand_total__';
                              } else {
-                                 rowId = cachedData._path || (cachedData.id ? cachedData.id : String(virtualRow.index));
+                                 rowId = encodedGridRowId(cachedData) ?? (cachedData._path || (cachedData.id ? cachedData.id : String(virtualRow.index)));
                               }
 
                               row = centerRowLookup.get(rowId);
@@ -2059,6 +2065,8 @@ export const PivotTableBody = React.memo(/** @param {any} p0 @returns {any} */ f
                               ? pendingRowTransitions.get(transitionRowPath)
                               : null;
                           const treeIndentPx = Number(theme.treeIndent) > 0 ? Number(theme.treeIndent) : 24;
+                          const rowDetail = publicRowDetail?.node.id === stableRowKey ? publicRowDetail : null;
+                          const contentRowHeight = rowDetail ? rowHeight : virtualRow.size;
 
                           return (
                               <React.Fragment key={stableRowKey}>
@@ -2069,13 +2077,13 @@ export const PivotTableBody = React.memo(/** @param {any} p0 @returns {any} */ f
                                           top: `${adjustedTop}px`,
                                           left: 0,
                                           width: `${totalLayoutWidth}px`,
-                                          height: virtualRow.size,
+                                          height: contentRowHeight,
                                       } : {
                                           position: 'absolute',
                                           top: 0,
                                           left: 0,
                                           width: `${totalLayoutWidth}px`,
-                                          height: virtualRow.size,
+                                          height: contentRowHeight,
                                           transform: `translate3d(0, ${adjustedTop}px, 0)`,
                                           zIndex: 4,
                                           opacity: 1,
@@ -2085,8 +2093,7 @@ export const PivotTableBody = React.memo(/** @param {any} p0 @returns {any} */ f
                                   <div
                                      role="row"
                                      aria-rowindex={virtualRow.index + 1}
-                                     className="pivot-row-animated"
-                                     {...getRowDataAttributes(row)}
+                                     {...getRowDataAttributes(row, 'pivot-row-animated')}
                                      style={{
                                       ...baseRowStyle,
                                       position: 'relative',
@@ -2184,6 +2191,16 @@ export const PivotTableBody = React.memo(/** @param {any} p0 @returns {any} */ f
                                           height={detailInlineHeight}
                                       />
                                       </React.Suspense>
+                                  )}
+                                  {rowDetail && (
+                                      <div role="region" aria-label="Row detail" data-pivot-row-detail={stableRowKey} style={{
+                                          position: 'absolute', top: adjustedTop + contentRowHeight, left: 0,
+                                          width: totalLayoutWidth, height: rowDetail.height, boxSizing: 'border-box', overflow: 'auto',
+                                          padding: theme.panelPadding ?? 12, background: theme.panelBg || theme.surfaceBg || defaultRowBg,
+                                          color: theme.panelText || theme.text, borderBottom: `1px solid ${theme.panelBorder || theme.border}`,
+                                      }}>
+                                          {rowDetail.render(rowDetail.node)}
+                                      </div>
                                   )}
                               </React.Fragment>
                           );

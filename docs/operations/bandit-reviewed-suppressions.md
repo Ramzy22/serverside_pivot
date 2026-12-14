@@ -16,6 +16,17 @@ The relevant mutation paths are covered by the tenant and dataset
 authorization regression tests.  Any new `B608` marker requires review of
 identifier provenance and parameter binding before release.
 
+Three statements in `core/physical` also use reviewed SQL fragments.
+
+- `fetch.py` wraps the compiled Oracle statement in a UTC projection. It quotes
+  each Arrow field name and doubles embedded quotes. The driver receives the
+  original parameter mapping separately.
+- `native_view.py` combines conditions built from integer depths, quoted schema
+  fields and engine-generated parameter names. Collapsed paths are bound values.
+- `oracle_levels.py` inserts into a private, engine-named DuckDB table through
+  the quoted table reference. The input name is constant and the rows arrive
+  through an Arrow registration.
+
 ## B110 and B112: intentional fallback / continuation
 
 These markers are confined to optional backend capabilities, best-effort

@@ -28,6 +28,7 @@ export interface ColumnInfo {
 export interface EmitOptions {
     table: string; // DuckDB relation holding the (already scoped) dataset
     columns: Record<string, ColumnInfo>;
+    temporalText?: boolean;
 }
 
 export class EmitterUnsupported extends Error {
@@ -82,7 +83,9 @@ function literal(value: unknown, column: ColumnInfo | undefined): string {
     if (typeof value === 'bigint') return value.toString();
     if (typeof value === 'string') {
         const text = `'${value.replace(/'/g, "''")}'`;
-        if (column && NUMERIC.has(column.family)) return `CAST(${text} AS ${column.sqlType})`;
+        if (column && (NUMERIC.has(column.family) || column.family === 'date' || column.family === 'timestamp')) {
+            return `CAST(${text} AS ${column.sqlType})`;
+        }
         return text;
     }
     throw new EmitterUnsupported(`literal ${JSON.stringify(value)}`);
@@ -493,8 +496,10 @@ function withCategories(query: PivotQuery, options: EmitOptions): CategorySource
             if (columns[f].family === 'floating') terms.push(`NOT isnan(${col})`);
             if (!ragged.missing) {
                 if (columns[f].family === 'string') terms.push(`${col} <> ''`);
-            } else if (ragged.missing.length) {
-                terms.push(`${col} NOT IN (${ragged.missing.map((v) => typedLiteral(v, columns[f])).join(', ')})`);
+            } else {
+                // NULL is already missing (IS NOT NULL); inside NOT IN it would make every term UNKNOWN.
+                const listed = ragged.missing.filter((v) => v !== null && v !== undefined && !Number.isNaN(v));
+                if (listed.length) terms.push(`${col} NOT IN (${listed.map((v) => typedLiteral(v, columns[f])).join(', ')})`);
             }
             return `COALESCE(${terms.join(' AND ')}, FALSE)`;
         });
@@ -526,6 +531,43 @@ export function emitColumnMembersSql(query: PivotQuery, options: EmitOptions): s
     const order = dims.map((d) => `(${quoteIdent(d)} IS NULL) ASC, ${quoteIdent(d)} ASC`).join(', ');
     const prefix = source.ctes.length ? `WITH ${source.ctes.join(', ')} ` : '';
     return `${prefix}SELECT DISTINCT ${cols} FROM ${source.relation}${where.length ? ` WHERE ${where.join(' AND ')}` : ''} ORDER BY ${order}`;
+}
+
+/**
+ * A date or timestamp as Python's ``isoformat()`` text (pivot_engine/core/temporal.py), with the
+ * fraction only when it is not zero. Zoned timestamps are written at their UTC instant with
+ * ``+00:00``, as the server's UTC DuckDB session returns them, whatever the browser's zone.
+ * Arrow JS exposes temporals as epochs, and DuckDB's own text differs (``.5``, ``+01``), so
+ * canonical row keys would not match the server's without this.
+ */
+export function temporalTextSql(expr: string, column: ColumnInfo): string {
+    if (column.family === 'date') return `strftime(${expr}, '%Y-%m-%d')`;
+    const zoned = /WITH TIME ZONE|TIMESTAMPTZ/i.test(column.sqlType);
+    // epoch_us needs no ICU extension, so this also holds in DuckDB-Wasm builds without it.
+    const local = zoned ? `make_timestamp(epoch_us(${expr}))` : expr;
+    const text = `strftime(${local}, '%Y-%m-%dT%H:%M:%S') || `
+        + `CASE WHEN microsecond(${local}) % 1000000 = 0 THEN '' ELSE strftime(${local}, '.%f') END`
+        + (zoned ? ` || '+00:00'` : '');
+    return `CASE WHEN ${expr} IS NULL THEN NULL ELSE ${text} END`;
+}
+
+/** Fetch only facts that alone account for a requested leaf of the visible page. */
+export function emitSingleSourceRowsSql(query: PivotQuery, options: EmitOptions, paths: readonly unknown[][]): string {
+    const source = withCategories(query, options);
+    const fields = Object.keys(options.columns);
+    const projection = fields.map(field => {
+        const name = quoteIdent(field);
+        const column = options.columns[field];
+        return column.family === 'date' || column.family === 'timestamp' ? `${temporalTextSql(name, column)} AS ${name}` : name;
+    });
+    const matches = paths.map(path => `(${query.rows.map((field, index) => (
+        `${quoteIdent(field)} IS NOT DISTINCT FROM ${typedLiteral(path[index], source.columns[field])}`
+    )).join(' AND ')})`);
+    const filters = (query.filters || []).map(filter => predicate(filter as Filter, source.columns));
+    const where = [...filters, `(${matches.join(' OR ')})`].join(' AND ');
+    const prefix = source.ctes.length ? `WITH ${source.ctes.join(', ')} ` : '';
+    const partition = query.rows.map(quoteIdent).join(', ');
+    return `${prefix}SELECT ${projection.join(', ')} FROM ${source.relation} WHERE ${where} QUALIFY COUNT(*) OVER (PARTITION BY ${partition}) = 1`;
 }
 
 export function emitPivotSql(query: PivotQuery, options: EmitOptions): string {
@@ -591,6 +633,13 @@ export function emitPivotSql(query: PivotQuery, options: EmitOptions): string {
             const tuples = level.visibleParents.map((p) => `(${p.map((v, i) => typedLiteral(v, columns[parentKeys[i]])).join(', ')})`);
             ctes.push(`__vp${level.depth} (${parentKeys.map((_k, i) => quoteIdent(`k${i}`)).join(', ')}) AS (VALUES ${tuples.join(', ')})`);
             restrictions.push(`EXISTS (SELECT 1 FROM __vp${level.depth} p WHERE ${parentKeys.map((k, i) => `a.${quoteIdent(k)} IS NOT DISTINCT FROM p.${quoteIdent(`k${i}`)}`).join(' AND ')})`);
+        }
+        if (query.subtotals !== 'none') {
+            for (const path of query.collapsed ?? []) {
+                if (path.length > 0 && path.length < level.depth) {
+                    restrictions.push(`NOT (${memberCondition(keys.slice(0, path.length), path, columns)})`);
+                }
+            }
         }
         const grouped = `SELECT ${[...keys.map(quoteIdent), ...measureSelects(query, columns, undefined, keys)].join(', ')} FROM ${source}${keys.length ? ` GROUP BY ${keys.map(quoteIdent).join(', ')}` : ''}`;
         const select = [
@@ -701,7 +750,13 @@ export function emitPivotSql(query: PivotQuery, options: EmitOptions): string {
     });
 
     const derived: Derived[] = query.derived || [];
-    const finalCols = [...rows, ...valueColumns(query), DEPTH].map(quoteIdent).join(', ');
+    const rowOutput = rows.map((field) => {
+        const ident = quoteIdent(field);
+        const column = options.columns[field];
+        return options.temporalText && column && (column.family === 'date' || column.family === 'timestamp')
+            ? `${temporalTextSql(ident, column)} AS ${ident}` : ident;
+    });
+    const finalCols = [...rowOutput, ...[...valueColumns(query), DEPTH].map(quoteIdent)].join(', ');
     const window = query.window || {};
     const offset = Number(window.offset || 0);
     const limit = window.limit === null || window.limit === undefined ? null : Number(window.limit);

@@ -16,6 +16,7 @@ function loadRuntime(name) {
     }).code;
     const mod = {exports: {}};
     const localRequire = request => {
+        if (request === '../runtime/rowIdentity') return require('./support/rowIdentity.cjs');
         if (request === 'react') return hooks;
         // Run the real keyboard ownership helpers for noneditable table cells.
         if (request === '../hooks/usePivotNormalization') return loadRuntime('../hooks/usePivotNormalization');

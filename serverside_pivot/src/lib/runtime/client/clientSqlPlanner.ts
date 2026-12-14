@@ -62,9 +62,10 @@ function normalizeValConfigs(value: unknown): NormalizedValConfig[] {
         const field = typeof item.field === 'string' && item.field.trim()
             ? item.field.trim()
             : (typeof item.id === 'string' && item.id.trim() ? item.id.trim() : `formula_${result.length + 1}`);
-        const id = typeof item.id === 'string' && item.id.trim()
-            ? item.id.trim()
-            : `${field}_${agg}`;
+        const configuredId = item.alias || item.id;
+        const id = typeof configuredId === 'string' && configuredId.trim()
+            ? configuredId.trim()
+            : agg === 'formula' ? field : `${field}_${agg}`;
         const label = typeof item.label === 'string' && item.label.trim()
             ? item.label.trim()
             : (agg === 'formula' ? field : `${field} (${agg})`);
@@ -202,7 +203,10 @@ function normalizeFilters(rawFilters: unknown): NormalizedFieldFilter[] {
                     .filter((c): c is NormalizedFilterClause => c !== null);
                 if (clauses.length > 0) {
                     const op = typeof obj.operator === 'string' && obj.operator.trim().toUpperCase() === 'OR' ? 'OR' : 'AND';
-                    result.push({ field, operator: op, clauses });
+                    const conditionFields = new Set(obj.conditions.map(condition => (
+                        condition && typeof condition.field === 'string' && condition.field ? condition.field : field
+                    )));
+                    result.push({ field: conditionFields.size === 1 ? [...conditionFields][0] : field, operator: op, clauses });
                 }
                 continue;
             }
@@ -584,6 +588,7 @@ export class ClientSqlPlanner {
                 : null,
             showRowTotals: mergedState.showRowTotals !== false,
             showColTotals: mergedState.showColTotals !== false,
+            includeSourceRows: request.kind === 'data' && (payload.includeSourceRows === true || payload.include_source_rows === true),
             grandTotalPosition: mergedState.grandTotalPosition === 'top' ? 'top' : 'bottom',
             rowFields,
             colFields,

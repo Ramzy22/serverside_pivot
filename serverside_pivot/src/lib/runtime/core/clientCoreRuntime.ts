@@ -13,7 +13,7 @@
 
 import type { LogicalPivotPlan, NormalizedFieldFilter, NormalizedFilterClause, NormalizedValConfig } from '../client/types';
 import {
-    DEPTH, EmitterUnsupported, cellName, emitColumnMembersSql, emitPivotSql,
+    DEPTH, EmitterUnsupported, cellName, emitColumnMembersSql, emitPivotSql, emitSingleSourceRowsSql,
     type ColumnInfo, type TypeFamily,
 } from './duckdbSqlEmitter';
 import type { Filter, PivotQuery } from './semanticIr.generated';
@@ -88,7 +88,8 @@ export function canonicalScalar(value: unknown, family: TypeFamily): string {
     } else if (typeof value === 'number') {
         if (family === 'integer') { type = 'int'; encoded = String(Math.trunc(value)); } else { type = 'float'; encoded = pythonFloatRepr(value); }
     } else if (typeof value === 'string') {
-        type = 'str'; encoded = value;
+        type = family === 'date' ? 'date' : family === 'timestamp' ? 'datetime' : 'str';
+        encoded = value;
     } else {
         throw new EmitterUnsupported(`path value of type ${typeof value}`);
     }
@@ -116,6 +117,7 @@ function typedValue(raw: unknown, column: ColumnInfo, what: string): unknown {
         if (typeof raw !== 'string') throw new EmitterUnsupported(`${what}: non-text value for a text column`);
         return raw;
     }
+    if ((column.family === 'date' || column.family === 'timestamp') && typeof raw === 'string') return raw;
     if (column.family === 'boolean' && typeof raw === 'boolean') return raw;
     throw new EmitterUnsupported(`${what}: ${column.family} column`);
 }
@@ -187,9 +189,13 @@ function measureRef(vc: NormalizedValConfig, alias: string, columns: Record<stri
 }
 
 function typedPath(parts: string[], rows: string[], columns: Record<string, ColumnInfo>): unknown[] {
-    return parts.map((part, i) => {
+    const decoded = parts.length === 1 ? readGridPathKey(parts[0]) : undefined;
+    const path = decoded ?? parts;
+    if (!path.length || path.length >= rows.length) return [];
+    return path.map((part, i) => {
         const column = columns[rows[i]];
-        if (part === 'null') throw new EmitterUnsupported('ambiguous "null" label in an expanded path (send rowKey)');
+        if (!decoded && part === 'null') throw new EmitterUnsupported('ambiguous "null" label in an expanded path (send rowKey)');
+        if (decoded && column.family === 'string') return part;
         return typedValue(part, column, 'expanded path');
     });
 }
@@ -201,7 +207,7 @@ export interface ClientCoreQuery {
 
 /** Map a client plan to the semantic IR (before column members are known). */
 export function planToQuery(plan: LogicalPivotPlan, columns: Record<string, ColumnInfo>): ClientCoreQuery {
-    if (plan.kind !== 'data') throw new EmitterUnsupported(`request kind ${plan.kind}`);
+    if (plan.kind !== 'data' && plan.kind !== 'export') throw new EmitterUnsupported(`request kind ${plan.kind}`);
     if (plan.viewMode !== 'pivot') throw new EmitterUnsupported(`view mode ${plan.viewMode}`);
     if (plan.layoutMode === 'tabular') throw new EmitterUnsupported('tabular layout');
     if (plan.showSubtotalFooters) throw new EmitterUnsupported('subtotal footers');
@@ -248,15 +254,10 @@ export function planToQuery(plan: LogicalPivotPlan, columns: Record<string, Colu
     }
 
     if (plan.expandedAmbiguous) throw new EmitterUnsupported('expanded path with an empty or NULL member (send rowKey)');
-    let expanded: PivotQuery['expanded'];
-    if (plan.expandedAll) {
-        if (plan.collapsedPaths.length) throw new EmitterUnsupported('collapsed paths under expand-all');
-        expanded = null;
-    } else {
-        expanded = plan.expandedPaths
-            .filter((p) => p.length > 0 && p.length < plan.rowFields.length)
-            .map((p) => typedPath(p, plan.rowFields, columns)) as PivotQuery['expanded'];
-    }
+    const typedPaths = (paths: string[][]) => paths.map(path => typedPath(path, plan.rowFields, columns))
+        .filter((path): path is [unknown, ...unknown[]] => path.length > 0);
+    const expanded = plan.expandedAll ? null : typedPaths(plan.expandedPaths);
+    const collapsed = plan.expandedAll ? typedPaths(plan.collapsedPaths) : [];
 
     const query: PivotQuery = {
         dataset: plan.table,
@@ -266,6 +267,7 @@ export function planToQuery(plan: LogicalPivotPlan, columns: Record<string, Colu
         sort,
         totals: 'visible',
         expanded,
+        ...(collapsed?.length ? { collapsed } : {}),
         columns: [...plan.colFields],
         columnMembers: [],
         derived,
@@ -298,6 +300,11 @@ function pathKey(parts: unknown[]): string {
     return parts.map((v) => (v === null || v === undefined ? '' : String(v))).join('|||');
 }
 
+/** The server's display text, ``str(value)``: timestamps use a space where isoformat uses ``T``. */
+function displayValue(value: unknown, family: TypeFamily): unknown {
+    return family === 'timestamp' && typeof value === 'string' ? value.replace('T', ' ') : value;
+}
+
 /** Shape core records (rows dims, value columns, __depth) into the client row format. */
 export function shapeRows(plan: LogicalPivotPlan, core: ClientCoreQuery, records: Row[]): ClientCoreResult {
     const { query, families } = core;
@@ -307,6 +314,7 @@ export function shapeRows(plan: LogicalPivotPlan, core: ClientCoreQuery, records
     if (new Set(labels).size !== labels.length) throw new EmitterUnsupported('ambiguous pivot column labels');
     const visibleIds = plan.valConfigs.map((vc) => vc.id || `${vc.field}_${vc.agg}`);
     const expandedSet = plan.expandedAll ? null : new Set(plan.expandedPaths.map((p) => p.join('|||')));
+    const collapsedSet = new Set(plan.collapsedPaths.map((p) => p.join('|||')));
     const out: Row[] = [];
     let grandTotalRow: Row | null = null;
     for (const rec of records) {
@@ -332,17 +340,22 @@ export function shapeRows(plan: LogicalPivotPlan, core: ClientCoreQuery, records
             };
             continue;
         }
-        const display = pathKey(path);
+        const shown = path.map((value, index) => displayValue(value, families[index]));
+        const display = pathKey(shown);
         const hasChildren = depth < rows.length;
-        const label = path[depth - 1];
+        const label = shown[depth - 1];
+        // The grid's row ID: a typed key over the canonical text when display text is ambiguous, else _path.
+        const typedKey = gridPathKey(path.map(value => value == null ? null : String(value)));
+        const expansionKey = readGridPathKey(typedKey) ? typedKey : display;
         const row: Row = {
             ...values,
             _id: label === null || label === undefined ? 'null' : String(label),
             _path: display,
             _rowKey: canonicalPath(path, families),
+            _pathFields: rows.slice(0, depth),
             depth: depth - 1,
             _has_children: hasChildren,
-            _is_expanded: hasChildren && (expandedSet === null || expandedSet.has(path.map((v) => String(v)).join('|||'))),
+            _is_expanded: hasChildren && (expandedSet === null ? !collapsedSet.has(expansionKey) : expandedSet.has(expansionKey)),
         };
         rows.slice(0, depth).forEach((k, i) => { row[k] = path[i]; });
         out.push(row);
@@ -388,11 +401,11 @@ export async function describeColumns(conn: QueryConnection, table: string): Pro
     return out;
 }
 
-/** Serve a client data request from DuckDB with the core's semantics. */
+/** Run a client data or export query from DuckDB with the core's semantics. */
 export async function runClientCore(plan: LogicalPivotPlan, conn: QueryConnection, table: string): Promise<ClientCoreResult & { sql: string }> {
     const columns = await describeColumns(conn, table);
     const core = planToQuery(plan, columns);
-    const options = { table, columns };
+    const options = { table, columns, temporalText: true };
     if (core.query.columns && core.query.columns.length) {
         const members = toRecords(await conn.query(emitColumnMembersSql(core.query, options)));
         core.query.columnMembers = members.map((m) => (core.query.columns || []).map((c) => plain(m[c])));
@@ -400,3 +413,26 @@ export async function runClientCore(plan: LogicalPivotPlan, conn: QueryConnectio
     const sql = emitPivotSql(core.query, options);
     return { ...shapeRows(plan, core, toRecords(await conn.query(sql))), sql };
 }
+
+export async function readClientSourceRows(plan: LogicalPivotPlan, conn: QueryConnection, rows: Row[]): Promise<Map<string, Row>> {
+    const leafRows = rows.filter(row => !row._isTotal && !row._has_children && typeof row._rowKey === 'string'
+        && Array.isArray(row._pathFields) && row._pathFields.length === plan.rowFields.length);
+    const sources = new Map<string, Row>();
+    if (!plan.rowFields.length || !leafRows.length) return sources;
+    const columns = await describeColumns(conn, plan.table);
+    const { query, families } = planToQuery(plan, columns);
+    for (let index = 0; index < leafRows.length; index += 64) {
+        const paths = leafRows.slice(index, index + 64).map(row => query.rows.map(field => row[field]));
+        const sql = emitSingleSourceRowsSql(query, { table: plan.table, columns }, paths);
+        for (const raw of toRecords(await conn.query(sql))) {
+            const record = Object.fromEntries(Object.entries(raw).map(([field, value]) => {
+                if (typeof value === 'bigint') return [field, Number.isSafeInteger(Number(value)) ? Number(value) : String(value)];
+                return [field, value];
+            }));
+            const key = canonicalPath(query.rows.map(field => record[field]), families);
+            sources.set(key, record);
+        }
+    }
+    return sources;
+}
+import { gridPathKey, readGridPathKey } from '../rowIdentity';

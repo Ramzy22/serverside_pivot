@@ -8,6 +8,7 @@
  */
 
 import { formatDisplayLabel, formatAggLabel } from '../utils/helpers';
+import { encodedGridRowId } from '../runtime/rowIdentity';
 
 // ─── Chart Constants ───────────────────────────────────────────────────────
 
@@ -65,6 +66,9 @@ export const isGrandTotalRow = (row) => {
     if (!row || typeof row !== 'object') return false;
     /** @type {any} */
     const target = row.original && typeof row.original === 'object' ? row.original : row;
+    if (!target._isTotal && !target.__isGrandTotal__ && Array.isArray(target._pathFields) && target._pathFields.length) {
+        return false;
+    }
     return !!(
         target.__isGrandTotal__ === true ||
         target._path === GRAND_TOTAL_ROW_ID ||
@@ -1630,13 +1634,23 @@ export const normalizeRuntimeDataEnvelope = (payload, fallback = {}) => {
         || extractColSchemaFromTransportColumns(fallback.columns)
         || null
     );
+    const dataOffset = coerceTransportNumber(source.dataOffset, coerceTransportNumber(fallback.dataOffset, 0));
+    const rowMeta = source.rowMeta && typeof source.rowMeta === 'object' && !Array.isArray(source.rowMeta) ? source.rowMeta : null;
+    /** @type {any[]} */
+    const data = Array.isArray(source.data) ? source.data : (Array.isArray(fallback.data) ? fallback.data : []);
     return {
-        data: Array.isArray(source.data) ? source.data : (Array.isArray(fallback.data) ? fallback.data : []),
+        data: rowMeta && Array.isArray(source.data) ? data.map((row, index) => {
+            if (!row || typeof row !== 'object') return row;
+            const id = isGrandTotalRow(row) ? '__grand_total__' : encodedGridRowId(row) ?? (row._path || row.id || String(dataOffset + index));
+            if (!Object.prototype.hasOwnProperty.call(rowMeta, id)) return row;
+            const meta = rowMeta[id];
+            return meta && typeof meta === 'object' && !Array.isArray(meta) ? { ...row, _rowMeta: meta } : row;
+        }) : data,
         rowCount: coerceTransportNumber(source.rowCount, coerceTransportNumber(fallback.rowCount, null)),
         columns: normalizeTransportColumns(source.columns, fallback.columns),
         availableFields,
         colSchema,
-        dataOffset: coerceTransportNumber(source.dataOffset, coerceTransportNumber(fallback.dataOffset, 0)),
+        dataOffset,
         dataVersion: coerceTransportNumber(source.dataVersion, coerceTransportNumber(fallback.dataVersion, 0)),
         stateEpoch: coerceTransportNumber(sourceStateEpoch, coerceTransportNumber(fallbackStateEpoch, null)),
     };

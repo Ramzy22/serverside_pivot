@@ -249,6 +249,63 @@ def _http_client(adapter) -> TestClient:
     return TestClient(app)
 
 
+def test_http_analysis_reads_keep_row_grants_and_do_not_change_viewport_ordering():
+    client = _http_client(_adapter())
+    envelope = {
+        "schemaVersion": 1,
+        "kind": "data",
+        "requestId": "time-grid",
+        "table": TABLE,
+        "clientInstance": "time-analysis",
+        "stateEpoch": 5,
+        "windowSeq": 20,
+        "state": BASE_STATE,
+        "payload": {"intent": "structural", "start": 0, "end": 20},
+    }
+    assert client.post("/v1/runtime", json=envelope).json()["status"] == "data"
+    auxiliary = {
+        **envelope,
+        "requestId": "time-query",
+        "stateEpoch": 5,
+        "windowSeq": 1,
+        "state": {**BASE_STATE, "rowFields": ["tenant"], "showColTotals": False},
+        "payload": {"intent": "analysis", "start": 0, "end": 20},
+    }
+    stale = {**auxiliary, "requestId": "old-query", "stateEpoch": 4}
+    assert client.post("/v1/runtime", json=stale).json()["status"] == "stale"
+    body = client.post("/v1/runtime", json=auxiliary).json()
+    assert body["status"] == "data"
+    assert not leaks(body["payload"])
+    rows = [row for row in body["payload"]["data"] if row.get("tenant") is not None]
+    assert [(row["tenant"], row["amount_sum"]) for row in rows] == [("A", 3)]
+    for target, index in [("A", 0), ("B", None)]:
+        lookup = {**auxiliary, "requestId": f"locate-{target}",
+                  "payload": {**auxiliary["payload"], "locatePath": [target], "end": 0}}
+        located = client.post("/v1/runtime", json=lookup).json()
+        assert located["status"] == "data", located
+        assert located["payload"]["data"][0]["_rowIndex"] == index
+    viewport = {**envelope, "requestId": "time-next", "windowSeq": 21,
+                "payload": {**envelope["payload"], "intent": "viewport"}}
+    assert client.post("/v1/runtime", json=viewport).json()["status"] == "data"
+
+
+def test_http_single_source_metadata_contains_only_authorized_facts():
+    client = _http_client(_adapter())
+    reply = client.post("/v1/runtime", json={
+        "schemaVersion": 1, "kind": "data", "requestId": "iso-source-rows", "table": TABLE,
+        "stateEpoch": 1, "windowSeq": 1,
+        "state": {**BASE_STATE, "rowFields": ["region", "product"]},
+        "payload": {"intent": "structural", "start": 0, "end": 50, "includeSourceRows": True},
+    }).json()
+    assert reply["status"] == "data", reply.get("message")
+    payload = reply["payload"]
+    assert not leaks(payload)
+    sources = [row["_sourceRow"] for row in payload["data"] if "_sourceRow" in row]
+    assert sorted((row["region"], row["product"], row["tenant"], row["secret"]) for row in sources) == [
+        ("North", "x", "A", "A-secret"), ("North", "y", "A", "A-secret"), ("South", "x", "A", "A-secret"),
+    ]
+
+
 @pytest.mark.parametrize("case", sorted(READ_CASES))
 def test_http_reads_are_scoped_or_denied(case):
     overrides, payload, _ = READ_CASES[case]
@@ -323,6 +380,68 @@ def test_cache_is_not_shared_across_tenants():
     a_total = [r for r in _rows_from(first) if isinstance(r, dict)]
     b_total = [r for r in _rows_from(second) if isinstance(r, dict)]
     assert a_total != b_total or not a_total, "tenant B received tenant A's cached result"
+
+
+@pytest.mark.asyncio
+async def test_oracle_levels_are_scoped_to_each_grant(monkeypatch):
+    from pivot_engine.core.authority.level_binding import binding
+    from pivot_engine.core.physical.oracle_levels import OracleLevelStore
+
+    adapter = _adapter()
+    adapter.controller._oracle_backend = True
+    store = OracleLevelStore(64 << 20)
+    adapter.controller.level_store = store
+    load = store._load
+    grants_seen = []
+
+    def tracked(block, missing, depth, query, relation):
+        grants_seen.append(binding(query.dataset))
+        return load(block, missing, depth, query, relation)
+
+    monkeypatch.setattr(store, "_load", tracked)
+    service = PivotRuntimeService(adapter_getter=lambda: adapter)
+    authorizer = claims_authorizer()
+    state = _snake_state(BASE_STATE)
+    principals = (Principal(), Principal(id="tenant-b-user", attributes={"tenant": "B"}))
+    try:
+        for row in (0, 1):
+            for principal, total, last_region in zip(principals, (3, 20000), ("South", "West"), strict=True):
+                grant = authorizer.authorize(principal=principal, table=TABLE, operation="read")
+                result = await service.process_async(state, PivotRequestContext(
+                    table=TABLE, trigger_prop="pivot.viewport", start_row=row, end_row=row,
+                    viewport_active=True, include_grand_total=True, principal=principal, row_scope=grant,
+                ))
+                assert next(r["amount_sum"] for r in result.data if r.get("_isTotal")) == total
+                assert next(r["region"] for r in result.data if not r.get("_isTotal")) == (last_region if row else "North")
+        assert len(grants_seen) == 2
+        assert grants_seen[0] != grants_seen[1]
+    finally:
+        adapter.controller.close()
+
+
+@pytest.mark.asyncio
+async def test_prewarm_is_scoped_and_rejects_access_without_a_grant():
+    from pivot_engine.core.authority.scope import UnscopedAccessError
+
+    adapter = _adapter()
+    service = PivotRuntimeService(adapter_getter=lambda: adapter)
+    policy = claims_authorizer()
+    state = _snake_state(BASE_STATE)
+    principal_a = Principal()
+    principal_b = Principal(id="tenant-b-user", attributes={"tenant": "B"})
+    grant_a = policy.authorize(principal=principal_a, table=TABLE, operation="read")
+    grant_b = policy.authorize(principal=principal_b, table=TABLE, operation="read")
+
+    await service.prewarm(TABLE, state, principal=principal_a, row_scope=grant_a)
+    with pytest.raises(UnscopedAccessError):
+        await service.prewarm(TABLE, state)
+
+    for principal, grant, expected in [(principal_a, grant_a, 3), (principal_b, grant_b, 20000)]:
+        result = await service.process_async(state, PivotRequestContext(
+            table=TABLE, start_row=0, end_row=0, col_end=0, viewport_active=True,
+            include_grand_total=True, needs_col_schema=True, principal=principal, row_scope=grant,
+        ))
+        assert next(row["amount_sum"] for row in result.data if row.get("_isTotal")) == expected
 
 
 # --------------------------------------------------------------------------- through the core (M2 gate)

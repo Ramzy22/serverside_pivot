@@ -12,6 +12,8 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Sequence, Tuple
 
+from .temporal import parse_date, parse_timestamp
+
 
 class ExactCDCStateError(ValueError):
     """Raised when an event cannot be represented in exact aggregate state."""
@@ -101,9 +103,9 @@ class CanonicalScalarCodec:
             if type_name == "bytes" and isinstance(value, str):
                 return base64.b64decode(value.encode("ascii"), validate=True)
             if type_name == "date" and isinstance(value, str):
-                return date.fromisoformat(value)
+                return parse_date(value)
             if type_name == "datetime" and isinstance(value, str):
-                return datetime.fromisoformat(value)
+                return parse_timestamp(value)
         except (ValueError, InvalidOperation, TypeError) as exc:
             raise ExactCDCStateError("CDC scalar payload value is invalid.") from exc
         raise ExactCDCStateError("CDC scalar payload type is invalid.")

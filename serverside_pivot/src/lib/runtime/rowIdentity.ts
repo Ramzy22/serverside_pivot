@@ -9,6 +9,37 @@
  */
 
 type RowLike = { [key: string]: unknown } | null | undefined;
+const GRID_PATH_PREFIX = '@pivot-path:';
+
+/** Keep ordinary grid IDs compatible and escape paths that collide when joined. */
+export function gridPathKey(path: readonly (string | null)[]): string {
+    const joined = path.map(value => value ?? '').join('|||');
+    if (path.some(value => value === null || value === '' || value === 'null' || value === '__null__' || value.includes('|||')
+        || value.startsWith('|') || value.endsWith('|'))
+        || Object.prototype.hasOwnProperty.call(Object.prototype, joined) || joined.startsWith(GRID_PATH_PREFIX)
+        || ['__ALL__', '__COLLAPSED__', '__grand_total__', '__color_scale_stats__'].includes(path[0] ?? '')) {
+        return `${GRID_PATH_PREFIX}${encodeURIComponent(JSON.stringify(path))}`;
+    }
+    return joined;
+}
+
+export function readGridPathKey(key: string): (string | null)[] | undefined {
+    if (!key.startsWith(GRID_PATH_PREFIX)) return undefined;
+    try {
+        const path: unknown = JSON.parse(decodeURIComponent(key.slice(GRID_PATH_PREFIX.length)));
+        return Array.isArray(path) && path.every(value => value === null || typeof value === 'string') ? path : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+/** Grid transports may add layout rows with their own IDs, such as subtotal footers. */
+export function encodedGridRowId(row: RowLike): string | undefined {
+    if (!row || !Array.isArray(row._pathFields) || !row._pathFields.length || row._isTotal || row._measureId) return undefined;
+    const values: unknown[] = Array.isArray(row._pivotPath) ? row._pivotPath : row._pathFields.map((field: string) => row[field]);
+    const key = gridPathKey(values.map(value => value == null ? null : String(value)));
+    return key.startsWith(GRID_PATH_PREFIX) ? key : undefined;
+}
 
 export function canonicalRowKey(row: RowLike): string {
     if (!row) return '';

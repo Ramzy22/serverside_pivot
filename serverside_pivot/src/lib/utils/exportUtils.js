@@ -471,8 +471,13 @@ export async function buildXlsxExport({
     getCellRawValue = null,
     filename = 'pivot.xlsx',
     sheetName = 'Pivot',
+    xlsxLargeNumbers = undefined,
 } = {}) {
-    const XLSX = await loadXlsxWriter();
+    const [XLSX, {normalizeXlsxLargeNumbers, xlsxCellValue}] = await Promise.all([
+        loadXlsxWriter(),
+        import(/* webpackChunkName: "pivot-xlsx" */ './xlsxValues'),
+    ]);
+    const largeNumbers = normalizeXlsxLargeNumbers(xlsxLargeNumbers);
     /** @type {any} */
     const exportCols = resolveColumns(table, { columns: Array.isArray(columns) ? columns : undefined });
     /** @type {any} */
@@ -515,9 +520,10 @@ export async function buildXlsxExport({
                 : (typeof getCellValue === 'function'
                     ? getCellValue(rowLike, column, rowIndex)
                     : defaultCellValue(rowLike, column, rowIndex));
-            const width = String(value === undefined || value === null ? '' : value).length;
+            const cell = xlsxCellValue(value, largeNumbers) ?? '';
+            const width = String(cell).length;
             if (width > colWidths[columnIndex]) colWidths[columnIndex] = width;
-            return value === undefined || value === null ? '' : value;
+            return cell;
         })
     ));
     /** @type {any} */
@@ -940,6 +946,7 @@ export async function exportPivotTable(table, rowCount, rawRowsOverride = null, 
         getCellValue: options.getCellValue,
         getCellRawValue: options.getCellRawValue,
         filename: options.filename || 'pivot.xlsx',
+        xlsxLargeNumbers: options.xlsxLargeNumbers,
     });
     return { rows: allRows.length, columns: exportCols.length, requestedRows: rowCount || allRows.length };
 }

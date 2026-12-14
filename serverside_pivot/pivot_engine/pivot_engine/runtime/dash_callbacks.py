@@ -32,7 +32,12 @@ def _require_dash() -> None:
 
 from .models import PivotRequestContext, PivotViewState
 from .async_bridge import run_awaitable_sync
-from .contracts import build_resource_exhausted_response, build_runtime_response, normalize_runtime_request
+from .contracts import (
+    RuntimeContractError,
+    build_resource_exhausted_response,
+    build_runtime_response,
+    normalize_runtime_request,
+)
 from .dataset_authorization import (
     RuntimeDatasetAuthorizationError,
     RuntimeDatasetAuthorizer,
@@ -1282,6 +1287,11 @@ def register_dash_pivot_transport_callback(
                     kind="export", request_id=request_id, status="error", payload={},
                     table=resolved_table, message="Dataset access is not authorized.",
                 ))
+            except RuntimeContractError as exc:
+                return _response_tuple(_build_runtime_response(
+                    kind="export", request_id=request_id, status="error", payload={"code": exc.code},
+                    table=resolved_table, message=str(exc),
+                ))
 
         if request_kind == "filter_options":
             column_id = request_payload.get("columnId") or request_payload.get("column_id")
@@ -1366,6 +1376,29 @@ def register_dash_pivot_transport_callback(
 
             service = runtime_service_getter()
             adapter = service._adapter_getter()
+            # Filter options read the adapter directly, so bind the request's
+            # dataset parameters here as process_async does for other reads.
+            row_scope = authorization.row_scope
+            bind_parameters = getattr(service, "bind_dataset_parameters", None)
+            dataset_parameters = request_payload.get("datasetParameters") if isinstance(request_payload, dict) else None
+            try:
+                if callable(bind_parameters):
+                    row_scope = bind_parameters(PivotRequestContext(
+                        table=resolved_table, row_scope=row_scope, dataset_parameters=dataset_parameters,
+                    )).row_scope
+                elif dataset_parameters:
+                    raise ValueError("Invalid dataset parameters.")
+            except ValueError:
+                return _response_tuple(
+                    _build_runtime_response(
+                        kind="filter_options",
+                        request_id=request_id,
+                        status="error",
+                        payload={"columnId": column_id, "options": [], "code": "invalid_dataset_parameters"},
+                        table=resolved_table,
+                        message="Invalid dataset parameters.",
+                    )
+                )
             request_columns = PivotRuntimeService._build_request_columns(
                 effective_row_fields or [],
                 effective_col_fields or [],
@@ -1400,7 +1433,7 @@ def register_dash_pivot_transport_callback(
                 adapter.handle_request(
                     request,
                     user=authorization.principal,
-                    row_scope=authorization.row_scope,
+                    row_scope=row_scope,
                 )
             )
             next_filter_options = [d.get("value") for d in (response.data or [])]
@@ -2040,11 +2073,10 @@ def register_dash_pivot_transport_callback(
                 kind=request_kind,
                 request_id=request_id,
                 status="error",
-                payload=(
-                    result.export_payload or {}
-                    if request_kind == "export"
-                    else {}
-                ),
+                payload={
+                    **(result.export_payload or {} if request_kind == "export" else {}),
+                    **({"code": result.error_code} if result.error_code else {}),
+                },
                 table=resolved_table,
                 session_id=context.session_id,
                 client_instance=context.client_instance,

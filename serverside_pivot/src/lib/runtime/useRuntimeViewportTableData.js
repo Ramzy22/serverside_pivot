@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { canonicalRowKey } from './rowIdentity';
+import { canonicalRowKey, encodedGridRowId } from './rowIdentity';
 
 import { GRAND_TOTAL_ROW_ID, isGrandTotalRow } from '../hooks/usePivotNormalization';
 
@@ -29,6 +29,8 @@ export function useRuntimeViewportTableData({
   const getStableDataRowId = useCallback(row => {
     if (!row) return null;
     if (isGrandTotalRow(row)) return GRAND_TOTAL_ROW_ID;
+    const encoded = encodedGridRowId(row);
+    if (encoded !== undefined) return encoded;
     if (row._path) return row._path;
     if (row.id) return row.id;
     if (typeof row.__virtualIndex === 'number') return String(row.__virtualIndex);

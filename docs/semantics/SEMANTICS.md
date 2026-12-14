@@ -1,10 +1,10 @@
 # Pivot semantics: normative requirements
 
-This document defines what a correct answer is. Every engine (the Python core,
-the DuckDB-Wasm client emitter, and the legacy engines until they are deleted)
-is judged against it by the oracle (`tests/oracle/`) and the conformance
-vectors (`tests/conformance/`). Every requirement id has at least one test that
-cites it (`tests/test_requirements_traceability.py`).
+This document defines what a correct answer is. The independent reference
+(`tests/oracle/`) and conformance vectors (`tests/conformance/`) check the
+Python core and the DuckDB-Wasm client emitter against these requirements.
+Every requirement ID has at least one test that cites it
+(`tests/test_requirements_traceability.py`).
 
 The key words MUST, MUST NOT and SHOULD are used as in RFC 2119.
 

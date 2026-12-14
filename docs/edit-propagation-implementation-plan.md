@@ -4,9 +4,8 @@ Status: concrete repo plan
 
 References:
 
-- [EDIT_SYSTEM_ARCHITECTURE.md](C:/Users/ramzy/Downloads/serverside_pivot/EDIT_SYSTEM_ARCHITECTURE.md)
-- [edit-propagation-clean-architecture.md](C:/Users/ramzy/Downloads/serverside_pivot/docs/edit-propagation-clean-architecture.md)
-- [edit-propagation-unified-target-architecture.md](C:/Users/ramzy/Downloads/serverside_pivot/docs/edit-propagation-unified-target-architecture.md)
+- [Edit propagation architecture](edit-propagation-clean-architecture.md)
+- [Unified target architecture](edit-propagation-unified-target-architecture.md)
 
 Goal:
 

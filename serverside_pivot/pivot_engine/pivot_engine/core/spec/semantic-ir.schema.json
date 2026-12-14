@@ -190,6 +190,14 @@
         "minItems": 1
       }
     },
+    "collapsed": {
+      "description": "Paths whose descendants are hidden while their own aggregates remain visible.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 1
+      }
+    },
     "window": {
       "type": "object",
       "additionalProperties": false,

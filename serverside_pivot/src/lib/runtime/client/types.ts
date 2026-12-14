@@ -113,6 +113,11 @@ export interface LogicalPivotPlan {
         fieldOptions?: { [key: string]: { sortType?: string; sortKeyField?: string; absoluteSort?: boolean } };
         columnOptions?: { [key: string]: { sortType?: string; sortKeyField?: string; absoluteSort?: boolean } };
     };
+    /**
+     * Attach each single-record leaf's source record as ``_sourceRow`` (opt-in, as on the server).
+     * Part of the retained tree's key, since the in-memory fallback builds it into the tree.
+     */
+    includeSourceRows: boolean;
     expandedAll: boolean;
     /** An expanded/collapsed display path has an empty member (NULL vs "" cannot be told apart). */
     expandedAmbiguous?: boolean;

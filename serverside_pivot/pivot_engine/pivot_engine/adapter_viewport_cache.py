@@ -11,6 +11,7 @@ from typing import Any, Callable, Optional
 
 from .cache.generation_guard import GenerationGuard
 from .cache_coordinator import CacheCoordinator, CacheInvalidationEvent, CacheNamespaces
+from .core.authority.level_binding import binding
 from .hierarchy_rows import normalize_expanded_paths
 
 
@@ -37,6 +38,7 @@ class AdapterViewportKeyBuilder:
         return self._hash({
             "cache_generation": self._cache_generation_getter(),
             "table": request.table,
+            "scope": binding(request.table),
             "columns": request.columns or [],
             "filters": request.filters or {},
             "sorting": request.sorting or [],
@@ -53,12 +55,16 @@ class AdapterViewportKeyBuilder:
             "layout_revision": getattr(request, "layout_revision", None),
             "layout_manifest": getattr(request, "layout_manifest", None),
             "pinned_column_ids": getattr(request, "pinned_column_ids", ()),
+            "include_source_rows": bool(getattr(request, "include_source_rows", False)),
+            "group_allow_unbalanced": bool(getattr(request, "group_allow_unbalanced", False)),
+            "unbalanced_values": getattr(request, "unbalanced_values", None),
         }, 24)
 
     def center_column_catalog_key(self, request: Any) -> str:
         return self._hash({
             "cache_generation": self._cache_generation_getter(),
             "table": request.table,
+            "scope": binding(request.table),
             "columns": request.columns or [],
             "filters": request.filters or {},
             "custom_dimensions": request.custom_dimensions or [],
@@ -73,6 +79,7 @@ class AdapterViewportKeyBuilder:
         return self._hash({
             "cache_generation": self._cache_generation_getter(),
             "table": spec.table,
+            "scope": binding(spec.table),
             "pivot_columns": list(spec.columns or []),
             "filters": spec.filters or [],
             "custom_dimensions": spec.custom_dimensions or [],

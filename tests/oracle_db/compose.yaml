@@ -20,13 +20,14 @@ services:
         FROM python:3.12-slim
         COPY pyproject.toml /tmp/pyproject.toml
         RUN python -c "import tomllib; print('\n'.join(tomllib.load(open('/tmp/pyproject.toml','rb'))['project']['dependencies']))" > /tmp/requirements.txt && \
-            pip install --no-cache-dir -r /tmp/requirements.txt 'ibis-framework[oracle]' 'pytest>=8,<9' 'pytest-xdist>=3.6,<4' hypothesis dash
+            pip install --no-cache-dir -r /tmp/requirements.txt 'ibis-framework[oracle]' 'pytest>=8,<9' 'pytest-xdist>=3.6,<4' hypothesis dash fastapi httpx 'httpx2>=2,<3'
     depends_on:
       oracle:
         condition: service_healthy
     working_dir: /repo
     environment:
       PIVOT_TEST_ORACLE_URI: oracle://PIVOT_TEST:PivotLocalTest42@oracle:1521/FREEPDB1
+      PIVOT_TEST_ORACLE_BENCHMARK: ${PIVOT_TEST_ORACLE_BENCHMARK:-0}
       PYTHONDONTWRITEBYTECODE: "1"
     volumes:
       - ../../serverside_pivot/pivot_engine:/repo/serverside_pivot/pivot_engine:ro

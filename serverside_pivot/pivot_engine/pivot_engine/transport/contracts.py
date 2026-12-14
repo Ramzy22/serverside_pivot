@@ -52,6 +52,8 @@ class TanStackRequest:
     layout_revision: Optional[str] = None
     layout_manifest: Optional[tuple[str, ...]] = None
     pinned_column_ids: tuple[str, ...] = ()
+    include_source_rows: bool = False
+    locate_path: Optional[tuple[Optional[str], ...]] = None
 
 
 @dataclass

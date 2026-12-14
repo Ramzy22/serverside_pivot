@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import csv
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 import html
 import math
 import os
@@ -118,6 +118,9 @@ class RuntimeExportService:
     ) -> Dict[str, Any]:
         request_payload = export_request if isinstance(export_request, dict) else {}
         export_fmt = RuntimeExportService.normalize_export_format(request_payload.get("format"))
+        xlsx_large_numbers = request_payload.get("xlsxLargeNumbers", "text")
+        if export_fmt == "xlsx" and xlsx_large_numbers not in ("text", "number"):
+            raise ValueError("xlsxLargeNumbers must be 'text' or 'number'")
         delimiter = "\t" if export_fmt == "tsv" else ","
         ext = {"tsv": "tsv", "html": "html", "xlsx": "xlsx"}.get(export_fmt, "csv")
         content_type = {
@@ -203,6 +206,7 @@ class RuntimeExportService:
                     state=state,
                     style_profile=style_profile,
                     include_headers=include_headers,
+                    xlsx_large_numbers=xlsx_large_numbers,
                 )
             else:
                 with os.fdopen(fd, "w", encoding="utf-8", newline="") as buf:
@@ -270,6 +274,7 @@ class RuntimeExportService:
         state: PivotViewState,
         style_profile: Dict[str, Any],
         include_headers: bool,
+        xlsx_large_numbers: str = "text",
     ) -> None:
         spreadsheet_ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 
@@ -506,10 +511,14 @@ class RuntimeExportService:
             ):
                 return f'<c r="{ref}"{style_attr}/>'
             # Spreadsheet numeric cells round at 15 significant digits.
-            # An explicitly typed inline string preserves the exact value.
             if (type(value) is int and abs(value) >= 10**15) or (
                 isinstance(value, Decimal) and len("".join(map(str, value.as_tuple().digits)).rstrip("0")) > 15
             ):
+                if xlsx_large_numbers == "number":
+                    with localcontext() as context:
+                        context.rounding = ROUND_HALF_UP
+                        number = format(Decimal(value), ".15g")
+                    return f'<c r="{ref}"{style_attr}><v>{number}</v></c>'
                 text = format(value, "f") if isinstance(value, Decimal) else str(value)
                 return f'<c r="{ref}"{style_attr} t="inlineStr"><is><t>{_xml_text(text)}</t></is></c>'
             if _is_number(value):

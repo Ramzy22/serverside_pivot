@@ -1,3 +1,4 @@
+import asyncio
 import os
 from decimal import Decimal
 
@@ -55,18 +56,36 @@ def test_runtime_exports_fixture_with_order_filter_totals_numeric_and_unicode(ex
             os.remove(payload["contentPath"])
 
 
-def test_runtime_xlsx_preserves_values_beyond_excel_numeric_precision():
+@pytest.mark.parametrize("paged", [False, True])
+@pytest.mark.parametrize(("mode", "expected", "cell_type"), [
+    (None, ("-1234567890123456.1234", "9007199254740993"), "s"),
+    ("text", ("-1234567890123456.1234", "9007199254740993"), "s"),
+    ("number", (-1234567890123460, 9007199254740990), "n"),
+])
+def test_runtime_xlsx_preserves_values_beyond_excel_numeric_precision(mode, expected, cell_type, paged):
     from openpyxl import load_workbook
 
     response = qualification_response()
     response.data = [{"_id": "Exact", "sales_sum": Decimal("-1234567890123456.1234"), "units_sum": 2**53 + 1}]
-    payload = RuntimeExportService().build_export_payload(
-        response, qualification_state(), {"format": "xlsx", "colIds": EXPECTED_ORDER}
-    )
+    request = {"format": "xlsx", "colIds": EXPECTED_ORDER, "style": {"decimalPlaces": 2}}
+    if mode is not None:
+        request["xlsxLargeNumbers"] = mode
+    service = RuntimeExportService()
+    if paged:
+        async def pages():
+            yield response
+
+        payload = asyncio.run(service.build_paged_export(pages(), qualification_state(), request))
+    else:
+        payload = service.build_export_payload(response, qualification_state(), request)
     workbook = load_workbook(payload["contentPath"], read_only=True)
     try:
-        row = list(workbook.active.values)[-1]
-        assert row == ("Exact", "-1234567890123456.1234", "9007199254740993")
+        label, sales, units = list(workbook.active.rows)[-1]
+        assert label.value == "Exact"
+        assert (sales.value, units.value) == expected
+        assert sales.data_type == units.data_type == cell_type
+        if mode == "number":
+            assert sales.number_format == '#,##0.00'
     finally:
         workbook.close()
         os.remove(payload["contentPath"])

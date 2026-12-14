@@ -3,6 +3,7 @@ import type { DiffConfig, StreamUpdateBatch, StreamingConfig } from './streaming
 
 import type { JsonObject, RuntimeCommandKind, RuntimeRequestV1, RuntimeResponseV1 } from './runtimeContract';
 import type { ViewportSubscriptionStore } from './useViewportSubscriptionStore';
+import type { PivotApi, PivotMeasureRenderer, PivotRowNode, PivotSidePanel, PivotSidePanelContext, PivotSidePanelResponsive } from './pivotRowNodes';
 
 /** Public Dash props accepted by the runtime root. */
 export interface PivotRuntimeProps {
@@ -51,6 +52,8 @@ export interface PivotRuntimeProps {
     uiConfig?: PivotObject;
     paginationConfig?: PivotObject;
     mergedHeaderSeparator?: string;
+    /** Choose how XLSX stores numbers that exceed Excel's precision. Defaults to exact text. */
+    export?: { xlsxLargeNumbers?: 'text' | 'number' };
     columnPinning?: PivotObject;
     rowPinning?: PivotObject;
     columnPinned?: PivotObject;
@@ -77,6 +80,10 @@ export interface PivotRuntimeProps {
     loadWebFonts?: boolean;
     immersiveExitPosition?: 'top-right' | 'bottom-right' | 'hidden';
     groupAllowUnbalanced?: boolean;
+    includeSourceRows?: boolean;
+    timeField?: string;
+    asOf?: string | number;
+    datasetParameters?: Readonly<Record<string, string | number | null>>;
     unbalancedValues?: readonly unknown[];
     measureGroups?: readonly PivotObject[];
     rowHeaderLabel?: string | ((rowFields: readonly string[]) => string);
@@ -130,6 +137,7 @@ export interface ValConfig {
     weightField?: string;
     windowFn?: 'percent_of_row' | 'percent_of_col' | 'percent_of_grand_total' | (string & {});
     format?: string;
+    cellRenderer?: PivotMeasureRenderer;
     percentile?: number;
     separator?: string;
     formula?: string;
@@ -198,6 +206,14 @@ export interface PivotThemeOverrides {
     hover?: string;
     hoverStrong?: string;
     rowHoverBg?: string;
+    selectedRowBg?: string;
+    selectedRowBorder?: string;
+    panelBg?: string;
+    panelBorder?: string;
+    panelText?: string;
+    panelHeaderBg?: string;
+    panelPadding?: number | string;
+    panelShadow?: string;
     select?: string;
     gridLines?: 'both' | 'horizontal' | 'vertical' | 'none';
     rowBorder?: string;
@@ -445,6 +461,7 @@ export interface ViewportDeliveryPort {
 }
 
 export interface ViewportRuntimeDomain {
+    readonly rowApi: PivotApi;
     readonly table: {
         readonly instance: unknown;
         readonly renderCell: RuntimeCommand;
@@ -631,6 +648,17 @@ export interface WorkspacePresentation {
     readonly renderFloatingChartCanvasPane: WorkspaceRenderer;
     readonly renderHeaderCell: WorkspaceRenderer;
     readonly renderVirtualColumnCell: WorkspaceRenderer;
+    readonly getPublicRowProps?: (id: string) => Record<string, string>;
+    readonly sidePanel?: {
+        readonly panel: PivotSidePanel;
+        readonly responsive?: PivotSidePanelResponsive;
+        readonly context: PivotSidePanelContext;
+    };
+    readonly publicRowDetail?: {
+        readonly node: PivotRowNode;
+        readonly render: (node: PivotRowNode) => React.ReactNode;
+        readonly height: number;
+    };
     readonly reportDef: WorkspaceRecord | null;
     readonly reportEditorSelection: WorkspaceRecord | null;
     readonly requestFilterOptions: RuntimeCommand;

@@ -89,6 +89,8 @@ export function PivotWorkspaceCanvas({ canvas, compact = false }) {
     renderFloatingChartCanvasPane,
     renderHeaderCell,
     renderVirtualColumnCell,
+    getPublicRowProps,
+    publicRowDetail,
     rightCols,
     rightHeaderGroups,
     rowHeight,
@@ -228,6 +230,8 @@ export function PivotWorkspaceCanvas({ canvas, compact = false }) {
         columnSkeletonWidth={columnSkeletonWidth}
         renderCell={renderCell}
         renderVirtualColumnCell={renderVirtualColumnCell}
+        getPublicRowProps={getPublicRowProps}
+        publicRowDetail={publicRowDetail}
         renderHeaderCell={renderHeaderCell}
         handleHeaderFilter={handleHeaderFilter}
         selectedCells={selectedCells}

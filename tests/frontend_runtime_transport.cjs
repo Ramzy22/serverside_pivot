@@ -17,6 +17,7 @@ const presets = [
 // exercised without a DOM. Transport, codec, freshness checks and commits run
 // from their actual source modules.
 function loadRuntime(react = {}) {
+    react = {forwardRef: render => props => render(props, null), useMemo: fn => fn(), ...react};
     const cache = new Map();
     function load(filename) {
         filename = ['', '.ts', '.tsx', '.js'].map(ext => filename + ext).find(file => fs.existsSync(file));
@@ -478,6 +479,7 @@ test('workspace initial bootstrap survives StrictMode unmount/remount with Lates
         };
         const api = {
             ...RealReact,
+            forwardRef: render => props => render(props, null),
             createElement: (type, props, ...children) => ({type, props: {...props, children}}),
             useId: () => 'sp-test-id',
             useRef: initial => {
@@ -752,6 +754,7 @@ test('workspace fieldPanelSizes updates settle cleanly without echo loop or snap
         };
         const api = {
             ...RealReact,
+            forwardRef: render => props => render(props, null),
             createElement: (type, props, ...children) => ({type, props: {...props, children}}),
             useId: () => 'sp-resize-test-id',
             useRef: initial => {
@@ -1071,6 +1074,7 @@ test('ResizableFieldPanel handles width, height, corner drag, auto-sidebar expan
         };
         const api = {
             ...RealReact,
+            forwardRef: render => props => render(props, null),
             memo: fn => fn,
             createElement: (type, props, ...children) => ({type, props: {...props, children}}),
             useRef: initial => {
@@ -1385,6 +1389,7 @@ test('removing a row or column field dispatches only 1 structural computation wi
         };
         const api = {
             ...RealReact,
+            forwardRef: render => props => render(props, null),
             memo: fn => fn,
             useContext: ctx => ctx ? ctx._currentValue : undefined,
             useRef: initial => {

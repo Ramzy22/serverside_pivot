@@ -13,7 +13,7 @@ const presets = [
     localRequire('@babel/preset-react'),
 ];
 
-function loadClientModule() {
+function loadClientModule(entry = 'src/lib/runtime/client/index.ts') {
     const cache = new Map();
     function load(filename) {
         const candidates = ['', '.ts', '.tsx', '.js', '/index.ts', '/index.js'];
@@ -39,7 +39,7 @@ function loadClientModule() {
         new Function('module', 'exports', 'require', code)(mod, mod.exports, requireSource);
         return mod.exports;
     }
-    return load(path.join(frontend, 'src/lib/runtime/client/index.ts'));
+    return load(path.join(frontend, entry));
 }
 
 const SAMPLE_DATASET = [
@@ -545,6 +545,51 @@ if (process.env.PIVOT_CLIENT_BATCH_INPUT && process.env.PIVOT_CLIENT_BATCH_OUTPU
         assert.equal(executor.getTelemetry().wasmReady, false);
     });
 
+    test('ClientPivotTransport pages a cached in-memory pivot without aggregating again', async () => {
+        const { ClientPivotTransport } = loadClientModule();
+        let measureReads = 0;
+        const rows = ['A', 'B'].map(region => ({ region, get amount() { measureReads++; return 5; } }));
+        const transport = new ClientPivotTransport({ data: rows, clientEngine: 'memory' });
+        const request = (start, requestId) => transport.request({
+            schemaVersion: 1, kind: 'data', requestId,
+            state: { rowFields: ['region'], valConfigs: [{ field: 'amount', agg: 'sum' }] },
+            payload: { start, end: start },
+        });
+        const first = await request(0, 'first');
+        assert.equal(first.data[0].amount_sum, 5);
+        first.data[0].amount_sum = 999;
+        const initialReads = measureReads;
+        const second = await request(1, 'second');
+        assert.equal(second.data[0].region, 'B');
+        assert.equal((await request(0, 'third')).data[0].amount_sum, 5);
+        assert.equal(measureReads, initialReads);
+    });
+
+    test('ClientPivotTransport writes large XLSX values as exact text or rounded numbers', async () => {
+        const { ClientPivotTransport } = loadClientModule();
+        const xlsx = localRequire('xlsx/dist/xlsx.mini.min.js');
+        const transport = new ClientPivotTransport({
+            clientEngine: 'memory',
+            data: [{ amount: { __decimal__: '-123456789012345.5', scale: 1 }, units: 1234567890123456, code: '1234567890123456' }],
+            xlsxLoader: async () => xlsx,
+        });
+        for (const [mode, values] of [
+            [undefined, ['-123456789012345.5', '1234567890123456', '1234567890123456']],
+            ['number', [-123456789012346, 1234567890123460, '1234567890123456']],
+        ]) {
+            const response = await transport.request({
+                schemaVersion: 1, kind: 'export', requestId: `large-values-${mode}`,
+                state: { viewMode: 'table' },
+                payload: { format: 'xlsx', colIds: ['amount', 'units', 'code'], ...(mode && { xlsxLargeNumbers: mode }) },
+            });
+            assert.equal(response.status, 'ok');
+            const blob = await transport.fetchExportPayload(response.payload.payloadRef);
+            const workbook = xlsx.read(await blob.arrayBuffer(), { type: 'array' });
+            const [, exported] = xlsx.utils.sheet_to_json(workbook.Sheets.Pivot, { header: 1 });
+            assert.deepEqual(exported, values);
+        }
+    });
+
     test('ClientPivotTransport supports UI export_job lifecycle for CSV and real XLSX workbooks', async () => {
         const { ClientPivotTransport } = loadClientModule();
         const xlsxLib = localRequire('xlsx/dist/xlsx.mini.min.js');
@@ -835,17 +880,7 @@ if (process.env.PIVOT_CLIENT_BATCH_INPUT && process.env.PIVOT_CLIENT_BATCH_OUTPU
 
     test('ClientPivotTransport emits full dataset availableFields independently of rowFields and envelope preserves it', async () => {
         const { ClientPivotTransport } = loadClientModule();
-        const normMod = (() => {
-            const filename = path.join(frontend, 'src/lib/hooks/usePivotNormalization.js');
-            const code = babel.transformSync(fs.readFileSync(filename, 'utf8'), { filename, presets }).code;
-            const mod = { exports: {} };
-            const helpersPath = path.join(frontend, 'src/lib/utils/helpers.js');
-            const helpersCode = babel.transformSync(fs.readFileSync(helpersPath, 'utf8'), { filename: helpersPath, presets }).code;
-            const helpersMod = { exports: {} };
-            new Function('module', 'exports', 'require', helpersCode)(helpersMod, helpersMod.exports, (s) => localRequire(s));
-            new Function('module', 'exports', 'require', code)(mod, mod.exports, (s) => (s.includes('helpers') ? helpersMod.exports : localRequire(s)));
-            return mod.exports;
-        })();
+        const normMod = loadClientModule('src/lib/hooks/usePivotNormalization.js');
 
         const transport = new ClientPivotTransport({
             executionMode: 'client',

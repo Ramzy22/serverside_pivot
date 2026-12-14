@@ -6,6 +6,7 @@ editing.  Every read is answered by the semantic core (``pivot_engine.core``)
 through ``transport.core_bridge``; the controller exposes the stable
 ``run_pivot*`` / export / drill-through façades over it.
 """
+from collections.abc import Sequence
 from typing import Optional, Any, Dict, List, Mapping, Tuple, Union, Callable, Generator
 import asyncio
 import copy
@@ -25,7 +26,8 @@ from .cache.redis_cache import RedisCache
 from .cache_coordinator import CacheCoordinator
 from .cdc.cdc_manager import PivotCDCManager
 from .core.authority.scope import run_in_executor_scoped
-from .core.cache import CacheManager, key_for
+from .core.cache import CacheKey, CacheManager, key_for
+from .core.physical.oracle_parameters import OracleCteMode, OracleDatasetParameters, registered_cte_modes
 from .editing.mutation_executor import DatabaseMutationExecutor
 from .execution_locks import TableExecutionLockRegistry
 from .export_executor import PivotExportExecutor
@@ -135,30 +137,10 @@ class ScalablePivotController:
             invalidator=lambda event: self._invalidate_core(
                 lambda: self.core_cache.invalidate(dataset=event.table, tiers=("result",))),
         )
-        from .core.physical.capabilities import level_tables
-        from .core.physical.level_tables import LevelTableStore
-        from .core.catalog import CatalogStore
-
-        self.catalog_store = CatalogStore(self.con, budget=self.resource_governor.limits.cache_bytes)
-        object.__setattr__(self.con, "_pivot_catalog_store", self.catalog_store)
-        self.cache_coordinator.register_namespace(
-            CORE_CATALOG_NAMESPACE, owner="controller",
-            key_dimensions=("dataset", "revision", "scope_fingerprint", "filters", "columns", "order"),
-            size_getter=lambda: {"bytes": self.catalog_store.cache.used_bytes("catalog")},
-            invalidator=lambda event: self._invalidate_core(lambda: self.catalog_store.invalidate(event.table)),
-        )
-
-        self.level_store = None
-        if level_tables(self.con):
-            self.level_store = LevelTableStore(self.con, budget=self.resource_governor.limits.cache_bytes)
-            object.__setattr__(self.con, "_pivot_level_store", self.level_store)
-            self.cache_coordinator.register_namespace(
-                CORE_LEVEL_NAMESPACE,
-                owner="controller",
-                key_dimensions=("dataset", "level_meaning", "scope_fingerprint", "revision"),
-                size_getter=lambda: {"bytes": self.level_store.cache.used_bytes("level")},
-                invalidator=lambda event: self._invalidate_core(lambda: self.level_store.invalidate(event.table)),
-            )
+        self._oracle_ttls: Dict[str, float] = {}
+        self._oracle_deadlines: Dict[str, float] = {}
+        self._oracle_freshness_lock = threading.RLock()
+        self._init_core_stores()
 
         self.enable_streaming = enable_streaming
         self.enable_incremental_views = enable_incremental_views
@@ -183,6 +165,39 @@ class ScalablePivotController:
         self.mutation_executor = DatabaseMutationExecutor(self)
 
     # ------------------------------------------------------------------ setup
+
+    def _init_core_stores(self) -> None:
+        from .core.physical.capabilities import level_tables
+        from .core.physical.level_tables import LevelTableStore
+        from .core.catalog import CatalogStore
+
+        self.catalog_store = CatalogStore(self.con, budget=self.resource_governor.limits.cache_bytes)
+        object.__setattr__(self.con, "_pivot_catalog_store", self.catalog_store)
+        self.cache_coordinator.register_namespace(
+            CORE_CATALOG_NAMESPACE, owner="controller",
+            key_dimensions=("dataset", "revision", "scope_fingerprint", "filters", "columns", "order"),
+            size_getter=lambda: {"bytes": self.catalog_store.cache.used_bytes("catalog")},
+            invalidator=lambda event: self._invalidate_core(lambda: self.catalog_store.invalidate(event.table)),
+        )
+
+        self.level_store: Any = None
+        self._oracle_backend = getattr(self.con, "name", "") == "oracle"
+        if level_tables(self.con):
+            self.level_store = LevelTableStore(self.con, budget=self.resource_governor.limits.cache_bytes)
+            object.__setattr__(self.con, "_pivot_level_store", self.level_store)
+        elif self._oracle_backend and self.resource_limits.cache_bytes >= 16 * 1024 * 1024:
+            from .core.physical.oracle_levels import OracleLevelStore
+
+            self.level_store = OracleLevelStore(self.resource_limits.cache_bytes)
+        if self.level_store is not None:
+            self.cache_coordinator.register_namespace(
+                CORE_LEVEL_NAMESPACE,
+                owner="controller",
+                key_dimensions=("dataset", "level_meaning", "scope_fingerprint", "revision"),
+                size_getter=lambda: {"bytes": self.level_store.cache.used_bytes("level") if self.level_store else 0},
+                invalidator=lambda event: self._invalidate_core(
+                    lambda: self.level_store.invalidate(event.table) if self.level_store else None),
+            )
 
     def _make_cache(self, cache: Union[str, Any], cache_ttl: int, cache_options: Dict[str, Any]) -> Any:
         if isinstance(cache, str):
@@ -238,19 +253,34 @@ class ScalablePivotController:
         with self._core_epoch_lock:
             return self._core_epoch
 
-    def cached_core_result(self, spec: Any) -> Optional[pa.Table]:
+    def cached_core_result(self, spec: Any, *, force_refresh: bool = False) -> Optional[pa.Table]:
         """The core pivot table of ``spec`` from the result tier (under the active scope), if fresh."""
-        entry = self.core_cache.get(key_for("result", str(spec.table), spec_fingerprint(spec)))
+        if force_refresh:
+            # Retire dependent caches before the caller captures the result-store epoch.
+            if self._oracle_backend:
+                self.invalidate_dataset(str(spec.table))
+            return None
+        if self._oracle_backend and self._oracle_ttls.get(str(spec.table), self._core_result_ttl) <= 0:
+            # The locked read will expire the catalog. Never serve a result here.
+            return None
+        self.refresh_oracle_dataset(str(spec.table))
+        return self.cached_core_value(key_for("result", str(spec.table), spec_fingerprint(spec)))
+
+    def cached_core_value(self, key: CacheKey) -> Any:
+        entry = self.core_cache.get(key)
         if entry is None or time.monotonic() - entry[0] > self._core_result_ttl:
             return None
         return entry[1]
 
     def store_core_result(self, spec: Any, table: pa.Table, epoch: int) -> None:
         """Store a computed result unless a load or mutation invalidated the core since ``epoch``."""
+        self.store_core_value(key_for("result", str(spec.table), spec_fingerprint(spec)), table, epoch)
+
+    def store_core_value(self, key: CacheKey, value: Any, epoch: int) -> None:
         with self._core_epoch_lock:
             if epoch != self._core_epoch:
                 return
-            self.core_cache.put(key_for("result", str(spec.table), spec_fingerprint(spec)), (time.monotonic(), table, None))
+            self.core_cache.put(key, (time.monotonic(), value, None))
 
     def core_result_dict(self, spec: Any, table: pa.Table) -> Dict[str, Any]:
         """Reuse the JSON-ready response next to its Arrow result, with isolated caller ownership."""
@@ -268,6 +298,8 @@ class ScalablePivotController:
     def close(self) -> None:
         """Release the controller's caches and backend connection."""
         self.clear_cache()
+        if self._oracle_backend and self.level_store is not None:
+            self.level_store.backend.disconnect()
         if hasattr(self.backend, "close"):
             self.backend.close()
 
@@ -301,12 +333,51 @@ class ScalablePivotController:
 
     def _set_connection(self, con: Any, backend: Optional[Any] = None) -> None:
         """Adopt another Ibis connection (a table registered from a different backend)."""
-        self.backend = backend if backend is not None else IbisBackend(connection=con, **self._ibis_options)
-        self.con = getattr(self.backend, "con", con)
+        replacement = backend if backend is not None else IbisBackend(connection=con, **self._ibis_options)
+        connection = getattr(replacement, "con", con)
+        if connection is not self.con:
+            self._invalidate_core(self.core_cache.invalidate)
+            self._invalidate_core(self.catalog_store.invalidate)
+            if self.level_store is not None:
+                self._invalidate_core(self.level_store.invalidate)
+            if self._oracle_backend and self.level_store is not None:
+                self.level_store.backend.disconnect()
+            self.con = connection
+            self._oracle_deadlines.clear()
+            self._init_core_stores()
+        self.backend = replacement
         self.catalog.set_backend(self.con)
         self.backend_capabilities = getattr(self.backend, "capabilities", None) or resolve_backend_capabilities(self.con)
         if self.incremental_view_manager is not None:
             self.incremental_view_manager = IncrementalMaterializedViewManager(self.con)
+
+    def viewport_levels(self, query: Any) -> Any:
+        """Only finite Oracle pages use local blocks. Member-key sorts need the source relation."""
+        if (not self._oracle_backend or query.window.limit is None or any(s.by for s in query.sort)
+                or self._oracle_ttls.get(query.dataset, self._core_result_ttl) <= 0):
+            return None
+        return self.level_store
+
+    def refresh_oracle_dataset(self, table: str) -> None:
+        """Expire all derivative caches before the first lookup of a new interval."""
+        if not self._oracle_backend:
+            return
+        # A worker may have missed the Redis notification during a disconnect.
+        self.cache_coordinator.sync_generation()
+        with self._oracle_freshness_lock:
+            now = time.monotonic()
+            deadline = self._oracle_deadlines.get(table)
+            if deadline is not None and now < deadline:
+                return
+            if deadline is not None:
+                self.cache_coordinator.invalidate(event="oracle_ttl", table=table, structural=True)
+            self._oracle_deadlines[table] = now + self._oracle_ttls.get(table, self._core_result_ttl)
+
+    def invalidate_dataset(self, table: str) -> None:
+        """Invalidate local entries and advance the shared generation when Redis is configured."""
+        with self._oracle_freshness_lock:
+            self.cache_coordinator.invalidate(event="explicit_invalidation", table=table, structural=True)
+            self._oracle_deadlines.pop(table, None)
 
     def register_ibis_table(
         self,
@@ -315,8 +386,16 @@ class ScalablePivotController:
         *,
         backend: Optional[Any] = None,
         register_checkpoint: bool = True,
+        oracle_cte: OracleCteMode | None = None,
+        oracle_partition_keys: Sequence[str] = (),
+        parameters: Mapping[str, Any] | None = None,
+        oracle_level_ttl: Optional[float] = None,
     ) -> Any:
         """Register a lazy Ibis table expression without materializing it to Arrow."""
+        cte_modes = registered_cte_modes(table_expr, oracle_cte, oracle_partition_keys)
+        parameter_policy = OracleDatasetParameters.register(table_expr, parameters)
+        if oracle_level_ttl is not None and not 0 <= oracle_level_ttl < float("inf"):
+            raise ValueError("oracle_level_ttl must be a finite non-negative number of seconds")
         if backend is not None:
             self._set_connection(getattr(backend, "con", None), backend)
         else:
@@ -327,9 +406,56 @@ class ScalablePivotController:
             if expr_backend is not None and expr_backend is not self.con:
                 self._set_connection(expr_backend)
         self.catalog.set_backend(self.con)
-        self.catalog.register_table(table_name, table_expr)
+        self.catalog.register_table(table_name, table_expr, oracle_cte_modes=cte_modes, parameters=parameter_policy)
+        self._oracle_ttls[table_name] = self._core_result_ttl if oracle_level_ttl is None else oracle_level_ttl
+        self._oracle_deadlines.pop(table_name, None)
         self._data_changed(table_name, "register_ibis_table")
         return table_expr
+
+    def register_oracle_table(
+        self,
+        table_name: str,
+        source: str,
+        *,
+        number_types: Mapping[str, str] | None = None,
+        database: str | None = None,
+        oracle_level_ttl: Optional[float] = None,
+    ) -> Any:
+        """Register an Oracle table or view with per-dataset unconstrained NUMBER types."""
+        from ibis.expr.operations import DatabaseTable, Namespace
+
+        from .backends.oracle_schema import oracle_schema
+
+        if not self._oracle_backend:
+            raise ValueError("register_oracle_table requires Oracle.")
+        schema = oracle_schema(self.con, source, database=database, number_types=number_types)
+        relation = DatabaseTable(source, schema, self.con, Namespace(database=database)).to_expr()
+        return self.register_ibis_table(table_name, relation, oracle_level_ttl=oracle_level_ttl)
+
+    def register_sql_dataset(
+        self,
+        table_name: str,
+        sql: str,
+        *,
+        schema: Any,
+        parameters: Mapping[str, Any],
+        oracle_level_ttl: Optional[float] = None,
+        oracle_cte: OracleCteMode | None = None,
+        oracle_partition_keys: Sequence[str] = (),
+    ) -> Any:
+        """Register a read-only Oracle query with request-bound named parameters."""
+        import ibis
+        from ibis.expr.operations import SQLQueryResult
+        from sqlglot import exp, parse
+
+        if str(getattr(self.con, "name", "")).lower() != "oracle":
+            raise ValueError("Registered SQL parameters require Oracle.")
+        expressions = parse(sql, read="oracle")
+        if len(expressions) != 1 or not isinstance(expressions[0], (exp.Select, exp.SetOperation)):
+            raise ValueError("A registered SQL dataset requires one SELECT query.")
+        source = SQLQueryResult(sql, ibis.schema(schema), self.con).to_expr()
+        return self.register_ibis_table(table_name, source, parameters=parameters, oracle_cte=oracle_cte,
+                                        oracle_partition_keys=oracle_partition_keys, oracle_level_ttl=oracle_level_ttl)
 
     def load_data_from_arrow(self, table_name: str, arrow_table: pa.Table, register_checkpoint: bool = True) -> None:
         """Create (or replace) ``table_name`` from an Arrow table."""
@@ -392,7 +518,7 @@ class ScalablePivotController:
         from .transport.core_bridge import core_locked_call, core_pivot_table
 
         normalized = self._normalize_spec(spec)
-        table = None if force_refresh else self.cached_core_result(normalized)
+        table = self.cached_core_result(normalized, force_refresh=force_refresh)
         if table is None:
             epoch = self.core_epoch()  # before the read: a write during it voids the store
             table = core_locked_call(self, normalized.table, lambda: core_pivot_table(self.resolve_table, normalized))

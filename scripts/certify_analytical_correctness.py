@@ -53,6 +53,7 @@ SUITES = {
     ),
     "export": (
         "tests/test_flagship_download_oracle.py",
+        "tests/core/test_client_core_parity.py::test_client_export_calculates_parent_shares_before_slicing",
         "tests/test_export_qualification_runtime.py::test_runtime_xlsx_preserves_values_beyond_excel_numeric_precision",
         "tests/test_runtime_export_job_runner.py::test_real_pivot_xlsx_export_job_pages_all_rows_with_group_headers",
     ),

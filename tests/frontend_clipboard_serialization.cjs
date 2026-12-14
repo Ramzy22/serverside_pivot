@@ -19,7 +19,8 @@ function loadSource(filename) {
             localRequire('@babel/preset-react'),
         ],
     }).code;
-    const requireSource = specifier => specifier.startsWith('.')
+    const requireSource = specifier => specifier === '../runtime/rowIdentity'
+        ? require('./support/rowIdentity.cjs') : specifier.startsWith('.')
         ? loadSource(path.resolve(path.dirname(filename), `${specifier}.js`))
         : localRequire(specifier);
     new Function('module', 'exports', 'require', code)(sourceModule, sourceModule.exports, requireSource);

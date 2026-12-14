@@ -591,6 +591,7 @@ export function useColumnDefs({
         };
         /** @param {any} [info] @param {any} [config] @returns {any} */
         const renderConfiguredInlineSparkline = (info, config) => {
+            if (getMeasureRenderer(info.publicCell, config)) return null;
             /** @type {any} */
             const sparklineConfig = getSparklineConfig(config);
             if (!sparklineConfig || sparklineConfig.source !== 'field') return null;
@@ -792,6 +793,12 @@ export function useColumnDefs({
             if (!rowData) return '';
             return rowData._reportDisplayLabel || rowData._label || rowData._id || '';
         };
+        /** @param {any} label @param {any} publicCell */
+        const renderHierarchyLabel = (label, publicCell) => publicCell?.hierarchyInnerRenderer
+            ? publicCell.hierarchyInnerRenderer({ node: publicCell.node, label: String(label ?? '') })
+            : label;
+        /** @param {any} publicCell @param {any} config */
+        const getMeasureRenderer = (publicCell, config) => config && publicCell?.cellRenderers?.get(String(getValKey(config)));
         /** @param {any} [rowData] @param {any} [depth] @returns {any} */
         const getReportIndentPx = (rowData, depth) => {
             /** @type {any} */
@@ -809,8 +816,8 @@ export function useColumnDefs({
         };
 
         // Helper: render a numeric cell value with decimal precision, scaling, data-bar text priority, and negative/positive coloring
-        /** @param {any} [value] @param {any} [fmt] @param {any} [rowPath] @param {any} [colId] @param {any} [rowData] @param {any} [colConfig] @returns {any} */
-        const renderNumericCell = (value, fmt, rowPath, colId, rowData = null, colConfig = null) => {
+        /** @param {any} [value] @param {any} [fmt] @param {any} [rowPath] @param {any} [colId] @param {any} [rowData] @param {any} [colConfig] @param {any} [publicCell] @returns {any} */
+        const renderNumericCell = (value, fmt, rowPath, colId, rowData = null, colConfig = null, publicCell) => {
             /** @type {any} */
             const t = getCurrentTheme();
             /** @type {any} */
@@ -886,6 +893,10 @@ export function useColumnDefs({
             const contentStyle = colorOverride
                 ? { ...CELL_CONTENT_RESET_STYLE, color: colorOverride }
                 : CELL_CONTENT_RESET_STYLE;
+            const renderer = getMeasureRenderer(publicCell, matchedColConfig);
+            if (renderer) {
+                return { formatted, contentStyle, renderedNode: renderer({ node: publicCell.node, value, formatted }) };
+            }
             const hasNumericValue = typeof value === 'number' && Number.isFinite(value) && formatted !== '';
             if (isPillVariant && hasNumericValue && !(rowData && rowData._isTotal)) {
                 const darkMode = isDarkTheme(t);
@@ -951,7 +962,7 @@ export function useColumnDefs({
             /** @type {any} */
             const rowPath = getCellRowId(info);
             /** @type {any} */
-            const { contentStyle, renderedNode } = renderNumericCell(metricValue, getConfigDisplayFormat(config), rowPath, columnId, info.row && info.row.original, config);
+            const { contentStyle, renderedNode } = renderNumericCell(metricValue, getConfigDisplayFormat(config), rowPath, columnId, info.row && info.row.original, config, info.publicCell);
             /** @type {any} */
             const headerLabel = buildSparklineHeader(config, config && config.field ? config.field : columnId);
             return (
@@ -1300,7 +1311,7 @@ export function useColumnDefs({
                     size: level === 0 ? defaultColumnWidths.hierarchy : defaultColumnWidths.dimension,
                     sortingFn,
                     /** @param {any} p0 @returns {any} */
-                    cell: ({ row }) => {
+                    cell: ({ row, publicCell }) => {
                         /** @type {any} */
                         const depth = (row.original.depth !== undefined) ? row.original.depth : (row.depth || 0);
                         /** @type {any} */
@@ -1320,7 +1331,7 @@ export function useColumnDefs({
                                 }}
                             >
                                 {showExpander ? renderExpanderButton(row, 'tree-multi') : <span style={{width:'18px', flexShrink: 0}}/>}
-                                {showValue ? getReportRowDisplayLabel(row.original) : ''}
+                                {showValue ? renderHierarchyLabel(getReportRowDisplayLabel(row.original), publicCell) : ''}
                                 {showValue && renderDetailToggle(row)}
                                 {showValue && typeof renderRowEditActions === 'function' ? renderRowEditActions(row) : null}
                             </div>
@@ -1351,7 +1362,7 @@ export function useColumnDefs({
                     size: defaultColumnWidths.hierarchy,
                     sortingFn, // Apply sort
                     /** @param {any} p0 @returns {any} */
-                    cell: ({ row }) => {
+                    cell: ({ row, publicCell }) => {
                         /** @type {any} */
                         const depth = (row.original.depth !== undefined) ? row.original.depth : (row.depth || 0);
                         /** @type {any} */
@@ -1375,7 +1386,7 @@ export function useColumnDefs({
                                     ? renderExpanderButton(row, 'hierarchy')
                                     : <span style={{width:'18px'}}/>}
                                 <span style={{ fontWeight: reportFormat && reportFormat.bold ? 700 : resolveDepthFontWeight(row) }}>
-                                    {getReportRowDisplayLabel(row.original)}
+                                    {renderHierarchyLabel(getReportRowDisplayLabel(row.original), publicCell)}
                                 </span>
                                 {renderDetailToggle(row)}
                                 {typeof renderRowEditActions === 'function' ? renderRowEditActions(row) : null}
@@ -1414,7 +1425,7 @@ export function useColumnDefs({
                         preserveAccessorDisplayValue: effectiveLayoutMode === 'tabular',
                     },
                     /** @param {any} p0 @returns {any} */
-                    cell: ({ row, getValue }) => {
+                    cell: ({ row, getValue, publicCell }) => {
                         /** @type {any} */
                         const val = getTabularRowFieldValue(row.original, field, i, getValue());
                         // Note: We removed selectedCells from this dependency to avoid unnecessary re-renders
@@ -1469,7 +1480,7 @@ export function useColumnDefs({
                                 }}
                             >
                                 {showExpander && renderExpanderButton(row, 'mode')}
-                                {showValue ? displayValue : ''}
+                                {showValue ? (i === depth ? renderHierarchyLabel(displayValue, publicCell) : displayValue) : ''}
                                 {/* Report mode: Top N indicator */}
                                 {pivotMode === 'report' && showValue && row.original && row.original._levelTopN && (
                                     <span style={{
@@ -1501,6 +1512,7 @@ export function useColumnDefs({
                 '_parentKey',
                 '_path',
                 '_pathFields',
+                '_sourceRow',
                 '_depth',
                 'depth',
                 '_has_children',
@@ -1580,12 +1592,13 @@ export function useColumnDefs({
                         const value = getResolvedCellValue(info);
                         /** @type {any} */
                         const rowPath = getCellRowId(info);
-                        if (typeof value === 'number') {
-                            if (Number.isNaN(value)) {
+                        const customRenderer = getMeasureRenderer(info.publicCell, matchedCfg);
+                        if (typeof value === 'number' || customRenderer) {
+                            if (Number.isNaN(value) && !customRenderer) {
                                 return <div style={{ width:'100%', height:'100%' }} />;
                             }
                             /** @type {any} */
-                            const { contentStyle, renderedNode } = renderNumericCell(value, matchedCfg ? getConfigDisplayFormat(matchedCfg) : null, rowPath, info.column.id, info.row && info.row.original, matchedCfg);
+                            const { contentStyle, renderedNode } = renderNumericCell(value, matchedCfg ? getConfigDisplayFormat(matchedCfg) : null, rowPath, info.column.id, info.row && info.row.original, matchedCfg, info.publicCell);
                             return (
                                 <div style={{ width:'100%', height:'100%', display:'flex', alignItems:'center', justifyContent:'flex-end', paddingRight:getNumericPaddingRight(), ...contentStyle }}>
                                     {renderedNode}
@@ -1625,7 +1638,7 @@ export function useColumnDefs({
                         /** @type {any} */
                         const rowPath = getCellRowId(info);
                         /** @type {any} */
-                        const { contentStyle, renderedNode } = renderNumericCell(value, getConfigDisplayFormat(rowConfig), rowPath, info.column.id, info.row && info.row.original, rowConfig);
+                        const { contentStyle, renderedNode } = renderNumericCell(value, getConfigDisplayFormat(rowConfig), rowPath, info.column.id, info.row && info.row.original, rowConfig, info.publicCell);
                         return (
                             <div style={{width:'100%', height:'100%', display:'flex', alignItems:'center', justifyContent:'flex-end', paddingRight:getNumericPaddingRight(), ...contentStyle}} onContextMenu={e => handleContextMenu(e, value, info.column.id, info.row)}>
                                 {renderedNode}
@@ -1738,7 +1751,7 @@ export function useColumnDefs({
                         /** @type {any} */
                         const rowPath = getCellRowId(info);
                         /** @type {any} */
-                        const { contentStyle, renderedNode } = renderNumericCell(value, getConfigDisplayFormat(c), rowPath, info.column.id, info.row && info.row.original, c);
+                        const { contentStyle, renderedNode } = renderNumericCell(value, getConfigDisplayFormat(c), rowPath, info.column.id, info.row && info.row.original, c, info.publicCell);
                         return (
                             <div style={{width:'100%', height:'100%', display:'flex', alignItems:'center', justifyContent:'flex-end', paddingRight:getNumericPaddingRight(), ...contentStyle}} onContextMenu={e => handleContextMenu(e, value, info.column.id, info.row)}>
                                 {renderedNode}
@@ -1750,7 +1763,7 @@ export function useColumnDefs({
             }
         } else if (serverSide) {
             /** @type {any} */
-            const ignoreKeys = new Set(['_id', 'depth', '_isTotal', '_path', '_pathFields', 'uuid', ...rowFields, ...colFields]);
+            const ignoreKeys = new Set(['_id', 'depth', '_isTotal', '_path', '_pathFields', '_rowMeta', '_sourceRow', 'uuid', ...rowFields, ...colFields]);
             /** @type {any} */
             const measureIds = new Set(valConfigs.map(/** @param {any} [v] @returns {any} */ v => getValKey(v)));
             /** @param {any} [columnId] @returns {any} */
@@ -1880,7 +1893,7 @@ export function useColumnDefs({
                         /** @type {any} */
                         const rowPath = getCellRowId(info);
                         /** @type {any} */
-                        const { contentStyle, renderedNode } = renderNumericCell(value, fmt, rowPath, info.column.id, info.row && info.row.original, matchedConfig);
+                        const { contentStyle, renderedNode } = renderNumericCell(value, fmt, rowPath, info.column.id, info.row && info.row.original, matchedConfig, info.publicCell);
                         return (
                             <div style={{width:'100%', height:'100%', display:'flex', alignItems:'center', justifyContent:'flex-end', paddingRight:getNumericPaddingRight(), ...contentStyle}} onContextMenu={e => handleContextMenu(e, value, info.column.id, info.row)}>
                                 {renderedNode}
@@ -1995,9 +2008,11 @@ export function useColumnDefs({
                                 id: `group_${currentPathKey}`,
                                 groupValue: val,
                                 headerVal: formatDisplayLabel(val),
-                                header: (
+                                header: (/** @type {any} */ { publicHeaderRenderer }) => (
                                     <div style={{display:'flex', alignItems:'center', gap:4, width:'100%', overflow:'hidden'}}>
-                                        <span style={{flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}} title={formatDisplayLabel(val)}>{formatDisplayLabel(val)}</span>
+                                        <span style={{flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}} title={formatDisplayLabel(val)}>
+                                            {publicHeaderRenderer ? publicHeaderRenderer({ colId: `group_${currentPathKey}`, label: formatDisplayLabel(val) }) : formatDisplayLabel(val)}
+                                        </span>
                                         <span onClick={(e) => { e.stopPropagation(); toggleCol(currentPathKey); }} style={{cursor:'pointer', display:'flex', opacity:0.6, flexShrink:0}}>
                                             {isColExpanded(currentPathKey) ? <Icons.ColCollapse/> : <Icons.ColExpand/>}
                                         </span>
@@ -2074,7 +2089,7 @@ export function useColumnDefs({
                     /** @type {any} */
                     const rowPath = getCellRowId(info);
                     /** @type {any} */
-                    const { contentStyle, renderedNode } = renderNumericCell(value, getConfigDisplayFormat(config), rowPath, info.column.id, info.row && info.row.original, config);
+                    const { contentStyle, renderedNode } = renderNumericCell(value, getConfigDisplayFormat(config), rowPath, info.column.id, info.row && info.row.original, config, info.publicCell);
                     return (
                         <div style={{width:'100%', height:'100%', display:'flex', alignItems:'center', justifyContent:'flex-end', paddingRight:getNumericPaddingRight(), fontWeight:'bold', ...contentStyle}} onContextMenu={e => handleContextMenu(e, value, info.column.id, info.row)}>
                             {renderedNode}

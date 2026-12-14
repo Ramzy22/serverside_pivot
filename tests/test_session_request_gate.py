@@ -1,5 +1,7 @@
 import threading
 
+import pytest
+
 from pivot_engine.runtime import SessionRequestGate
 
 
@@ -86,3 +88,29 @@ def test_concurrent_registration_never_regresses_accepted_window_sequence():
 
     highest_accepted = max(sequence for sequence, result in accepted if result)
     assert gate._read_state("concurrent")["window_seq"] == highest_accepted
+
+
+@pytest.mark.parametrize("redis", [False, True])
+@pytest.mark.parametrize("first,second", [("chart", "viewport"), ("viewport", "chart")])
+@pytest.mark.parametrize("initial", [0, 1])
+def test_first_request_of_epoch_does_not_consume_other_lane(redis, first, second, initial):
+    gate = SessionRequestGate()
+    gate._runtime_state = None
+    gate._redis = None
+    if redis:
+        pytest.importorskip("lupa")
+        gate._redis = pytest.importorskip("fakeredis").FakeRedis(decode_responses=True)
+
+    assert gate.register_request("zero", 0, initial, 0, first)
+    assert gate.response_is_current("zero", 0, initial, 0, first)
+    assert not gate.register_request("zero", 0, initial, 0, first)
+    assert gate.register_request("lanes", 1, 200, 0, second)
+    assert gate.register_request("lanes", 2, 10, 0, first)
+    assert gate.register_request("lanes", 2, initial, 0, second)
+    for lane, seq in [(first, 10), (second, initial)]:
+        assert gate.response_is_current("lanes", 2, seq, 0, lane)
+        assert not gate.register_request("lanes", 2, seq, 0, lane)
+        assert not gate.register_request("lanes", 1, 201, 0, lane)
+    assert gate.register_request("lanes", 3, 1, 1, "structural")
+    assert not gate.response_is_current("lanes", 2, 10, 0, first)
+    assert not gate.response_is_current("lanes", 2, initial, 0, second)

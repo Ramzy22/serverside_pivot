@@ -95,6 +95,10 @@ export interface PivotQuery {
    */
   subtotals?: "before" | "after" | "none";
   expanded?: [unknown, ...unknown[]][] | null;
+  /**
+   * Paths whose descendants are hidden while their own aggregates remain visible.
+   */
+  collapsed?: [unknown, ...unknown[]][];
   window?: {
     offset?: number;
     limit?: number | null;

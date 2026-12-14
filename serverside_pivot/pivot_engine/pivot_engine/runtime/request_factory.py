@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from ..export_limits import EXPORT_ROW_LIMIT_CODE, ExportLimitError
 from ..tanstack_adapter import TanStackOperation, TanStackRequest
+from .contracts import RuntimeContractError
 from .models import PivotRequestContext, PivotViewState, first_present, safe_int
 
 
@@ -318,6 +319,12 @@ class RuntimeRequestFactory:
         export: bool = False,
     ) -> TanStackRequest:
         sorting, column_sort_options = cls.build_sorting(state)
+        target = (state.viewport or {}).get("locatePath") if context.intent == "analysis" and not export else None
+        if target is not None and (
+            not isinstance(target, list) or not 0 < len(target) <= len(state.row_fields or [])
+            or any(part is not None and not isinstance(part, str) for part in target)
+        ):
+            raise RuntimeContractError("Invalid row location path.", code="invalid_row_path")
         pagination = (
             cls.build_export_pagination(state.export_request)
             if export
@@ -353,6 +360,8 @@ class RuntimeRequestFactory:
             layout_revision=context.layout_revision,
             layout_manifest=context.layout_manifest,
             pinned_column_ids=context.pinned_column_ids,
+            locate_path=tuple(target) if target else None,
+            include_source_rows=not export and (state.viewport or {}).get("includeSourceRows") is True,
         )
 
     @staticmethod

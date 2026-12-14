@@ -1,6 +1,8 @@
 import { RUNTIME_SCHEMA_VERSION, type JsonObject as WireJsonObject, type RuntimeResponseV1 } from '../runtimeContract';
+import type { ClientCoreResult } from '../core/clientCoreRuntime';
 type JsonObject = { [key: string]: unknown };
 import { filterDatasetRows } from './duckdbWasmExecutor';
+import { gridPathKey } from '../rowIdentity';
 import type {
     AggregatedCellMetrics,
     ClientExecutedDataset,
@@ -304,20 +306,21 @@ interface HierarchyGroupNode {
     pathParts: string[];
     depth: number;
     field: string;
-    ancestorSegments?: Array<{ field: string; label: string }>;
+    ancestorSegments?: Array<{ field: string; label: string; value: unknown }>;
     rows: Array<{ [key: string]: unknown }>;
     children: HierarchyGroupNode[];
 }
 
+/**
+ * The server's rule (REQ-DIM-005, core/physical/union_all.py): NULL and NaN always end a path; an
+ * explicit list, even an empty one, replaces the default "" sentinel and never un-misses NULL.
+ */
 function isUnbalancedMissingValue(raw: unknown, unbalancedValues?: unknown[] | null): boolean {
-    if (Array.isArray(unbalancedValues) && unbalancedValues.length > 0) {
-        return unbalancedValues.some((entry) => (
-            entry === raw
-            || ((entry === null || entry === undefined) && (raw === null || raw === undefined))
-            || (entry !== null && entry !== undefined && raw !== null && raw !== undefined && String(entry) === String(raw))
-        ));
-    }
-    return raw === null || raw === undefined || (typeof raw === 'string' && raw.trim() === '');
+    if (raw === null || raw === undefined || (typeof raw === 'number' && Number.isNaN(raw))) return true;
+    if (!Array.isArray(unbalancedValues)) return raw === '';
+    return unbalancedValues.some((entry) => (
+        entry !== null && entry !== undefined && (entry === raw || String(entry) === String(raw))
+    ));
 }
 
 function buildUnbalancedGroupTree(
@@ -333,32 +336,31 @@ function buildUnbalancedGroupTree(
         pathParts: string[];
         depth: number;
         field: string;
-        ancestorSegments: Array<{ field: string; label: string }>;
+        ancestorSegments: Array<{ field: string; label: string; value: unknown }>;
         rows: Array<{ [key: string]: unknown }>;
         childMap: Map<string, TrieEntry>;
     }
 
+    const fieldOrder = new Map(rowFields.map((field, index) => [field, index]));
     const rootMap = new Map<string, TrieEntry>();
     for (const row of rows) {
-        const segments: Array<{ field: string; label: string }> = [];
+        const segments: TrieEntry['ancestorSegments'] = [];
         for (const field of rowFields) {
             const raw = row[field];
             if (!isUnbalancedMissingValue(raw, unbalancedValues)) {
-                segments.push({ field, label: String(raw) });
+                segments.push({ field, label: String(raw), value: raw });
             }
         }
-        if (segments.length === 0) {
-            segments.push({ field: rowFields[0], label: 'null' });
-        }
+        // Empty paths contribute to the grand total only.
+        if (segments.length === 0) continue;
 
         let currentMap = rootMap;
         const pathParts: string[] = [];
-        const ancestorSegments: Array<{ field: string; label: string }> = [];
         for (let depth = 0; depth < segments.length; depth += 1) {
             const seg = segments[depth];
             pathParts.push(seg.label);
-            ancestorSegments.push(seg);
-            const segKey = `${seg.field}\u0000${seg.label}`;
+            // The server groups by compacted values and takes MIN(field index) at each position.
+            const segKey = seg.label;
             let entry = currentMap.get(segKey);
             if (!entry) {
                 entry = {
@@ -367,11 +369,18 @@ function buildUnbalancedGroupTree(
                     pathParts: [...pathParts],
                     depth,
                     field: seg.field,
-                    ancestorSegments: [...ancestorSegments],
+                    ancestorSegments: segments.slice(0, depth + 1),
                     rows: [],
                     childMap: new Map(),
                 };
                 currentMap.set(segKey, entry);
+            } else {
+                for (let i = 0; i <= depth; i++) {
+                    if (fieldOrder.get(segments[i].field)! < fieldOrder.get(entry.ancestorSegments[i].field)!) {
+                        entry.ancestorSegments[i] = segments[i];
+                    }
+                }
+                entry.field = entry.ancestorSegments[depth].field;
             }
             entry.rows.push(row);
             currentMap = entry.childMap;
@@ -401,10 +410,10 @@ function buildGroupTreeLevel(
 ): HierarchyGroupNode[] {
     if (depth >= rowFields.length || rows.length === 0) return [];
     const field = rowFields[depth];
-    const buckets = new Map<string, Array<{ [key: string]: unknown }>>();
+    const buckets = new Map<string | null, Array<{ [key: string]: unknown }>>();
     for (const row of rows) {
         const raw = row[field];
-        const label = raw === null || raw === undefined ? 'null' : String(raw);
+        const label = raw == null ? null : String(raw);
         const list = buckets.get(label);
         if (list) {
             list.push(row);
@@ -414,7 +423,8 @@ function buildGroupTreeLevel(
     }
 
     const nodes: HierarchyGroupNode[] = [];
-    for (const [label, groupRows] of Array.from(buckets.entries())) {
+    for (const [rawLabel, groupRows] of buckets) {
+        const label = rawLabel ?? 'null';
         const pathParts = [...parentPath, label];
         nodes.push({
             key: pathParts.join('|||'),
@@ -665,15 +675,22 @@ function buildPivotVisibleRows(
             ? (node.depth + 1 < plan.rowFields.length && node.rows.length > 0)
             : node.children.length > 0;
         const tabularForceExpand = plan.layoutMode === 'tabular';
-        const expanded = hasChildren && (tabularForceExpand || isNodeExpanded(node.key));
+        const pathFields = node.ancestorSegments?.map(segment => segment.field) ?? plan.rowFields.slice(0, node.depth + 1);
+        const rawPath = node.ancestorSegments?.map(segment => segment.value)
+            ?? pathFields.map(field => node.rows[0]?.[field] ?? null);
+        const id = gridPathKey(rawPath.map(value => value == null ? null : String(value)));
+        const expanded = hasChildren && (tabularForceExpand || isNodeExpanded(id));
         const rowObj: { [key: string]: unknown } = {
             ...metrics,
             _id: isSubtotal ? `${node.label} Total` : node.label,
             _path: isSubtotal ? `${node.key}|||__subtotal__` : node.key,
+            _pathFields: pathFields,
+            _pivotPath: rawPath,
             depth: node.depth,
             _has_children: (isSubtotal || tabularForceExpand) ? false : hasChildren,
             _is_expanded: (isSubtotal || tabularForceExpand) ? false : expanded,
         };
+        if (plan.includeSourceRows && !isSubtotal && !hasChildren && node.rows.length === 1) rowObj._sourceRow = { ...node.rows[0] };
         if (node.ancestorSegments && node.ancestorSegments.length > 0) {
             for (const seg of node.ancestorSegments) {
                 rowObj[seg.field] = seg.label;
@@ -1201,6 +1218,7 @@ function buildFlatTableVisibleRows(
     }
     const rows = sorted.map((row, idx) => ({
         ...row,
+        ...(plan.includeSourceRows ? { _sourceRow: { ...row } } : {}),
         _id: String(row[plan.rowFields[0] || 'id'] ?? `row_${idx + 1}`),
         _path: `row_${idx + 1}`,
         depth: 0,
@@ -1228,6 +1246,7 @@ function expandRowsMeasurePlacement(
             const clone: { [key: string]: unknown } = {
                 ...sourceRow,
                 _path: `${sourceRow._path}|||__measure__${vc.id}`,
+                _measureId: suffix,
                 [measureColId]: vc.label || vc.field,
             };
             if (plan.colFields.length === 0) {
@@ -1419,6 +1438,10 @@ function buildEnvelope(
     } as RuntimeResponseV1;
 }
 
+export type ClientVisibleTree = Pick<ClientCoreResult, 'rows' | 'grandTotalRow'> & {
+    formulaErrors?: Record<string, string>;
+};
+
 export class ClientResponsePostProcessor {
     public static buildResponse(
         plan: LogicalPivotPlan,
@@ -1442,17 +1465,13 @@ export class ClientResponsePostProcessor {
         return ClientResponsePostProcessor.buildDataResponse(plan, executed);
     }
 
-    public static buildDataResponse(
+    public static buildVisibleTree(
         plan: LogicalPivotPlan,
-        executed: ClientExecutedDataset,
-        prebuilt?: { rows: Array<{ [key: string]: unknown }>; grandTotalRow: { [key: string]: unknown } | null }
-    ): RuntimeResponseV1 {
-        const formulaErrors: { [key: string]: string } = {};
-
-        let built: { rows: Array<{ [key: string]: unknown }>; grandTotalRow: { [key: string]: unknown } | null };
-        if (prebuilt) {
-            built = prebuilt; // rows from the semantic core (runtime/core/clientCoreRuntime.ts)
-        } else if (plan.viewMode === 'tree') {
+        executed: ClientExecutedDataset
+    ): ClientVisibleTree {
+        const formulaErrors: Record<string, string> = {};
+        let built: ClientVisibleTree;
+        if (plan.viewMode === 'tree') {
             built = buildTreeVisibleRows(executed, plan, formulaErrors);
         } else if (plan.viewMode === 'report') {
             built = buildReportVisibleRows(executed, plan, formulaErrors);
@@ -1461,6 +1480,17 @@ export class ClientResponsePostProcessor {
         } else {
             built = buildPivotVisibleRows(executed, plan, formulaErrors);
         }
+        return { ...built, formulaErrors };
+    }
+
+    public static buildDataResponse(
+        plan: LogicalPivotPlan,
+        executed: ClientExecutedDataset,
+        prebuilt?: ClientVisibleTree,
+        isolateRows = false
+    ): RuntimeResponseV1 {
+        const built = prebuilt ?? ClientResponsePostProcessor.buildVisibleTree(plan, executed);
+        const formulaErrors = { ...built.formulaErrors };
 
         const measureAdjusted = expandRowsMeasurePlacement(
             built.rows,
@@ -1469,18 +1499,35 @@ export class ClientResponsePostProcessor {
             executed.colCombinations
         );
 
+        const target = plan.rawRequest.payload.locatePath;
+        if (plan.intent === 'analysis' && Array.isArray(target)) {
+            const index = measureAdjusted.rows.findIndex(row => {
+                const fields = Array.isArray(row._pathFields) ? row._pathFields : plan.rowFields.slice(0, Number(row.depth) + 1);
+                const last = plan.rowFields.indexOf(String(fields[fields.length - 1]));
+                const names = plan.groupAllowUnbalanced && last >= 0 ? plan.rowFields.slice(0, last + 1) : fields;
+                if (names.length !== target.length) return false;
+                return names.every((name, i) => {
+                    const position = fields.indexOf(name);
+                    const value = Array.isArray(row._pivotPath) ? row._pivotPath[position] : row[String(name)];
+                    return (value == null ? null : String(value)) === target[i];
+                });
+            });
+            return buildEnvelope(plan, 'data', 'data', { data: [{ _rowIndex: index < 0 ? null : index }], rowCount: 1 });
+        }
+
         const hasPinnedGrandTotal = Boolean(
             (plan.includeGrandTotal || plan.showGrandTotal || plan.viewMode === 'tree')
             && measureAdjusted.grandTotalRow
         );
         const totalRows = measureAdjusted.rows.length + (hasPinnedGrandTotal ? 1 : 0);
         const windowedRows = measureAdjusted.rows.slice(plan.start, plan.end + 1);
-        const pageRows = [...windowedRows];
-        if (hasPinnedGrandTotal && measureAdjusted.grandTotalRow) {
+        const pageRows = isolateRows ? structuredClone(windowedRows) : windowedRows;
+        const grandTotalRow = isolateRows ? structuredClone(measureAdjusted.grandTotalRow) : measureAdjusted.grandTotalRow;
+        if (hasPinnedGrandTotal && grandTotalRow) {
             if (plan.grandTotalPosition === 'top') {
-                pageRows.unshift(measureAdjusted.grandTotalRow);
+                pageRows.unshift(grandTotalRow);
             } else {
-                pageRows.push(measureAdjusted.grandTotalRow);
+                pageRows.push(grandTotalRow);
             }
         }
 
@@ -1501,7 +1548,7 @@ export class ClientResponsePostProcessor {
             total_rows: measureAdjusted.rows.length,
             columns: allColumnObjects as unknown as JsonObject[],
             ...(Array.isArray(executed.availableFields) && executed.availableFields.length > 0
-                ? { availableFields: executed.availableFields }
+                ? { availableFields: [...executed.availableFields] }
                 : {}),
             colSchema: colSchema as unknown as JsonObject,
             col_schema: colSchema as unknown as JsonObject,
@@ -1529,7 +1576,7 @@ export class ClientResponsePostProcessor {
                 col_schema: colSchema,
                 dataOffset: plan.start,
                 dataVersion: plan.windowSeq || plan.version || 1,
-                grandTotalRow: measureAdjusted.grandTotalRow,
+                grandTotalRow,
                 colorScaleStats,
                 formulaErrors,
                 executionMode: 'client',
@@ -1794,9 +1841,10 @@ export class ClientResponsePostProcessor {
 
     public static prepareExport(
         plan: LogicalPivotPlan,
-        executed: ClientExecutedDataset
+        executed: ClientExecutedDataset,
+        prebuilt?: Pick<ClientCoreResult, 'rows' | 'grandTotalRow'>
     ): PreparedClientExport {
-        return ClientExportBuilder.prepare(plan, executed);
+        return ClientExportBuilder.prepare(plan, executed, prebuilt);
     }
 
     public static buildEnvelope(
@@ -1866,9 +1914,23 @@ export function buildPreparedExportPayload(prepared: PreparedClientExport, base6
 }
 
 export class ClientExportBuilder {
+    public static buildDataPlan(plan: LogicalPivotPlan, sourceRowCount = 0): LogicalPivotPlan {
+        const payload = plan.rawRequest.payload;
+        const allRows = Boolean(payload?.all_rows ?? payload?.allRows);
+        return {
+            ...plan,
+            ...(allRows ? { expandedAll: true, expandedAmbiguous: false, collapsedPaths: [] } : {}),
+            colStart: null,
+            colEnd: null,
+            start: 0,
+            end: Math.max(10_000_000, sourceRowCount + 10_000),
+        };
+    }
+
     public static prepare(
         plan: LogicalPivotPlan,
-        executed: ClientExecutedDataset
+        executed: ClientExecutedDataset,
+        prebuilt?: Pick<ClientCoreResult, 'rows' | 'grandTotalRow'>
     ): PreparedClientExport {
         const reqPayload = (plan.rawRequest.payload && typeof plan.rawRequest.payload === 'object')
             ? (plan.rawRequest.payload as { [key: string]: unknown })
@@ -1883,21 +1945,13 @@ export class ClientExportBuilder {
             : (reqPayload.include_headers !== undefined
                 ? Boolean(reqPayload.include_headers)
                 : (styleOptions.includeHeaders !== undefined ? Boolean(styleOptions.includeHeaders) : true));
-        const allRows = Boolean(reqPayload.all_rows ?? reqPayload.allRows);
         const partId = typeof reqPayload.partId === 'string' && reqPayload.partId ? reqPayload.partId : null;
         const partLabel = typeof reqPayload.partLabel === 'string' && reqPayload.partLabel.trim()
             ? reqPayload.partLabel.trim()
             : null;
 
-        const fullDataPlan: LogicalPivotPlan = {
-            ...plan,
-            ...(allRows ? { expandedAll: true, collapsedPaths: [] } : {}),
-            colStart: null,
-            colEnd: null,
-            start: 0,
-            end: Math.max(10_000_000, executed.filteredRows.length + 10_000),
-        };
-        const dataResp = ClientResponsePostProcessor.buildDataResponse(fullDataPlan, executed);
+        const fullDataPlan = ClientExportBuilder.buildDataPlan(plan, prebuilt?.rows.length ?? executed.filteredRows.length);
+        const dataResp = ClientResponsePostProcessor.buildDataResponse(fullDataPlan, executed, prebuilt);
         let rows: Array<{ [key: string]: unknown }> = Array.isArray((dataResp as any).data)
             ? ((dataResp as any).data)
             : [];

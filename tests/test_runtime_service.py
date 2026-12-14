@@ -1,5 +1,6 @@
 import asyncio
 import csv
+from dataclasses import replace
 import io
 import os
 import zipfile
@@ -32,6 +33,172 @@ def _make_adapter():
     return adapter
 
 
+def test_concurrent_analysis_reads_cancel_only_when_the_grid_generation_changes():
+    from pivot_engine.runtime.request_coordinator import RuntimeRequestCoordinator
+
+    async def exercise():
+        coordinator = RuntimeRequestCoordinator()
+        context = PivotRequestContext(table="sales", intent="analysis", state_epoch=2, abort_generation=3)
+
+        async def read():
+            assert coordinator.replace_active_request_task(context)
+            try:
+                await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                assert coordinator.consume_superseded_cancel()
+            finally:
+                coordinator.release_active_request_task(context)
+
+        pending = [asyncio.create_task(read()) for _ in range(2)]
+        await asyncio.sleep(0)
+        grid = replace(context, intent="viewport", window_seq=20)
+        assert coordinator.replace_active_request_task(grid)
+        await asyncio.sleep(0)
+        assert all(not task.done() for task in pending)
+        assert coordinator.replace_active_request_task(replace(grid, abort_generation=4))
+        await asyncio.wait_for(asyncio.gather(*pending), timeout=2)
+        coordinator.release_active_request_task(grid)
+        assert not coordinator._analysis_tasks
+
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("layout,subtotals", [(None, True), ("tabular", True), ("tabular", False)])
+def test_location_matches_visible_order_and_does_not_pollute_viewport(layout, subtotals):
+    adapter = _make_adapter()
+    service = PivotRuntimeService(lambda: adapter)
+    state = PivotViewState(row_fields=["region", "country"], val_configs=[{"field": "sales", "agg": "sum"}],
+                           layout_mode=layout, show_subtotals=subtotals,
+                           expanded=True, sorting=[{"id": "sales_sum", "desc": True}])
+    context = PivotRequestContext(table="sales_data", viewport_active=True, end_row=10, intent="analysis")
+    try:
+        visible = service.process(state, context)
+        assert visible.status == "data", visible.message
+        assert sum(bool(row.get("_pathFields")) for row in visible.data) == (6 if subtotals else 4)
+        for index, row in enumerate(visible.data):
+            if not row.get("_pathFields"):
+                continue
+            path = [row[field] for field in row["_pathFields"]]
+            result = service.process(replace(state, viewport={"locatePath": path}), context)
+            assert result.status == "data", result.message
+            assert result.data[0]["_rowIndex"] == index
+        hidden = service.process(replace(state, layout_mode=None, show_subtotals=True, expanded={},
+                                         viewport={"locatePath": ["North", "USA"]}), context)
+        assert hidden.data[0]["_rowIndex"] is None
+        assert service.process(state, context).data == visible.data
+    finally:
+        adapter.controller.close()
+
+
+def test_viewport_source_rows_are_opt_in_and_only_for_single_record_leaves():
+    adapter = create_tanstack_adapter(backend_uri=":memory:")
+    adapter.controller.load_data_from_arrow("sales_data", pa.table({
+        "desk": ["A", "A", "A", "B"], "book": ["One", "Two", "Two", "One"],
+        "year": [2026, 2026, 2026, 2025], "sales": [1, 2, 3, 10],
+        "note": ["single", "first", "second", "filtered"],
+    }))
+    service = PivotRuntimeService(lambda: adapter)
+    state = PivotViewState(row_fields=["desk", "book"], col_fields=["year"],
+                           val_configs=[{"field": "sales", "agg": "sum"}], expanded=True,
+                           filters={"year": {"type": "eq", "value": 2026}})
+    context = PivotRequestContext(table="sales_data", viewport_active=True, end_row=8, col_end=0)
+    try:
+        plain = service.process(state, context)
+        assert all("_sourceRow" not in row for row in plain.data)
+        rich = service.process(replace(state, viewport={"includeSourceRows": True}), context)
+        assert rich.status == "data", rich.message
+        rows = {row["_path"]: row for row in rich.data if "_path" in row}
+        assert rows["A|||One"]["_sourceRow"] == {
+            "desk": "A", "book": "One", "year": 2026, "sales": 1, "note": "single",
+        }
+        assert "_sourceRow" not in rows["A"] and "_sourceRow" not in rows["A|||Two"]
+        assert "B|||One" not in rows
+        assert all("_sourceRow" not in row for row in service.process(state, context).data)
+        axis_view = service.process(replace(
+            state, col_fields=[], row_fields=["desk", "book", "Measure Name"],
+            measure_axis={"placement": "rows", "labelField": "Measure Name", "valueField": "Amount",
+                          "members": [{"measureAlias": "sales_sum", "label": "Sales", "order": 0}]},
+            viewport={"includeSourceRows": True},
+        ), context)
+        assert axis_view.status == "data", axis_view.message
+        axis_rows = {row["_path"]: row for row in axis_view.data if "_path" in row}
+        assert axis_rows["A|||One|||Sales"]["_sourceRow"]["note"] == "single"
+        assert "_sourceRow" not in axis_rows["A|||One"] and "_sourceRow" not in axis_rows["A|||Two|||Sales"]
+    finally:
+        adapter.controller.close()
+
+
+def test_ragged_source_rows_attach_to_single_record_leaves_at_every_depth():
+    adapter = create_tanstack_adapter(backend_uri=":memory:")
+    adapter.controller.load_data_from_arrow("sales_data", pa.table({
+        "desk": ["A", "A", "C", "D", "D", "E"], "book": ["One", None, None, None, None, "One"],
+        "sales": [1, 2, 3, 4, 5, 6], "note": ["a-one", "a-null", "c-only", "d1", "d2", "e-one"],
+    }))
+    service = PivotRuntimeService(lambda: adapter)
+    state = PivotViewState(row_fields=["desk", "book"], val_configs=[{"field": "sales", "agg": "sum"}],
+                           expanded=True, group_allow_unbalanced=True, viewport={"includeSourceRows": True})
+    context = PivotRequestContext(table="sales_data", viewport_active=True, end_row=50)
+    try:
+        response = service.process(state, context)
+        assert response.status == "data", response.message
+        sources = {row["_path"]: row.get("_sourceRow", {}).get("note")
+                   for row in response.data if not str(row.get("_path", "")).startswith("__")}
+        # C's path ends at depth 1 with one record; D's has two; A is a group over a depth-2 leaf and
+        # its own depth-1 record, which only the __ragn filter keeps out of A|||One's match.
+        assert sources == {"A": None, "A|||One": "a-one", "C": "c-only", "D": None, "E": None, "E|||One": "e-one"}
+    finally:
+        adapter.controller.close()
+
+
+def test_ragged_missing_values_are_part_of_the_view_and_null_is_always_missing():
+    adapter = create_tanstack_adapter(backend_uri=":memory:")
+    adapter.controller.load_data_from_arrow("t", pa.table({
+        "desk": ["A", "A", "C", "F"], "book": ["One", None, None, ""], "sales": [1, 2, 3, 4],
+    }))
+    service = PivotRuntimeService(lambda: adapter)
+    context = PivotRequestContext(table="t", viewport_active=True, end_row=50)
+
+    def paths(values):
+        state = PivotViewState(row_fields=["desk", "book"], val_configs=[{"field": "sales", "agg": "sum"}],
+                               expanded=True, group_allow_unbalanced=True, unbalanced_values=values)
+        response = service.process(state, context)
+        assert response.status == "data", response.message
+        return [(row["_path"], row["sales_sum"]) for row in response.data]
+
+    try:
+        default = [("A", 3), ("A|||One", 1), ("C", 3), ("F", 4), ("__grand_total__", 10)]
+        assert paths(None) == default  # NULL and "" end a path
+        # An explicit list replaces "" but never NULL; listing NULL changes nothing.
+        explicit = [("A", 3), ("A|||One", 1), ("C", 3), ("F", 4), ("F|||", 4), ("__grand_total__", 10)]
+        assert paths([None]) == explicit
+        assert paths(["One"]) == [("A", 3), ("C", 3), ("F", 4), ("F|||", 4), ("__grand_total__", 10)]
+        assert paths(None) == default  # each answered for its own values, never from another's cache
+    finally:
+        adapter.controller.close()
+
+
+def test_response_cache_key_covers_every_request_field_that_changes_the_answer():
+    import dataclasses
+    import inspect
+
+    from pivot_engine.adapter_viewport_cache import AdapterViewportKeyBuilder
+    from pivot_engine.transport.contracts import TanStackOperation, TanStackRequest
+
+    # The window and request mechanics, not the view's meaning. A data view's global filter is
+    # inside ``filters``; filter-option requests, which overload it, are not window-cached.
+    mechanics = {"operation", "pagination", "version", "full_export", "locate_path", "global_filter"}
+    source = inspect.getsource(AdapterViewportKeyBuilder.request_structure_fingerprint)
+    fields = {f.name for f in dataclasses.fields(TanStackRequest)}
+    assert {name for name in fields - mechanics if f'"{name}"' not in source} == set()
+
+    keys = AdapterViewportKeyBuilder(lambda: 0)
+    base = TanStackRequest(operation=TanStackOperation.GET_DATA, table="t", columns=[], filters={}, sorting=[],
+                           grouping=["a", "b"], aggregations=[], group_allow_unbalanced=True)
+    for change in ({"group_allow_unbalanced": False}, {"unbalanced_values": ["x"]}, {"unbalanced_values": [None]}):
+        assert (keys.request_structure_fingerprint(dataclasses.replace(base, **change))
+                != keys.request_structure_fingerprint(base)), change
+
+
 def _make_duplicate_group_adapter():
     adapter = create_tanstack_adapter(backend_uri=":memory:")
     table = pa.Table.from_pydict(
@@ -44,6 +211,171 @@ def _make_duplicate_group_adapter():
     )
     adapter.controller.load_data_from_arrow("sales_data", table)
     return adapter
+
+
+@pytest.mark.asyncio
+async def test_prewarm_builds_level_tables_for_a_different_viewport_window(monkeypatch):
+    from pivot_engine.core.physical.level_tables import BoundStatement
+
+    adapter = _make_adapter()
+    service = PivotRuntimeService(adapter_getter=lambda: adapter)
+    backend = adapter.controller.backend
+    original_runner = backend._lease_statement_runner
+    statements = []
+
+    def track_statements(execution):
+        run = original_runner(execution)
+
+        def track(statement):
+            if isinstance(statement, BoundStatement):
+                statements.append(statement.kind)
+            return run(statement)
+
+        return track
+
+    monkeypatch.setattr(backend, "_lease_statement_runner", track_statements)
+    view = PivotViewState(row_fields=["region", "country"], val_configs=[{"field": "sales", "agg": "sum"}],
+                          expanded={"North": True})
+    context = PivotRequestContext(table="sales_data", start_row=1, end_row=2, viewport_active=True,
+                                  include_grand_total=True, needs_col_schema=True)
+
+    await asyncio.create_task(service.prewarm("sales_data", view))
+    assert "insert" in statements
+    statements.clear()
+    response = await service.process_async(view, context)
+    assert any(row["sales_sum"] == 80 and row["country"] == "Canada" for row in response.data)
+    assert "read" in statements and "insert" not in statements
+
+    adapter.controller.load_data_from_arrow("sales_data", pa.table({
+        "region": ["North", "North"], "country": ["USA", "Canada"], "sales": [100, 800],
+    }))
+    statements.clear()
+    response = await service.process_async(view, context)
+    assert any(row["sales_sum"] == 800 and row["country"] == "Canada" for row in response.data)
+    assert "insert" in statements
+
+
+@pytest.mark.parametrize("use_async", [False, True])
+def test_oracle_expiry_checked_inside_core_read(monkeypatch, use_async):
+    from pivot_engine.transport.core_bridge import core_locked_call, run_core_read
+
+    controller = _make_adapter().controller
+    try:
+        with monkeypatch.context() as local:
+            local.setattr(controller, "_oracle_backend", True)
+            controller._oracle_deadlines["sales_data"] = 0
+            before = controller.core_epoch()
+            if use_async:
+                observed = asyncio.run(run_core_read(controller, "sales_data", lambda _: controller.core_epoch()))
+            else:
+                observed = core_locked_call(controller, "sales_data", controller.core_epoch)
+            assert observed > before
+    finally:
+        controller.close()
+
+
+@pytest.mark.parametrize("use_async", [False, True])
+@pytest.mark.parametrize("expired", [False, True])
+def test_forced_oracle_refresh_rebuilds_column_catalog(monkeypatch, use_async, expired):
+    from pivot_engine.core.physical import capabilities
+    from pivot_engine.types.pivot_spec import Measure, PivotConfig, PivotSpec
+
+    controller = _make_adapter().controller
+    # Use storage-free SQL on DuckDB to simulate an upstream change without a revision signal.
+    monkeypatch.setattr(capabilities, "level_tables", lambda _backend: False)
+    monkeypatch.setattr(controller, "_oracle_backend", True)
+    spec = PivotSpec(table="sales_data", rows=["region"], columns=["country"],
+                     measures=[Measure(field="sales", agg="sum", alias="net")],
+                     pivot_config=PivotConfig(enabled=True))
+
+    def read(force=False):
+        if use_async:
+            return asyncio.run(controller.run_pivot_async(spec, force_refresh=force))
+        return controller.run_pivot(spec, force_refresh=force)
+
+    try:
+        assert "France_net" not in read().column_names
+        controller.con.con.execute("INSERT INTO sales_data VALUES ('North', 'France', 17, 3)")
+        if expired:
+            controller._oracle_deadlines["sales_data"] = 0
+        result = read(True)
+        assert result.column("France_net").to_pylist()[0] == 17
+        assert read().equals(result)
+    finally:
+        monkeypatch.undo()
+        controller.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("ttl", [300, 0], ids=["cached", "direct"])
+async def test_oracle_viewport_reuses_levels_across_windows_and_invalidates_on_reload(monkeypatch, ttl):
+    from pivot_engine.core.physical import capabilities
+    from pivot_engine.core.physical.oracle_levels import OracleLevelStore
+    from pivot_engine.transport import core_bridge
+
+    adapter = _make_adapter()
+    controller = adapter.controller
+    controller._oracle_backend = True
+    controller._oracle_ttls["sales_data"] = ttl
+    controller.level_store = OracleLevelStore(64 << 20)
+    service = PivotRuntimeService(adapter_getter=lambda: adapter)
+    monkeypatch.setattr(capabilities, "level_tables", lambda _backend: False)
+    load = controller.level_store._load
+    execute = core_bridge.execute
+    executed = []
+
+    def record_load(*args, **kwargs):
+        executed.append("load")
+        return load(*args, **kwargs)
+
+    def record(query, *args, **kwargs):
+        if kwargs.get("_level_store") is None:
+            executed.append("direct")
+        return execute(query, *args, **kwargs)
+
+    monkeypatch.setattr(core_bridge, "execute", record)
+    monkeypatch.setattr(controller.level_store, "_load", record_load)
+    view = PivotViewState(row_fields=["region"], col_fields=["country"],
+                          val_configs=[{"field": "sales", "agg": "sum"}])
+
+    async def page(row, col):
+        return await service.process_async(view, PivotRequestContext(
+            table="sales_data", start_row=row, end_row=row, col_start=col, col_end=col,
+            viewport_active=True, include_grand_total=True, needs_col_schema=True,
+        ))
+
+    try:
+        first = await page(0, 1)  # Canada
+        second = await page(1, 0)  # Brazil
+        assert [row["Canada_sales_sum"] for row in first.data if not row.get("_isTotal")] == [80]
+        assert [row["Brazil_sales_sum"] for row in second.data if not row.get("_isTotal")] == [120]
+        assert executed == (["load"] if ttl else ["direct", "direct"])
+        calls = len(executed)
+        view.sorting = [{"id": "region", "desc": True}]
+        sorted_page = await page(0, 0)
+        assert [row["region"] for row in sorted_page.data if not row.get("_isTotal")] == ["South"]
+        assert len(executed) == calls + (0 if ttl else 1)
+        with monkeypatch.context() as local:
+            local.setattr(controller.cache, "clear", lambda: pytest.fail("dataset expiry cleared the entire cache"))
+            if ttl:
+                # Expiry must precede even an exact adapter-window hit.
+                controller._oracle_deadlines["sales_data"] = 0
+                expired = await page(0, 0)
+                assert expired.status == "data"
+                assert executed == ["load", "load"]
+            controller.invalidate_dataset("sales_data")
+        await page(0, 0)
+        calls = len(executed)
+        assert calls == (3 if ttl else 4)
+
+        adapter.controller.load_data_from_arrow("sales_data", pa.table({
+            "region": ["South"], "country": ["Brazil"], "sales": [500],
+        }))
+        fresh = await page(0, 0)
+        assert [row["Brazil_sales_sum"] for row in fresh.data if not row.get("_isTotal")] == [500]
+        assert len(executed) == calls + 1
+    finally:
+        adapter.controller.close()
 
 
 def test_expand_all_state_parser_preserves_explicit_collapsed_overrides():

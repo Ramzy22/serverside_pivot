@@ -110,11 +110,15 @@ class RuntimeRequestRouter:
         return "database_execution_failed"
 
     @staticmethod
-    def _is_distributed_editing_command(
-        state: PivotViewState,
-        context: PivotRequestContext,
-        trigger_kind: str,
-    ) -> bool:
+    def trigger_kind(state: PivotViewState, context: PivotRequestContext) -> str:
+        if state.export_request:
+            return "export"
+        if state.transaction_request:
+            return "transaction"
+        return context.trigger_kind or "data"
+
+    @staticmethod
+    def is_editing_command(state: PivotViewState, trigger_kind: str) -> bool:
         if trigger_kind in {"update", "transaction", "undo", "redo", "history"}:
             return True
         payload = state.transaction_request
@@ -166,15 +170,7 @@ class RuntimeRequestRouter:
     ) -> PivotServiceResponse:
         """Process one pivot request and return a transport-neutral response."""
         service_started_at = time.perf_counter()
-        trigger_kind = (
-            "export"
-            if state.export_request
-            else (
-                "transaction"
-                if state.transaction_request
-                else (context.trigger_kind or "data")
-            )
-        )
+        trigger_kind = self.trigger_kind(state, context)
 
         profiling_enabled = bool(context.profiling)
         profile_builder = RuntimeProfileBuilder(
@@ -186,7 +182,7 @@ class RuntimeRequestRouter:
         )
         if (
             self.distributed_runtime is not None
-            and self._is_distributed_editing_command(state, context, trigger_kind)
+            and self.is_editing_command(state, trigger_kind)
         ):
             return PivotServiceResponse(
                 status="error",

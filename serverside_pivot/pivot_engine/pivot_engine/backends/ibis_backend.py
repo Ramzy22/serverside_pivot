@@ -265,6 +265,9 @@ class IbisBackend:
         self._oracle_pool = oracle_pool if backend_name == "oracle" and oracle_cancellation else None
         self._owns_oracle_pool = False
         if backend_name == "oracle":
+            from .oracle_schema import install_oracle_schema
+
+            install_oracle_schema(self.con)
             self.con._pivot_bind_values = bind_values
             self.con._pivot_restrict_leaf_partials = oracle_restrict_leaf_partials
             credentials = getattr(self.con, "_con_kwargs", None) or {}
@@ -625,6 +628,17 @@ class IbisBackend:
             with self._running_queries_lock:
                 self._running_queries[execution.query_id] = execution
             try:
+                if isinstance(expr, BoundStatement):
+                    target = expr.target if expr.target is not None else expr.expr._find_backend()
+                    if target is not self.con:
+                        try:
+                            return expr.to_pyarrow(execution)
+                        except Exception as exc:
+                            if execution.reason == "query_timeout":
+                                raise QueryTimeoutError() from exc
+                            if execution.cancellation_requested:
+                                raise QueryCancelledError() from exc
+                            raise
                 if getattr(self, "_oracle_pool", None) is not None:
                     if isinstance(expr, BoundStatement):
                         return expr.to_pyarrow()

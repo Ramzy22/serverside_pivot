@@ -666,5 +666,6 @@ class TanStackRequestMapper(FormulaEngineMixin):
             "between": "between",
             "is_null": "is_null",
             "is_not_null": "is_not_null",
+            "empty": "is_empty",
         }
         return mapping.get(lower, "=")

@@ -343,6 +343,56 @@ def test_dash_overload_returns_safe_retryable_v1_error(retry_after_ms, expected_
     assert "SECRET" not in json.dumps(body)
 
 
+@pytest.mark.parametrize("values, bound", [({"cob_date": "2026-12-02"}, True), ({"cob_date": "nope"}, False)])
+def test_dash_requests_bind_dataset_parameters_on_every_read_route(values, bound):
+    """Data reads carry the values to process_async; filter options, which read the adapter
+    directly, bind them into the row grant first, and refuse invalid values with a code."""
+    from dataclasses import replace
+
+    from pivot_engine.runtime import PivotServiceResponse
+
+    seen = {}
+
+    class Service:
+        async def process_async(self, state, context):
+            seen["data"] = context.dataset_parameters
+            return PivotServiceResponse(status="data", data=[])
+
+        def bind_dataset_parameters(self, context):
+            if context.dataset_parameters != {"cob_date": "2026-12-02"}:
+                raise ValueError("Invalid dataset parameters.")
+            return replace(context, row_scope="grant-for-2026-12-02")
+
+        def _adapter_getter(self):
+            return self
+
+        async def handle_request(self, request, *args, **kwargs):
+            seen["filter_options"] = kwargs.get("row_scope")
+            from pivot_engine.transport.contracts import TanStackResponse
+
+            return TanStackResponse(data=[], columns=[], total_rows=0)
+
+    app = Dash(__name__)
+    app.layout = html.Div([DashTanstackPivot(id="params", table="ledger")])
+    register_dash_pivot_transport_callback(app, lambda: Service(), pivot_id="params")
+
+    def post(kind):
+        return _post_runtime_request(app, "params", {
+            "schemaVersion": 1, "kind": kind, "requestId": f"{kind}-1", "table": "ledger",
+            "sessionId": "session-a", "clientInstance": "tab-a", "stateEpoch": 1, "windowSeq": 1,
+            "payload": {"intent": "viewport", "start": 0, "end": 10, "columnId": "desk", "datasetParameters": values},
+        })
+
+    post("data")
+    assert seen["data"] == values  # validated and bound by the service, as over HTTP
+    body = post("filter_options")
+    if bound:
+        assert seen["filter_options"] == "grant-for-2026-12-02"
+    else:
+        assert "filter_options" not in seen
+        assert (body["status"], body["payload"]["code"]) == ("error", "invalid_dataset_parameters")
+
+
 @pytest.mark.parametrize("kind", ["data", "export"])
 def test_dash_payload_retention_overload_uses_the_same_safe_error(monkeypatch, kind):
     from pivot_engine.resource_governor import ResourceGovernor, ResourceLimits

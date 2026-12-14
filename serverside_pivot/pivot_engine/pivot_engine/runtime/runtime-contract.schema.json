@@ -32,7 +32,8 @@
       "type": "object",
       "properties": {
         "action": { "enum": ["start", "status", "cancel"] },
-        "jobId": { "type": "string", "minLength": 1 }
+        "jobId": { "type": "string", "minLength": 1 },
+        "xlsxLargeNumbers": { "enum": ["text", "number"] }
       },
       "allOf": [{ "$ref": "#/$defs/jsonObject" }, {
         "tsType": "unknown",

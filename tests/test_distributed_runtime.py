@@ -68,9 +68,9 @@ class _RedisGateStub(_RedisGenerationStub):
     def eval(self, _script, _key_count, key, state_epoch, window_seq, abort_generation, intent, now_ts, _ttl):
         current = self.shared.get(key, {})
         current_epoch = int(current.get("state_epoch", 0))
-        current_window = int(current.get("window_seq", 0))
-        current_structural = int(current.get("structural_seq", 0))
-        current_chart = int(current.get("chart_seq", 0))
+        current_window = int(current.get("window_seq", -1))
+        current_structural = int(current.get("structural_seq", -1))
+        current_chart = int(current.get("chart_seq", -1))
         current_abort = int(current.get("abort_generation", 0))
         state_epoch, window_seq, abort_generation = map(
             int, (state_epoch, window_seq, abort_generation)
@@ -80,9 +80,9 @@ class _RedisGateStub(_RedisGenerationStub):
         if state_epoch > current_epoch:
             next_state = {
                 "state_epoch": str(state_epoch),
-                "window_seq": str(window_seq),
-                "structural_seq": "0",
-                "chart_seq": str(window_seq if intent == "chart" else 0),
+                "window_seq": str(-1 if intent == "chart" else window_seq),
+                "structural_seq": "-1",
+                "chart_seq": str(window_seq if intent == "chart" else -1),
             }
         elif intent == "viewport":
             if window_seq <= current_window or window_seq <= current_structural:
@@ -536,6 +536,31 @@ def test_worker_b_adapter_cache_syncs_after_its_pubsub_subscription_is_closed():
     finally:
         adapter_a.controller.cache_coordinator.close()
         adapter_b.controller.cache_coordinator.close()
+
+
+def test_oracle_refresh_recovers_missed_dataset_invalidation(monkeypatch):
+    server = fakeredis.FakeServer()
+    first, second = [
+        ScalablePivotController(
+            distributed_runtime=_payload_runtime_state(fakeredis.FakeRedis(server=server, decode_responses=False))
+        )
+        for _ in range(2)
+    ]
+    try:
+        second.cache_coordinator.close()  # Simulate a disconnected subscriber.
+        with monkeypatch.context() as local:
+            local.setattr(second, "_oracle_backend", True)
+            second._oracle_deadlines["sales"] = float("inf")
+            before = second.core_epoch()
+            first.invalidate_dataset("sales")
+            assert second.core_epoch() == before
+            second.refresh_oracle_dataset("sales")
+            assert second.core_epoch() > before
+    finally:
+        first.cache_coordinator.close()
+        second.cache_coordinator.close()
+        first.close()
+        second.close()
 
 
 def test_worker_b_controller_query_l1_syncs_after_a_missed_notification():

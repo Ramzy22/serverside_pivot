@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from types import MappingProxyType
 from typing import Any, FrozenSet, Mapping, NoReturn, Optional
 
+from ..core.identity import CanonicalScalarCodec
 from ..security_events import log_authorization_denied
 from .contracts import RuntimeContractError
 
@@ -144,6 +145,16 @@ class RowScopeGrant:
     subject: str
     field_values: Mapping[str, tuple[Any, ...]]
     scope_fingerprint: str
+    dataset_parameters: Optional[Mapping[str, Any]] = field(default=None, repr=False)
+
+    def with_dataset_parameters(self, values: Mapping[str, Any]) -> RowScopeGrant:
+        """Bind typed SQL values to this grant's cache identity in deterministic order."""
+        if self.dataset_parameters is not None:
+            raise ValueError("Dataset parameters are already bound to this grant.")
+        encoded = [[name, CanonicalScalarCodec.encode(values[name])] for name in sorted(values)]
+        key = json.dumps([self.scope_fingerprint, encoded], separators=(",", ":"))
+        return replace(self, scope_fingerprint=hashlib.sha256(key.encode()).hexdigest(),
+                       dataset_parameters=MappingProxyType(dict(values)))
 
     def apply_to_filters(self, filters: Optional[Mapping[str, Any]]) -> dict[str, Any]:
         scoped = dict(filters or {})

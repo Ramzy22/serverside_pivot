@@ -2036,6 +2036,15 @@ export const useServerSideRowModel = ({
         return mergedRows;
     }, [serverSide, data, getLoadedBlocks, stateEpoch, cacheVersion, colStart, colEnd, blockSize]);
 
+    const refreshLoadedRows = useCallback(/** @param {number[]} indexes */ (indexes) => {
+        const blocks = new Set(indexes.filter(index => Number.isInteger(index) && index >= 0)
+            .map(index => Math.floor(index / blockSize)));
+        for (const block of blocks) softInvalidateRange(block, block, stateEpoch);
+        if (virtualRows.some(/** @param {{index: number}} row */ row => blocks.has(Math.floor(row.index / blockSize)))) {
+            requestVisibleViewportRefresh();
+        }
+    }, [blockSize, requestVisibleViewportRefresh, softInvalidateRange, stateEpoch, virtualRows]);
+
     /** @type {(...args: any[]) => any} */
     const getRowInEpoch = useCallback((rowIndex) => getRow(rowIndex, stateEpoch), [getRow, stateEpoch]);
     /** @type {(...args: any[]) => any} */
@@ -2078,5 +2087,6 @@ export const useServerSideRowModel = ({
         renderedOffset: renderedDataInfo.offset,
         requestUrgentColumnViewport,
         requestVisibleViewportRefresh,
+        refreshLoadedRows,
     };
 };

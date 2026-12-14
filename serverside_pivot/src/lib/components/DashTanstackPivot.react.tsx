@@ -89,6 +89,8 @@ export interface DashTanstackPivotProps {
   immersiveExitPosition?: string;
   groupAllowUnbalanced?: boolean;
   unbalancedValues?: Array<unknown>;
+  /** Values for a registered Oracle SQL dataset's named parameters, validated by the server. */
+  datasetParameters?: object;
   showGrandTotal?: boolean;
   measureGroups?: Array<object>;
   rowHeaderLabel?: string;
@@ -405,6 +407,7 @@ DashTanstackPivot.propTypes = {
   immersiveExitPosition: PropTypes.oneOf(['top-right', 'bottom-right', 'hidden']),
   groupAllowUnbalanced: PropTypes.bool,
   unbalancedValues: PropTypes.array,
+  datasetParameters: PropTypes.object,
   showGrandTotal: PropTypes.bool,
   measureGroups: PropTypes.arrayOf(PropTypes.object),
   rowHeaderLabel: PropTypes.string,

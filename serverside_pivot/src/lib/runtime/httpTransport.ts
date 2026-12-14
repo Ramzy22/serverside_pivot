@@ -20,6 +20,8 @@ export interface RuntimeTransportRequestOptions {
 
 /** The framework-neutral runtime transport implemented by every host. */
 export interface PivotTransport {
+    /** Optional local revision. Must change whenever the visible dataset changes. */
+    getDataRevision?(): number;
     request(
         request: RuntimeRequestV1,
         options?: RuntimeTransportRequestOptions,

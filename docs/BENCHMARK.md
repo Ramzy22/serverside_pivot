@@ -1,5 +1,27 @@
 # Pivot runtime vs AG Grid SSRM — server benchmark
 
+## Oracle level cache
+
+Run the live suite from [the Oracle test instructions](../tests/oracle_db/README.md).
+For a separate timing run on an idle machine, use
+
+```bash
+docker compose -f tests/oracle_db/compose.yaml run --build --rm -v "$PWD/artifacts:/results" -e PIVOT_TEST_ORACLE_BENCHMARK=1 verify python -m pytest -q tests/core/test_oracle_database.py -k oracle_level_timings -o junit_family=xunit1 --junitxml=/results/oracle-timings.xml
+```
+
+The timing test discards one warm-up and checks medians over five runs.
+It measures a 42,000-row two-column fetch (under 150 ms), cold first page
+(at most 110% of direct latency) and a loaded page (at most 10 ms).
+The same command exercises inclusion and exclusion of 1,024, 4,096 and
+8,192 two-column parents against 25,000 rows, with and without NULL keys.
+Every case checks the exact returned IDs. The one-second median limit
+guards against repeated JSON scans. The JUnit properties in
+`artifacts/oracle-timings.xml` include query construction, compilation and fetch time.
+The page tests use the 192-record integration fixture. Repeat with representative
+data before using these timings for capacity planning.
+
+## DuckDB and AG Grid
+
 **Script:** `scripts/benchmark_core_vs_aggrid.py` (the M6 gate harness; see
 [`docs/architecture/M6_PERFORMANCE_PLAN.md`](architecture/M6_PERFORMANCE_PLAN.md) and [`docs/gates/M6.md`](gates/M6.md)).
 
@@ -15,6 +37,32 @@ On Windows PowerShell for the 10M run:
 $env:PIVOT_WORKER_MEMORY_HARD_LIMIT_BYTES="13000000000"
 python scripts/benchmark_core_vs_aggrid.py --sizes 10000000 --runs 5 --max-ratio 1.0 --json-out m6-10m.json
 ```
+
+## Prewarming a server view
+
+Call `PivotRuntimeService.prewarm` before serving a known pivot view on writable
+in-process DuckDB. It uses the normal viewport path with a small window to
+prepare the level tables for the supplied expansion state. Later windows can
+reuse those tables until the cache evicts them or the dataset changes.
+
+```python
+view = PivotViewState(
+    row_fields=["region", "account"],
+    val_configs=[{"field": "sales_cents", "agg": "sum"}],
+    expanded={"Region0001": True},
+)
+await service.prewarm("benchmark_facts", view)
+```
+
+To warm while startup continues, schedule `asyncio.create_task(service.prewarm(...))`
+in the worker's event loop. Use the same total setting and server-issued row
+grant as the first viewport read. A protected dataset must be warmed under a
+grant for that dataset. Each worker maintains its own cache.
+
+A local check of the 1M-row hierarchy fixture took 89.2 ms cold and 25.9 ms
+after prewarming for rows 2000–2199. The warm-up itself took 81.0 ms. These
+are medians of three runs per condition. All 201 returned rows, including the
+grand total, matched across the runs.
 
 ## What it measures
 

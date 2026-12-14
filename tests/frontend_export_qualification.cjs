@@ -1,24 +1,31 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const {createRequire} = require('node:module');
 
 const repoRoot = path.resolve(__dirname, '..');
 const frontendRoot = path.join(repoRoot, 'serverside_pivot');
 const babel = require(path.join(frontendRoot, 'node_modules', '@babel', 'core'));
 const presetEnv = require(path.join(frontendRoot, 'node_modules', '@babel', 'preset-env'));
+const presetTs = require(path.join(frontendRoot, 'node_modules', '@babel', 'preset-typescript'));
 
 function loadFrontendModule(relativePath, dependencyStubs = {}) {
     const sourcePath = path.join(frontendRoot, relativePath);
     const transformed = babel.transformSync(fs.readFileSync(sourcePath, 'utf8'), {
         filename: sourcePath,
-        presets: [[presetEnv, {targets: {node: 'current'}, modules: 'commonjs'}]],
+        presets: [[presetEnv, {targets: {node: 'current'}, modules: 'commonjs'}], presetTs],
     }).code;
     const sourceModule = {exports: {}};
-    const localRequire = request => (
-        Object.prototype.hasOwnProperty.call(dependencyStubs, request)
-            ? dependencyStubs[request]
-            : require(request)
-    );
+    const nativeRequire = createRequire(sourcePath);
+    const localRequire = request => {
+        if (Object.prototype.hasOwnProperty.call(dependencyStubs, request)) return dependencyStubs[request];
+        if (request.startsWith('.')) {
+            const target = ['.js', '.ts'].map(ext => path.resolve(path.dirname(sourcePath), request + ext))
+                .find(filename => fs.existsSync(filename));
+            if (target) return loadFrontendModule(path.relative(frontendRoot, target), dependencyStubs);
+        }
+        return nativeRequire(request);
+    };
     new Function('module', 'exports', 'require', transformed)(
         sourceModule,
         sourceModule.exports,
@@ -89,6 +96,7 @@ function makeCommandOptions(overrides = {}) {
     const csvJobRef = {current: null};
     const commands = createRuntimeExportCommands(makeCommandOptions({
         exportJobControllerRef: xlsxJobRef,
+        xlsxLargeNumbers: 'number',
         dispatchServerSideRuntimeSetProps: update => {
             dispatchedPayloads.push(update.runtimeRequest.payload);
         },
@@ -96,15 +104,18 @@ function makeCommandOptions(overrides = {}) {
 
     commands.exportPivot();
     assert.equal(dispatchedPayloads.at(-1).format, 'xlsx');
+    assert.equal(dispatchedPayloads.at(-1).xlsxLargeNumbers, 'number');
     // A running server export owns its request until terminal delivery.
     // Exercise CSV through a separate grid instance instead of trying to
     // replace that active job with an unrelated format.
     const csvCommands = createRuntimeExportCommands(makeCommandOptions({
         exportJobControllerRef: csvJobRef,
+        xlsxLargeNumbers: 'number',
         dispatchServerSideRuntimeSetProps: update => dispatchedPayloads.push(update.runtimeRequest.payload),
     }));
     csvCommands.exportPivot('csv');
     assert.equal(dispatchedPayloads.at(-1).format, 'csv');
+    assert.equal(dispatchedPayloads.at(-1).xlsxLargeNumbers, undefined);
     assert.throws(() => commands.exportPivot('tsv'), /xlsx.*csv|csv.*xlsx/i);
 
     const liveColumnOrder = [
@@ -188,14 +199,18 @@ function makeCommandOptions(overrides = {}) {
         const localCommands = createRuntimeExportCommands(makeCommandOptions({serverSide: false}));
         localCommands.exportPivot('csv');
         await timeoutWork;
+        const localXlsxCommands = createRuntimeExportCommands(makeCommandOptions({serverSide: false, xlsxLargeNumbers: 'number'}));
+        localXlsxCommands.exportPivot('xlsx');
+        await timeoutWork;
     } finally {
         global.setTimeout = originalSetTimeout;
     }
-    assert.deepStrictEqual(writerCalls.map(call => call.format), ['csv']);
+    assert.deepStrictEqual(writerCalls.map(call => call.format), ['csv', 'xlsx']);
     assert.equal(writerCalls[0].args[3].filename, 'pivot.csv');
+    assert.equal(writerCalls[1].args[3].xlsxLargeNumbers, 'number');
 
     const savedFiles = [];
-    const {buildCsvExport} = loadFrontendModule(
+    const {buildCsvExport, buildXlsxExport} = loadFrontendModule(
         'src/lib/utils/exportUtils.js',
         {'file-saver': {saveAs: (blob, filename) => savedFiles.push({blob, filename})}},
     );
@@ -216,6 +231,17 @@ function makeCommandOptions(overrides = {}) {
         new TextDecoder().decode(csvBytes.slice(3)),
         '"Region, area",Amount\r\n"North, ""East""",42',
     );
+    const xlsx = createRequire(path.join(frontendRoot, 'package.json'))('xlsx/dist/xlsx.mini.min.js');
+    for (const [mode, value] of [['text', '9007199254740993'], ['number', 9007199254740990]]) {
+        await buildXlsxExport({
+            columns: [{id: 'amount'}],
+            rows: [{original: {amount: 9007199254740993n}}],
+            getCellRawValue: row => row.original.amount,
+            xlsxLargeNumbers: mode,
+        });
+        const workbook = xlsx.read(await savedFiles.at(-1).blob.arrayBuffer(), {type: 'array'});
+        assert.equal(workbook.Sheets.Pivot.A2.v, value);
+    }
 
     // A numeric formatter must not replace logical values in the explicit raw action.
     // The same selected rectangle must retain displayed row/column order in both MIME forms.

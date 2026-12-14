@@ -3,7 +3,7 @@ tanstack_adapter.py - Direct TanStack Table/Query adapter for the scalable pivot
 This bypasses the REST API and provides direct integration with TanStack components
 """
 
-from typing import Dict, Any, List, Optional, Tuple, Union
+from typing import Callable, Dict, Any, List, Optional, Tuple, Union
 import asyncio
 import logging
 import math
@@ -14,6 +14,7 @@ import json
 from collections import Counter, OrderedDict
 from dataclasses import replace
 import hashlib
+from .viewport_plan import ColumnMembers, ViewportLayout, ViewportRead, hierarchy_paths
 from .adapter_viewport_cache import AdapterViewportCache, AdapterViewportKeyBuilder
 from .scalable_pivot_controller import ScalablePivotController
 from .editing import EditDomainService, TransactionAdapterMixin
@@ -38,7 +39,7 @@ from .column_layout import (
 # Row metadata (never a data column). _rowKey is the canonical typed identity (REQ-ID-001).
 ROW_META_KEYS = frozenset({
     "_id", "_path", "_isTotal", "_level", "_expanded", "_parentPath", "_has_children", "_is_expanded",
-    "depth", "_depth", "uuid", "subRows", "_pathFields", "_rowKey",
+    "depth", "_depth", "uuid", "subRows", "_pathFields", "_rowKey", "_sourceRow",
 })
 
 _adapter_logger = logging.getLogger("pivot_engine.adapter")
@@ -2137,13 +2138,15 @@ class TanStackPivotAdapter(TransactionAdapterMixin, FormulaEngineMixin):
     async def _core_flat_view(self, pivot_spec: Any, start_row: int, end_row: int,
                               include_grand_total: bool, *,
                               column_members: Optional[Tuple[Tuple[Any, ...], ...]] = None,
+                              include_source_rows: bool = False,
                               ) -> Optional[Dict[str, Any]]:
         """The flat tabular view from the core."""
         from .transport.core_bridge import core_hierarchy_view, run_core_read
 
         return await run_core_read(self.controller, pivot_spec.table, lambda resolve: core_hierarchy_view(
             resolve, pivot_spec, [["__ALL__"]], start_row, end_row,
-            include_grand_total_row=include_grand_total, flat=True, column_members=column_members))
+            include_grand_total_row=include_grand_total, flat=True, column_members=column_members,
+            controller=self.controller, include_source_rows=include_source_rows))
 
     async def hierarchy_view(
         self,
@@ -2169,6 +2172,7 @@ class TanStackPivotAdapter(TransactionAdapterMixin, FormulaEngineMixin):
         include_grand_total: bool,
         tabular_subtotals: bool = False,
         column_members: Optional[Tuple[Tuple[Any, ...], ...]] = None,
+        include_source_rows: bool = False,
     ) -> Dict[str, Any]:
         """The hierarchy view from the core (an unsupported request raises ``CoreUnsupported``)."""
         from .transport.core_bridge import core_hierarchy_view, run_core_read
@@ -2176,9 +2180,21 @@ class TanStackPivotAdapter(TransactionAdapterMixin, FormulaEngineMixin):
         return await run_core_read(self.controller, pivot_spec.table, lambda resolve: core_hierarchy_view(
             resolve, pivot_spec, target_paths, start_row, end_row,
             include_grand_total_row=include_grand_total,
-            tabular_subtotals=tabular_subtotals, column_members=column_members,
+            tabular_subtotals=tabular_subtotals, column_members=column_members, controller=self.controller,
+            include_source_rows=include_source_rows,
         ))
 
+    @staticmethod
+    def _subtotal_order(request: TanStackRequest) -> str:
+        """Use one visible ordering for both viewport pages and ordinal lookups."""
+        mode = str(request.layout_mode or "").strip().lower()
+        if mode == "tabular" and request.show_subtotal_footers:
+            return "after"
+        if request.grouping and (mode == "tabular" or (not mode and request.include_subtotals is False)):
+            return "none"
+        return "before"
+
+    @row_scoped
     async def handle_virtual_scroll_request(
         self,
         request: TanStackRequest,
@@ -2196,9 +2212,23 @@ class TanStackPivotAdapter(TransactionAdapterMixin, FormulaEngineMixin):
         profiling: bool = False,
     ) -> TanStackResponse:
         """Handle virtual scrolling request with start/end row indices"""
+        refresh = getattr(self.controller, "refresh_oracle_dataset", None)
+        if callable(refresh):
+            refresh(request.table)
         request = self._request_with_row_scope(request, row_scope)
         request_started_at = time.perf_counter()
-        cache_lookup_started_at = request_started_at
+        if request.locate_path is not None:
+            from .transport.core_bridge import core_row_location, run_core_read
+
+            spec = self.convert_tanstack_request_to_pivot_spec(request)
+            if user:
+                spec = apply_rls_to_spec(spec, user, row_scope=row_scope)
+            layout = self._subtotal_order(request)
+            paths = [["__ALL__"]] if expanded_paths is True else (expanded_paths or [])
+            index = await run_core_read(self.controller, spec.table, lambda resolve: core_row_location(
+                resolve, spec, paths, request.locate_path, layout,
+            ))
+            return TanStackResponse(data=[{"_rowIndex": index}], columns=[], total_rows=1)
         response_cache_key = self._response_window_cache_key(
             request,
             start_row,
@@ -2219,455 +2249,289 @@ class TanStackPivotAdapter(TransactionAdapterMixin, FormulaEngineMixin):
             cached_response = self._get_cached_window_response(schema_key)
             if cached_response is not None:
                 cached_response.col_schema = None
-        cache_lookup_finished_at = time.perf_counter()
+        read = ViewportRead(
+            request=request, start_row=start_row, end_row=end_row, expanded_paths=expanded_paths,
+            user=user, row_scope=row_scope, col_start=col_start, col_end=col_end,
+            needs_col_schema=needs_col_schema, include_grand_total=include_grand_total,
+            requested_center_ids=requested_center_ids, allow_prefetch=_allow_prefetch,
+            profiling=profiling, cache_key=response_cache_key, started_at=request_started_at,
+            cache_ms=self._profile_ms(request_started_at, time.perf_counter()),
+        )
         if cached_response is not None:
             if _allow_prefetch:
-                total_center_cols = None
-                if isinstance(cached_response.col_schema, dict):
-                    total_center_cols = cached_response.col_schema.get(
-                        "total_center_cols"
-                    )
-                elif request.grouping:
-                    row_meta_keys = set(ROW_META_KEYS)
-                    request_dimension_ids = {
-                        col.get("id")
-                        for col in (request.columns or [])
-                        if isinstance(col, dict)
-                        and not col.get("aggregationFn")
-                        and not col.get("isFormula")
-                        and col.get("id")
-                    }
-                    excluded_ids = (
-                        set(row_meta_keys)
-                        | set(request.grouping or [])
-                        | request_dimension_ids
-                    )
-                    center_cache_key = (
-                        self._cache_generation_value(),
-                        request.table,
-                        tuple(str(field) for field in (request.grouping or [])),
-                        tuple(sorted(str(column_id) for column_id in excluded_ids)),
-                        self._center_column_catalog_cache_key(request),
-                    )
-                    total_center_cols = (
-                        len(self._center_col_ids_cache_get(center_cache_key) or [])
-                        or None
-                    )
-                self._schedule_viewport_prefetch(
-                    request,
-                    start_row,
-                    end_row,
-                    expanded_paths,
-                    col_start,
-                    col_end,
-                    include_grand_total,
-                    cached_response.total_rows,
-                    total_center_cols,
-                )
-            return (
-                self._attach_virtual_scroll_profile(
-                    cached_response,
-                    started_at=request_started_at,
-                    request=request,
-                    start_row=start_row,
-                    end_row=end_row,
-                    col_start=col_start,
-                    col_end=col_end,
-                    needs_col_schema=needs_col_schema,
-                    include_grand_total=include_grand_total,
-                    response_cache_key=response_cache_key,
-                    path="response_cache_hit",
-                    stages={
-                        "cacheLookupMs": self._profile_ms(
-                            cache_lookup_started_at, cache_lookup_finished_at
-                        ),
-                    },
-                )
-                if profiling
-                else cached_response
-            )
+                self._prefetch_cached_window(read, cached_response)
+            return self._finish_viewport(read, cached_response, "response_cache_hit", {}, cached=True)
         if not needs_col_schema:
-            row_block_lookup_started_at = time.perf_counter()
-            cached_block_response = self._assemble_cached_row_block_window(
-                request,
-                start_row,
-                end_row,
-                expanded_paths,
-                col_start,
-                col_end,
-                include_grand_total,
-                requested_center_ids,
-            )
-            row_block_lookup_finished_at = time.perf_counter()
-            if cached_block_response is not None:
-                completed_response = self._complete_virtual_scroll_response(
-                    cached_block_response,
-                    response_cache_key,
-                    request,
-                    start_row,
-                    end_row,
-                    expanded_paths,
-                    col_start,
-                    col_end,
-                    include_grand_total,
-                    _allow_prefetch,
-                    requested_center_ids,
-                )
-                return (
-                    self._attach_virtual_scroll_profile(
-                        completed_response,
-                        started_at=request_started_at,
-                        request=request,
-                        start_row=start_row,
-                        end_row=end_row,
-                        col_start=col_start,
-                        col_end=col_end,
-                        needs_col_schema=needs_col_schema,
-                        include_grand_total=include_grand_total,
-                        response_cache_key=response_cache_key,
-                        path="row_block_cache_hit",
-                        stages={
-                            "cacheLookupMs": self._profile_ms(
-                                cache_lookup_started_at, cache_lookup_finished_at
-                            ),
-                            "rowBlockLookupMs": self._profile_ms(
-                                row_block_lookup_started_at,
-                                row_block_lookup_finished_at,
-                            ),
-                        },
-                    )
-                    if profiling
-                    else completed_response
-                )
-
-            missing_blocks_lookup_started_at = time.perf_counter()
-            cached_blocks, missing_blocks = self._get_cached_row_block_entries(
-                request,
-                start_row,
-                end_row,
-                expanded_paths,
-                col_start,
-                col_end,
-                requested_center_ids,
-            )
-            missing_blocks_lookup_finished_at = time.perf_counter()
-            if cached_blocks and missing_blocks:
-                missing_start_row = missing_blocks[0] * _ROW_BLOCK_SIZE
-                missing_end_row = ((missing_blocks[-1] + 1) * _ROW_BLOCK_SIZE) - 1
-                missing_blocks_fetch_started_at = time.perf_counter()
-                await self.handle_virtual_scroll_request(
-                    request,
-                    missing_start_row,
-                    missing_end_row,
-                    expanded_paths=expanded_paths,
-                    user=user,
-                    col_start=col_start,
-                    col_end=col_end,
-                    needs_col_schema=False,
-                    include_grand_total=include_grand_total,
-                    requested_center_ids=requested_center_ids,
-                    _allow_prefetch=False,
-                    profiling=False,
-                )
-                missing_blocks_fetch_finished_at = time.perf_counter()
-                row_block_reassemble_started_at = time.perf_counter()
-                cached_block_response = self._assemble_cached_row_block_window(
-                    request,
-                    start_row,
-                    end_row,
-                    expanded_paths,
-                    col_start,
-                    col_end,
-                    include_grand_total,
-                    requested_center_ids,
-                )
-                row_block_reassemble_finished_at = time.perf_counter()
-                if cached_block_response is not None:
-                    completed_response = self._complete_virtual_scroll_response(
-                        cached_block_response,
-                        response_cache_key,
-                        request,
-                        start_row,
-                        end_row,
-                        expanded_paths,
-                        col_start,
-                        col_end,
-                        include_grand_total,
-                        _allow_prefetch,
-                        requested_center_ids,
-                    )
-                    return (
-                        self._attach_virtual_scroll_profile(
-                            completed_response,
-                            started_at=request_started_at,
-                            request=request,
-                            start_row=start_row,
-                            end_row=end_row,
-                            col_start=col_start,
-                            col_end=col_end,
-                            needs_col_schema=needs_col_schema,
-                            include_grand_total=include_grand_total,
-                            response_cache_key=response_cache_key,
-                            path="row_block_partial_reuse",
-                            stages={
-                                "cacheLookupMs": self._profile_ms(
-                                    cache_lookup_started_at, cache_lookup_finished_at
-                                ),
-                                "rowBlockLookupMs": self._profile_ms(
-                                    missing_blocks_lookup_started_at,
-                                    missing_blocks_lookup_finished_at,
-                                ),
-                                "missingBlocksFetchMs": self._profile_ms(
-                                    missing_blocks_fetch_started_at,
-                                    missing_blocks_fetch_finished_at,
-                                ),
-                                "rowBlockReassembleMs": self._profile_ms(
-                                    row_block_reassemble_started_at,
-                                    row_block_reassemble_finished_at,
-                                ),
-                            },
-                            extra={
-                                "rowBlockCache": {
-                                    "cachedBlocks": len(cached_blocks),
-                                    "missingBlocks": len(missing_blocks),
-                                }
-                            },
-                        )
-                        if profiling
-                        else completed_response
-                    )
+            block = await self._reuse_viewport_blocks(read)
+            if block is not None:
+                return block
         if self._has_formula_sort(request):
-            formula_path_started_at = time.perf_counter()
-            target_paths = expanded_paths or []
-            requires_hierarchy_materialization = bool(request.grouping) and (
-                expanded_paths is True
-                or any(isinstance(path, list) and path for path in target_paths)
-            )
-            full_response = (
-                await self.handle_hierarchical_request(
-                    request,
-                    expanded_paths or [],
-                    user=user,
-                    row_scope=row_scope,
-                )
-                if requires_hierarchy_materialization
-                else await self.handle_request(
-                    request, user=user, row_scope=row_scope
-                )
-            )
-            full_response = await self.apply_full_export_layout(
-                full_response, request, user=user, row_scope=row_scope,
-                include_schema=True,
-            )
-            formula_layout_columns = (
-                full_response.col_schema.get("columns", [])
-                if isinstance(full_response.col_schema, dict) else []
-            )
-            formula_center_ids = [
-                column["id"] for column in formula_layout_columns
-                if isinstance(column, dict) and isinstance(column.get("id"), str)
-            ] or None
-            formula_pinned_ids = [
-                column["id"] for column in formula_layout_columns
-                if isinstance(column, dict)
-                and column.get("layoutId") in request.pinned_column_ids
-            ]
-            full_rows = list(full_response.data or [])
-            grand_total_row = None
-            regular_rows = []
-            for _fr in full_rows:
-                if _is_grand_total_row(_fr):
-                    if grand_total_row is None:
-                        grand_total_row = _fr
-                else:
-                    regular_rows.append(_fr)
+            return await self._formula_viewport(read)
+        return await self._hierarchy_viewport(read)
 
-            safe_start = max(int(start_row or 0), 0)
-            safe_end = max(
-                int(end_row if end_row is not None else safe_start), safe_start
+    def _finish_viewport(
+        self, read: ViewportRead, response: TanStackResponse, path: str,
+        stages: Dict[str, Optional[float]], *, extra: Optional[Dict[str, Any]] = None,
+        cached: bool = False,
+    ) -> TanStackResponse:
+        if not cached:
+            response = self._complete_virtual_scroll_response(
+                response, read.cache_key, read.request, read.start_row, read.end_row,
+                read.expanded_paths, read.col_start, read.col_end, read.include_grand_total,
+                read.allow_prefetch, read.requested_center_ids,
             )
-            window_rows = regular_rows[safe_start : safe_end + 1]
+        if not read.profiling:
+            return response
+        return self._attach_virtual_scroll_profile(
+            response, started_at=read.started_at, request=read.request,
+            start_row=read.start_row, end_row=read.end_row,
+            col_start=read.col_start, col_end=read.col_end,
+            needs_col_schema=read.needs_col_schema, include_grand_total=read.include_grand_total,
+            response_cache_key=read.cache_key, path=path,
+            stages={"cacheLookupMs": read.cache_ms, **stages}, extra=extra,
+        )
 
-            if (
-                include_grand_total
-                and request.totals
-                and isinstance(grand_total_row, dict)
-            ):
-                window_rows = finalize_hierarchy_rows(
-                    [*window_rows, grand_total_row], preserve_window_order=True
-                )
+    def _prefetch_cached_window(self, read: ViewportRead, cached_response: TanStackResponse) -> None:
+        request = read.request
+        total_center_cols = None
+        if isinstance(cached_response.col_schema, dict):
+            total_center_cols = cached_response.col_schema.get(
+                "total_center_cols"
+            )
+        elif request.grouping:
+            row_meta_keys = set(ROW_META_KEYS)
+            request_dimension_ids = {
+                col.get("id")
+                for col in (request.columns or [])
+                if isinstance(col, dict)
+                and not col.get("aggregationFn")
+                and not col.get("isFormula")
+                and col.get("id")
+            }
+            excluded_ids = (
+                set(row_meta_keys)
+                | set(request.grouping or [])
+                | request_dimension_ids
+            )
+            center_cache_key = (
+                self._cache_generation_value(),
+                request.table,
+                tuple(str(field) for field in (request.grouping or [])),
+                tuple(sorted(str(column_id) for column_id in excluded_ids)),
+                self._center_column_catalog_cache_key(request),
+            )
+            total_center_cols = (
+                len(self._center_col_ids_cache_get(center_cache_key) or [])
+                or None
+            )
+        self._schedule_viewport_prefetch(
+            request,
+            read.start_row,
+            read.end_row,
+            read.expanded_paths,
+            read.col_start,
+            read.col_end,
+            read.include_grand_total,
+            cached_response.total_rows,
+            total_center_cols,
+        )
 
-            response = TanStackResponse(
-                data=window_rows,
-                columns=list(full_response.columns or []),
-                pagination=full_response.pagination,
-                total_rows=full_response.total_rows,
-                grouping=full_response.grouping,
-                version=full_response.version,
-                col_schema=full_response.col_schema,
-                color_scale_stats=full_response.color_scale_stats,
-            )
-            col_window_started_at = time.perf_counter()
-            windowed_response = self._apply_col_windowing(
-                response,
-                request,
-                col_start,
-                col_end,
-                needs_col_schema,
-                requested_center_ids=requested_center_ids,
-                discovered_center_ids=formula_center_ids,
-                pinned_center_ids=formula_pinned_ids,
-                layout_revision=full_response.layout_revision,
-            )
-            col_window_finished_at = time.perf_counter()
-            completed_response = self._complete_virtual_scroll_response(
-                windowed_response,
-                response_cache_key,
-                request,
-                start_row,
-                end_row,
-                expanded_paths,
-                col_start,
-                col_end,
-                include_grand_total,
-                _allow_prefetch,
-                requested_center_ids,
-            )
-            return (
-                self._attach_virtual_scroll_profile(
-                    completed_response,
-                    started_at=request_started_at,
-                    request=request,
-                    start_row=start_row,
-                    end_row=end_row,
-                    col_start=col_start,
-                    col_end=col_end,
-                    needs_col_schema=needs_col_schema,
-                    include_grand_total=include_grand_total,
-                    response_cache_key=response_cache_key,
-                    path="formula_sort_window",
-                    stages={
-                        "cacheLookupMs": self._profile_ms(
-                            cache_lookup_started_at, cache_lookup_finished_at
-                        ),
-                        "formulaPathMs": self._profile_ms(
-                            formula_path_started_at, time.perf_counter()
-                        ),
-                        "colWindowingMs": self._profile_ms(
-                            col_window_started_at, col_window_finished_at
-                        ),
-                    },
-                    extra=(
-                        full_response.profile
-                        if isinstance(getattr(full_response, "profile", None), dict)
-                        else None
-                    ),
-                )
-                if profiling
-                else completed_response
+    async def _reuse_viewport_blocks(self, read: ViewportRead) -> Optional[TanStackResponse]:
+        def assemble() -> Optional[TanStackResponse]:
+            return self._assemble_cached_row_block_window(
+                read.request, read.start_row, read.end_row, read.expanded_paths,
+                read.col_start, read.col_end, read.include_grand_total, read.requested_center_ids,
             )
 
-        # Convert request to pivot spec
-        pivot_spec_started_at = time.perf_counter()
-        pivot_spec = self.convert_tanstack_request_to_pivot_spec(request)
-        pivot_spec_finished_at = time.perf_counter()
+        started = time.perf_counter()
+        response = assemble()
+        if response is not None:
+            return self._finish_viewport(read, response, "row_block_cache_hit", {
+                "rowBlockLookupMs": self._profile_ms(started, time.perf_counter()),
+            })
 
-        # Apply RLS if user is provided
-        if user:
-            pivot_spec = apply_rls_to_spec(
-                pivot_spec, user, row_scope=row_scope
-            )
+        started = time.perf_counter()
+        cached, missing = self._get_cached_row_block_entries(
+            read.request, read.start_row, read.end_row, read.expanded_paths,
+            read.col_start, read.col_end, read.requested_center_ids,
+        )
+        if not cached or not missing:
+            return None
+        # Interior hits cannot shrink the fetch. Read the original window once
+        # instead of recursively retrying the same block span.
+        if (missing[0] == max(0, read.start_row) // _ROW_BLOCK_SIZE
+                and missing[-1] == read.end_row // _ROW_BLOCK_SIZE):
+            return None
+        fetch = time.perf_counter()
+        await self.handle_virtual_scroll_request(
+            read.request, missing[0] * _ROW_BLOCK_SIZE, (missing[-1] + 1) * _ROW_BLOCK_SIZE - 1,
+            expanded_paths=read.expanded_paths, user=read.user, row_scope=read.row_scope,
+            col_start=read.col_start, col_end=read.col_end, needs_col_schema=False,
+            include_grand_total=read.include_grand_total, requested_center_ids=read.requested_center_ids,
+            _allow_prefetch=False, profiling=False,
+        )
+        reassemble = time.perf_counter()
+        response = assemble()
+        if response is None:
+            return None
+        return self._finish_viewport(read, response, "row_block_partial_reuse", {
+            "rowBlockLookupMs": self._profile_ms(started, fetch),
+            "missingBlocksFetchMs": self._profile_ms(fetch, reassemble),
+            "rowBlockReassembleMs": self._profile_ms(reassemble, time.perf_counter()),
+        }, extra={"rowBlockCache": {"cachedBlocks": len(cached), "missingBlocks": len(missing)}})
 
-        # Handle "Expand All" case
+    async def _formula_viewport(self, read: ViewportRead) -> TanStackResponse:
+        request, expanded_paths = read.request, read.expanded_paths
+        user, row_scope = read.user, read.row_scope
+        start_row, end_row = read.start_row, read.end_row
+        include_grand_total = read.include_grand_total
+        formula_path_started_at = time.perf_counter()
         target_paths = expanded_paths or []
-        if expanded_paths is True:
-            target_paths = [["__ALL__"]]
-
-        # Flat path: tabular layout with subtotals OFF.  Layout-mode is the
-        # primary signal; include_subtotals is kept as a backward-compat fallback
-        # for callers that predate the layout_mode field.
-        _raw_request_layout_mode = getattr(request, "layout_mode", None)
-        _request_layout_mode = str(_raw_request_layout_mode or "").strip().lower()
-        if _raw_request_layout_mode and _request_layout_mode not in {
-            "hierarchy",
-            "outline",
-            "tabular",
-        }:
-            _request_layout_mode = "hierarchy"
-        _show_subtotal_footers = bool(getattr(request, "show_subtotal_footers", False))
-        _use_flat_path = request.grouping and (
-            (_request_layout_mode == "tabular" and not _show_subtotal_footers)
-            or (not _request_layout_mode and request.include_subtotals is False)
+        requires_hierarchy_materialization = bool(request.grouping) and (
+            expanded_paths is True
+            or any(isinstance(path, list) and path for path in target_paths)
         )
-        _hier_show_subtotal_footers = (
-            _show_subtotal_footers and _request_layout_mode != "tabular"
-        )
-        _hier_tabular_subtotals = (
-            _show_subtotal_footers and _request_layout_mode == "tabular"
-        )
-        if _hier_tabular_subtotals:
-            # A tabular subtotal view is a flat post-order projection of the full
-            # hierarchy. Expansion/collapse is a presentation concern for the
-            # hierarchy and outline layouts, so load every descendant here even
-            # when the incoming expansion map is empty or contains overrides.
-            target_paths = [["__ALL__"]]
-
-        def _apply_discovered_layout(
-            values: list[dict[str, Any]],
-            spec_in: PivotSpec,
-        ) -> Tuple[
-            Optional[List[str]],
-            Optional[dict[str, PivotColumnIdentity]],
-            list[str],
-            Optional[str],
-            PivotSpec,
-        ]:
-            if not values:
-                return None, None, [], None, spec_in
-            resolved_layout = self._resolve_pivot_column_layout(
-                values, spec_in, request, user,
-            )
-            center_ids = [column.cell_id for column in resolved_layout.columns]
-            layout_map = {column.cell_id: column for column in resolved_layout.columns}
-            layout_rev = resolved_layout.revision
-            pinned_id_set = set(request.pinned_column_ids)
-            pinned_cids = [
-                column.cell_id for column in resolved_layout.columns
-                if column.layout_id in pinned_id_set
-            ]
-            window_center_ids = self._resolve_center_window_ids(
-                center_ids,
+        full_response = (
+            await self.handle_hierarchical_request(
                 request,
-                col_start,
-                col_end,
-                needs_col_schema,
-                requested_center_ids=requested_center_ids,
+                expanded_paths or [],
+                user=user,
+                row_scope=row_scope,
             )
-            if window_center_ids is not None:
-                window_center_ids = list(dict.fromkeys(
-                    [*window_center_ids, *pinned_cids]
-                ))
-            spec_out = spec_in
-            if spec_in.pivot_config is not None:
-                mat_vals = self._materialized_pivot_values_for_window(
-                    window_center_ids,
-                    request,
-                    center_ids,
-                )
-                spec_out = replace(
-                    spec_in,
-                    pivot_config=replace(
-                        spec_in.pivot_config,
-                        materialized_column_values=mat_vals,
-                    ),
-                )
-            return center_ids, layout_map, pinned_cids, layout_rev, spec_out
+            if requires_hierarchy_materialization
+            else await self.handle_request(
+                request, user=user, row_scope=row_scope
+            )
+        )
+        full_response = await self.apply_full_export_layout(
+            full_response, request, user=user, row_scope=row_scope,
+            include_schema=True,
+        )
+        formula_layout_columns = (
+            full_response.col_schema.get("columns", [])
+            if isinstance(full_response.col_schema, dict) else []
+        )
+        formula_center_ids = [
+            column["id"] for column in formula_layout_columns
+            if isinstance(column, dict) and isinstance(column.get("id"), str)
+        ] or None
+        formula_pinned_ids = [
+            column["id"] for column in formula_layout_columns
+            if isinstance(column, dict)
+            and column.get("layoutId") in request.pinned_column_ids
+        ]
+        full_rows = list(full_response.data or [])
+        grand_total_row = None
+        regular_rows = []
+        for _fr in full_rows:
+            if _is_grand_total_row(_fr):
+                if grand_total_row is None:
+                    grand_total_row = _fr
+            else:
+                regular_rows.append(_fr)
 
-        discovered_center_ids: Optional[List[str]] = None
-        discovered_layout: Optional[dict[str, PivotColumnIdentity]] = None
-        pinned_center_ids: list[str] = []
-        resolved_layout_revision: Optional[str] = None
-        catalog_members: Optional[Tuple[Tuple[Any, ...], ...]] = None
+        safe_start = max(int(start_row or 0), 0)
+        safe_end = max(
+            int(end_row if end_row is not None else safe_start), safe_start
+        )
+        window_rows = regular_rows[safe_start : safe_end + 1]
+
+        if (
+            include_grand_total
+            and request.totals
+            and isinstance(grand_total_row, dict)
+        ):
+            window_rows = finalize_hierarchy_rows(
+                [*window_rows, grand_total_row], preserve_window_order=True
+            )
+
+        response = TanStackResponse(
+            data=window_rows,
+            columns=list(full_response.columns or []),
+            pagination=full_response.pagination,
+            total_rows=full_response.total_rows,
+            grouping=full_response.grouping,
+            version=full_response.version,
+            col_schema=full_response.col_schema,
+            color_scale_stats=full_response.color_scale_stats,
+        )
+        col_window_started_at = time.perf_counter()
+        windowed_response = self._apply_col_windowing(
+            response,
+            request,
+            read.col_start,
+            read.col_end,
+            read.needs_col_schema,
+            requested_center_ids=read.requested_center_ids,
+            discovered_center_ids=formula_center_ids,
+            pinned_center_ids=formula_pinned_ids,
+            layout_revision=full_response.layout_revision,
+        )
+        col_window_finished_at = time.perf_counter()
+        return self._finish_viewport(read, windowed_response, "formula_sort_window", {
+            "formulaPathMs": self._profile_ms(formula_path_started_at, time.perf_counter()),
+            "colWindowingMs": self._profile_ms(col_window_started_at, col_window_finished_at),
+        }, extra=getattr(full_response, "profile", None))
+
+    def _viewport_layout(
+        self, read: ViewportRead, values: list[dict[str, Any]], spec_in: PivotSpec,
+    ) -> ViewportLayout:
+        request, user = read.request, read.user
+        col_start, col_end = read.col_start, read.col_end
+        needs_col_schema, requested_center_ids = read.needs_col_schema, read.requested_center_ids
+        if not values:
+            return ViewportLayout(spec_in)
+        resolved_layout = self._resolve_pivot_column_layout(
+            values, spec_in, request, user,
+        )
+        center_ids = [column.cell_id for column in resolved_layout.columns]
+        layout_map = {column.cell_id: column for column in resolved_layout.columns}
+        layout_rev = resolved_layout.revision
+        pinned_id_set = set(request.pinned_column_ids)
+        pinned_cids = [
+            column.cell_id for column in resolved_layout.columns
+            if column.layout_id in pinned_id_set
+        ]
+        window_center_ids = self._resolve_center_window_ids(
+            center_ids,
+            request,
+            col_start,
+            col_end,
+            needs_col_schema,
+            requested_center_ids=requested_center_ids,
+        )
+        if window_center_ids is not None:
+            window_center_ids = list(dict.fromkeys(
+                [*window_center_ids, *pinned_cids]
+            ))
+        spec_out = spec_in
+        if spec_in.pivot_config is not None:
+            mat_vals = self._materialized_pivot_values_for_window(
+                window_center_ids,
+                request,
+                center_ids,
+            )
+            spec_out = replace(
+                spec_in,
+                pivot_config=replace(
+                    spec_in.pivot_config,
+                    materialized_column_values=mat_vals,
+                ),
+            )
+        return ViewportLayout(spec_out, center_ids, layout_map, pinned_cids, layout_rev)
+
+    async def _read_viewport(
+        self, read: ViewportRead, pivot_spec: PivotSpec, order: str,
+        stages: Dict[str, Optional[float]],
+    ) -> Tuple[ViewportLayout, Dict[str, Any]]:
+        target_paths = hierarchy_paths(read.expanded_paths, order)
+        request = read.request
+        start_row, end_row = read.start_row, read.end_row
+        include_grand_total = read.include_grand_total
+        layout = ViewportLayout(pivot_spec)
+        catalog_members: Optional[ColumnMembers] = None
+        _use_flat_path = order == "none"
+        _hier_tabular_subtotals = order == "after"
         hierarchy_view: Optional[Dict[str, Any]] = None
         column_catalog_started_at = None
         column_catalog_finished_at = None
@@ -2699,15 +2563,8 @@ class TanStackPivotAdapter(TransactionAdapterMixin, FormulaEngineMixin):
                     run_core_read,
                 )
 
-                def _fused_discover_and_view(resolve: Any) -> Tuple[
-                    list[dict[str, Any]],
-                    Tuple[Tuple[Any, ...], ...],
-                    Optional[List[str]],
-                    Optional[dict[str, PivotColumnIdentity]],
-                    list[str],
-                    Optional[str],
-                    Dict[str, Any],
-                    float,
+                def _fused_discover_and_view(resolve: Callable[[str], Any]) -> Tuple[
+                    ViewportLayout, Dict[str, Any], float,
                 ]:
                     d_vals, d_members = core_column_catalog_members(resolve, pivot_spec)
                     self._locked_cache_store(
@@ -2718,31 +2575,24 @@ class TanStackPivotAdapter(TransactionAdapterMixin, FormulaEngineMixin):
                         ttl_seconds=_LOCAL_CACHE_TTL_SECONDS,
                     )
                     cat_done = time.perf_counter()
-                    c_ids, l_map, p_cids, l_rev, eff_spec = _apply_discovered_layout(
-                        d_vals, pivot_spec
-                    )
+                    resolved = self._viewport_layout(read, d_vals, pivot_spec)
                     h_view = core_hierarchy_view(
                         resolve,
-                        eff_spec,
+                        resolved.spec,
                         target_paths,
                         start_row,
                         end_row,
                         include_grand_total_row=include_grand_total,
                         tabular_subtotals=_hier_tabular_subtotals,
                         column_members=tuple(d_members),
+                        controller=self.controller,
+                        include_source_rows=request.include_source_rows,
                     )
-                    return d_vals, tuple(d_members), c_ids, l_map, p_cids, l_rev, h_view, cat_done
+                    return resolved, h_view, cat_done
 
-                (
-                    _d_vals,
-                    catalog_members,
-                    discovered_center_ids,
-                    discovered_layout,
-                    pinned_center_ids,
-                    resolved_layout_revision,
-                    hierarchy_view,
-                    column_catalog_finished_at,
-                ) = await run_core_read(self.controller, pivot_spec.table, _fused_discover_and_view)
+                layout, hierarchy_view, column_catalog_finished_at = await run_core_read(
+                    self.controller, pivot_spec.table, _fused_discover_and_view,
+                )
                 hierarchy_view_started_at = column_catalog_finished_at
                 hierarchy_view_finished_at = time.perf_counter()
             else:
@@ -2756,19 +2606,15 @@ class TanStackPivotAdapter(TransactionAdapterMixin, FormulaEngineMixin):
                 else:
                     discovered_values, catalog_members = await self._discover_pivot_columns(pivot_spec)
                 column_catalog_finished_at = time.perf_counter()
-                (
-                    discovered_center_ids,
-                    discovered_layout,
-                    pinned_center_ids,
-                    resolved_layout_revision,
-                    pivot_spec,
-                ) = _apply_discovered_layout(discovered_values, pivot_spec)
+                layout = self._viewport_layout(read, discovered_values, pivot_spec)
 
+        pivot_spec = layout.spec
         if hierarchy_view is None:
             # REQ-LAYOUT-002: the flat tabular layout is served by the core when it can
             # express the request; the hierarchy branch below builds the response from its view.
+            source_options = {"include_source_rows": True} if request.include_source_rows else {}
             _core_flat_view = await self._core_flat_view(
-                pivot_spec, start_row, end_row, include_grand_total, column_members=catalog_members,
+                pivot_spec, start_row, end_row, include_grand_total, column_members=catalog_members, **source_options,
             ) if _use_flat_path else None
             hierarchy_view_started_at = time.perf_counter()
             hierarchy_view = _core_flat_view if _core_flat_view is not None else await self._hierarchy_view_routed(
@@ -2780,8 +2626,18 @@ class TanStackPivotAdapter(TransactionAdapterMixin, FormulaEngineMixin):
                 # Hierarchy/outline subtotal footers add no rows (REQ-LAYOUT-001): served as the plain tree.
                 tabular_subtotals=_hier_tabular_subtotals,
                 column_members=catalog_members,
+                **source_options,
             )
             hierarchy_view_finished_at = time.perf_counter()
+        stages["columnCatalogMs"] = self._profile_ms(column_catalog_started_at, column_catalog_finished_at)
+        stages["hierarchyViewMs"] = self._profile_ms(hierarchy_view_started_at, hierarchy_view_finished_at)
+        return layout, hierarchy_view
+
+    def _project_viewport(
+        self, read: ViewportRead, hierarchy_view: Dict[str, Any],
+        stages: Dict[str, Optional[float]],
+    ) -> TanStackResponse:
+        request = read.request
         convert_started_at = time.perf_counter()
         _core_fast_meta = (
             hierarchy_view.get("_core_fast_meta")
@@ -2798,7 +2654,7 @@ class TanStackPivotAdapter(TransactionAdapterMixin, FormulaEngineMixin):
         if hierarchy_view.get("total_rows") is not None:
             tanstack_result.total_rows = hierarchy_view["total_rows"]
 
-        if include_grand_total and request.totals:
+        if read.include_grand_total and request.totals:
             grand_total_row = hierarchy_view.get("grand_total_row")
             if isinstance(grand_total_row, dict):
                 _req_cols = request.columns or []
@@ -2824,85 +2680,33 @@ class TanStackPivotAdapter(TransactionAdapterMixin, FormulaEngineMixin):
                 if not any(_is_grand_total_row(row) for row in existing_rows):
                     existing_rows.append(grand_total_row)
                     tanstack_result.data = existing_rows
-                if not request.totals and tanstack_result.total_rows is not None:
-                    tanstack_result.total_rows = max(
-                        int(tanstack_result.total_rows) - 1, 0
-                    )
 
         tanstack_result.data = finalize_hierarchy_rows(
             tanstack_result.data, preserve_window_order=True, copy_rows=False
         )
         if hierarchy_view.get("color_scale_stats"):
             tanstack_result.color_scale_stats = hierarchy_view["color_scale_stats"]
-        col_window_started_at = time.perf_counter()
-        windowed_response = self._apply_col_windowing(
-            tanstack_result,
-            request,
-            col_start,
-            col_end,
-            needs_col_schema,
-            requested_center_ids=requested_center_ids,
-            discovered_center_ids=discovered_center_ids,
-            discovered_layout=discovered_layout,
-            pinned_center_ids=pinned_center_ids,
-            layout_revision=resolved_layout_revision,
+        stages["convertMs"] = self._profile_ms(convert_started_at, convert_finished_at)
+        return tanstack_result
+
+    async def _hierarchy_viewport(self, read: ViewportRead) -> TanStackResponse:
+        request = read.request
+        started = time.perf_counter()
+        spec = self.convert_tanstack_request_to_pivot_spec(request)
+        stages = {"pivotSpecMs": self._profile_ms(started, time.perf_counter())}
+        if read.user:
+            spec = apply_rls_to_spec(spec, read.user, row_scope=read.row_scope)
+        layout, view = await self._read_viewport(read, spec, self._subtotal_order(request), stages)
+        result = self._project_viewport(read, view, stages)
+        started = time.perf_counter()
+        response = self._apply_col_windowing(
+            result, request, read.col_start, read.col_end, read.needs_col_schema,
+            requested_center_ids=read.requested_center_ids, discovered_center_ids=layout.center_ids,
+            discovered_layout=layout.columns, pinned_center_ids=layout.pinned,
+            layout_revision=layout.revision,
         )
-        col_window_finished_at = time.perf_counter()
-        completed_response = self._complete_virtual_scroll_response(
-            windowed_response,
-            response_cache_key,
-            request,
-            start_row,
-            end_row,
-            expanded_paths,
-            col_start,
-            col_end,
-            include_grand_total,
-            _allow_prefetch,
-            requested_center_ids,
-        )
-        return (
-            self._attach_virtual_scroll_profile(
-                completed_response,
-                started_at=request_started_at,
-                request=request,
-                start_row=start_row,
-                end_row=end_row,
-                col_start=col_start,
-                col_end=col_end,
-                needs_col_schema=needs_col_schema,
-                include_grand_total=include_grand_total,
-                response_cache_key=response_cache_key,
-                path="hierarchy_view",
-                stages={
-                    "cacheLookupMs": self._profile_ms(
-                        cache_lookup_started_at, cache_lookup_finished_at
-                    ),
-                    "pivotSpecMs": self._profile_ms(
-                        pivot_spec_started_at, pivot_spec_finished_at
-                    ),
-                    "columnCatalogMs": self._profile_ms(
-                        column_catalog_started_at, column_catalog_finished_at
-                    ),
-                    "hierarchyViewMs": self._profile_ms(
-                        hierarchy_view_started_at, hierarchy_view_finished_at
-                    ),
-                    "convertMs": self._profile_ms(
-                        convert_started_at, convert_finished_at
-                    ),
-                    "colWindowingMs": self._profile_ms(
-                        col_window_started_at, col_window_finished_at
-                    ),
-                },
-                extra=(
-                    hierarchy_view.get("profile")
-                    if isinstance(hierarchy_view.get("profile"), dict)
-                    else None
-                ),
-            )
-            if profiling
-            else completed_response
-        )
+        stages["colWindowingMs"] = self._profile_ms(started, time.perf_counter())
+        return self._finish_viewport(read, response, "hierarchy_view", stages, extra=view.get("profile"))
 
     def get_schema_info(self, table_name: str) -> Dict[str, Any]:
         """Get schema information for TanStack column configuration"""
@@ -3022,7 +2826,9 @@ class TanStackPivotAdapter(TransactionAdapterMixin, FormulaEngineMixin):
         # Skip virtual columns that don't exist in the underlying table
         if not column_id or column_id in ("__row_number__", "hierarchy"):
             return [], 0
-        """Get unique values for a column, potentially filtered"""
+        refresh = getattr(self.controller, "refresh_oracle_dataset", None)
+        if callable(refresh):
+            refresh(table_name)
 
         # Convert the filters from the request format to the spec format
         pivot_filters = []

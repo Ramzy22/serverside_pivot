@@ -334,6 +334,50 @@ def test_expired_export_job_is_missing_and_shutdown_cleans_running_work():
     assert gateway.export_job_store.get(start.json()["payload"]["jobId"], "alice", "sales").phase == "cancelled"
 
 
+@pytest.mark.parametrize("kind", ["data", "export"])
+def test_invalid_dataset_parameters_are_a_coded_error_on_http_and_dash(kind):
+    """The code is machine readable on both hosts, and no route lets the error escape."""
+    from dash import Dash, html
+    from serverside_pivot import DashTanstackPivot
+    from pivot_engine.runtime.dash_callbacks import register_dash_pivot_transport_callback
+
+    envelope = (_job_request("start", format="csv", datasetParameters={"cob_date": "2026-12-02"}) if kind == "export"
+                else {**_runtime_request(request_id="data-1"), "kind": "data", "state": {},
+                      "payload": {"start": 0, "end": 10, "datasetParameters": {"cob_date": "2026-12-02"}}})
+
+    adapter = _JobAdapter()
+    service = PivotRuntimeService(lambda: adapter)
+    app = FastAPI()
+    register_runtime_http_transport(app, lambda: service, dataset_authorizer=_dataset_policy("read", "export"),
+                                    current_user_dependency=lambda: _User("alice", {"accounting_tenant": "trusted"}))
+    with TestClient(app) as client:
+        response = client.post("/v1/runtime", json=envelope)
+    assert response.status_code == 422, response.text
+    assert response.json()["status"] == "error"
+    assert response.json()["payload"] == {"code": "invalid_dataset_parameters"}
+
+    dash_app = Dash(__name__)
+    dash_app.layout = html.Div([DashTanstackPivot(id="params", table="sales")])
+    register_dash_pivot_transport_callback(
+        dash_app, lambda: service, pivot_id="params", dataset_authorizer=_dataset_policy("read", "export"),
+        principal_getter=lambda _request: _User("alice", {"accounting_tenant": "trusted"}),
+        require_dataset_authorization=True,
+    )
+    callback = dash_app.callback_map["params.runtimeResponse"]
+    posted = dash_app.server.test_client().post("/_dash-update-component", json={
+        "output": "params.runtimeResponse", "outputs": {"id": "params", "property": "runtimeResponse"},
+        "changedPropIds": ["params.runtimeRequest"],
+        "inputs": [{**item, "value": envelope if item["property"] == "runtimeRequest" else None}
+                   for item in callback["inputs"]],
+        "state": [{**item, "value": "sales" if item["property"] == "table" else None} for item in callback["state"]],
+    })
+    assert posted.status_code == 200, posted.data
+    body = posted.json["response"]["params"]["runtimeResponse"]
+    assert body["status"] == "error"
+    assert body["payload"]["code"] == "invalid_dataset_parameters"
+    assert adapter.calls == 0
+
+
 def test_dash_export_jobs_share_authenticated_semantics_and_completed_download():
     from dash import Dash, html
     from serverside_pivot import DashTanstackPivot

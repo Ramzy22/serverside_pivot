@@ -148,12 +148,22 @@ dmypy.json
 # ==============================================================================
 .agents/
 .claude/
+.codex/
+.github/copilot-instructions.md
+.github/instructions/
+.github/prompts/
+.cursor*
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+SKILL.md
+codex-session-*.md
+docs/gates/P2_IMPLEMENTATION.md
 .qwen/
 .planning/
 .superpowers/
 docs/superpowers/
 .gemini/
-.cursor/
 .aider*
 *.prompt.md
 
@@ -208,12 +218,6 @@ brag-output/
 brag-output-*/
 scratch/
 
-# AI agent, planning, and temporary files (never commit)
-.agents/
-.claude/
-.planning/
-artifacts/
-AGENTS.md
-CLAUDE.md
+# Temporary files
 tmp/
 *.tmp

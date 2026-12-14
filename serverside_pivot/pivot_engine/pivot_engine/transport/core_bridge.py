@@ -16,29 +16,35 @@ display contract; ``_key`` carries the canonical typed identity
 from __future__ import annotations
 
 import ast
+import json
 import math
 import re
 import time
+from contextlib import nullcontext
 from dataclasses import is_dataclass, replace
 from decimal import Decimal, InvalidOperation
 from typing import Any, Callable, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
+from urllib.parse import unquote
 
 from ..core.authority.verifier import verify_scoped
 from ..core.exec import (
     column_members, detail, distinct_values, execute, materialize, measure_expr, record_predicate,
     records,
 )
-from ..core.identity import GRAND_TOTAL_DISPLAY_PATH, CanonicalPathCodec
+from ..core.identity import CanonicalPathCodec
 from ..core.ir import (
     FORMULA_AGG, MEMBER_AGG, Category, ColumnOrder, Expr, CategoryRule, DerivedMeasure, DetailQuery, DistinctQuery, MeasureFilter, to_wire, MeasureRef, PivotQuery, Predicate, PredicateGroup, Ragged, SortKey, Unpivot, UnpivotMember, Window,
 )
 from ..core.registry import type_family
+from ..core.temporal import parse_date, parse_timestamp
+from .core_planning import HIDDEN, plan_row_sort, plan_window
+from .core_projection import _legacy_row, _legacy_rows_and_color_stats, _value_projection
 
 __all__ = ["CoreUnsupported", "core_drill_through", "core_hierarchy_view", "core_unique_values",
            "legacy_column_key", "spec_to_query"]
 
-GRAND_TOTAL_ID = "Grand Total"
 ALL_EXPANDED = "__ALL__"
+GRID_PATH_PREFIX = "@pivot-path:"
 
 _AGG = {
     "sum": "sum", "avg": "avg", "mean": "avg", "min": "min", "max": "max", "count": "count",
@@ -48,8 +54,6 @@ _AGG = {
     "first": "first", "last": "last",  # REQ-AGG-008: need an order field (the IR rejects one without)
     "array_agg": "array_agg",  # REQ-AGG-009: a series ordered by its order field, else by value
 }
-# Sort types that order by the plain (signed) value; "value" is the UI's name for a measure's signed sort.
-_PLAIN_SORT_TYPES = frozenset({"alphanumeric", "basic", "default", "natural", "value"})
 _OPS = {
     "=": "=", "!=": "!=", "<": "<", "<=": "<=", ">": ">", ">=": ">=", "in": "in", "not in": "not_in",
     "not_in": "not_in", "between": "between", "contains": "contains", "not_contains": "not_contains",
@@ -95,6 +99,10 @@ def _coerce(value: Any, family: str) -> Any:
             return float(text)
         if family == "decimal":
             return Decimal(text)
+        if family == "date":
+            return parse_date(text)
+        if family == "timestamp":
+            return parse_timestamp(text)
     except (ValueError, InvalidOperation):
         raise CoreUnsupported([f"value {value!r} is not a {family}"]) from None
     if family == "boolean" and text.lower() in {"true", "false"}:
@@ -520,7 +528,6 @@ def _ragged(spec: Any, rows: Sequence[str], families: Dict[str, str], subtotals:
 # --------------------------------------------------------------------- spec -> IR
 
 
-HIDDEN = "__base_"
 _WINDOWS = {"rank": "rank", "dense_rank": "dense_rank", "cumulative": "cumulative", "running_avg": "moving_avg",
             "moving_avg": "moving_avg", "percent_of_total": "percent_of_total", "percent_of_parent": "percent_of_parent",
             "percent_of_grand_total": "percent_of_total"}
@@ -722,9 +729,17 @@ def _expanded(target_paths: Any, rows: Sequence[str], families: Mapping[str, str
         return None
     out = set()
     for p in paths:
+        encoded = len(p) == 1 and isinstance(p[0], str) and p[0].startswith(GRID_PATH_PREFIX)
+        if encoded:
+            try:
+                p = json.loads(unquote(p[0][len(GRID_PATH_PREFIX):]))
+            except ValueError:
+                raise CoreUnsupported(["malformed typed expanded path"]) from None
+            if not isinstance(p, list) or any(v is not None and not isinstance(v, str) for v in p):
+                raise CoreUnsupported(["malformed typed expanded path"])
         if not 1 <= len(p) < len(rows):
             continue  # a leaf or over-long path expands nothing
-        if any(v is None or v == "" for v in p):
+        if not encoded and any(v is None or v == "" for v in p):
             # A display path cannot tell the NULL member from "" (F-EXPAND-EMPTY): not addressable.
             raise CoreUnsupported(["expanded path with an empty or NULL member (send rowKey)"])
         try:
@@ -869,61 +884,10 @@ def spec_to_query(spec: Any, target_paths: Any, schema: Mapping[str, Any], *, st
     if unknown:
         reasons.append(f"unknown row fields {unknown}")
 
-    sort: List[SortKey] = []
-    for s in raw_sort:
-        sort_type = str(s.get("sortType") or "").strip().lower()
-        absolute = bool(s.get("absoluteSort")) or sort_type in {"absolute", "abs", "absolute_value", "absolute-value"}
-        semantic = s.get("semanticType") or s.get("semantic") or s.get("sortSemantic")
-        key_field = s.get("sortKeyField")
-        axis_label = axis["unpivot"].label if axis else None
-        if (s.get("field") not in rows and key_field == f"__sortkey__{s.get('field')}"
-                and (s.get("field") == axis_label or (axis is None and s.get("field") not in families))):
-            continue  # the measure-axis level is not shown (axis off or label not a row): nothing to order
-        semantic_kind = str(semantic or ("tenor" if sort_type == "curve_pillar_tenor" else "")).strip().lower()
-        nulls = str(s.get("nulls") or "last").strip().lower()
-        nulls_first = nulls == "first"  # REQ-SORT-006
-        if key_field and key_field in families and s.get("field") in rows:
-            # REQ-SORT-003: members ordered by MIN(key) (legacy: a hidden sort key per member).  A supplied
-            # key is the order: it wins over a semantic type or a pillar sort type, as in legacy.
-            # The key is the order, whatever the sort type (an absolute key orders as the key: keys are ranks).
-            sort.append(SortKey(str(s["field"]), str(s.get("order", "asc")).lower() == "desc", False, str(key_field),
-                                nulls_first=nulls_first))
-        elif key_field and key_field in families and s.get("field") not in columns:
-            continue  # a member order for a dimension that is not a row level: nothing to order
-        elif key_field and key_field in families:
-            reasons.append("custom member order on a column dimension")
-        elif semantic_kind == "tenor" and s.get("field") in rows and families.get(str(s.get("field"))) == "string":
-            if absolute:
-                reasons.append("tenor sort with absolute")
-            else:  # REQ-SORT-005
-                sort.append(SortKey(str(s["field"]), str(s.get("order", "asc")).lower() == "desc", semantic="tenor",
-                                    nulls_first=nulls_first))
-        elif semantic:
-            reasons.append(f"semantic sort {semantic!r}")
-        elif nulls not in {"first", "last"}:
-            reasons.append(f"nulls {s.get('nulls')!r}")
-        elif sort_type and not absolute and sort_type not in _PLAIN_SORT_TYPES:
-            reasons.append(f"sort type {sort_type!r}")
-        elif s.get("field") in rows or (s.get("field") in aliases and not columns):
-            sort.append(SortKey(str(s["field"]), str(s.get("order", "asc")).lower() == "desc", absolute,
-                                nulls_first=nulls_first))
-        elif s.get("field") in aliases:
-            continue  # a pivoted view shows no column for the plain measure: ignored, as legacy does
-        elif columns and str(s.get("field") or "").startswith("__RowTotal__")                 and str(s["field"])[len("__RowTotal__"):] in aliases:
-            sort.append(SortKey(str(s["field"])[len("__RowTotal__"):], str(s.get("order", "asc")).lower() == "desc",
-                                absolute, nulls_first=nulls_first))
-        elif columns and cell_sorts is not None and any(
-                str(s.get("field") or "").endswith(f"_{a}") for a in aliases):
-            field_text = str(s["field"])
-            alias = max((a for a in aliases if field_text.endswith(f"_{a}")), key=len)
-            cell_sorts.append((len(sort), field_text[: -len(alias) - 1], alias,
-                               str(s.get("order", "asc")).lower() == "desc", absolute, nulls_first))
-        elif s.get("field") not in columns and (
-                s.get("field") in families
-                or s.get("field") in {f"{m.field}_{m.agg}" for m in spec.measures or [] if m.field}):
-            continue  # a source field or a measure's field_agg name is no column of the view: ignored (legacy)
-        else:
-            reasons.append(f"sort on {s.get('field')!r}")
+    sort = plan_row_sort(
+        raw_sort, rows, columns, families, aliases, spec.measures or [],
+        axis, cell_sorts, reasons,
+    )
 
     filters, measure_filters = _filters(spec, aliases, families, len(rows), reasons)
     if axis:
@@ -931,9 +895,11 @@ def spec_to_query(spec: Any, target_paths: Any, schema: Mapping[str, Any], *, st
     if reasons:
         raise CoreUnsupported(reasons)
 
-    # Pre-order puts the grand total first (+1 skips it); post-order puts it last (REQ-LAYOUT-001).
-    offset = max(0, int(start_row)) + (1 if subtotals == "before" else 0)
-    limit = None if end_row is None else max(0, int(end_row) - int(start_row) + 1)
+    expanded = _expanded(target_paths, rows, families) if rows else None
+    collapsed = frozenset()
+    if rows and expanded is None and isinstance(target_paths, (list, tuple)):
+        closed_paths = [p[1:] for p in target_paths if isinstance(p, (list, tuple)) and p and p[0] == "__COLLAPSED__"]
+        collapsed = _expanded(closed_paths, rows, families) or frozenset()
     query = PivotQuery(
         dataset=str(spec.table),
         rows=tuple(rows),
@@ -942,8 +908,9 @@ def spec_to_query(spec: Any, target_paths: Any, schema: Mapping[str, Any], *, st
         measure_filters=measure_filters,
         sort=tuple(sort),
         subtotals=subtotals,
-        expanded=_expanded(target_paths, rows, families) if rows else None,
-        window=Window(offset, limit),
+        expanded=expanded,
+        collapsed=collapsed,
+        window=plan_window(start_row, end_row, subtotals),
         columns=tuple(columns),
         derived=tuple(derived),
         categories=categories,
@@ -1093,266 +1060,73 @@ def _resolve_members(query: PivotQuery, spec: Any, resolver: Callable[[str], Any
     return replace(query, column_members=tuple(by_key[k] for k in keys), sort=tuple(sort)), keys
 
 
-# --------------------------------------------------------------------- frame -> legacy rows
+def core_row_location(resolve: Callable[[str], Any], spec: Any, target_paths: Any,
+                      path: Sequence[Optional[str]], layout: str) -> Optional[int]:
+    """Use the same typed filters, expansion and ordering as a viewport read."""
+    from ..core.exec import locate_row
+
+    relation = resolve(spec.table)
+    cell_sorts: List[Tuple[int, str, str, bool, bool, bool]] = []
+    query = spec_to_query(spec, target_paths if layout == "before" else [[ALL_EXPANDED]],
+                          relation.schema(), start_row=0, end_row=0, subtotals=layout, cell_sorts=cell_sorts)
+    if cell_sorts:
+        query, _ = _resolve_members(query, spec, resolve, cell_sorts)
+    # Ordering needs the sort keys, not a projection of every pivot cell.
+    query = replace(query, column_members=())
+    from ..core.physical.union_all import prepared
+
+    schema = prepared(relation, query).schema()
+    typed = tuple(_coerce(value, type_family(schema[field])) for field, value in zip(query.rows, path))
+    return locate_row(query, lambda _: relation, typed)
 
 
-def _value_projection(query: PivotQuery, keys: Sequence[str], totals_column: bool) -> List[Tuple[str, str]]:
-    """(legacy column, frame value) pairs of a view, computed once per request."""
-    if not query.columns:
-        return [(n, n) for n in query.value_columns() if not n.startswith(HIDDEN)]
-    out: List[Tuple[str, str]] = []
-    for j, _member, m, name in query.cells():
-        if not m.alias.startswith(HIDDEN):  # helper measures (ragged paths, axis bases) stay internal
-            out.append((f"{keys[j]}_{m.alias}", name))
-    if totals_column:
-        out += [(f"__RowTotal__{m.alias}", m.alias) for m in query.measures if not m.alias.startswith(HIDDEN)]
-    return out
+def _attach_single_source_rows(rows: List[Dict[str, Any]], query: PivotQuery, relation: Any) -> None:
+    """Attach authorized source rows in batches, only for leaves with one matching fact."""
+    import ibis
 
+    from ..core.physical.capabilities import backend_name
+    from ..core.physical.oracle_parameters import bind_values
+    from ..core.physical.union_all import filtered
 
-def _ragged_row(record: Mapping[str, Any], query: PivotQuery, values: Dict[str, Any]) -> Dict[str, Any]:
-    """REQ-DIM-005: a ragged node in the legacy shape: each path member under the field it came from."""
-    if query.ragged is None:
-        raise RuntimeError("invariant violated: query.ragged is not None")
-    fields = query.ragged.fields
-    raw, path = record["values"], record["path"]
-    if not path:
-        out: Dict[str, Any] = {fields[0]: None, **values}
-        out.update({"_id": GRAND_TOTAL_ID, "_isTotal": True, "_path": GRAND_TOTAL_DISPLAY_PATH, "depth": 0,
-                    "_rowKey": "[]"})
-        return out
-    path_fields = [fields[int(raw[f"{HIDDEN}ragf{i}"])] for i in range(1, len(path) + 1)]
-    out = {**dict(zip(path_fields, path)), **values}
-    out.update({
-        "_id": str(path[-1]),
-        "_path": CanonicalPathCodec.display_path(list(path)),
-        "_pathFields": path_fields,
-        "depth": len(path) - 1,
-        "_has_children": int(raw[f"{HIDDEN}ragn"] or 0) > len(path),
-    })
-    out["_rowKey"] = record["key"]
-    return out
-
-
-def _legacy_row(record: Mapping[str, Any], query: PivotQuery, projection: Sequence[Tuple[str, str]]) -> Dict[str, Any]:
-    rows = query.rows
-    path = record["path"]
-    raw = record["values"]
-    values = {out: raw[src] for out, src in projection}
-    if query.ragged is not None:
-        return _ragged_row(record, query, values)
-    if not path:
-        out: Dict[str, Any] = {f: None for f in rows[:1]}
-        out.update(values)
-        out.update({"_id": GRAND_TOTAL_ID, "_isTotal": True, "_path": GRAND_TOTAL_DISPLAY_PATH, "depth": 0,
-                    "_rowKey": "[]"})
-        return out
-    out = dict(record["dims"])
-    out.update(values)
-    last = path[-1]
-    out.update({
-        "_id": "" if last is None else str(last),
-        "_path": CanonicalPathCodec.display_path(list(path)),
-        "_pathFields": list(rows[: len(path)]),
-        "depth": len(path) - 1,
-        "_rowKey": record["key"],
-    })
-    return out
-
-
-def _legacy_rows_and_color_stats(
-    data: Dict[str, List[Any]],
-    query: PivotQuery,
-    projection: Sequence[Tuple[str, str]],
-) -> Tuple[List[Dict[str, Any]], Dict[str, Any], bool]:
-    """Single-pass columnar build of legacy rows and color-scale stats directly from `frame._data`."""
-    import math
-
-    from ..core.frame import DEPTH, _token
-    from ..hierarchy_rows import _hierarchy_color_meta_keys, _hierarchy_color_stats_result
-
-    depths = data[DEPTH]
-    n = len(depths)
-    if n == 0:
-        return [], {"byCol": {}, "table": None}, False
-
-    row_fields = query.rows
-    dims = [data[k] for k in row_fields]
-    proj_cols = [(out, data[src]) for out, src in projection]
-    tokens: List[Dict[Any, str]] = [{} for _ in row_fields]
-    tok = _token
-    r0 = row_fields[0] if row_fields else ""
-    d0 = dims[0] if dims else None
-    t0 = tokens[0] if tokens else None
-    r1 = row_fields[1] if len(row_fields) > 1 else ""
-    d1 = dims[1] if len(dims) > 1 else None
-    t1 = tokens[1] if len(tokens) > 1 else None
-    pf_templates = [list(row_fields[:d]) for d in range(len(row_fields) + 1)]
-    gt_path = GRAND_TOTAL_DISPLAY_PATH
-    gt_id = GRAND_TOTAL_ID
-
-    rows: List[Dict[str, Any]] = []
-    append = rows.append
-    skip_color: Optional[set[int]] = None
-    has_nan = False
-
-    for i, raw_depth in enumerate(depths):
-        depth = int(raw_depth)
-        if depth == 1 and d0 is not None and t0 is not None:
-            v0 = d0[i]
-            if type(v0) is float and v0 != v0:
-                has_nan = True
-            v0_str = "" if v0 is None else (v0 if type(v0) is str else str(v0))
-            out: Dict[str, Any] = {r0: v0}
-            for col_out, col_vals in proj_cols:
-                out[col_out] = col_vals[i]
-            out["_id"] = v0_str
-            out["_path"] = v0_str
-            out["_pathFields"] = [r0]
-            out["depth"] = 0
-            out["_rowKey"] = "[" + tok(t0, v0) + "]"
-            append(out)
-            if v0_str == gt_id or v0_str == gt_path:
-                if skip_color is None:
-                    skip_color = {i}
-                else:
-                    skip_color.add(i)
-        elif depth == 2 and d0 is not None and d1 is not None and t0 is not None and t1 is not None:
-            v0 = d0[i]
-            v1 = d1[i]
-            if (type(v0) is float and v0 != v0) or (type(v1) is float and v1 != v1):
-                has_nan = True
-            v0_str = "" if v0 is None else (v0 if type(v0) is str else str(v0))
-            v1_str = "" if v1 is None else (v1 if type(v1) is str else str(v1))
-            path_str = v0_str + "|||" + v1_str
-            out = {r0: v0, r1: v1}
-            for col_out, col_vals in proj_cols:
-                out[col_out] = col_vals[i]
-            out["_id"] = v1_str
-            out["_path"] = path_str
-            out["_pathFields"] = [r0, r1]
-            out["depth"] = 1
-            out["_rowKey"] = "[" + tok(t0, v0) + "," + tok(t1, v1) + "]"
-            append(out)
-            if v1_str == gt_id or path_str == gt_path:
-                if skip_color is None:
-                    skip_color = {i}
-                else:
-                    skip_color.add(i)
-        elif depth == 0:
-            out = {f: None for f in row_fields[:1]}
-            for col_out, col_vals in proj_cols:
-                out[col_out] = col_vals[i]
-            out["_id"] = gt_id
-            out["_isTotal"] = True
-            out["_path"] = gt_path
-            out["depth"] = 0
-            out["_rowKey"] = "[]"
-            append(out)
-            if skip_color is None:
-                skip_color = {i}
-            else:
-                skip_color.add(i)
-        else:
-            out = {}
-            parts: List[str] = []
-            key_parts: List[str] = []
-            for j in range(depth):
-                vj = dims[j][i]
-                if type(vj) is float and vj != vj:
-                    has_nan = True
-                out[row_fields[j]] = vj
-                parts.append("" if vj is None else (vj if type(vj) is str else str(vj)))
-                key_parts.append(tok(tokens[j], vj))
-            for col_out, col_vals in proj_cols:
-                out[col_out] = col_vals[i]
-            last_str = parts[-1]
-            path_str = "|||".join(parts)
-            out["_id"] = last_str
-            out["_path"] = path_str
-            out["_pathFields"] = pf_templates[depth].copy()
-            out["depth"] = depth - 1
-            out["_rowKey"] = "[" + ",".join(key_parts) + "]"
-            append(out)
-            if last_str == gt_id or path_str == gt_path:
-                if skip_color is None:
-                    skip_color = {i}
-                else:
-                    skip_color.add(i)
-
-    # Columnar color-scale stats over projected measure columns (exact match with compute_hierarchy_color_scale_stats).
-    meta_keys = _hierarchy_color_meta_keys(list(row_fields), list(query.columns))
-    effective_proj: Dict[str, List[Any]] = {}
-    for col_out, col_vals in proj_cols:
-        effective_proj[col_out] = col_vals
-    by_col: Dict[str, Dict[str, float]] = {}
-    table_min = float("inf")
-    table_max = float("-inf")
-    for col_out, col_vals in effective_proj.items():
-        in_meta = col_out in meta_keys
-        cmin: Any = None
-        cmax: Any = None
-        if skip_color is None:
-            for v in col_vals:
-                vt = type(v)
-                if vt is int:
-                    if in_meta:
-                        continue
-                elif vt is float:
-                    if v != v:
-                        has_nan = True
-                        continue
-                    if in_meta:
-                        continue
-                elif v is None:
-                    continue
-                elif isinstance(v, (int, float)):
-                    if isinstance(v, float) and math.isnan(v):
-                        has_nan = True
-                        continue
-                    if in_meta:
-                        continue
-                else:
-                    continue
-                if cmin is None:
-                    cmin = v
-                    cmax = v
-                else:
-                    if v < cmin:
-                        cmin = v
-                    if v > cmax:
-                        cmax = v
-        else:
-            for i, v in enumerate(col_vals):
-                vt = type(v)
-                if vt is float and v != v:
-                    has_nan = True
-                    continue
-                if i in skip_color or in_meta or v is None:
-                    continue
-                if vt is int or vt is float:
-                    pass
-                elif isinstance(v, (int, float)):
-                    if isinstance(v, float) and math.isnan(v):
-                        has_nan = True
-                        continue
-                else:
-                    continue
-                if cmin is None:
-                    cmin = v
-                    cmax = v
-                else:
-                    if v < cmin:
-                        cmin = v
-                    if v > cmax:
-                        cmax = v
-        if cmin is not None:
-            by_col[col_out] = {"min": cmin, "max": cmax}
-            if cmin < table_min:
-                table_min = cmin
-            if cmax > table_max:
-                table_max = cmax
-
-    return rows, _hierarchy_color_stats_result(by_col, table_min, table_max), has_nan
+    if not query.rows:
+        return
+    leaves: Dict[int, List[tuple[Dict[str, Any], tuple[Any, ...]]]] = {}
+    for row in rows:
+        if row.get("_isTotal") or row.get("_isTabularSubtotal") or row.get("_has_children") or not row.get("_rowKey"):
+            continue
+        path = tuple(CanonicalPathCodec.decode(row["_rowKey"]))
+        if path and (query.ragged is not None or len(path) == len(query.rows)):
+            leaves.setdefault(len(path), []).append((row, path))
+    if not leaves:
+        return
+    original_fields = tuple(relation.columns)
+    bind = backend_name(relation) == "oracle" and getattr(relation._find_backend(), "_pivot_bind_values", True)
+    with bind_values(bind):
+        source = filtered(relation, query)
+        count_name = "__pivot_source_count"
+        while count_name in source.columns:
+            count_name += "_"
+        for depth, targets in leaves.items():
+            dimensions = query.rows[:depth]
+            candidates = source.filter(source["__ragn"] == depth) if query.ragged is not None else source
+            for start in range(0, len(targets), 64):
+                batch = targets[start:start + 64]
+                predicates = [PredicateGroup("and", tuple(
+                    Predicate(field, "is_null" if value is None else "=", value, True)
+                    for field, value in zip(dimensions, path)
+                )) for _, path in batch]
+                matching = candidates.filter(record_predicate(candidates, PredicateGroup("or", tuple(predicates))))
+                counted = matching.mutate(**{count_name: matching.count().over(ibis.window(group_by=list(dimensions)))})
+                unique = counted.filter(counted[count_name] == 1).select(*dict.fromkeys((*dimensions, *original_fields)))
+                verify_scoped(unique)
+                records_by_key = {
+                    CanonicalPathCodec.encode([record[field] for field in dimensions]): record
+                    for record in materialize(unique).to_pylist()
+                }
+                for row, _ in batch:
+                    record = records_by_key.get(row["_rowKey"])
+                    if record is not None:
+                        row["_sourceRow"] = {field: record[field] for field in original_fields}
 
 
 def core_hierarchy_view(
@@ -1367,6 +1141,8 @@ def core_hierarchy_view(
     tabular_subtotals: bool = False,
     flat: bool = False,
     column_members: Optional[Sequence[Tuple[Any, ...]]] = None,
+    controller: Any = None,
+    include_source_rows: bool = False,
 ) -> Dict[str, Any]:
     """The ``run_hierarchy_view`` contract, answered by the core.
 
@@ -1405,18 +1181,26 @@ def core_hierarchy_view(
     def legacy(record: Mapping[str, Any]) -> Dict[str, Any]:
         return _legacy_row(record, query, projection)
 
-    # One statement: the window, the tree's row count and the grand total.
-    frame = execute(query, resolver, grand_total=totals, prune_total=not totals, _need_arrow=False)
+    def include_source(rows: List[Dict[str, Any]]) -> None:
+        if include_source_rows:
+            _attach_single_source_rows(rows, query, relation)
+
+    levels_for = getattr(controller, "viewport_levels", None)
+    frame = execute(query, resolver, grand_total=totals, prune_total=not totals, _need_arrow=False,
+                    _level_store=levels_for(query) if callable(levels_for) else None)
     nodes = int(frame.total or 0) - 1  # the tree's rows, less its grand total
     if end_row is None:  # the whole flattened list
         end_row = nodes
     total_record = frame.grand_total_record()
     grand_total = legacy(total_record) if totals and total_record is not None else None
     if tabular_subtotals or flat:
-        return _post_order_view(query, frame, legacy, nodes, int(start_row), int(end_row), totals, grand_total,
+        view = _post_order_view(query, frame, legacy, nodes, int(start_row), int(end_row), totals, grand_total,
                                 include_grand_total_row, started, flat=flat)
+        include_source(view["rows"])
+        return view
     if query.ragged is None and frame._data is not None:
         rows, color_scale_stats, has_nan = _legacy_rows_and_color_stats(frame._data, query, projection)
+        include_source(rows)
         gt_has_nan = (
             any(type(v) is float and v != v for v in grand_total.values())
             if grand_total is not None
@@ -1439,6 +1223,7 @@ def core_hierarchy_view(
                                        "totalMs": round((time.perf_counter() - started) * 1000.0, 3)}},
         }
     rows = [legacy(r) for r in frame.records()]  # pre-order: the window starts after the grand total
+    include_source(rows)
     if grand_total is not None and int(start_row) <= nodes <= int(end_row):
         rows.append(dict(grand_total))
     from ..hierarchy_rows import compute_hierarchy_color_scale_stats
@@ -1486,11 +1271,23 @@ def core_locked_call(controller: Any, table: Any, fn: Callable[[], Any]) -> Any:
     concurrent use: core reads queue on the same per-table lock as every other
     read of that table.
     """
+    from ..core.authority.scope import current_scope
+    from ..core.physical.oracle_parameters import dataset_binds, oracle_cte_modes
+
     lock_for = getattr(controller, "_execution_lock_for_table", None)
-    if lock_for is None:
-        return fn()
-    with lock_for(table):
-        return fn()
+    with lock_for(table) if lock_for is not None else nullcontext():
+        # A read can bypass the result cache or wait on this lock past the deadline.
+        refresh = getattr(controller, "refresh_oracle_dataset", None)
+        if callable(refresh):
+            refresh(table)
+        catalog = getattr(controller, "catalog", None)
+        modes_for = getattr(catalog, "oracle_cte_modes", None)
+        params_for = getattr(catalog, "parameters_for", None)
+        grant = current_scope().grant_for(table)
+        values = getattr(grant, "dataset_parameters", None)
+        with (oracle_cte_modes(modes_for(table) if modes_for is not None else {}),
+              dataset_binds(params_for(table) if params_for is not None else None, values)):
+            return fn()
 
 
 def core_pivot_table(resolve: Callable[[str], Any], spec: Any) -> Any:

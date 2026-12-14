@@ -380,7 +380,7 @@ export const useServerSideViewportController = ({
         if (!filteredData || filteredData.length === 0) return;
         /** @type {any} */
         const rowMetaKeys = new Set(['_id', '_path', '_isTotal', '_level', '_expanded',
-            '_parentPath', '_has_children', '_is_expanded', 'depth', 'uuid', 'subRows', '__virtualIndex']);
+            '_parentPath', '_has_children', '_is_expanded', '_rowMeta', '_sourceRow', 'depth', 'uuid', 'subRows', '__virtualIndex']);
         /** @type {any} */
         const ignoredIds = new Set([...rowFields, ...colFields, '_isTotal']);
         /** @type {any[]} */

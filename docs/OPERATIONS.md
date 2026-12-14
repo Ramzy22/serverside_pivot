@@ -72,6 +72,111 @@ Set `registered_only=True` to require registration from startup on any
 backend. Set `registered_only=False` only if the controller deliberately
 serves both named registrations and individually authorized physical tables.
 
+When a registered Oracle query is repeated in the pivot statement, use
+`oracle_cte='inline'` to emit an `INLINE` hint on its shared CTE, or
+`oracle_cte='materialize'` to request a temporary result. Use `'auto'` to let
+Oracle choose. A set operation or an existing hint stays inside a wrapper
+query, which carries the pivot hint. [Oracle CTE hint behavior](https://oracle-base.com/articles/misc/with-clause)
+
+If you omit `oracle_cte`, the controller uses `INLINE` for registered SQL whose
+`WHERE` clause references a declared partition key. Declare the keys during
+registration, including when the source is a view over a partitioned table.
+
+```python
+controller.register_ibis_table(
+    "positions", oracle_view, oracle_partition_keys=("cob_date",)
+)
+```
+
+For an Oracle dataset whose bind values change at runtime, register the
+query with a result schema and a declaration for each named placeholder.
+Use the same logical table name when the values change.
+
+```python
+controller.register_sql_dataset(
+    "positions",
+    "SELECT desk, cob_date, pnl FROM position_history WHERE cob_date = :cob_date",
+    schema={"desk": "string", "cob_date": "date", "pnl": "decimal(20, 4)"},
+    parameters={"cob_date": {"type": "date", "default": "2026-12-01"}},
+    oracle_partition_keys=("cob_date",),
+)
+```
+
+Set `datasetParameters` on the React workspace or `payload.datasetParameters`
+on an HTTP runtime request. The registered types are `date`, `timestamp`,
+`string`, `integer`, `number`, and `decimal`. Use ISO text for dates and
+timestamps. A declaration without a default requires a value on each read.
+These read-only datasets keep parameter values in Oracle driver binds. The
+typed binding values contribute to the scope fingerprint used by the caches
+alongside the server-issued row grant. [React example](../serverside_pivot/README.md#parameters-for-registered-oracle-sql)
+
+Oracle viewport reads load sibling groups into a private DuckDB per controller.
+The first page loads the first level and any requested descendants. Opening a
+group fetches its missing children. Scrolling, sorting and reopening loaded
+groups reuse the same blocks until expiry or eviction. Column discovery and
+source-row lookups may still query Oracle. Unbounded reads and sorts by a
+separate member key use direct SQL. Controllers with less than 16 MiB of
+`cache_bytes` also use direct SQL. The private DuckDB uses `cache_bytes` as
+its memory limit. Allow additional memory for the driver and Arrow buffers.
+
+Each dataset inherits the controller's `cache_ttl` in seconds (default 300).
+Set `oracle_level_ttl` on `register_ibis_table` or `register_sql_dataset` to
+override it. Zero disables level reuse and expires cached viewport responses
+on each request. Rows can be stale for the configured interval. An expansion
+can fetch newer facts than its cached parent, so this cache does not provide
+a transactional snapshot. For an immediate refresh, pass `force_refresh=True`
+to `run_pivot` or `run_pivot_async`. This invalidates the Oracle dataset's
+column catalog, viewport pages and level blocks before recomputing the result.
+
+Workers store their own blocks and track their own expiry deadlines. Blocks
+are scoped by dataset, grant including bound parameters, query and revision.
+After an upstream load, call `controller.invalidate_dataset("positions")` on
+each independent worker. With the Redis distributed runtime, an invalidation
+advances the shared generation. Other workers clear local caches on receiving
+the notification or observing the new generation on a subsequent read.
+The shared generation can also evict entries for unrelated datasets.
+
+For every nonempty parent restriction the loader passes one JSON CLOB to Oracle's
+[`JSON_TABLE`](https://docs.oracle.com/en/database/oracle/oracle-database/19/adjsn/function-JSON_TABLE.html).
+Each key uses equality. If a parent key contains NULL, the join compares both
+a NULL flag and a value with a typed default. The flag distinguishes NULLs
+from real values equal to the default. Completing a partially loaded level
+uses the same match under `NOT EXISTS`.
+
+The driver uses `fetch_df_all` for supported schemas when explicit Arrow
+type mapping is available. Older drivers and unsupported types use the
+batched cursor. See the
+[driver data frame mappings](https://python-oracledb.readthedocs.io/en/stable/user_guide/dataframes.html).
+
+### Oracle column types
+
+Oracle table discovery preserves the time of day in `DATE` as `timestamp(0)`.
+An equality filter on a bare date matches midnight. To select a whole day,
+use a range from midnight inclusive to the next midnight exclusive.
+Zoned timestamp results pass through `SYS_EXTRACT_UTC` before the driver
+reads them. Both Arrow and cursor results carry the UTC instant.
+Saved expansion keys that previously lost time or offset information may
+need to be recreated.
+
+The engine maps `NUMBER(p,0)` to `int64` through 18 digits and to an exact
+decimal above 18 digits. Scaled numbers use decimal precision and scale
+that preserve their declared range up to 38 digits.
+For an unconstrained `NUMBER`, specify a decimal type for each such column
+when registering the table or view. Use the exact Oracle column names.
+
+```python
+controller.register_oracle_table(
+    "positions",
+    "POSITIONS",
+    number_types={"AMOUNT": "decimal(38, 6)", "ACCOUNT_ID": "decimal(38, 0)"},
+)
+```
+
+Choose a precision and scale covering every value in the column. A missing
+mapping fails discovery. A value outside the chosen decimal range or scale
+can fail a read. Each registration owns its mapping. For registered SQL,
+declare the corresponding types in the existing `schema` argument.
+
 ## Worker memory envelope
 
 The worker owns one declared memory envelope. `PIVOT_WORKER_MEMORY_HARD_LIMIT_BYTES`

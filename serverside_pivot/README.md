@@ -163,6 +163,216 @@ export function EnterpriseAnalytics() {
 
 ---
 
+## React row events and grid API
+
+Pass a `PivotApi` ref to `PivotWorkspace` and use `PivotRowNode` in row and cell callbacks.
+
+```tsx
+import { useRef } from 'react';
+import { PivotWorkspace, type PivotApi } from 'serverside_pivot/react';
+
+function Positions({ data }: { data: { desk: string; hedge: string; pnl: number }[] }) {
+  const api = useRef<PivotApi>(null);
+  return (
+    <PivotWorkspace
+      ref={api}
+      data={data}
+      rowFields={['desk', 'hedge']}
+      valConfigs={[{ field: 'pnl', agg: 'sum' }]}
+      onRowClicked={({ node }) => {
+        if (node.group) api.current?.setRowExpanded(node.id, !node.expanded);
+      }}
+      onCellClicked={({ node, colId, value }) => console.log(node.path, colId, value)}
+    />
+  );
+}
+```
+
+`node.id` equals the grid cell's `data-rowid`. For pivot hierarchy rows, the
+grid joins ordinary path members with `|||`. Paths with null or empty members,
+reserved members, or delimiter collisions use `@pivot-path:` followed by the
+URI-encoded JSON path. Grand totals use `__grand_total__`. Prefer the node ID
+from callbacks or pass the path directly to `setRowExpanded` and
+`ensureRowVisible`. The runtime also supplies IDs for synthetic layout rows.
+Use `node.path`, `node.field`, and `node.key` to read the hierarchy. `path`
+preserves null members and skipped fields inside an unbalanced path.
+`aggData` contains the loaded aggregate values before `valueScale` is applied.
+Pivot leaves expose `data` when exactly one source record backs the leaf.
+For SQL-backed workspaces, set `includeSourceRows={true}` to fetch those records.
+Each matching record includes all fields exposed by the authorized dataset.
+The default skips the additional source queries, including when renderers or
+row callbacks are installed.
+
+The ref exposes `getRowNode`, `forEachNode`, `getSelectedRows`, `selectRows`,
+`setRowExpanded`, `expandAll`, `collapseAll`, `ensureRowVisible`, and `refreshCells`.
+Row lookup and iteration use the loaded row model, including cached viewport
+blocks in virtualized mode. `parent` is `null` when the parent is outside those
+blocks. `setRowExpanded(path, true)` opens the ancestors. `ensureRowVisible`
+opens a target's ancestors and scrolls to it. When the target is outside the
+loaded blocks, the workspace sends one analysis request with `locatePath`.
+The runtime returns a zero-based `_rowIndex` in the current ordered view or
+`null` for a missing row. Custom transports must support this lookup to
+navigate outside the loaded blocks. SQL lookup requires window functions.
+
+Clicking a cell selects its row when the row API or events are in use. Use Ctrl
+or Command to toggle individual rows. Pass `selectedRowIds` to control selection
+and `onSelectionChanged` to receive the proposed loaded rows. Use
+`themeOverrides.selectedRowBg` and `themeOverrides.selectedRowBorder` to style
+selected rows. `onRowGroupOpened` fires when a loaded group's expanded state changes.
+
+## React expansion, renderers, and styling
+
+Use `groupDefaultExpanded` to open the first _n_ group levels. Pass `-1` to
+open all levels. `isGroupOpenByDefault` takes precedence when both are set
+and evaluates each group as it loads. This works in client and server mode.
+Manual expansion and collapse take precedence over the defaults.
+
+```tsx
+<PivotWorkspace
+  data={positions}
+  rowFields={['desk', 'hedge']}
+  valConfigs={[{
+    field: 'pnl',
+    agg: 'sum',
+    cellRenderer: ({ formatted }) => <strong>{formatted}</strong>,
+  }]}
+  isGroupOpenByDefault={({ level, key }) => level === 0 && key === 'Rates'}
+  hierarchyInnerRenderer={({ node, label }) => <span title={node.id}>{label}</span>}
+  headerRenderer={({ label }) => <span title={label}>{label}</span>}
+  getRowClass={({ total }) => total ? 'portfolio-total' : undefined}
+  getRowAttributes={({ key }) => key === null ? undefined : { 'data-position-key': key }}
+  getCellClass={({ colId, row }) => row[colId] < 0 ? 'negative-pnl' : undefined}
+/>
+```
+
+Measure renderers receive the row `node`, the unscaled `value`, and `formatted`
+text that includes display scaling and formatting. The `row` passed to
+`getCellClass` contains the loaded numeric aggregates before display scaling,
+keyed by column ID. These callbacks run in React, including in server mode.
+
+## React side panels and row detail
+
+Use `openSidePanel` to choose a panel by ID. Set it to `null` to close the
+panel. The panel receives the grid API and the loaded selected rows. The
+responsive breakpoint uses the workspace width in pixels.
+
+```tsx
+const [openPanel, setOpenPanel] = useState<string | null>(null);
+return (
+  <PivotWorkspace
+    data={positions}
+    rowFields={['desk', 'hedge']}
+    valConfigs={[{ field: 'pnl', agg: 'sum' }]}
+    onRowClicked={() => setOpenPanel('explanation')}
+    openSidePanel={openPanel}
+    sidePanelResponsive={{ below: 900, mode: 'bottom' }}
+    sidePanels={[{
+      id: 'explanation', label: 'Explanation', width: 320,
+      render: ({ selected }) => <>
+        <button onClick={() => setOpenPanel(null)}>Close</button>
+        <p>{selected[0]?.path.join(' / ')}</p>
+      </>,
+    }]}
+    detailRenderer={node => <PositionBreakdown path={node.path} />}
+  />
+);
+```
+
+Panels default to the right. Set `position: 'bottom'` to dock a panel below the
+grid, or set the responsive mode to `'drawer'` to overlay it at narrow widths.
+Use `themeOverrides` to set `panelBg`, `panelBorder`, `panelText`,
+`panelHeaderBg`, `panelPadding`, and `panelShadow`.
+
+`detailRenderer` opens beneath the first selected non-total row when it is in
+the scrollable grid body. Use `detailConfig.inlineHeight` to size the detail surface.
+Server transports can include `payload.rowMeta`, a map from grid row IDs to
+JSON objects for rows in the viewport response. The workspace exposes each
+object as `node.meta` on the corresponding row.
+
+## React time slices and aggregate queries
+
+Set `timeField` to a date, timestamp, or numeric field. The workspace shows
+the latest value in the authorized dataset by default. Pass `asOf` to select
+a value explicitly. Remove `asOf` to return to the latest slice. Use ISO
+dates or timestamps for textual time fields so sorting follows chronology.
+Concurrent requests share a latest-time lookup. Local datasets reuse the result
+until their data revision changes. Custom transports can implement
+`getDataRevision()` if they can reliably advance it on each dataset change.
+Other transports recheck the latest time on each subsequent read.
+
+```tsx
+<PivotWorkspace
+  ref={api}
+  table="positions"
+  serverSide
+  transport={transport}
+  rowFields={['desk', 'hedge']}
+  valConfigs={[{ field: 'pnl', agg: 'sum' }]}
+  timeField="cob"
+  asOf={selectedDate}
+  onCellClicked={async ({ node, colId }) => {
+    setSeries(await api.current!.cellHistory(node.id, colId));
+  }}
+/>
+```
+
+`aggregate({ rowId, measures, groupBy, filters })` uses the active slice and
+filters. `path` can identify the row scope directly. Use configured measure
+IDs such as `pnl_sum`. `groupBy` is optional, and additional conditions are
+combined with the active filters using AND.
+
+`cellHistory(rowId, colId, { from, to })` returns ordered timestamps from the
+authorized dataset and values computed with the grid's filters. Bounds are
+inclusive. The series uses `null` where the cell has no value. Values use
+the measure's original units. Ordinary histories query the row grouped by
+time. Views with window measures or filters evaluate each requested snapshot
+separately to preserve the original aggregation grain.
+
+Each `aggregate` or `cellHistory` call has a budget of 64 pivot pages and
+10,000 input rows across all its reads. Pages request up to 256 rows.
+Identical `from` and `to` bounds restrict discovery to that timestamp.
+For wider ranges, discovery counts all timestamps toward the budget,
+including those outside the requested interval. For example, after one page of timestamps, at most 63
+single-page snapshots fit. The API rejects excessive work with a
+`RangeError` before returning any results. Narrow the history interval to
+reduce snapshot reads, reduce grouping cardinality, or use an export for
+bulk retrieval. These client limits do not cap database scan size.
+
+## Parameters for registered Oracle SQL
+
+Pass `datasetParameters` to update a server-side Oracle dataset declared
+with `register_sql_dataset`. The workspace refreshes the view when a
+parameter changes and uses the same bindings for exports and aggregate
+queries. Omit a parameter to use its registered default.
+
+```tsx
+<PivotWorkspace
+  table="positions"
+  transport={transport}
+  serverSide
+  datasetParameters={{ cob_date: selectedDate }}
+/>
+```
+
+The server validates values against the registered types and sends them to
+Oracle as driver binds. [Python registration](../docs/OPERATIONS.md#oracle-pivot-configuration)
+
+## Large numbers in XLSX
+
+XLSX exports use exact text by default for integers with 16 or more digits and
+fixed-point decimals with more than 15 significant digits. Choose numeric cells
+to include these values in Excel formulas such as `SUM`. Numeric mode rounds
+to 15 significant digits, with ties rounded away from zero.
+
+```tsx
+<PivotWorkspace export={{ xlsxLargeNumbers: 'number' }} />
+```
+
+Use `'text'` to keep every digit. For direct runtime XLSX requests, set
+`payload.xlsxLargeNumbers` to the same value.
+
+---
+
 ## 🌐 Multi-Framework Ecosystem
 
 `serverside_pivot` is part of the `serverside-pivot` ecosystem:

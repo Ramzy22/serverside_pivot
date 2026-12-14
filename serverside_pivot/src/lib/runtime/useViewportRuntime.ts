@@ -1,6 +1,7 @@
 import { useViewportRuntimeStage } from './useViewportRuntimeStage';
 
 import { useRuntimeStructuralSync } from './useRuntimeStructuralSync';
+import type { PivotRowOptions } from './pivotRowNodes';
 import type {
     CommandRuntimeDomain,
     RuntimeCommand,
@@ -19,6 +20,7 @@ const freeze = <T extends object>(value: T): Readonly<T> => Object.freeze(value)
 export function useViewportRuntime(
     commands: CommandRuntimeDomain,
     transport: TransportRuntimeDomain,
+    rowEvents?: PivotRowOptions,
 ): ViewportRuntimeDomain {
     // Commands and transport cross this boundary only as named event-time
     // ports. The viewport stage receives a frozen input snapshot and cannot
@@ -31,7 +33,7 @@ export function useViewportRuntime(
         emitRuntimeRequest: transport.port.emit,
         recordProfilerQueuedRequest: transport.profiling.recordQueued,
     });
-    const composed = useViewportRuntimeStage(stageInput, transport);
+    const composed = useViewportRuntimeStage(stageInput, transport, rowEvents);
     useRuntimeStructuralSync({
         actions: {
             beginExpansionRequest: composed.beginExpansionRequest,

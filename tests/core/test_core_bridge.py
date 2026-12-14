@@ -161,7 +161,12 @@ def test_without_totals_there_is_no_grand_total():
     assert view["total_rows"] == 7 and view["grand_total_row"] is None
 
 
-def test_hierarchy_view_windows_and_collapsed_paths():
+@pytest.mark.parametrize("native_levels", [True, False], ids=["level-tables", "storage-free"])
+def test_hierarchy_view_windows_and_collapsed_paths(native_levels, monkeypatch):
+    if not native_levels:
+        from pivot_engine.core.physical import capabilities
+
+        monkeypatch.setattr(capabilities, "level_tables", lambda _backend: False)
     con = _con()
     window = core_hierarchy_view(con.table, spec(totals=True), [["__ALL__"]], 1, 2)
     assert [r["_path"] for r in window["rows"]] == ["A|||x", "A|||y"]
@@ -171,6 +176,14 @@ def test_hierarchy_view_windows_and_collapsed_paths():
     collapsed = core_hierarchy_view(con.table, spec(totals=True), [["A"]], 0, 100)
     assert [r["_path"] for r in collapsed["rows"]] == ["A", "A|||x", "A|||y", "B", "", "__grand_total__"]
     assert collapsed["total_rows"] == 6
+    except_a = core_hierarchy_view(con.table, spec(totals=True), [["__ALL__"], ["__COLLAPSED__", "A"]],
+                                   0, 100, include_grand_total_row=True)
+    assert [r["_path"] for r in except_a["rows"]] == ["A", "B", "B|||", "", "|||y", "__grand_total__"]
+    assert except_a["rows"][0]["v_sum"] == 6
+    assert except_a["grand_total_row"]["v_sum"] == 15
+    assert except_a["total_rows"] == 6
+    null_branch = core_hierarchy_view(con.table, spec(totals=True), [["@pivot-path:%5Bnull%5D"]], 0, 100)
+    assert [r["_path"] for r in null_branch["rows"]] == ["A", "B", "", "|||y", "__grand_total__"]
 
 
 def test_column_pivot_cells_use_legacy_keys():  # REQ-PIV-001

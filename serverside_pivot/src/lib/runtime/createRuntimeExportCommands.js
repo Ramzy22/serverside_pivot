@@ -270,6 +270,7 @@ export function createRuntimeExportCommands({
   table,
   tableName,
   theme,
+  xlsxLargeNumbers,
 }) {
   /** @param {any} [columnTarget] @returns {any} */
   const getServerExportStyleIds = columnTarget => {
@@ -296,6 +297,7 @@ export function createRuntimeExportCommands({
       allRows: Boolean(allRows),
       style: buildExportStyleProfile(getServerExportStyleIds(columnTarget), styleOptions),
     };
+    if (format === 'xlsx' && xlsxLargeNumbers !== undefined) payload.xlsxLargeNumbers = xlsxLargeNumbers;
     if (partId) payload.partId = partId;
     if (partLabel) payload.partLabel = partLabel;
     if (columnTarget && Array.isArray(columnTarget.colIds) && columnTarget.colIds.length > 0) payload.colIds = columnTarget.colIds;
@@ -454,6 +456,7 @@ export function createRuntimeExportCommands({
             return !!(parentText && (parentText === 'Grand Total' || String(parentText).startsWith('Grand Total')));
           },
           themeColors: theme,
+          xlsxLargeNumbers,
         });
       } finally {
         setIsExporting(false); setExportProgress(null);

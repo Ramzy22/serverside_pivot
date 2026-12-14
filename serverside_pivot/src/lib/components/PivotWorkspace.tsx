@@ -11,6 +11,8 @@ import {
 import type { PivotTransport } from '../runtime/httpTransport';
 import { ClientPivotTransport, resolveExecutionMode } from '../runtime/client/index';
 import type { PivotRuntimeProps } from '../runtime/runtimeDomains';
+import { PivotAnalysis } from '../runtime/pivotAnalysis';
+import type { PivotApi, PivotMeasureRenderer, PivotRowEvents, PivotRowExpansionDefaults, PivotRowPresentationOptions, PivotSidePanelOptions } from '../runtime/pivotRowNodes';
 
 /**
  * Framework-neutral React API. A host supplies the V1 transport; it never has
@@ -19,7 +21,7 @@ import type { PivotRuntimeProps } from '../runtime/runtimeDomains';
 export interface PivotWorkspaceProps extends Omit<
     PivotRuntimeProps,
     'setProps' | 'runtimeRequest' | 'runtimeResponse'
-> {
+>, PivotRowEvents, PivotRowExpansionDefaults, PivotRowPresentationOptions, PivotSidePanelOptions {
     readonly transport?: PivotTransport;
     readonly onStateChange?: (state: Readonly<Partial<PivotRuntimeProps>>) => void;
 }
@@ -96,7 +98,26 @@ const runtimeDebug = (event: string, detail: Record<string, unknown>): void => {
  * during the migration, but its Dash-shaped `setProps` boundary is fulfilled
  * locally and runtime requests travel only through `transport`.
  */
-export function PivotWorkspace({ transport, onStateChange, ...initialProps }: PivotWorkspaceProps) {
+export const PivotWorkspace = React.forwardRef<PivotApi, PivotWorkspaceProps>(function PivotWorkspace({
+    transport, onStateChange, onCellClicked, onRowClicked, onSelectionChanged, onRowGroupOpened,
+    selectedRowIds, isGroupOpenByDefault, groupDefaultExpanded, hierarchyInnerRenderer, headerRenderer,
+    getRowClass, getRowAttributes, getCellClass, sidePanels, openSidePanel, sidePanelResponsive, detailRenderer,
+    timeField, asOf, datasetParameters, includeSourceRows = false, valConfigs, ...workspaceProps
+}, apiRef) {
+    const selectOnClick = Boolean(apiRef || onCellClicked || onRowClicked || onSelectionChanged || onRowGroupOpened || selectedRowIds || sidePanels?.length || detailRenderer);
+    const { measures, cellRenderers } = React.useMemo(() => {
+        if (!valConfigs?.some(config => typeof config.cellRenderer === 'function')) return { measures: valConfigs };
+        const cellRenderers = new Map<string, PivotMeasureRenderer>();
+        const measures = valConfigs.map(({ cellRenderer, ...config }) => {
+            if (typeof cellRenderer === 'function') {
+                const measureId = config.alias || config.id || (config.agg === 'formula' ? config.field : `${config.field}_${config.agg}`);
+                cellRenderers.set(String(measureId), cellRenderer);
+            }
+            return config;
+        });
+        return { measures, cellRenderers };
+    }, [valConfigs]);
+    const initialProps = { ...workspaceProps, valConfigs: measures, timeField, asOf, datasetParameters, includeSourceRows };
     const [runtimeProps, setRuntimeProps] = useState<PivotRuntimeProps>(() => initialProps);
     // Every response is delivered in order; a single slot lost responses batched in one tick.
     const [queuedResponse, enqueueResponse] = useResponseQueue<PivotRuntimeProps['runtimeResponse']>();
@@ -136,6 +157,7 @@ export function PivotWorkspace({ transport, onStateChange, ...initialProps }: Pi
     const activeTransport = (useClientTransport && clientTransportRef.current)
         ? clientTransportRef.current
         : (transport as PivotTransport);
+    const analysis = React.useMemo(() => new PivotAnalysis(activeTransport), [activeTransport]);
     useEffect(() => {
         if (Array.isArray(runtimeProps.data) && typeof (activeTransport as { setData?: unknown }).setData === 'function') {
             const clientTransport = activeTransport as ClientPivotTransport & { getData?: () => unknown };
@@ -150,7 +172,7 @@ export function PivotWorkspace({ transport, onStateChange, ...initialProps }: Pi
             (activeTransport as ClientPivotTransport).updateConfig({ duckdbBundleUrl });
         }
     }, [activeTransport, duckdbBundleUrl]);
-    const transportRef = useRef(activeTransport);
+    const analysisRef = useRef(analysis);
     const mountedRef = useRef(true);
     const pendingRequestsRef = useRef(new Set<AbortController>());
     // Track external controlled props without running JSON.stringify(initialProps) on every internal render.
@@ -181,8 +203,8 @@ export function PivotWorkspace({ transport, onStateChange, ...initialProps }: Pi
     }); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
-        transportRef.current = activeTransport;
-    }, [activeTransport]);
+        analysisRef.current = analysis;
+    }, [analysis]);
 
     useEffect(() => {
         mountedRef.current = true;
@@ -214,7 +236,7 @@ export function PivotWorkspace({ transport, onStateChange, ...initialProps }: Pi
         });
         const controller = new AbortController();
         pendingRequestsRef.current.add(controller);
-        transportRef.current.request(request, { signal: controller.signal }).then(response => {
+        analysisRef.current.request(request, { signal: controller.signal }).then(response => {
             if (controller.signal.aborted) return;
             if (!mountedRef.current) return;
             runtimeDebug('runtime response', {
@@ -265,6 +287,14 @@ export function PivotWorkspace({ transport, onStateChange, ...initialProps }: Pi
             runtimeResponse={queuedResponse ?? runtimeProps.runtimeResponse}
             setProps={publish}
             payloadTransport={activeTransport}
+            analysis={analysis}
+            apiRef={apiRef}
+            rowEvents={selectOnClick || isGroupOpenByDefault || groupDefaultExpanded || hierarchyInnerRenderer
+                || headerRenderer || getRowClass || getRowAttributes || getCellClass || cellRenderers || timeField
+                ? { onCellClicked, onRowClicked, onSelectionChanged, onRowGroupOpened, selectedRowIds,
+                    selectOnClick, isGroupOpenByDefault, groupDefaultExpanded, hierarchyInnerRenderer, headerRenderer,
+                    getRowClass, getRowAttributes, getCellClass, cellRenderers, sidePanels, openSidePanel, sidePanelResponsive, detailRenderer, analysis }
+                : undefined}
         />
     );
-}
+});

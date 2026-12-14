@@ -39,9 +39,9 @@ local cur = redis.call(
     'state_epoch', 'window_seq', 'structural_seq', 'chart_seq', 'abort_generation'
 )
 local cur_state_epoch = tonumber(cur[1]) or 0
-local cur_window_seq = tonumber(cur[2]) or 0
-local cur_structural_seq = tonumber(cur[3]) or 0
-local cur_chart_seq = tonumber(cur[4]) or 0
+local cur_window_seq = tonumber(cur[2]) or -1
+local cur_structural_seq = tonumber(cur[3]) or -1
+local cur_chart_seq = tonumber(cur[4]) or -1
 local cur_abort_generation = tonumber(cur[5]) or 0
 
 if abort_generation < cur_abort_generation or state_epoch < cur_state_epoch then
@@ -56,12 +56,12 @@ local next_abort_generation = math.max(cur_abort_generation, abort_generation)
 
 if state_epoch > cur_state_epoch then
     next_state_epoch = state_epoch
-    next_window_seq = window_seq
-    next_structural_seq = 0
+    next_window_seq = intent == 'chart' and -1 or window_seq
+    next_structural_seq = -1
     if intent == 'chart' then
         next_chart_seq = window_seq
     else
-        next_chart_seq = 0
+        next_chart_seq = -1
     end
 elseif intent == 'viewport' then
     if window_seq <= cur_window_seq or window_seq <= cur_structural_seq then
@@ -136,9 +136,9 @@ return 1
             raw = self._redis_call(lambda: self._redis.hgetall(key)) or {}
             return {
                 "state_epoch": safe_int(raw.get("state_epoch"), 0),
-                "window_seq": safe_int(raw.get("window_seq"), 0),
-                "structural_seq": safe_int(raw.get("structural_seq"), 0),
-                "chart_seq": safe_int(raw.get("chart_seq"), 0),
+                "window_seq": safe_int(raw.get("window_seq"), -1),
+                "structural_seq": safe_int(raw.get("structural_seq"), -1),
+                "chart_seq": safe_int(raw.get("chart_seq"), -1),
                 "abort_generation": safe_int(raw.get("abort_generation"), 0),
                 "updated_at": safe_int(raw.get("updated_at"), self._now()),
             }
@@ -151,9 +151,9 @@ return 1
                 session_key,
                 {
                     "state_epoch": 0,
-                    "window_seq": 0,
-                    "structural_seq": 0,
-                    "chart_seq": 0,
+                    "window_seq": -1,
+                    "structural_seq": -1,
+                    "chart_seq": -1,
                     "abort_generation": 0,
                     "updated_at": now_ts,
                 },
@@ -179,9 +179,9 @@ return 1
 
         if state_epoch > current["state_epoch"]:
             next_state["state_epoch"] = state_epoch
-            next_state["window_seq"] = window_seq
-            next_state["structural_seq"] = 0
-            next_state["chart_seq"] = window_seq if intent == "chart" else 0
+            next_state["window_seq"] = -1 if intent == "chart" else window_seq
+            next_state["structural_seq"] = -1
+            next_state["chart_seq"] = window_seq if intent == "chart" else -1
         elif state_epoch == current["state_epoch"]:
             if intent == "viewport":
                 if window_seq <= current["window_seq"]:
@@ -190,7 +190,7 @@ return 1
                     return None
                 next_state["window_seq"] = window_seq
             elif intent == "chart":
-                if window_seq <= current.get("chart_seq", 0):
+                if window_seq <= current.get("chart_seq", -1):
                     return None
                 next_state["chart_seq"] = window_seq
             else:
@@ -232,9 +232,9 @@ return 1
                 session_key,
                 {
                     "state_epoch": 0,
-                    "window_seq": 0,
-                    "structural_seq": 0,
-                    "chart_seq": 0,
+                    "window_seq": -1,
+                    "structural_seq": -1,
+                    "chart_seq": -1,
                     "abort_generation": 0,
                     "updated_at": now_ts,
                 },
@@ -266,11 +266,14 @@ return 1
             return False
         if state_epoch < current["state_epoch"]:
             return False
+        # A latest-time lookup may precede its structural request.
+        if intent == "analysis":
+            return True
         if state_epoch > current["state_epoch"]:
             return False
         if intent == "viewport":
-            structural_seq = current.get("structural_seq", 0)
+            structural_seq = current.get("structural_seq", -1)
             return window_seq == current["window_seq"] and window_seq > structural_seq
         if intent == "chart":
-            return window_seq == current.get("chart_seq", 0)
+            return window_seq == current.get("chart_seq", -1)
         return True

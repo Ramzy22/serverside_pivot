@@ -49,6 +49,7 @@ function harness({serverAll = false, columns = ['A']} = {}) {
             filename, presets: [[presetEnv, {targets: {node: 'current'}, modules: 'commonjs'}], presetReact],
         }).code;
         new Function('module', 'exports', 'require', code)(module, module.exports, request => {
+            if (request === '../runtime/rowIdentity') return require('./support/rowIdentity.cjs');
             if (request === 'react') return hooks;
             if (request.startsWith('.')) return load(path.resolve(path.dirname(filename), request + '.js'));
             return dependencies(request);

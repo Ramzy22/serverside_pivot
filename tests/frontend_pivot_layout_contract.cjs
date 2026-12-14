@@ -15,6 +15,7 @@ function load(relativePath) {
   const module = {exports: {}};
   const localRequire = name => {
     if (name === '../utils/helpers') return {formatDisplayLabel: value => value, formatAggLabel: value => value};
+    if (name === '../runtime/rowIdentity') return require('./support/rowIdentity.cjs');
     if (name === 'react') return {useCallback: callback => callback};
     if (name === './usePivotNormalization') return load('src/lib/hooks/usePivotNormalization.js');
     return require(name);

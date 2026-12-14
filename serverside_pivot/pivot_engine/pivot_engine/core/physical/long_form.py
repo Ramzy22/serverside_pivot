@@ -417,7 +417,7 @@ def _try_direct_grouping_block(
 
 
 def meaning(query: PivotQuery) -> PivotQuery:
-    return replace(query, expanded=None, window=Window(), sort=(), column_members=(), derived=(),
+    return replace(query, expanded=None, collapsed=frozenset(), window=Window(), sort=(), column_members=(), derived=(),
                    result_filters=(), subtotals="before")
 
 

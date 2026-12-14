@@ -1,5 +1,9 @@
-/** Pure layout and localized-text helpers used by the pivot composition layer.  @param {any} [headerGroupCount] @param {any} [rowHeight] @param {any} [showFloatingFilters] @returns {any} */
+/** Pure layout and localized-text helpers used by the pivot composition layer. */
 
+export const HEADER_ITEM_GAP = 3;
+export const SORT_ARROW_SIZE = 14;
+
+/** @param {any} [headerGroupCount] @param {any} [rowHeight] @param {any} [showFloatingFilters] @returns {any} */
 export const getStickyHeaderHeight = (headerGroupCount, rowHeight, showFloatingFilters) => (
     (headerGroupCount * rowHeight) + (showFloatingFilters ? rowHeight : 0)
 );
@@ -88,15 +92,16 @@ export const measureHeaderLabel = (text, {
 } = {}) => {
     const px = parseNumericPx(fontSize, 14);
     const measure = measureText || createTextWidthMeasurer(`${theme.headerFontWeight ?? 600} ${px}px ${theme.fontFamily || 'Inter, system-ui, sans-serif'}`, px * .62);
-    const transform = measureSubHeader ? (theme.headerTextTransform ?? 'uppercase') : 'none';
-    const tracking = measureSubHeader ? (theme.headerLetterSpacing ?? '0.04em') : 0;
+    const transform = theme.headerTextTransform ?? (measureSubHeader ? 'uppercase' : 'none');
+    const tracking = theme.headerLetterSpacing ?? (measureSubHeader ? '0.04em' : 0);
     const spacing = String(tracking).endsWith('em') ? parseNumericPx(tracking, 0) * px : parseNumericPx(tracking, 0);
     let label = String(text ?? '');
     if (transform === 'uppercase') label = label.toUpperCase();
     else if (transform === 'lowercase') label = label.toLowerCase();
     else if (transform === 'capitalize') label = label.replace(/\b\w/g, char => char.toUpperCase());
     const width = /** @param {string} word */ word => measure(word) + [...word].length * spacing;
-    return (wrap ? measureLongestHeaderWord(label, width) : width(label)) + (canSort && sortIndicator !== 'none' ? 14 : 0);
+    return (wrap ? measureLongestHeaderWord(label, width) : width(label))
+        + (canSort && sortIndicator === 'arrow' ? SORT_ARROW_SIZE + HEADER_ITEM_GAP : 0);
 };
 
 /** @param {any} [p0] @returns {any} */
@@ -171,7 +176,7 @@ export const measureColumnFitMetric = ({
         else minGroupText = Math.max(minGroupText, minWidth);
     });
     if (shortLabel) minLeafText = Math.min(minLeafText, measureHeaderText(String(shortLabel)));
-    const sortReserve = canSort && sortIndicator !== 'none' ? 14 : 0;
+    const sortReserve = canSort && sortIndicator === 'arrow' ? SORT_ARROW_SIZE + HEADER_ITEM_GAP : 0;
     const controlsReserve = headerControlsMode === 'always' ? 28 : 0;
     const totalHeaderPad = (headerPaddingX * 2) + sortReserve + controlsReserve + headerOverscan;
     /** @param {any} compactTheme @param {any} bodyScale @param {any} headerScale @param {any} groupScale */

@@ -1,5 +1,6 @@
 // @ts-nocheck -- composed leaf hooks are progressively typed at their owners.
 // Core-stage composition. Focused sub-hooks own individual state groups.
+import { useExternalConfig, useViewModeController } from './useViewModeController';
 import React, { useMemo, useState, useRef, useEffect, useCallback } from 'react';
 import { useResponseQueue } from './responseQueue';
 import { themes, getStyles, isDarkTheme, gridDimensionTokens, deriveEditedCellThemeTokens, deriveStructuralThemeTokens, resolveThemeOverrides, buildThemeCssVars, toCssPx } from '../utils/styles';
@@ -12,6 +13,8 @@ import { DEFAULT_CHART_PANEL_ROW_LIMIT, DEFAULT_CHART_PANEL_COLUMN_LIMIT, DEFAUL
 const EXPAND_ALL_STATE_KEY = '__ALL__';
 // One stable empty dataset: a fresh `[]` default per render invalidated the client caches and DuckDB registration.
 const EMPTY_DATA = [];
+const EMPTY_CONFIG = {};
+const EMPTY_REPORT = { levels: [] };
 const normalizeLayoutModeValue = value => {
   const normalized = typeof value === 'string' ? value.trim().toLowerCase() : '';
   return normalized === 'outline' || normalized === 'tabular' ? normalized : 'hierarchy';
@@ -1047,45 +1050,7 @@ export function useCoreRuntimeStage(props: any, payloadTransport?: any) {
   stage.effectiveFontSize = (stage.theme.fontSize !== undefined && stage.theme.fontSize !== null)
     ? toCssPx(stage.theme.fontSize, stage.fontSize)
     : stage.fontSize;
-  stage.applyViewMode = useCallback(nextMode => {
-    const normalizedNextMode = normalizeViewModeValue(nextMode) || 'pivot';
-    if (normalizedNextMode === stage.viewMode) return;
-    const enteringReport = normalizedNextMode === 'report' && stage.viewMode !== 'report';
-    const leavingReport = stage.viewMode === 'report' && normalizedNextMode !== 'report';
-    if (enteringReport) {
-      stage.setFrozenPivotConfig({
-        rowFields: stage.rowFields,
-        colFields: stage.colFields,
-        valConfigs: stage.valConfigs.map(v => ({
-          ...v
-        }))
-      });
-      const levelFields = collectReportFields(stage.reportDef);
-      if (levelFields.length > 0) {
-        stage.setRowFields(levelFields);
-      }
-      stage.setExpanded({});
-    } else if (leavingReport) {
-      if (normalizedNextMode === 'pivot' && stage.frozenPivotConfig) {
-        stage.setRowFields(stage.frozenPivotConfig.rowFields || []);
-        stage.setColFields(stage.frozenPivotConfig.colFields || []);
-        stage.setValConfigs(normalizeSparklineValConfigsForView(stage.frozenPivotConfig.valConfigs || [], stage.normalizedInitialValConfigs));
-        stage.setFrozenPivotConfig(null);
-      }
-      stage.setExpanded({});
-    }
-    stage.setViewMode(normalizedNextMode);
-  }, [stage.viewMode, stage.rowFields, stage.colFields, stage.valConfigs, stage.reportDef, stage.frozenPivotConfig, stage.normalizedInitialValConfigs]);
-  stage.handleSetPivotMode = useCallback(nextMode => {
-    stage.applyViewMode(nextMode === 'report' ? 'report' : 'pivot');
-  }, [stage.applyViewMode]);
-  useEffect(() => {
-    const normalizedExternalMode = normalizeViewModeValue(stage.externalViewMode);
-    if (!normalizedExternalMode) return;
-    if (normalizedExternalMode === stage.lastViewModePropRef.current) return;
-    stage.lastViewModePropRef.current = normalizedExternalMode;
-    stage.applyViewMode(normalizedExternalMode);
-  }, [stage.applyViewMode, stage.externalViewMode]);
+  ({ applyViewMode: stage.applyViewMode, handleSetPivotMode: stage.handleSetPivotMode } = useViewModeController(stage));
   useEffect(() => {
     const normalizedExternalMode = normalizeDetailModeValue(stage.externalDetailMode);
     if (!normalizedExternalMode) return;
@@ -1093,36 +1058,10 @@ export function useCoreRuntimeStage(props: any, payloadTransport?: any) {
     stage.lastDetailModePropRef.current = normalizedExternalMode;
     stage.setDetailMode(previousMode => previousMode === normalizedExternalMode ? previousMode : normalizedExternalMode);
   }, [stage.externalDetailMode]);
-  useEffect(() => {
-    if (stage.externalTreeConfig === undefined) return;
-    const serializedExternal = JSON.stringify(stage.normalizedInitialTreeConfig);
-    if (serializedExternal === stage.lastTreeConfigPropRef.current) return;
-    stage.lastTreeConfigPropRef.current = serializedExternal;
-    stage.setTreeConfig(previousConfig => JSON.stringify(previousConfig || {}) === serializedExternal ? previousConfig : stage.normalizedInitialTreeConfig);
-  }, [stage.externalTreeConfig, stage.normalizedInitialTreeConfig]);
-  useEffect(() => {
-    if (stage.externalDetailConfig === undefined) return;
-    const serializedExternal = JSON.stringify(stage.normalizedInitialDetailConfig);
-    if (serializedExternal === stage.lastDetailConfigPropRef.current) return;
-    stage.lastDetailConfigPropRef.current = serializedExternal;
-    stage.setDetailConfig(previousConfig => JSON.stringify(previousConfig || {}) === serializedExternal ? previousConfig : stage.normalizedInitialDetailConfig);
-  }, [stage.externalDetailConfig, stage.normalizedInitialDetailConfig]);
-  useEffect(() => {
-    if (stage.externalReportDef === undefined) return;
-    const serializedExternal = JSON.stringify(stage.normalizedInitialReportDef);
-    if (serializedExternal === stage.lastReportDefPropRef.current) return;
-    stage.lastReportDefPropRef.current = serializedExternal;
-    stage.setReportDef(previousReportDef => JSON.stringify(previousReportDef || {
-      levels: []
-    }) === serializedExternal ? previousReportDef : stage.normalizedInitialReportDef);
-  }, [stage.externalReportDef, stage.normalizedInitialReportDef]);
-  useEffect(() => {
-    if (stage.externalSavedReports === undefined) return;
-    const serializedExternal = JSON.stringify(stage.normalizedInitialSavedReports);
-    if (serializedExternal === stage.lastSavedReportsPropRef.current) return;
-    stage.lastSavedReportsPropRef.current = serializedExternal;
-    stage.setSavedReports(previousSavedReports => JSON.stringify(previousSavedReports || []) === serializedExternal ? previousSavedReports : stage.normalizedInitialSavedReports);
-  }, [stage.externalSavedReports, stage.normalizedInitialSavedReports]);
+  useExternalConfig(stage.externalTreeConfig, stage.normalizedInitialTreeConfig, stage.lastTreeConfigPropRef, stage.setTreeConfig, EMPTY_CONFIG);
+  useExternalConfig(stage.externalDetailConfig, stage.normalizedInitialDetailConfig, stage.lastDetailConfigPropRef, stage.setDetailConfig, EMPTY_CONFIG);
+  useExternalConfig(stage.externalReportDef, stage.normalizedInitialReportDef, stage.lastReportDefPropRef, stage.setReportDef, EMPTY_REPORT);
+  useExternalConfig(stage.externalSavedReports, stage.normalizedInitialSavedReports, stage.lastSavedReportsPropRef, stage.setSavedReports, EMPTY_DATA);
   useEffect(() => {
     if (stage.externalActiveReportId === undefined) return;
     if (stage.normalizedInitialActiveReportId === stage.lastActiveReportIdPropRef.current) return;

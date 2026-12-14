@@ -9,6 +9,7 @@ import { useRuntimeChartRequestDispatch } from './useRuntimeChartRequestDispatch
 import { useRuntimeResponseLifecycle } from './useRuntimeResponseLifecycle';
 import { useRuntimeResponsePostCommit } from './useRuntimeResponsePostCommit';
 import type { PivotTransport, RuntimePayloadTransport } from './httpTransport';
+import type { PivotAnalysis } from './pivotAnalysis';
 
 const asObject = (value: unknown): PivotObject => value && typeof value === 'object' && !Array.isArray(value)
     ? value as PivotObject
@@ -129,6 +130,7 @@ const responseCallback = <Name extends keyof TransportResponseState>(
 /** Request envelopes, response lifecycle hooks, and profiler callbacks. */
 export function useTransportRuntime(
     core: CoreRuntimeDomain,
+    analysis?: PivotAnalysis,
 ): TransportRuntimeDomain {
     const runtime = core as CoreTransportState;
     const tableName = core.configuration.tableName ?? runtime.tableName;
@@ -192,9 +194,17 @@ export function useTransportRuntime(
             && reqObj.kind !== 'export';
         return {
             ...reqObj,
-            ...(shouldAttachLayoutToPayload
-                ? { payload: { ...payloadObj, layoutMode: resolvedLayoutMode } }
-                : {}),
+            payload: {
+                ...payloadObj,
+                ...(shouldAttachLayoutToPayload ? { layoutMode: resolvedLayoutMode } : {}),
+                ...(analysis && core.configuration.props.timeField ? {
+                    timeField: core.configuration.props.timeField, asOf: core.configuration.props.asOf,
+                } : {}),
+                ...(core.configuration.props.datasetParameters ? {
+                    datasetParameters: core.configuration.props.datasetParameters,
+                } : {}),
+                ...(core.configuration.props.includeSourceRows === true && reqObj.kind === 'data' ? { includeSourceRows: true } : {}),
+            },
             state: {
                 ...fallbackState,
                 ...cleanStateObj,
@@ -230,7 +240,8 @@ export function useTransportRuntime(
                     clientDataControllerRef.current = controller;
                     requestSeq = ++clientDataRequestSeqRef.current;
                 }
-                void clientTransportObjRef.current.request(
+                const requestPort = analysis ?? clientTransportObjRef.current;
+                void requestPort.request(
                     mergedRequest,
                     controller ? { signal: controller.signal } : undefined
                 ).then(response => {
@@ -310,7 +321,7 @@ export function useTransportRuntime(
             });
         }
         return (currentRawSetProps as (...args: unknown[]) => unknown)(nextProps);
-    }, [clientTransportObjRef]);
+    }, [clientTransportObjRef, analysis]);
     const profiling = useRuntimeProfiling({
         detailMode,
         pivotProfilerRef: runtime.pivotProfilerRef,
