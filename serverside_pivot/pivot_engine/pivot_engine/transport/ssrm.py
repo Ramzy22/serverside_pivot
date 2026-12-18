@@ -138,12 +138,14 @@ class _Json:
         return value
 
     @staticmethod
-    def text(value: Any, what: str, *, optional: bool = False) -> Optional[str]:
-        if value is None and optional:
-            return None
+    def text(value: Any, what: str) -> str:
         if not isinstance(value, str):
             raise _invalid(f"{what} must be a string.")
         return value
+
+    @staticmethod
+    def optional_text(value: Any, what: str) -> Optional[str]:
+        return None if value is None else _Json.text(value, what)
 
     @staticmethod
     def integer(value: Any, what: str) -> int:
@@ -251,8 +253,7 @@ class _Grid:
             for raw in _Json.items(request.get(name), name):
                 column = _Json.obj(raw, f"a column of {name}")
                 col_id = _Json.text(column.get("id"), f"a column id of {name}")
-                assert col_id is not None
-                out = _Json.text(column.get("field"), f"the field of column {col_id!r}", optional=True) or col_id
+                out = _Json.optional_text(column.get("field"), f"the field of column {col_id!r}") or col_id
                 source = self.column_fields.get(col_id, out)
                 if source not in families:
                     raise SsrmRequestError("ssrm_unknown_column", f"column {col_id!r} ({source!r}) is not in "
@@ -348,8 +349,8 @@ def _range(fld: str, low: Any, high: Any, inclusive: bool) -> Any:
 
 def _simple(fld: str, raw: Any, family: str, options: SsrmOptions) -> Optional[Any]:
     model = _Json.obj(raw, f"a filter condition for {fld!r}")
-    kind = _Json.text(model.get("filterType"), f"filterType of {fld!r}", optional=True)
-    option = _Json.text(model.get("type"), f"filter option of {fld!r}", optional=True)
+    kind = _Json.optional_text(model.get("filterType"), f"filterType of {fld!r}")
+    option = _Json.optional_text(model.get("type"), f"filter option of {fld!r}")
     if option in (None, "empty"):  # AG Grid's "choose one" placeholder: no condition
         return None
     if option in _BLANK_OPS:
@@ -359,7 +360,7 @@ def _simple(fld: str, raw: Any, family: str, options: SsrmOptions) -> Optional[A
     if kind == "text":
         if option not in _TEXT_OPS:
             raise SsrmRequestError("ssrm_unsupported_filter", f"text filter option {option!r}.")
-        text = _Json.text(model.get("filter"), f"text filter value of {fld!r}", optional=True)
+        text = _Json.optional_text(model.get("filter"), f"text filter value of {fld!r}")
         return Predicate(fld, _TEXT_OPS[option], text or "", False)
     if kind == "date":
         low = _temporal(model.get("dateFrom"), family, "dateFrom")
@@ -428,7 +429,7 @@ def _model(fld: str, raw: Any, family: str, options: SsrmOptions) -> Optional[An
         return None if not items else items[0] if len(items) == 1 else PredicateGroup("and", tuple(items))
     if "conditions" in model:
         conditions = _Json.items(model.get("conditions"), f"conditions of {fld!r}")
-        operator = (_Json.text(model.get("operator"), f"operator of {fld!r}", optional=True) or "AND").lower()
+        operator = (_Json.optional_text(model.get("operator"), f"operator of {fld!r}") or "AND").lower()
         if operator not in {"and", "or"}:
             raise SsrmRequestError("ssrm_unsupported_filter", f"filter operator {operator!r}.")
         items = [c for c in (_simple(fld, m, family, options) for m in conditions) if c is not None]
@@ -480,7 +481,6 @@ def _sort_items(sort_model: Any) -> List[Tuple[str, bool, bool]]:
         direction = item.get("sort")
         if direction not in ("asc", "desc") or not isinstance(direction, str):
             raise _invalid(f"sort direction {direction!r}.")
-        assert col_id is not None
         out.append((col_id, direction == "desc", item.get("type") == "absolute"))
     return out
 
@@ -785,7 +785,6 @@ def read_filter_values(request: Any, resolve: Callable[[str], Any], *, dataset: 
     def read() -> Dict[str, Any]:
         body = _Json.obj(request, "the request")
         column = _Json.text(body.get("field"), "field")
-        assert column is not None
         families = type_families(resolve(dataset))
         grid = _Grid({}, families, options, dataset)
         fld = grid.field_of(column)
@@ -796,7 +795,7 @@ def read_filter_values(request: Any, resolve: Callable[[str], Any], *, dataset: 
         client = tuple(p for p in filter_predicates(body.get("filterModel"), families, options, skip=fld, grid=grid)
                        if not (_fields_of(p) & hidden))
         raw_limit, raw_offset = body.get("limit"), body.get("offset")
-        search = _Json.text(body.get("search"), "search", optional=True)
+        search = _Json.optional_text(body.get("search"), "search")
         limit = MAX_FILTER_VALUES if raw_limit is None else max(0, min(_Json.integer(raw_limit, "limit"),
                                                                        MAX_FILTER_VALUES))
         offset = 0 if raw_offset is None else max(0, _Json.integer(raw_offset, "offset"))

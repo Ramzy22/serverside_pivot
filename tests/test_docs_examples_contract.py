@@ -259,10 +259,11 @@ def test_release_gates_publish_on_complete_installed_qualification_and_uploads_e
     assert "--artifact-dir \"$PIVOT_RELEASE_QUALIFICATION_DIR\"" in qualification_command
     assert "PIVOT_RELEASE_QUALIFICATION_DIR=\"$RUNNER_TEMP/installed-release-qualification-" in workflow[:qualification]
     assert ">> \"$GITHUB_ENV\"" in workflow[:qualification]
-    upload = workflow.index("name: release-installed-qualification-evidence")
-    upload_block = workflow[upload:publish]
-    assert "if: always()" in upload_block
-    assert "path: ${{ env.PIVOT_RELEASE_QUALIFICATION_DIR }}/" in upload_block
+    upload = workflow.index("- name: Upload complete installed qualification evidence")
+    upload_block = workflow[upload:workflow.index("\n      - name:", upload)]
+    assert "if: always() && env.PIVOT_RELEASE_QUALIFICATION_DIR != ''" in upload_block
+    assert "name: release-installed-qualification-evidence" in upload_block
+    assert "path: ${{ env.PIVOT_RELEASE_QUALIFICATION_DIR }}\n" in upload_block
     assert "--export-qualification" not in workflow[:publish]
 
 

@@ -61,11 +61,11 @@ jobs:
           python scripts/certify_flagship.py --installed-release --artifact-dir "$PIVOT_RELEASE_QUALIFICATION_DIR"
 
       - name: Upload complete installed qualification evidence
-        if: always()
+        if: always() && env.PIVOT_RELEASE_QUALIFICATION_DIR != ''
         uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
         with:
           name: release-installed-qualification-evidence
-          path: ${{ env.PIVOT_RELEASE_QUALIFICATION_DIR }}/
+          path: ${{ env.PIVOT_RELEASE_QUALIFICATION_DIR }}
           if-no-files-found: error
 
       - name: Pack and verify standalone React package
@@ -84,6 +84,7 @@ jobs:
         run: python -m pytest -q
 
       - name: Create security reports directory
+        id: security_reports
         run: mkdir -p security/reports
 
       - name: Create dependency audit report
@@ -137,7 +138,7 @@ jobs:
           python scripts/verify_production_deployment.py --base-url "$PIVOT_RELEASE_DEPLOYMENT_ORIGIN" --output security/reports/deployment-security.json
 
       - name: Upload release security evidence
-        if: always()
+        if: always() && steps.security_reports.outcome == 'success'
         uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
         with:
           name: release-security-evidence

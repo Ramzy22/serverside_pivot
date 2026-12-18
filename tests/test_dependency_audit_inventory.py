@@ -146,4 +146,6 @@ def test_workflows_strictly_audit_inventory_and_upload_provenance(workflow):
     assert "--requirements security/reports/third-party-requirements.txt" in text
     assert "--provenance security/reports/first-party-provenance.json" in text
     assert "pip-audit -r security/reports/third-party-requirements.txt --no-deps --disable-pip --strict" in text
+    assert "id: security_reports" in text
+    assert "if: always() && steps.security_reports.outcome == 'success'" in text
     assert "path: security/reports/" in text

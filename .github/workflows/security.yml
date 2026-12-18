@@ -27,6 +27,7 @@ jobs:
           python -m pip install -r security/requirements-security.txt
           python -m pip install -e "serverside_pivot[dev,api,redis]"
       - name: Create reports directory
+        id: security_reports
         run: mkdir -p security/reports
       - name: Dependency audit
         run: |
@@ -76,7 +77,7 @@ jobs:
           export PYTHONPATH="$PYTHONPATH:${{ github.workspace }}/serverside_pivot/pivot_engine"
           pytest -q tests/test_production_security.py tests/test_security_config.py tests/test_runtime_dataset_authorization.py tests/test_runtime_http_transport.py tests/test_legacy_tanstack_authorization.py tests/test_realtime_authorization.py
       - name: Publish security evidence
-        if: always()
+        if: always() && steps.security_reports.outcome == 'success'
         uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
         with:
           name: security-evidence
