@@ -212,6 +212,10 @@
             "null"
           ],
           "minimum": 0
+        },
+        "parent": {
+          "description": "REQ-PAGE-006: page the children of this node path (empty = the grand total) in sibling order, whatever the expansion state.",
+          "type": "array"
         }
       }
     },

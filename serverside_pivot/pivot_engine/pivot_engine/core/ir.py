@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Tuple, Union
 
 from .registry import REGISTRY, UnknownAggregationError
+from .rejection import RequestRejected
 
 __all__ = [
     "Category",
@@ -45,7 +47,7 @@ CASE_FOLDING_OPS = frozenset({"=", "!="}) | STRING_OPS
 _COMPARISON_OPS = frozenset({"=", "!=", ">", ">=", "<", "<="})
 
 
-class IRValidationError(ValueError):
+class IRValidationError(ValueError, RequestRejected):
     """The query is not meaningful for this dataset."""
 
 
@@ -226,15 +228,26 @@ class ColumnOrder:
     nulls_first: bool = False
 
 
+_MAX_ROW = 2**63 - 1
+
+
 @dataclass(frozen=True)
 class Window:
+    """A row window: of the flattened visible tree (REQ-PAGE-001), or with ``parent`` of that node's
+    children in sibling order, whatever the expansion state (REQ-PAGE-006; ``()`` is the grand total)."""
+
     offset: int = 0
     limit: Optional[int] = None
+    parent: Optional[Tuple[Any, ...]] = None
 
 
 DERIVED_FUNCS = frozenset({
     "ratio", "percent_of_total", "percent_of_parent", "rank", "dense_rank", "cumulative", "moving_avg",
 })
+
+
+def _is_nan(value: Any) -> bool:
+    return (isinstance(value, float) and value != value) or (isinstance(value, Decimal) and value.is_nan())
 
 
 def check_filter(f: Any, schema: Mapping[str, str]) -> None:
@@ -257,6 +270,9 @@ def check_filter(f: Any, schema: Mapping[str, str]) -> None:
         raise IRValidationError(f"{f.op} requires a list value.")
     if f.op == "between" and not (isinstance(f.value, (list, tuple)) and len(f.value) == 2):
         raise IRValidationError("between requires [low, high].")
+    values = f.value if isinstance(f.value, (list, tuple, frozenset, set)) else (f.value,)
+    if any(_is_nan(v) for v in values):  # REQ-NULL-005: NaN is no value, so no filter compares with it
+        raise IRValidationError(f"filter on {f.field!r} compares with NaN, which is no value (REQ-NULL-005).")
     if f.op in STRING_OPS:
         if schema[f.field] != "string":
             raise IRValidationError(f"{f.op} requires a string column, not {schema[f.field]} {f.field!r}.")
@@ -639,6 +655,8 @@ class PivotQuery:
                 raise IRValidationError(f"unsupported measure filter operator {mf.op!r}.")
             if mf.cells and not self.columns:
                 raise IRValidationError("a cell-grain measure filter needs column dimensions.")
+            if _is_nan(mf.value):  # REQ-NULL-005
+                raise IRValidationError(f"measure filter on {mf.measure!r} compares with NaN, which is no value.")
         if len({(s.field, s.member) for s in self.sort}) != len(self.sort):
             raise IRValidationError("each sort field (and column member) may appear once.")
         for s in self.sort:
@@ -673,6 +691,11 @@ class PivotQuery:
             raise IRValidationError(f"subtotals must be 'before', 'after' or 'none', not {self.subtotals!r}.")
         if self.window.offset < 0 or (self.window.limit is not None and self.window.limit < 0):
             raise IRValidationError("window offset/limit must be non-negative.")
+        if self.window.offset + (self.window.limit or 0) > _MAX_ROW:  # row positions are 64-bit integers
+            raise IRValidationError(f"window offset + limit must be at most {_MAX_ROW}.")
+        parent = self.window.parent
+        if parent is not None and (not isinstance(parent, tuple) or len(parent) > len(self.rows)):
+            raise IRValidationError(f"window parent {parent!r} is not a node path.")
         if self.expanded is not None:
             for path in self.expanded:
                 if not isinstance(path, tuple) or not 1 <= len(path) < max(1, len(self.rows)):
@@ -789,7 +812,8 @@ def from_wire(obj: Mapping[str, Any], *, dataset: Optional[str] = None) -> Pivot
                 None if obj["ragged"].get("missing") is None else tuple(obj["ragged"]["missing"])),
             expanded=None if expanded is None else frozenset(tuple(p) for p in expanded),
             collapsed=frozenset(tuple(p) for p in obj.get("collapsed", ())),
-            window=Window(int(window.get("offset", 0)), window.get("limit")),
+            window=Window(int(window.get("offset", 0)), window.get("limit"),
+                          None if window.get("parent") is None else tuple(window["parent"])),
             columns=tuple(obj.get("columns", ())),
             column_members=tuple(tuple(m) for m in obj.get("columnMembers", ())),
             derived=tuple(
@@ -828,7 +852,8 @@ def to_wire(query: PivotQuery) -> Dict[str, Any]:
                   **({"nullsFirst": True} if k.nulls_first else {})}  # omitted when off: existing vectors hold
                  for k in query.sort],
         "totals": query.totals,
-        "window": {"offset": query.window.offset, "limit": query.window.limit},
+        "window": {"offset": query.window.offset, "limit": query.window.limit,
+                   **({} if query.window.parent is None else {"parent": list(query.window.parent)})},
         "columns": list(query.columns),
         "columnMembers": [list(m) for m in query.column_members],
         "derived": [{"alias": d.alias, "func": d.func, "of": d.of, "of2": d.of2, "desc": d.desc,
@@ -934,6 +959,8 @@ class DetailQuery:
         schema = extend_schema(schema, self.categories)
         if not self.dataset:
             raise IRValidationError("dataset is required.")
+        if self.window.parent is not None:
+            raise IRValidationError("a records window has no parent node.")
         probe = PivotQuery(dataset=self.dataset, rows=(), measures=(MeasureRef("__n", "count", None),),
                            filters=self.filters, window=self.window)
         probe.validate(schema)  # filters and window share the pivot rules

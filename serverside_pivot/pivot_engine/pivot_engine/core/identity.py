@@ -38,8 +38,8 @@ class CanonicalScalarCodec:
         elif isinstance(value, int):
             type_name, encoded_value = "int", str(value)
         elif isinstance(value, float):
-            if not math.isfinite(value):
-                raise ExactCDCStateError("CDC scalar floats must be finite.")
+            if math.isnan(value):  # NaN is no value (REQ-NULL-005); the infinities are exact values
+                raise ExactCDCStateError("CDC scalar floats must not be NaN.")
             type_name, encoded_value = "float", repr(value)
         elif isinstance(value, Decimal):
             type_name, encoded_value = "decimal", str(value)
@@ -93,8 +93,10 @@ class CanonicalScalarCodec:
                 return int(value)
             if type_name == "float" and isinstance(value, str):
                 decoded = float(value)
-                if not math.isfinite(decoded):
-                    raise ValueError("non-finite float")
+                # Canonical: exactly the text encode writes. Any other spelling may round ("1e400" is inf,
+                # "9007199254740993" is 2^53) and so name another member; NaN is no value (REQ-NULL-005).
+                if math.isnan(decoded) or repr(decoded) != value:
+                    raise ValueError("not a canonical float")
                 return decoded
             if type_name == "decimal" and isinstance(value, str):
                 return Decimal(value)

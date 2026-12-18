@@ -17,6 +17,7 @@ from ibis.common.exceptions import OperationNotDefinedError, UnsupportedOperatio
 from ibis.common.graph import Graph
 from ibis.expr.operations.udf import AggUDF, ScalarUDF
 
+from ..rejection import RequestRejected
 from .oracle_parameters import OracleBind, OracleParentMatch
 
 __all__ = ["BackendCapabilityError", "backend_name", "check_capabilities", "native_null_safe_semi_join",
@@ -98,7 +99,7 @@ def window_functions(expr: Any) -> bool:
     return has is None or all(has(op) for op in (ops.WindowFunction, ops.RowNumber, ops.CountStar))
 
 
-class BackendCapabilityError(ValueError):
+class BackendCapabilityError(ValueError, RequestRejected):
     """The plan uses operations the target backend does not implement."""
 
     code = "unsupported_query"

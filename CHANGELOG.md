@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-18
+
+### Added
+
+- AG Grid Server-Side Row Model (SSRM) support for grouping, pivoting, sorting, filtering and paging. Use `register_ssrm_api` from `pivot_engine.runtime` to enable the rows and Set Filter endpoints.
+- A sibling index for paging through the immediate children of a group, with support for cached DuckDB and Oracle levels.
+- Browser tests against AG Grid Enterprise 36.2 for grouped rows, pivot results and filter values.
+
+### Fixed
+
+- Group and detail rows now use consistent ordering for absolute sorts and ties across pages.
+- Numeric filters and group keys preserve large integers and decimals. NaN values behave as blanks, and positive and negative infinity remain distinct.
+- Invalid SSRM requests return validation errors without opening the circuit breaker for other callers.
+- Pivot column discovery respects the configured limits and prevents stale results from repopulating the cache after invalidation.
+
 ## [0.3.0] - 2026-12-14
 
 ### Upgrade notes

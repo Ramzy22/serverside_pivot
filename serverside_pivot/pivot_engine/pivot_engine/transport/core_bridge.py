@@ -35,7 +35,9 @@ from ..core.identity import CanonicalPathCodec
 from ..core.ir import (
     FORMULA_AGG, MEMBER_AGG, Category, ColumnOrder, Expr, CategoryRule, DerivedMeasure, DetailQuery, DistinctQuery, MeasureFilter, to_wire, MeasureRef, PivotQuery, Predicate, PredicateGroup, Ragged, SortKey, Unpivot, UnpivotMember, Window,
 )
+from ..core.literals import parse_float
 from ..core.registry import type_family
+from ..core.rejection import RequestRejected
 from ..core.temporal import parse_date, parse_timestamp
 from .core_planning import HIDDEN, plan_row_sort, plan_window
 from .core_projection import _legacy_row, _legacy_rows_and_color_stats, _value_projection
@@ -73,7 +75,7 @@ def _op(f: Mapping[str, Any]) -> Optional[str]:
     return _OPS.get(raw) or _OPS.get(raw.lower())
 
 
-class CoreUnsupported(Exception):
+class CoreUnsupported(RequestRejected):
     """The request uses features the semantic core does not express: a typed client error
     (``unsupported_query``), never a fallback to another engine."""
 
@@ -96,7 +98,7 @@ def _coerce(value: Any, family: str) -> Any:
         if family == "integer":
             return int(text)
         if family == "floating":
-            return float(text)
+            return parse_float(text)  # never rounded: a text no double spells stays its exact decimal
         if family == "decimal":
             return Decimal(text)
         if family == "date":

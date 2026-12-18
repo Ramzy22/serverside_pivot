@@ -102,6 +102,10 @@ export interface PivotQuery {
   window?: {
     offset?: number;
     limit?: number | null;
+    /**
+     * REQ-PAGE-006: page the children of this node path (empty = the grand total) in sibling order, whatever the expansion state.
+     */
+    parent?: unknown[];
   };
   columns?: string[];
   columnMembers?: unknown[][];

@@ -10272,7 +10272,7 @@ function Hc({ variant: t = "panel", height: r = void 0, width: e = void 0, style
 }
 const tw = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-sidebar" */
-  "./SidebarPanel-BnXXO59a.js"
+  "./SidebarPanel-0eMfCo-v.js"
 ).then((t) => ({ default: t.SidebarPanel })));
 function nw({ toolbar: t }) {
   const {
@@ -12386,7 +12386,7 @@ function VC({
 }
 const $C = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-detail-inline" */
-  "./InlineDetailPanel-DbW5TxR4.js"
+  "./InlineDetailPanel-Bee26Jcy.js"
 )), HC = (t) => t.totalBg || t.select || t.background, Of = (t, r, e) => {
   const n = [], o = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Set(), l = (u) => {
     if (!u) return 1;
@@ -13950,13 +13950,13 @@ function GC({ error: t, onRetry: r, theme: e }) {
 }
 const KC = Xe.lazy(() => Promise.resolve().then(() => YP).then((t) => ({ default: t.LiveStreamDiffBar }))), YC = Xe.lazy(() => Promise.resolve().then(() => eF).then((t) => ({ default: t.LiveExplainSidePanel }))), XC = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-detail-drawer" */
-  "./DetailDrawer-BPU5-2E9.js"
+  "./DetailDrawer-C9G8MrcX.js"
 )), JC = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-detail-sidepanel" */
-  "./DetailSidePanel-86E4MUQd.js"
+  "./DetailSidePanel-C-ATOXgr.js"
 )), QC = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-edit-panel" */
-  "./EditSidePanel-BvvDoidf.js"
+  "./EditSidePanel-B2LEDTiP.js"
 ));
 function ZC({ canvas: t, compact: r = !1 }) {
   const {
@@ -14319,17 +14319,17 @@ const jp = (t, r = 4) => {
 };
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-s-2xlbXg.js"
+  "./PivotCharts-C1FZi16U.js"
 ).then((t) => ({ default: t.PivotChartModal })));
 const o1 = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-s-2xlbXg.js"
+  "./PivotCharts-C1FZi16U.js"
 ).then((t) => ({ default: t.PivotChartPanel }))), i1 = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-context-menu" */
-  "./ContextMenu-CM8aNiRe.js"
+  "./ContextMenu-BeAU0BbU.js"
 )), s1 = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-sparkline-detail" */
-  "./SparklineDetailGraph-D1ZVVyXe.js"
+  "./SparklineDetailGraph-CVTZOKmd.js"
 ).then((t) => ({ default: t.SparklineDetailGraph }))), a1 = () => /* @__PURE__ */ m.jsx(Hc, { variant: "chart" }), l1 = (t) => /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: /* @__PURE__ */ m.jsx(a1, {}), children: /* @__PURE__ */ m.jsx(o1, { ...t }) }), u1 = 720;
 function c1({ zoomLevel: t, showToolbar: r, sidebarEnabled: e, sidebarOpen: n, controls: o, canvas: a, fontFamily: l, fontSize: u, children: c }) {
   var P, E;
@@ -17320,13 +17320,13 @@ function Y1({
 const X1 = 48;
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-s-2xlbXg.js"
+  "./PivotCharts-C1FZi16U.js"
 ).then((t) => ({
   default: t.PivotChartModal
 })));
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-s-2xlbXg.js"
+  "./PivotCharts-C1FZi16U.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 })));
@@ -23040,7 +23040,7 @@ let Gf = null;
 function Gy() {
   return Gf || (Gf = import(
     /* webpackChunkName: "pivot-client-core" */
-    "./clientCoreRuntime-HrBMqMej.js"
+    "./clientCoreRuntime-MKN8Tw92.js"
   )), Gf;
 }
 function N_(t) {
@@ -23220,7 +23220,7 @@ class Dc {
           this.loadXlsxWriter(),
           import(
             /* webpackChunkName: "pivot-xlsx" */
-            "./xlsxValues-CUYEjQTu.js"
+            "./xlsxValues-DpDVYU2V.js"
           )
         ]), I = E(c.xlsxLargeNumbers);
         if (e.signal && e.signal.aborted)
@@ -23408,13 +23408,13 @@ const Ky = [], Yy = {}, z_ = { levels: [] }, Kf = (t) => {
 }, Yf = !1;
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-s-2xlbXg.js"
+  "./PivotCharts-C1FZi16U.js"
 ).then((t) => ({
   default: t.PivotChartModal
 })));
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-s-2xlbXg.js"
+  "./PivotCharts-C1FZi16U.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 })));
@@ -25072,7 +25072,7 @@ async function ek({
     K_(),
     import(
       /* webpackChunkName: "pivot-xlsx" */
-      "./xlsxValues-CUYEjQTu.js"
+      "./xlsxValues-DpDVYU2V.js"
     )
   ]), y = b(d), S = Ol(t, { columns: Array.isArray(e) ? e : void 0 }), x = Array.isArray(r) ? r : zl(t, null), R = S.map(
     /** @param {any} [column] @param {any} [columnIndex] @returns {any} */
@@ -37839,13 +37839,13 @@ const oa = "__ALL__", ia = (...t) => {
 };
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-s-2xlbXg.js"
+  "./PivotCharts-C1FZi16U.js"
 ).then((t) => ({
   default: t.PivotChartModal
 })));
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-s-2xlbXg.js"
+  "./PivotCharts-C1FZi16U.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 })));
@@ -42261,12 +42261,12 @@ function gP({
 }
 const mP = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-s-2xlbXg.js"
+  "./PivotCharts-C1FZi16U.js"
 ).then((t) => ({
   default: t.PivotChartModal
 }))), yP = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-s-2xlbXg.js"
+  "./PivotCharts-C1FZi16U.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 }))), Uv = () => /* @__PURE__ */ m.jsx(Hc, { variant: "chart" }), bP = (t) => /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: /* @__PURE__ */ m.jsx(Uv, {}), children: /* @__PURE__ */ m.jsx(mP, { ...t }) }), qb = (t) => /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: /* @__PURE__ */ m.jsx(Uv, {}), children: /* @__PURE__ */ m.jsx(yP, { ...t }) });

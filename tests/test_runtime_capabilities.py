@@ -157,3 +157,39 @@ async def test_lifecycle_keeps_cancellation_lane_scoped_to_client_instance():
     assert lifecycle.lane(_context(client_instance="grid-a")) == "data"
     assert lifecycle.lane(_context(client_instance="grid-b", intent="chart")) == "chart"
     assert lifecycle.lane(_context(intent="export")) is None
+
+
+def _refusals():
+    from pivot_engine.core.exec import CatalogTooLarge
+    from pivot_engine.core.ir import IRValidationError
+    from pivot_engine.core.physical.capabilities import BackendCapabilityError
+    from pivot_engine.core.registry import UnknownAggregationError
+    from pivot_engine.transport.core_bridge import CoreUnsupported
+    from pivot_engine.transport.ssrm import SsrmRequestError
+
+    return [IRValidationError("bad key"), BackendCapabilityError("sqlite", ("percentile",)), UnknownAggregationError("x"),
+            CatalogTooLarge(10), CoreUnsupported(["cube"]), SsrmRequestError("ssrm_invalid_value", "NaN")]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("refusal", _refusals(), ids=lambda e: type(e).__name__)
+async def test_a_refused_request_never_counts_as_a_backend_failure(refusal):
+    """One caller's invalid requests must not open the circuit every caller on the lane shares."""
+    from pivot_engine.core.rejection import RequestRejected
+
+    assert isinstance(refusal, RequestRejected)
+    breaker = CircuitBreaker(failure_threshold=1, cooldown_seconds=30)
+    lifecycle = RuntimeRequestLifecycle(circuit_breaker=breaker)
+
+    async def refused():
+        raise refusal
+
+    for _ in range(3):
+        with pytest.raises(type(refusal)):
+            await lifecycle.run_backend_operation(_context(), "data", refused)
+    assert breaker.snapshot(lifecycle.circuit_key(_context(), "data")) == {"failures": 0, "open": False}
+
+    async def healthy():
+        return "ok"
+
+    assert await lifecycle.run_backend_operation(_context(), "data", healthy) == "ok"

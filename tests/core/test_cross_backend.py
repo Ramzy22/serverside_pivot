@@ -184,3 +184,27 @@ def test_a_percentile_cell_on_polars_is_exact_long_form_and_a_typed_refusal_in_t
     finally:
         _disconnect(con)
     _assert_equal(_run("polars", table, query), _oracle(records, query))
+
+
+def test_an_ancestor_above_the_measure_axis_label_sorts_by_its_own_cell():
+    """REQ-DIM-003, REQ-SORT-004 (found by the oracle property, 2026-12-17; in v0.3.0): sorting by a member
+    measure in one column member, the level-tier view keyed a level-1 ancestor's empty cell on its descendant's
+    measure-axis label, so ('x_y', 'F') (a formula member: a value without records) sorted before ('x_y',)."""
+    from pivot_engine.core.ir import SortKey, Unpivot, UnpivotMember
+
+    records = [{"r": "A", "k": "A", "v": None}, {"r": "A", "k": "A", "v": None}, {"r": "x_y", "k": "", "v": None}]
+    table = pa.table({"r": [r["r"] for r in records], "k": [r["k"] for r in records],
+                      "v": pa.array([None, None, None], pa.float64())})
+    axis = Unpivot("mn", "mv", "mk", (UnpivotMember("", "v", 1, agg="first", order_by="k"),
+                                      UnpivotMember("F", None, 2, agg="formula",
+                                                    expr=Expr("round", (Expr("num", (2,)), 2)))), False)
+    query = PivotQuery(dataset="t", rows=("r", "mn"), measures=(MeasureRef("m", "member", "mv"),),
+                       sort=(SortKey("m", member=("A",)),), subtotals="before", unpivot=axis, columns=("k",))
+    expected = [p for p, _ in _oracle(records, query)]
+    assert expected[:4] == [(), ("A",), ("A", "F"), ("A", "")]
+    con = _connect("duckdb", table)
+    try:
+        for strategy in (None, "union_all"):
+            assert [r["path"] for r in execute(query, con.table, strategy=strategy).records()] == expected
+    finally:
+        _disconnect(con)

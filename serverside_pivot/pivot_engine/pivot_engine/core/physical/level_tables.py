@@ -24,6 +24,12 @@ from ..logical import plan as logical_plan
 from . import long_form as lf
 from .parameters import BoundStatement, ParentPaths, parent_bindings, used_parameters
 
+
+def _type_family(dtype: Any) -> str:
+    from ..registry import type_family
+
+    return type_family(dtype)
+
 __all__ = ["BoundStatement", "LevelTableStore", "store_for"]
 
 _ADDITIVE_AGGS = frozenset({"sum", "min", "max", "count"})
@@ -45,6 +51,18 @@ class Block:
     complete: bool = False
     nbytes: int = 4096
     tried_unfiltered: bool = False
+
+
+@dataclass
+class SiblingTable:
+    key: CacheKey
+    name: str
+    relation: Any
+    source: Any
+    depth: int
+    parents: Set[Tuple[Any, ...]] = field(default_factory=set)
+    complete: bool = False
+    nbytes: int = 4096
 
 
 @dataclass
@@ -111,6 +129,7 @@ class LevelTableStore:
         self.lock = threading.RLock()
         self.blocks: Dict[CacheKey, Block] = {}
         self.mk_tables: Dict[CacheKey, MemberKeyTable] = {}
+        self.siblings: Dict[CacheKey, SiblingTable] = {}
         self.revisions: Dict[str, int] = {}
         self.views: OrderedDict[Any, Tuple[Any, str, Any]] = OrderedDict()
         self._orphan_tables: List[Tuple[str, Any]] = []
@@ -144,11 +163,14 @@ class LevelTableStore:
                     self.blocks.pop(key, None)
                 if self.mk_tables.get(key) is item:
                     self.mk_tables.pop(key, None)
+                if self.siblings.get(key) is item:
+                    self.siblings.pop(key, None)
                 self.views.clear()
 
     def invalidate(self, dataset: Optional[str] = None) -> None:
         with self.lock:
-            for name in ([dataset] if dataset is not None else {k.dataset for k in (*self.blocks, *self.mk_tables)}):
+            for name in ([dataset] if dataset is not None
+                         else {k.dataset for k in (*self.blocks, *self.mk_tables, *self.siblings)}):
                 self.revisions[name] = self.revisions.get(name, 0) + 1
             self.cache.invalidate(dataset=dataset, tiers=("level",))
             if self._created:
@@ -606,8 +628,8 @@ class LevelTableStore:
                         continue
                     if col_order.total is not None:
                         val = quote(col_order.total)
-                        if col_order.absolute and schema[col_order.total].is_numeric():
-                            val = f'abs({val})'
+                        if col_order.absolute:
+                            val = native_view.magnitude_sql(val, schema[col_order.total])
                         direction = 'DESC' if col_order.desc else 'ASC'
                         nulls = 'NULLS FIRST' if col_order.nulls_first else 'NULLS LAST'
                         order_terms.append(f'{val} {direction} {nulls}')
@@ -620,11 +642,13 @@ class LevelTableStore:
                         order_terms.append(f'{quote(c)} ASC NULLS LAST')
                     else:
                         val = quote(c)
-                        if col_order.absolute and schema[c].is_numeric():
-                            val = f'abs({val})'
+                        if col_order.absolute:
+                            val = native_view.magnitude_sql(val, schema[c])
                         direction = 'DESC' if col_order.desc else 'ASC'
                         nulls = 'NULLS FIRST' if col_order.nulls_first else 'NULLS LAST'
                         order_terms.append(f'{val} {direction} {nulls}')
+                        if col_order.absolute:  # -v and v tie on magnitude (REQ-SORT-002)
+                            order_terms.append(f'{quote(c)} ASC NULLS LAST')
                 sql = (
                     f'SELECT {col_list} FROM {target} '  # noqa: S608  # nosec B608
                     f'WHERE {quote(DEPTH)} = 0 AND {quote(lf.CELL)} '
@@ -636,6 +660,194 @@ class LevelTableStore:
             finally:
                 if self.blocks.get(block.key) is block:
                     self.cache.put(block.key, block)
+
+    def _sibling_blocks(self, query: PivotQuery, relation: Any, depth: int,
+                        parents: Optional[FrozenSet[Tuple[Any, ...]]]) -> Dict[int, Block]:
+        """The blocks a sibling table of ``depth`` reads, filled for ``parents`` and their ancestors."""
+        from . import sibling_index as si
+
+        if not query.rows:
+            block = self._block(query, relation, 0, include_total=True)
+            self._fill(block, None, 0, query, relation)
+            return {1: block}
+        flat = si.is_flat(query, depth)
+        blocks: Dict[int, Block] = {}
+        for d in range(1, max(depth, 1) + 1):
+            block = blocks[d] = self._block(query, relation, d, include_total=True)
+            need = None if parents is None or flat or d == 1 else frozenset(p[:d - 1] for p in parents)
+            self._fill(block, need, d, query, relation)
+        return blocks
+
+    def _sibling_table(self, query: PivotQuery, relation: Any, depth: int,
+                       parents: Optional[FrozenSet[Tuple[Any, ...]]], blocks: Dict[int, Block]) -> SiblingTable:
+        """The sibling table of ``depth`` holding at least ``parents``' children (``None``: every node)."""
+        from ibis.expr.operations import DatabaseTable, Namespace
+
+        from ..exec import canonical, materialize
+        from . import sibling_index as si
+
+        if depth <= 1 or si.is_flat(query, depth):
+            parents = None
+        identity = hashlib.sha256(
+            f"sib:{canonical(si.identity_query(query, depth))}|{hash(relation.op())}|{depth}".encode()).hexdigest()
+        key = key_for("level", query.dataset, identity, str(self.revisions.get(query.dataset, 0)))
+        table = self.siblings.get(key)
+        block_schema = blocks[max(depth, 1)].relation.schema()
+        if table is None or table.source != relation.op():
+            self._ensure_schema(blocks[max(depth, 1)].relation)
+            name = "s_" + uuid.uuid4().hex
+            out_schema = si.schema(query, block_schema)
+            columns = ", ".join(f'{lf.quote(k)} {lf.duck_type(t)}' for k, t in out_schema.items())
+            proof = blocks[max(depth, 1)].relation
+            try:
+                materialize(BoundStatement(proof, f'CREATE TABLE {self._table_ref(name)} ({columns})',
+                                           kind="create", target=self.backend, verified_capabilities=True))
+            except BaseException:
+                self._orphan_tables.append((name, proof))
+                raise
+            relation_expr = DatabaseTable(name, out_schema, self.backend,
+                                          Namespace(catalog=self.catalog, database=self.schema)).to_expr()
+            register(relation_expr, query.dataset)
+            table = SiblingTable(key, name, relation_expr, relation.op(), depth)
+            self.siblings[key] = table
+        if table.complete:
+            return table
+        missing = None if parents is None else frozenset(parents) - table.parents
+        if missing == frozenset():
+            return table
+        mk_refs, mk_rels = self._member_key_tables(query, relation)
+        refs = {d: self._table_ref(b.name) for d, b in blocks.items()}
+        source_schema = None
+        if mk_refs:
+            from .union_all import prepared
+
+            source_schema = prepared(relation, query).schema()
+        select = si.sql(query, depth, refs, block_schema, defaults=lf.empty_cells(query, relation),
+                        member_key_tables=mk_refs, restricted=missing is not None, source_schema=source_schema)
+        target = self._table_ref(table.name)
+        proof = _proof_expr({d: b.relation for d, b in blocks.items()}, mk_rels)
+        try:
+            if missing is None and table.parents:
+                materialize(BoundStatement(table.relation, f'DELETE FROM {target}', kind="meta",  # noqa: S608  # nosec B608
+                                           verified_capabilities=True))
+            statement = f'INSERT INTO {target} BY NAME {select}'  # noqa: S608  # nosec B608
+            result = materialize(BoundStatement(
+                proof, statement, used_parameters(statement, si.bind(query, depth, missing)),
+                kind="insert", verified_capabilities=True))
+        except BaseException:
+            if self.siblings.get(key) is table:
+                self.siblings.pop(key, None)
+            self._orphan_tables.append((table.name, table.relation))
+            unregister(table.relation)
+            raise
+        inserted = int(result.column(0)[0].as_py()) if result.num_rows else 0
+        table.nbytes += max(64, inserted * max(64, len(table.relation.columns) * 16))
+        if missing is None:
+            table.complete = True
+        else:
+            table.parents.update(missing)
+        return table
+
+    def sibling_rows(self, query: PivotQuery, relation: Any, depth: int,
+                     parents: Optional[FrozenSet[Tuple[Any, ...]]] = None) -> Any:
+        """Every row of the sibling table of ``depth`` (``parents``: at least their children), as Arrow."""
+        from ..exec import materialize
+
+        with self.lock:
+            if self._created:
+                self._drain_orphans()
+            query.validate({name: _type_family(dtype) for name, dtype in relation.schema().items()})
+            blocks: Dict[int, Block] = {}
+            table: Optional[SiblingTable] = None
+            try:
+                blocks = self._sibling_blocks(query, relation, depth, parents)
+                table = self._sibling_table(query, relation, depth, parents, blocks)
+                sql = f'SELECT * FROM {self._table_ref(table.name)}'  # noqa: S608  # nosec B608
+                return materialize(BoundStatement(table.relation, sql, kind="meta", verified_capabilities=True))
+            finally:
+                for block in blocks.values():
+                    if self.blocks.get(block.key) is block:
+                        self.cache.put(block.key, block)
+                if table is not None and self.siblings.get(table.key) is table:
+                    self.cache.put(table.key, table)
+
+    def children(self, query: PivotQuery, relation: Any, grand_total: bool, *, build_table: bool = True) -> Any:
+        """REQ-PAGE-006: a window of ``query.window.parent``'s children from the sibling index, with their
+        count (``TOTAL``) and, asked, the grand total (``ORD`` -1, so it is never a window row)."""
+        from ..exec import materialize
+        from ..frame import ORD, TOTAL, pivot_long_with_data
+        from . import native_view
+        from . import sibling_index as si
+
+        parent = tuple(query.window.parent or ())
+        depth = len(parent) + 1
+        flat = query.subtotals == "none" and bool(query.rows)
+        if flat:
+            depth = len(query.rows)
+        none = depth > len(query.rows) or (flat and parent != ())
+        parents = frozenset({parent}) if depth > 1 and not flat and not none else None
+        quote = lf.quote
+        with self.lock:
+            if self._created:
+                self._drain_orphans()
+            blocks: Dict[int, Block] = {}
+            tables: List[SiblingTable] = []
+            try:
+                blocks = self._sibling_blocks(query, relation, 0 if none else depth, parents)
+                child = None if none else self._sibling_table(query, relation, depth, parents, blocks)
+                grand = self._sibling_table(query, relation, 0, None, blocks) if grand_total or child is None else None
+                tables = [t for t in (child, grand) if t is not None]
+                block_schema = blocks[1].relation.schema()
+                fields = [*query.rows, *(m.alias for m in query.measures), *(d.alias for d in query.derived), DEPTH]
+                cols = ", ".join(f"x.{quote(f)}" for f in fields)
+                params: Dict[str, Any] = {"offset": query.window.offset, "limit": query.window.limit}
+                if child is None:
+                    count = "SELECT 0::BIGINT AS n"
+                    page = ""
+                else:
+                    keys = [] if flat else list(query.rows[:len(parent)])
+                    match = " AND ".join(
+                        f"s.{quote(k)} IS NOT DISTINCT FROM CAST($cp_{i} AS {lf.duck_type(block_schema[k])})"
+                        for i, k in enumerate(keys)) or "TRUE"
+                    params.update({f"cp_{i}": parent[i] for i in range(len(keys))})
+                    source = f"(SELECT * FROM {self._table_ref(child.name)} s WHERE {match})"  # noqa: S608  # nosec B608
+                    count = f"SELECT count(*)::BIGINT AS n FROM {source} c"  # noqa: S608  # nosec B608
+                    page = (f"SELECT {cols}, x.{quote(si.SIB)} AS {quote(ORD)}, t.n AS {quote(TOTAL)} "  # noqa: S608  # nosec B608
+                            f"FROM {source} x, t WHERE x.{quote(si.SIB)} = 0 OR (x.{quote(si.SIB)} >= $offset "
+                            f"AND ($limit IS NULL OR x.{quote(si.SIB)} < $offset + $limit))")
+                parts = [page] if page else []
+                if grand is not None and (grand_total or not parts):
+                    parts.append(f"SELECT {cols}, -1::BIGINT AS {quote(ORD)}, t.n AS {quote(TOTAL)} "  # noqa: S608  # nosec B608
+                                 f"FROM {self._table_ref(grand.name)} x, t")
+                body = f"WITH t AS ({count}), p AS ({' UNION ALL '.join(parts)}) "
+                out = ", ".join(f"p.{quote(f)}" for f in (*fields, ORD, TOTAL))
+                if query.columns:
+                    window = native_view._column_window_sql(query.columns, "b", block_schema)
+                    sources = {blocks[1].name} | ({blocks[depth].name} if child is not None else set())
+                    cells = " UNION ALL ".join(f"SELECT * FROM {self._table_ref(name)} b "  # noqa: S608  # nosec B608
+                                               f"WHERE b.{quote(lf.CELL)} AND {window}" for name in sorted(sources))
+                    match = " AND ".join([f"p.{quote(DEPTH)} = c.{quote(DEPTH)}",
+                                          *(f"p.{quote(k)} IS NOT DISTINCT FROM c.{quote(k)}" for k in query.rows)])
+                    out += ", " + ", ".join([f"c.{quote(lf.CELL)}", *(f"c.{quote(k)}" for k in query.columns),
+                                             *(f"c.{quote(m.alias)} AS {quote('__value_' + m.alias)}"
+                                               for m in query.measures)])
+                    sql = body + f"SELECT {out} FROM p LEFT JOIN ({cells}) c ON {match} ORDER BY p.{quote(ORD)}"  # noqa: S608  # nosec B608
+                    params.update(parent_bindings("parents", 0, frozenset(query.column_members), len(query.columns)))
+                else:
+                    sql = body + f"SELECT {out} FROM p ORDER BY p.{quote(ORD)}"  # noqa: S608  # nosec B608
+                out_schema = native_view.output_schema(query, block_schema)
+                proof = _proof_expr({d: b.relation for d, b in blocks.items()}, [t.relation for t in tables])
+                verify_scoped(proof)
+                result = materialize(BoundStatement(proof, sql, used_parameters(sql, params), kind="read",
+                                                    schema=out_schema, verified_capabilities=True))
+                return pivot_long_with_data(result, query, lf.empty_cells(query, relation), build_table=build_table)
+            finally:
+                for block in blocks.values():
+                    if self.blocks.get(block.key) is block:
+                        self.cache.put(block.key, block)
+                for table in tables:
+                    if self.siblings.get(table.key) is table:
+                        self.cache.put(table.key, table)
 
     def read(self, query: PivotQuery, relation: Any, grand_total: bool, *,
              prune_total: bool = False, build_table: bool = True) -> Any:

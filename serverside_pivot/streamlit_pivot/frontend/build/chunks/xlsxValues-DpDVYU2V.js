@@ -1,4 +1,4 @@
-import { i as u } from "./index-CVdfhsXs.js";
+import { i as u } from "./index-eo7nM8p5.js";
 function l(t) {
   if (t === void 0) return "text";
   if (t === "text" || t === "number") return t;

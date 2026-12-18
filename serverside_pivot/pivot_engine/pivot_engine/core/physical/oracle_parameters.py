@@ -218,8 +218,9 @@ def literal(value: Any, dtype: Any = None, *, slot: str = "") -> Any:
 
 def membership(column: Any, values: list[Any], *, negate: bool = False, slot: str = "", dtype: Any = None) -> Any:
     if not binding.get():
-        if dtype is not None:
-            values = [ibis.literal(v, type=dtype) for v in values]
+        # Typed like every other literal: an untyped decimal would compile to the engine's default
+        # DECIMAL(18, 3) and truncate the member it names (1.123456789012345678 → 1.123).
+        values = [literal(v, dtype) for v in values]
         return column.notin(values) if negate else column.isin(values)
     terms = []
     for start in range(0, len(values), 1000):

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SSRM adapter contract (local certification)</title>
+<link rel="icon" href="data:,">
+<style>html, body, #grid { height: 100%; margin: 0; }</style>
+<script src="/contract/ag-grid-enterprise.min.js"></script>
+</head>
+<body>
+<div id="grid"></div>
+<script>
+// The grid contract of pivot_engine/transport/ssrm.py, as an integrator writes it: nothing else.
+const ssrmLabel = (p) => {
+  const labels = p.data && p.data.__ssrmLabels;
+  const value = labels && p.colDef.field in labels ? labels[p.colDef.field] : p.value;
+  return value == null ? '(Blanks)' : String(value);
+};
+const trace = [];
+// Set Filter values: the column's colId and the grid's filter model (keyed by colId).
+const setValues = (colId) => (params) => fetch('/v1/ssrm/edge/filter-values', {
+  method: 'POST', headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ field: colId, filterModel: params.api.getFilterModel() }),
+}).then((r) => r.json()).then((body) => params.success(body.values));
+agGrid.ModuleRegistry.registerModules([agGrid.AllEnterpriseModule]);
+const api = agGrid.createGrid(document.querySelector('#grid'), {
+  rowModelType: 'serverSide',
+  cacheBlockSize: 50,
+  getRowId: (p) => p.data.__ssrmId,
+  columnDefs: [
+    // A colId that is not its field: filters and sorts arrive keyed by "place".
+    { colId: 'place', field: 'region', rowGroup: true, hide: true, valueFormatter: ssrmLabel,
+      filter: 'agSetColumnFilter', sortable: true, filterParams: { values: setValues('place') } },
+    { field: 'big', rowGroup: true, hide: true, valueFormatter: ssrmLabel },
+    // A value column whose colId is not its field, and equals the grouped column's field.
+    // ... and whose field is a dotted path (AG Grid reads data.totals.amount), on group and record rows alike.
+    { colId: 'region', field: 'totals.amount', aggFunc: 'sum', filter: 'agSetColumnFilter',
+      filterParams: { values: setValues('region') } },
+    { field: 'id' },
+    { field: 'signed', sortable: true },
+  ],
+  autoGroupColumnDef: { minWidth: 260 },
+  serverSideDatasource: {
+    getRows: (params) => {
+      const entry = { request: structuredClone(params.request) };
+      trace.push(entry);
+      fetch('/v1/ssrm/edge/rows', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(params.request),
+      }).then(async (r) => {
+        entry.status = r.status;
+        entry.response = await r.json();
+        if (!r.ok) throw new Error(`SSRM ${r.status}`);
+        params.success(entry.response);
+      }).catch((error) => { entry.error = String(error); params.fail(); });
+    },
+  },
+});
+window.contract = {
+  api,
+  trace: () => structuredClone(trace),
+  rows: () => Array.from({ length: api.getDisplayedRowCount() }, (_, i) => {
+    const node = api.getDisplayedRowAtIndex(i);
+    return { id: node.id, level: node.level, group: !!node.group, key: node.key ?? null, stub: !!node.stub,
+             expanded: !!node.expanded, data: node.data ? structuredClone(node.data) : null };
+  }),
+  groupCells: () => Array.from(document.querySelectorAll('[role="gridcell"][col-id="ag-Grid-AutoColumn"]'))
+    .map((cell) => cell.innerText.trim()),
+  cellValues: (colKey) => Array.from({ length: api.getDisplayedRowCount() }, (_, i) => {
+    const rowNode = api.getDisplayedRowAtIndex(i);
+    return { group: !!rowNode.group, id: rowNode.data?.id ?? null, value: api.getCellValue({ rowNode, colKey }) };
+  }),
+  amountCells: () => Array.from(document.querySelectorAll('[role="gridcell"][col-id="region"]'))
+    .map((cell) => cell.innerText.trim()),
+};
+</script>
+</body>
+</html>

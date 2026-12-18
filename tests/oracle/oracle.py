@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 import math
 import statistics
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal, localcontext
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
@@ -219,6 +219,7 @@ class Query:
     totals: str = "visible"  # REQ-TOT-003/004
     subtotals: str = "before"  # REQ-LAYOUT-001: group row before (pre-order) or after (post-order) its descendants
     expanded: Optional[Iterable[Tuple[Any, ...]]] = None  # None = all expanded
+    collapsed: Iterable[Tuple[Any, ...]] = ()  # REQ-PAGE-005: shown, never open
     sort_desc: Mapping[str, bool] = field(default_factory=dict)  # shorthand: dimension -> descending
     # REQ-SORT-001..004: (field, descending[, absolute[, by[, member]]]), in precedence
     sort: Sequence[Tuple[Any, ...]] = ()
@@ -476,7 +477,7 @@ def _order_siblings(query: Query, depth: int, candidates: Iterable[Tuple[Any, ..
             elif f == dim and by is not None:  # REQ-SORT-003: the member's key, then the member value
                 c = _nulls_last((member_keys or {})[by][x], (member_keys or {})[by][y], desc, nf)
             elif f == dim:
-                dim_sorted = True
+                dim_sorted = not absolute  # -v and v tie on magnitude: the member value breaks it (REQ-SORT-002)
                 c = _nulls_last(mag(x[-1]), mag(y[-1]), desc, nf)
             else:
                 continue
@@ -580,6 +581,7 @@ def pivot(query: Query, data: Sequence[Record]) -> List[Row]:
     e0, e = eligible_sets(query, data)
     totals_source = e if query.totals == "visible" else e0
     expanded = None if query.expanded is None else {tuple(p) for p in query.expanded}
+    collapsed = {tuple(p) for p in query.collapsed}
 
     if query.subtotals == "none" and query.rows:
         return _flat(query, e, totals_source)
@@ -614,7 +616,7 @@ def pivot(query: Query, data: Sequence[Record]) -> List[Row]:
         for child in children:
             if not post_order:
                 out.append(Row(child, values[child]))
-            if expanded is None or child in expanded:
+            if (expanded is None or child in expanded) and child not in collapsed:  # REQ-PAGE-005
                 visit(child)
             if post_order:
                 out.append(Row(child, values[child]))
@@ -628,6 +630,16 @@ def pivot(query: Query, data: Sequence[Record]) -> List[Row]:
     if query.derived:
         _derive(query, out)
     return _filtered_results(query, out)
+
+
+def children(query: Query, data: Sequence[Record], parent: Tuple[Any, ...]) -> List[Row]:
+    """REQ-PAGE-006: the children of ``parent`` (``()`` = the grand total), in sibling order, after
+    result filters, whatever the expansion state; under ``subtotals="none"`` only the root has children."""
+    parent = tuple(parent)
+    if query.subtotals == "none" and query.rows:
+        return [r for r in pivot(query, data) if r.path] if parent == () else []
+    full = replace(query, expanded=None, collapsed=())
+    return [r for r in pivot(full, data) if len(r.path) == len(parent) + 1 and r.path[:len(parent)] == parent]
 
 
 def _filtered_results(query: Query, rows: List[Row]) -> List[Row]:

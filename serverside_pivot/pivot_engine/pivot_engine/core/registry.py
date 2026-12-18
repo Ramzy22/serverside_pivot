@@ -13,12 +13,14 @@ import pathlib
 from dataclasses import dataclass
 from typing import Any, FrozenSet, List
 
+from .rejection import RequestRejected
+
 __all__ = ["AggregationEntry", "REGISTRY", "Registry", "UnknownAggregationError", "type_family"]
 
 _SPEC = pathlib.Path(__file__).resolve().parent / "spec" / "aggregation-registry.json"
 
 
-class UnknownAggregationError(ValueError):
+class UnknownAggregationError(ValueError, RequestRejected):
     pass
 
 

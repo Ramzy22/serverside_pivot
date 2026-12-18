@@ -7,6 +7,7 @@ import inspect
 import os
 from typing import Any, Awaitable, Callable, Optional, Tuple
 
+from ..core.rejection import RequestRejected
 from ..export_limits import ExportLimitError
 from ..resource_governor import (
     ResourceExhaustedError, ResourceGovernor, ResourceKind, ResourceLease,
@@ -186,6 +187,10 @@ class RuntimeRequestLifecycle:
             raise
         except DatabaseExecutionError:
             self.circuit_breaker.record_failure(circuit_key)
+            raise
+        except RequestRejected:
+            # The request itself is invalid or unsupported: it fails the same way on a healthy backend, so
+            # counting it would let one caller's bad requests open the circuit for every other caller.
             raise
         except (ExportLimitError, ResourceExhaustedError):
             # A caller requested an export outside the configured resource

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Sequence, Tuple
 
-from .oracle import Measure, MeasureFilter, Pred, PredGroup, Query, pivot
+from .oracle import Measure, MeasureFilter, Pred, PredGroup, Query, children, pivot
 
 
 def _filter(f: Any) -> Any:
@@ -28,6 +28,7 @@ def to_oracle(query: Any) -> Query:
         totals=query.totals,
         subtotals=query.subtotals,
         expanded=None if query.expanded is None else list(query.expanded),
+        collapsed=list(getattr(query, "collapsed", ())),
         sort=[(s.field, s.desc, s.absolute, ("semantic", s.semantic) if s.semantic else s.by, s.member,
                getattr(s, "nulls_first", False))
               for s in query.sort],
@@ -50,3 +51,11 @@ def oracle_rows(query: Any, records: Sequence[Dict[str, Any]]) -> List[Tuple[Tup
     rows = [(r.path, dict(r.values)) for r in pivot(to_oracle(query), records)]
     end = None if query.window.limit is None else query.window.offset + query.window.limit
     return rows[query.window.offset:end]
+
+
+def oracle_children(query: Any, records: Sequence[Dict[str, Any]], parent: Tuple[Any, ...]
+                    ) -> Tuple[List[Tuple[Tuple[Any, ...], Dict[str, Any]]], int]:
+    """REQ-PAGE-006: (the window of ``parent``'s children, the number of children)."""
+    rows = [(r.path, dict(r.values)) for r in children(to_oracle(query), records, parent)]
+    end = None if query.window.limit is None else query.window.offset + query.window.limit
+    return rows[query.window.offset:end], len(rows)

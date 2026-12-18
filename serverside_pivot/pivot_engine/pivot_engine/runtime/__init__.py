@@ -28,6 +28,7 @@ from .distributed import (
     distributed_runtime_from_env,
 )
 from .http_transport import RuntimeHttpGateway, register_runtime_http_transport
+from .ssrm_service import SsrmRuntimeService, register_ssrm_api
 from .mutation_authorization import (
     MutationGrant,
     MutationTableAccess,
@@ -79,6 +80,8 @@ __all__ = [
     "validate_runtime_request_v1",
     "validate_runtime_response_v1",
     "register_runtime_http_transport",
+    "SsrmRuntimeService",
+    "register_ssrm_api",
     "MutationGrant",
     "MutationTableAccess",
     "RuntimeMutationAuthorizationError",

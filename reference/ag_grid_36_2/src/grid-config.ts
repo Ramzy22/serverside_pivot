@@ -1,4 +1,4 @@
-import type { ColDef, SetFilterValuesFuncParams } from 'ag-grid-community';
+import type { ColDef, SetFilterValuesFuncParams, ValueFormatterParams } from 'ag-grid-community';
 
 export type ReferenceConfig = {
   filterValues: Record<string, unknown[]>;
@@ -10,6 +10,16 @@ export type ReferenceConfig = {
 };
 
 const aggregateChoices = ['sum', 'avg', 'min', 'max', 'count', 'first', 'last'];
+
+/** The product SSRM adapter's group-label recipe (pivot_engine/transport/ssrm.py): a group row's grouped
+ * field holds the member's typed key, which AG Grid routes by; ``__ssrmLabels`` holds its display text.
+ * Rows without labels (the reference's own processor, records) show their value unchanged. */
+export const ssrmLabel = (params: ValueFormatterParams): string => {
+  const labels = params.data?.__ssrmLabels as Record<string, unknown> | undefined;
+  const field = params.colDef.field;
+  const value = labels && field && field in labels ? labels[field] : params.value;
+  return value == null ? '' : String(value);
+};
 
 export function buildReferenceColumnDefs(config: ReferenceConfig, origin = '', scenario = ''): ColDef[] {
   const { options } = config;
@@ -38,8 +48,8 @@ export function buildReferenceColumnDefs(config: ReferenceConfig, origin = '', s
     ...extra,
   });
   return [
-    setFilter('region', { rowGroup: true, enableRowGroup: true, hide: true }),
-    setFilter('account', { rowGroup: true, enableRowGroup: true, hide: true }),
+    setFilter('region', { rowGroup: true, enableRowGroup: true, hide: true, valueFormatter: ssrmLabel }),
+    setFilter('account', { rowGroup: true, enableRowGroup: true, hide: true, valueFormatter: ssrmLabel }),
     setFilter('scope', { hide: true }),
     setFilter('period', { pivot: true, enablePivot: true,
       ...(scenario ? { pivotComparator: (left: string, right: string) => {

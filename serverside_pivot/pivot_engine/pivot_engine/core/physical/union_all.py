@@ -74,6 +74,18 @@ def _never() -> Any:
     return ibis.literal(0) == 1
 
 
+def _typed_as(col: Any, values: Sequence[Any]) -> Any:
+    """The literal type of ``values`` compared with ``col``: the integer column's own type when they are
+    integers it holds (fitted: ``core/literals.py``, REQ-TOT-009), so no engine infers a narrower one
+    (2^63 + 1 on UINT64 is no INT64); else None, inferred (a decimal literal is typed by ``literal``)."""
+    dtype = col.type()
+    if dtype.is_integer():
+        low, high = dtype.bounds
+        if all(isinstance(v, int) and not isinstance(v, bool) and low <= v <= high for v in values):
+            return dtype
+    return None
+
+
 def _leaf_predicate(table: Any, p: Predicate) -> Any:
     col = table[p.field]
     if p.op in STRING_OPS:
@@ -94,25 +106,28 @@ def _leaf_predicate(table: Any, p: Predicate) -> Any:
         low, high = p.value
         if low is None or high is None:
             return _never()
-        return col.notnull() & (col >= engine_literal(low, slot=f"filter:{p.field}:low")) & (
-            col <= engine_literal(high, slot=f"filter:{p.field}:high"))
+        bound = _typed_as(col, (low, high))
+        return col.notnull() & (col >= engine_literal(low, bound, slot=f"filter:{p.field}:low")) & (
+            col <= engine_literal(high, bound, slot=f"filter:{p.field}:high"))
     if p.op in _CMP:
         if p.value is None:  # SQL: comparison with NULL is never true
             return _never()
         if (not p.case_sensitive and p.op in CASE_FOLDING_OPS and isinstance(p.value, str)
                 and col.type().is_string()):
             return col.notnull() & _CMP[p.op](col.lower(), engine_literal(p.value.lower(), slot=f"filter:{p.field}"))
-        return col.notnull() & _CMP[p.op](col, engine_literal(p.value, slot=f"filter:{p.field}"))
+        return col.notnull() & _CMP[p.op](col, engine_literal(p.value, _typed_as(col, (p.value,)),
+                                                              slot=f"filter:{p.field}"))
     if p.op == "in":
         values = [v for v in p.value if v is not None]
-        term = membership(col, values, slot=f"filter:{p.field}:in") if values else _never()
+        typed = _typed_as(col, values)
+        term = membership(col, values, slot=f"filter:{p.field}:in", dtype=typed) if values else _never()
         return (term | col.isnull()) if any(v is None for v in p.value) else term
     if p.op == "not_in":  # set semantics (REQ-NULL-003): NULL stays unless listed
         values = [v for v in p.value if v is not None]
         null_listed = any(v is None for v in p.value)
         if not values:
             return col.notnull() if null_listed else ~_never()
-        outside = membership(col, values, negate=True, slot=f"filter:{p.field}:not_in")
+        outside = membership(col, values, negate=True, slot=f"filter:{p.field}:not_in", dtype=_typed_as(col, values))
         return (outside & col.notnull()) if null_listed else (outside | col.isnull())
     if p.op in {"is_empty", "is_not_empty"}:  # REQ-NULL-004
         # Oracle returns NULL for a trimmed string of spaces.
@@ -629,7 +644,7 @@ def tree(
         below = (union[DEPTH] >= i).ifelse(1, 0)  # 1 for the descendants of a level-i group
         # REQ-LAYOUT-001: the group row first (pre-order) or after its descendants (post-order).
         order.append(below if q.subtotals == "before" else below.desc())
-        dimension_sorted = False
+        dimension_sorted = magnitude_tied = False
         for n, (field, desc, is_measure, absolute, nulls_first) in enumerate(plan.sort):
             if is_measure and (i, n) in cell_sort:  # REQ-SORT-004: the ancestor's value in one column member
                 value = union[cell_sort[(i, n)]]
@@ -639,12 +654,13 @@ def tree(
                 value = union[member_key[k]]
             elif field == k:
                 value, dimension_sorted = union[k], True
+                magnitude_tied = absolute and magnitude_ties(union[k])
             else:
                 continue  # a dimension entry orders only its own level
-            if absolute:
-                value = value.abs()
-            order += [_null_rank(value, nulls_first), value.desc() if desc else value.asc()]
-        if not dimension_sorted:  # deterministic tie-break: the member value, ascending
+            order += sort_terms(value, desc=desc, absolute=absolute, nulls_first=nulls_first)
+        if magnitude_tied:  # -v and v tie on magnitude: the value, after every entry; NULLs are placed
+            order.append(union[k].asc())
+        elif not dimension_sorted:  # deterministic tie-break: the member value, ascending
             order += [union[k].isnull().ifelse(1, 0), union[k].asc()]
     if q.derived:
         return _with_derived(union, order, plan)
@@ -745,6 +761,38 @@ def _null_rank(value: Any, nulls_first: bool) -> Any:
     return (value.notnull() if nulls_first else value.isnull()).ifelse(1, 0)
 
 
+_INT64_MIN = -(2**63)
+
+
+def magnitude(value: Any) -> List[Any]:
+    """Keys that order ``value`` by its magnitude, exactly over its whole type (REQ-SORT-002). ``abs`` of a
+    signed integer type's least value overflows it: a narrower integer is widened to 64 bits; a 64-bit
+    one orders by its magnitude clamped to the greatest value, then by being the least value (2^63 is the one
+    magnitude above 2^63 - 1), so no backend needs a wider type. An unsigned value is its own magnitude."""
+    dtype = value.type()
+    if dtype.is_unsigned_integer():
+        return [value]
+    if dtype.is_integer():
+        if dtype.nbytes < 8:
+            return [value.cast("int64").abs()]
+        least = value == ibis.literal(_INT64_MIN, type="int64")
+        return [ibis.ifelse(least, value + 1, value).abs(), least.ifelse(1, 0)]
+    return [value.abs()]
+
+
+def magnitude_ties(value: Any) -> bool:
+    """Whether magnitude leaves ``-v`` and ``v`` tied, so the value must still break it (REQ-SORT-002): a signed
+    numeric type. An unsigned value is its own magnitude, already a total order."""
+    dtype = value.type()
+    return bool(dtype.is_numeric() and not dtype.is_unsigned_integer())
+
+
+def sort_terms(value: Any, *, desc: bool, absolute: bool, nulls_first: bool) -> List[Any]:
+    """The order terms of one sort entry: its NULL position, then its value (or magnitude) in its direction."""
+    keys = magnitude(value) if absolute else [value]
+    return [_null_rank(value, nulls_first), *(k.desc() if desc else k.asc() for k in keys)]
+
+
 def _flat_order(union: Any, plan: LogicalPlan, member_key: Dict[str, str],
                 cell_sort: Dict[Tuple[int, int], str]) -> List[Any]:
     """REQ-LAYOUT-002: leaves ordered by the sort entries in precedence, then every row dimension; grand total last."""
@@ -757,13 +805,14 @@ def _flat_order(union: Any, plan: LogicalPlan, member_key: Dict[str, str],
             value = union[member_key[field]]
         else:
             value = union[field]
-        if absolute:
-            value = value.abs()
-        order += [_null_rank(value, nulls_first), value.desc() if desc else value.asc()]
-    ordered = {field for field, _d, is_measure, absolute, nulls_first in plan.sort
-               if not is_measure and not absolute and field not in member_key}
+        order += sort_terms(value, desc=desc, absolute=absolute, nulls_first=nulls_first)
+    ordered = {field for field, _d, is_measure, _a, _nf in plan.sort if not is_measure and field not in member_key}
+    tied = {field for field, _d, is_measure, absolute, _nf in plan.sort
+            if field in ordered and absolute and magnitude_ties(union[field])}
     for k in plan.rows:
-        if k not in ordered:  # an entry already orders by this value: a tie-break adds nothing
+        if k in tied:  # -v and v tie on magnitude (REQ-SORT-002): the value; NULLs are placed
+            order.append(union[k].asc())
+        elif k not in ordered:  # an entry already orders by this value: a tie-break adds nothing
             order += [union[k].isnull().ifelse(1, 0), union[k].asc()]
     return order
 

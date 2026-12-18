@@ -96,14 +96,26 @@ def _column_window_sql(columns: Sequence[str], alias: str, schema: Any) -> str:
     return f'list_contains(CAST($parents_0 AS {typ}[]), {path(columns, alias)})'
 
 
-def _order_term(expr_sql: str, *, desc: bool, absolute: bool, nulls_first: bool, is_numeric: bool) -> str:
-    val = f'abs({expr_sql})' if (absolute and is_numeric) else expr_sql
+def magnitude_sql(expr_sql: str, dtype: Any) -> str:
+    """DuckDB SQL ordering ``expr_sql`` by its magnitude, exactly (REQ-SORT-002): a signed integer is widened
+    to HUGEINT first (``abs`` of its least value overflows its own type); an unsigned one is its own."""
+    if dtype is None or not dtype.is_numeric() or dtype.is_unsigned_integer():
+        return expr_sql
+    return f'abs(CAST({expr_sql} AS HUGEINT))' if dtype.is_integer() else f'abs({expr_sql})'
+
+
+def _order_term(expr_sql: str, *, desc: bool, absolute: bool, nulls_first: bool, dtype: Any) -> str:
+    val = magnitude_sql(expr_sql, dtype) if absolute else expr_sql
     direction = 'DESC' if desc else 'ASC'
     nulls = 'NULLS FIRST' if nulls_first else 'NULLS LAST'
     return f'{val} {direction} {nulls}'
 
 
-def _cell_fallback(m: Any, q: PivotQuery, defaults: Dict[Any, Any], idx: int, node_alias: str) -> str:
+def _cell_fallback(m: Any, q: PivotQuery, defaults: Dict[Any, Any], idx: int, node_alias: str,
+                   level: Optional[int] = None) -> str:
+    """The value of a cell with no records. ``level``: the node is the level-``level`` ancestor of the
+    ``node_alias`` row, so the row's measure-axis label is the node's only at or below the label's level; above
+    it the node has no label and no per-member value (REQ-DIM-003)."""
     if m.agg not in {'formula', 'member'}:
         empty = REGISTRY.get(m.agg).empty
         return 'NULL' if empty is None else str(sg.exp.convert(empty).sql(dialect='duckdb'))
@@ -112,7 +124,9 @@ def _cell_fallback(m: Any, q: PivotQuery, defaults: Dict[Any, Any], idx: int, no
     if default is not None:
         fallback = str(sg.exp.convert(default).sql(dialect='duckdb'))
     axis = q.unpivot
-    if axis is not None and axis.label in (*q.rows, *q.columns):
+    above_label = (axis is not None and level is not None and axis.label in q.rows
+                   and q.rows.index(axis.label) >= level)
+    if axis is not None and axis.label in (*q.rows, *q.columns) and not above_label:
         key = (f'$sm{idx}_{q.columns.index(axis.label)}' if axis.label in q.columns
                else f'{node_alias}.{lf.quote(axis.label)}')
         cases = [f'WHEN {key} = {literal(str(label))} THEN {sg.exp.convert(v).sql(dialect="duckdb")}'
@@ -249,10 +263,10 @@ def sql(
                 fb = _cell_fallback(m, q, defaults, idx, 'n')
                 val = f'CASE WHEN sc{idx}.{quote(DEPTH)} IS NULL THEN {fb} ELSE sc{idx}.__cv END'
                 order.append(_order_term(val, desc=s.desc, absolute=s.absolute,
-                                         nulls_first=s.nulls_first, is_numeric=schema[s.field].is_numeric()))
+                                         nulls_first=s.nulls_first, dtype=schema[s.field]))
             elif s.field in measures_by_alias:
                 order.append(_order_term(f'n.{quote(s.field)}', desc=s.desc, absolute=s.absolute,
-                                         nulls_first=s.nulls_first, is_numeric=schema[s.field].is_numeric()))
+                                         nulls_first=s.nulls_first, dtype=schema[s.field]))
             elif s.by and s.field in q.rows:
                 lvl = q.rows.index(s.field) + 1
                 mk_key = (lvl, s.by)
@@ -262,18 +276,16 @@ def sql(
                         joined_mk.add(mk_key)
                         cond = ' AND '.join(f'n.{k} IS NOT DISTINCT FROM {quote(alias_mk)}.{k}' for k in dims[:lvl])
                         joins.append(f'LEFT JOIN {mk_tables[mk_key]} {quote(alias_mk)} ON {cond}')
-                    mk_num = bool(
-                        source_schema is not None and s.by in source_schema and source_schema[s.by].is_numeric()
-                    )
+                    mk_type = source_schema[s.by] if source_schema is not None and s.by in source_schema else None
                     val = f'CASE WHEN n.{quote(DEPTH)} < {lvl} THEN NULL ELSE {quote(alias_mk)}.__mk END'
                     order.append(_order_term(val, desc=s.desc, absolute=s.absolute,
-                                             nulls_first=s.nulls_first, is_numeric=mk_num))
+                                             nulls_first=s.nulls_first, dtype=mk_type))
             elif s.semantic == 'tenor' and s.field in q.rows:
                 order.append(_order_term(tenor(s.field), desc=s.desc, absolute=False,
-                                         nulls_first=s.nulls_first, is_numeric=True))
+                                         nulls_first=s.nulls_first, dtype=None))
             elif s.field in q.rows:
                 order.append(_order_term(f'n.{quote(s.field)}', desc=s.desc, absolute=s.absolute,
-                                         nulls_first=s.nulls_first, is_numeric=schema[s.field].is_numeric()))
+                                         nulls_first=s.nulls_first, dtype=schema[s.field]))
         plain_sorted = {s.field for s in q.sort
                         if s.field in q.rows and not s.absolute and not s.by and not s.semantic}
         for k in q.rows:
@@ -299,11 +311,11 @@ def sql(
                         f'{sc_alias} ON {cond}'
                     )
                     joins.append(sc_join)
-                    fb = _cell_fallback(m, q, defaults, idx, 'n')
+                    fb = _cell_fallback(m, q, defaults, idx, 'n', level=i)  # the level-i ancestor's value
                     val = (f'CASE WHEN n.{quote(DEPTH)} < {i} THEN NULL '
                            f'WHEN {sc_alias}.__hit IS NULL THEN {fb} ELSE {sc_alias}.__cv END')
                     order.append(_order_term(val, desc=s.desc, absolute=s.absolute,
-                                             nulls_first=s.nulls_first, is_numeric=schema[s.field].is_numeric()))
+                                             nulls_first=s.nulls_first, dtype=schema[s.field]))
                 elif s.field in measures_by_alias:
                     if not am_joined:
                         am_joined = True
@@ -315,7 +327,7 @@ def sql(
                         joins.append(am_join)
                     val = f'CASE WHEN n.{quote(DEPTH)} < {i} THEN NULL ELSE am{i}.{quote(s.field)} END'
                     order.append(_order_term(val, desc=s.desc, absolute=s.absolute,
-                                             nulls_first=s.nulls_first, is_numeric=schema[s.field].is_numeric()))
+                                             nulls_first=s.nulls_first, dtype=schema[s.field]))
                 elif s.field == k and s.by:
                     mk_key = (i, s.by)
                     if mk_key in mk_tables:
@@ -326,19 +338,17 @@ def sql(
                                 f'n.{key} IS NOT DISTINCT FROM {quote(alias_mk)}.{key}' for key in dims[:i]
                             )
                             joins.append(f'LEFT JOIN {mk_tables[mk_key]} {quote(alias_mk)} ON {cond}')
-                        mk_num = bool(
-                            source_schema is not None and s.by in source_schema and source_schema[s.by].is_numeric()
-                        )
+                        mk_type = source_schema[s.by] if source_schema is not None and s.by in source_schema else None
                         val = f'CASE WHEN n.{quote(DEPTH)} < {i} THEN NULL ELSE {quote(alias_mk)}.__mk END'
                         order.append(_order_term(val, desc=s.desc, absolute=s.absolute,
-                                                 nulls_first=s.nulls_first, is_numeric=mk_num))
+                                                 nulls_first=s.nulls_first, dtype=mk_type))
                 elif s.field == k and s.semantic == 'tenor':
                     order.append(_order_term(tenor(k), desc=s.desc, absolute=False,
-                                             nulls_first=s.nulls_first, is_numeric=True))
+                                             nulls_first=s.nulls_first, dtype=None))
                 elif s.field == k:
-                    dim_sorted = True
+                    dim_sorted = not s.absolute  # by magnitude, -v and v tie (REQ-SORT-002)
                     order.append(_order_term(f'n.{quote(k)}', desc=s.desc, absolute=s.absolute,
-                                             nulls_first=s.nulls_first, is_numeric=schema[k].is_numeric()))
+                                             nulls_first=s.nulls_first, dtype=schema[k]))
             if not dim_sorted:
                 order.append(f'n.{quote(k)} ASC NULLS LAST')
 

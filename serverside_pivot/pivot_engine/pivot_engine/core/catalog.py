@@ -32,24 +32,38 @@ class CatalogStore:
         self.lock = threading.RLock()
         self.cache = CacheManager(budgets={"catalog": budget})
         self.revisions: Dict[str, int] = {}
+        self.generation = 0  # every invalidation, of one dataset or all: guards publishing (``get``)
 
     def invalidate(self, dataset: Optional[str] = None) -> None:
         with self.lock:
+            self.generation += 1
             if dataset is not None:
                 self.revisions[dataset] = self.revisions.get(dataset, 0) + 1
             self.cache.invalidate(dataset=dataset, tiers=("catalog",))
 
-    def get(self, query: PivotQuery, relation: Any, identity: str, compute: Callable[[], Any]) -> Any:
+    def _key(self, query: PivotQuery, relation: Any, identity: str) -> Any:
         token = hashlib.sha256(f"{identity}|{hash(relation.op())}|{binding(query.dataset)}".encode()).hexdigest()
-        key = key_for("catalog", query.dataset, token, str(self.revisions.get(query.dataset, 0)))
+        return key_for("catalog", query.dataset, token, str(self.revisions.get(query.dataset, 0)))
+
+    def get(self, query: PivotQuery, relation: Any, identity: str, compute: Callable[[], Any],
+            keep: Callable[[Any], bool] = lambda _data: True) -> Any:
+        """The cached catalog entry, else ``compute()``: published if ``keep`` accepts it (a bounded probe
+        keeps only a complete catalog) and no invalidation ran while it was computed. The engine read runs
+        outside the lock, so an invalidation never waits on it, and a result read before an invalidation is
+        never published after it (it could predate the change the invalidation announces)."""
         with self.lock:
+            key = self._key(query, relation, identity)
             entry = self.cache.get(key)
-            if entry is None or entry.source != relation.op():
-                data = compute()
-                # Account for retained Python members as well as Arrow buffers.
-                entry = CatalogEntry(relation.op(), data, max(1024, len(repr(data).encode()) * 4))
-                self.cache.put(key, entry)
-            return entry.data
+            if entry is not None and entry.source == relation.op():
+                return entry.data
+            generation = self.generation
+        data = compute()
+        if keep(data):
+            with self.lock:
+                if self.generation == generation:
+                    # Account for retained Python members as well as Arrow buffers.
+                    self.cache.put(key, CatalogEntry(relation.op(), data, max(1024, len(repr(data).encode()) * 4)))
+        return data
 
     def lower_filters(self, query: PivotQuery, relation: Any, *, allow_scan: bool = True) -> PivotQuery:
         """Resolve case-folded equality using backend-folded catalog values.

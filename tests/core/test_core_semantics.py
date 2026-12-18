@@ -72,6 +72,7 @@ def _oracle(records, query: PivotQuery):
         totals=query.totals,
         subtotals=query.subtotals,
         expanded=None if query.expanded is None else list(query.expanded),
+        collapsed=list(getattr(query, "collapsed", ())),
         sort=[(s.field, s.desc, s.absolute, ("semantic", s.semantic) if s.semantic else s.by, s.member,
                getattr(s, "nulls_first", False))
               for s in query.sort],
@@ -229,6 +230,9 @@ def queries(draw):
         expanded = frozenset((v,) for v in draw(st.sets(DIM, max_size=3)))
     if len(rows) == 3 and ragged is not None and draw(st.booleans()):
         expanded = frozenset(draw(st.sets(st.tuples(DIM, DIM) | st.tuples(DIM), max_size=3)))
+    collapsed: frozenset = frozenset()
+    if len(rows) >= 2 and draw(st.booleans()):  # REQ-PAGE-005: shown, never open
+        collapsed = frozenset(draw(st.sets(st.tuples(DIM), max_size=2)))
     sort_choices = [SortKey(rows[0], desc=True), SortKey(rows[-1], desc=draw(st.booleans())),
                     *([SortKey("f", desc=draw(st.booleans()), absolute=draw(st.booleans()))] if formula else []),
                     *([] if series else [SortKey(alias, desc=draw(st.booleans()),
@@ -282,7 +286,7 @@ def queries(draw):
     return PivotQuery(dataset="t", rows=rows, measures=measures, measure_filters=mfs, sort=sort, filters=filters,
                       totals=draw(st.sampled_from(["visible", "all_data"])),
                       subtotals=draw(st.sampled_from(["before", "after"] if ragged is not None else ["before", "after", "none"])),
-                      expanded=expanded, window=window,
+                      expanded=expanded, collapsed=collapsed, window=window,
                       columns=columns, column_members=members, derived=derived, categories=categories,
                       unpivot=unpivot, ragged=ragged)
 

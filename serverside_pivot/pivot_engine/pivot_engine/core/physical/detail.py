@@ -12,7 +12,7 @@ from __future__ import annotations
 from typing import Any, List, Tuple
 
 from ..ir import DetailQuery, DistinctQuery
-from .union_all import _member_condition, filtered
+from .union_all import _member_condition, filtered, magnitude_ties, sort_terms
 
 __all__ = ["lower_detail", "lower_distinct", "lower_records"]
 
@@ -47,9 +47,11 @@ def lower_detail(query: DetailQuery, relation: Any) -> Tuple[Any, Any]:
     order: List[Any] = []
     sorted_fields = set()
     for key in query.sort:
-        col = table[key.field].abs() if key.absolute else table[key.field]
-        order += [col.isnull().ifelse(1, 0), col.desc() if key.desc else col.asc()]
+        order += sort_terms(table[key.field], desc=key.desc, absolute=key.absolute, nulls_first=False)
         sorted_fields.add(key.field)
+    # Every requested key first, then what breaks their ties: by magnitude -v and v tie (REQ-SORT-002), and
+    # the value decides only after the later keys did not (NULLs are already placed).
+    order += [table[key.field].asc() for key in query.sort if key.absolute and magnitude_ties(table[key.field])]
     for name in table.columns:  # total order: deterministic pages
         if name not in sorted_fields:
             order += [table[name].isnull().ifelse(1, 0), table[name].asc()]

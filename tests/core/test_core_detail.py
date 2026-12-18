@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
+
 import ibis
 import pyarrow as pa
 import pytest
@@ -109,3 +111,154 @@ def test_dataset_fingerprint_detects_any_committed_change():
     assert dataset_fingerprint(con.table("t")) == before
     con.raw_sql("UPDATE t SET v = 6 WHERE c = 'y'")
     assert dataset_fingerprint(con.table("t")) != before
+
+
+@pytest.mark.parametrize("op, expected", [("in", [1]), ("not_in", [2, 3])])
+def test_decimal_membership_is_exact(op, expected):
+    """A member names exactly one decimal: no engine-default DECIMAL(18, 3) truncation (REQ-PIV-001 typed
+    equality; found through the SSRM Set Filter, 2026-12-15)."""
+    from decimal import Decimal
+
+    from pivot_engine.core.exec import execute
+    from pivot_engine.core.ir import MeasureRef, PivotQuery
+
+    con = ibis.duckdb.connect()
+    con.create_table("d", pa.table({
+        "id": pa.array([1, 2, 3], pa.int64()),
+        "amount": pa.array([Decimal("1.123456789012345678"), Decimal("1.123456789012345679"), None],
+                           pa.decimal128(38, 18))}))
+    member = Predicate("amount", op, (Decimal("1.123456789012345678"),))
+    page, total = detail(DetailQuery("d", filters=(member,), sort=(SortKey("id"),)), con.table)
+    assert [r["id"] for r in page.to_pylist()] == expected and total == len(expected)
+    grouped = execute(PivotQuery("d", ("id",), (MeasureRef("n", "count", None),), filters=(member,)), con.table)
+    assert sorted(r["path"][0] for r in grouped.records() if r["path"]) == expected
+    values, _ = distinct_values(DistinctQuery("d", "id", filters=(member,)), con.table)
+    assert values == expected
+
+
+_FIT_DATA = None
+# One table per column type: its values, including the type's extremes, zero and NULL (REQ-TOT-009).
+_FIT_TYPES = {
+    "d": (pa.decimal128(38, 18), [Decimal("1.123456789012345678"), Decimal("-1.123456789012345679"), Decimal("0"),
+                                  Decimal("99999999999999999999.999999999999999999"),
+                                  Decimal("-99999999999999999999.999999999999999999"),
+                                  Decimal("0.000000000000000001"), None]),
+    "d22": (pa.decimal128(2, 2), [Decimal("-0.25"), Decimal("0.00"), Decimal("0.25"), Decimal("0.99"),
+                                  Decimal("-0.99"), None]),  # precision = scale: zero is no exponent case
+    "i8": (pa.int8(), [-128, -1, 0, 1, 127, None]),
+    "u64": (pa.uint64(), [0, 1, 2**63 - 1, 2**63 + 1, 2**64 - 1, None]),
+    # binary floats: a value is its exact binary expansion, the infinities are values (REQ-NULL-005)
+    "f64": (pa.float64(), [float(2**53), 0.1, 5e-324, -5e-324, 0.0, 1.7976931348623157e308, -2.5, float("inf"),
+                           float("-inf"), None]),
+    "f32": (pa.float32(), [16777216.0, 0.10000000149011612, 1.401298464324817e-45, 3.4028234663852886e38,
+                           -3.4028234663852886e38, -2.5, 0.0, float("inf"), None]),
+}
+
+
+def _fit_data():
+    global _FIT_DATA
+    if _FIT_DATA is None:
+        con = ibis.duckdb.connect()
+        for name, (dtype, values) in _FIT_TYPES.items():
+            con.create_table(name, pa.table({"id": pa.array(range(len(values)), pa.int64()),
+                                             "amount": pa.array(values, dtype)}))
+        _FIT_DATA = con, _FIT_TYPES["d"][1]
+    return _FIT_DATA
+
+
+_NUMBERS = st.one_of(
+    st.integers(0, 30).flatmap(lambda places: st.decimals(allow_nan=False, allow_infinity=False, places=places)),
+    st.decimals(allow_nan=False, allow_infinity=False),
+    st.integers(-(10**40), 10**40),
+    st.integers(-3, 3),
+    st.sampled_from([-129, -128, 127, 128, 255, 2**63 - 1, 2**63, 2**63 + 1, 2**64 - 1, 2**64, -(2**63) - 1]),
+    st.sampled_from(["1e30", "-1e30", "1e-40", "-1e-40", "1.1234567890123456779", "1.1234567890123456789",
+                     "99999999999999999999.9999999999999999999", "-0.0000000000000000005", "1e999999999",
+                     "-1e-999999999", "0E-50", "1.123456789012345678", "0.000000000000000001", "0", "0.00",
+                     "-0", "0.25", "0.250", "0.255", "-0.99", "0.995", "127.5", "-128.5",
+                     "-99999999999999999999.999999999999999999", "9007199254740993", "9007199254740992",
+                     "9007199254740991", "1e-400", "-1e-400", "1e400", "-1e400", "5e-324", "0.1",
+                     "0.10000000149011612", "0.1000000000000000055511151231257827021181583404541015625",
+                     "16777217", "16777216", "1.401298464324817e-45", "1e-45", "3.4028234663852886e38",
+                     "340282346638528859811704183484516925440", "3.4028235e38", "1.7976931348623157e308",
+                     "1.8e308", "-2.5"]).map(Decimal))
+
+
+@settings(max_examples=400, deadline=None, suppress_health_check=list(HealthCheck))
+@given(table=st.sampled_from(sorted(_FIT_TYPES)),
+       op=st.sampled_from(["=", "!=", "<", "<=", ">", ">=", "in", "not_in", "between"]), a=_NUMBERS, b=_NUMBERS)
+def test_filter_values_beyond_the_column_type_compare_exactly(table, op, a, b):
+    """REQ-TOT-009: a row-filter value is the exact number it names, whatever the column type (DECIMAL(38, 18),
+    DECIMAL(2, 2), INT8, UINT64, FLOAT64, FLOAT32) can hold: the engine never sees a value the type cannot
+    hold, and the records are those exact arithmetic selects (a float by its exact binary value)."""
+    import operator
+
+    con, _ = _fit_data()
+    values = [None if v is None else Decimal(v) for v in _FIT_TYPES[table][1]]
+    cmp = {"=": operator.eq, "!=": operator.ne, "<": operator.lt, "<=": operator.le, ">": operator.gt,
+           ">=": operator.ge}
+    if op in cmp:
+        value, keep = a, (lambda x: cmp[op](x, Decimal(a)))
+    elif op == "between":
+        value, keep = (a, b), (lambda x: Decimal(a) <= x <= Decimal(b))
+    else:
+        value = (a, b)
+        inside = (lambda x: x in {Decimal(a), Decimal(b)})
+        keep = inside if op == "in" else (lambda x: not inside(x))
+    expected = [i for i, x in enumerate(values) if (x is not None and keep(x)) or (x is None and op == "not_in")]
+    page, total = detail(DetailQuery(table, filters=(Predicate("amount", op, value),), sort=(SortKey("id"),)),
+                         con.table)
+    assert [r["id"] for r in page.to_pylist()] == expected and total == len(expected)
+
+
+@pytest.mark.parametrize("query", [
+    DetailQuery("d", path_fields=("amount",), path=(Decimal("1e30"),)),
+    DetailQuery("d", path_fields=("amount",), path=(Decimal("1.1234567890123456789"),)),
+    DetailQuery("d", path_fields=("amount",), path=("N",)),
+    DetailQuery("i8", path_fields=("amount",), path=(128,)),
+    DetailQuery("i8", path_fields=("amount",), path=("N",)),
+    DetailQuery("i8", path_fields=("amount",), path=(Decimal("1.5"),)),
+    DetailQuery("u64", path_fields=("amount",), path=(-1,)),
+    DetailQuery("u64", path_fields=("amount",), path=(True,)),
+    DetailQuery("f64", path_fields=("amount",), path=(2**53 + 1,)),
+    DetailQuery("f64", path_fields=("amount",), path=(Decimal("1e-400"),)),
+    DetailQuery("f64", path_fields=("amount",), path=(Decimal("1e400"),)),
+    DetailQuery("f64", path_fields=("amount",), path=(Decimal("0.1"),)),  # 0.1's binary value is no decimal
+    DetailQuery("f32", path_fields=("amount",), path=(0.1,)),
+    DetailQuery("f32", path_fields=("amount",), path=(1e100,)),
+])
+def test_a_member_the_column_type_cannot_hold_is_invalid(query):
+    """REQ-TOT-009: a path names a node; a value the column type cannot hold, by range or by type, names
+    none."""
+    con, _ = _fit_data()
+    with pytest.raises(IRValidationError, match="is no value of 'amount'"):
+        detail(query, con.table)
+
+
+def test_window_positions_are_64_bit():
+    con, _ = _fit_data()
+    with pytest.raises(IRValidationError, match="at most"):
+        detail(DetailQuery("d", window=Window(0, 2**63)), con.table)
+    page, total = detail(DetailQuery("d", window=Window(2**62, 10)), con.table)
+    assert page.num_rows == 0 and total == 7
+
+
+@pytest.mark.parametrize(("table", "member", "expected"), [
+    ("i8", -128, [0]), ("i8", 127.0, [4]), ("u64", 2**63 + 1, [3]), ("u64", 2**64 - 1, [4]),
+    ("d22", Decimal("0"), [1]), ("d22", 0, [1])])
+def test_members_the_column_type_holds_select_their_records(table, member, expected):
+    con, _ = _fit_data()
+    page, _total = detail(DetailQuery(table, path_fields=("amount",), path=(member,)), con.table)
+    assert [r["id"] for r in page.to_pylist()] == expected
+
+
+@pytest.mark.parametrize(("op", "value", "expected"), [
+    ("between", (Decimal("0"), Decimal("0.1")), [1]), ("<=", Decimal("0.1"), [0, 1, 4]),
+    ("=", Decimal("0.2500"), [2]), ("in", (Decimal("0.1"), Decimal("0.99")), [3]), (">", Decimal("0.9"), [3])])
+def test_a_held_value_of_a_coarser_scale_is_passed_at_the_column_scale(op, value, expected):
+    """REQ-TOT-009 (found by the property, 2026-12-18): 0.1 on DECIMAL(2, 2) is 0.10; scaling keeps the
+    value's own exponent (1E+1), so without quantizing it ibis saw a DECIMAL(38, 1) and refused the compare."""
+    con, _ = _fit_data()
+    page, _ = detail(DetailQuery("d22", filters=(Predicate("amount", op, value),), sort=(SortKey("id"),)),
+                     con.table)
+    assert [r["id"] for r in page.to_pylist()] == expected

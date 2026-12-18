@@ -24,6 +24,17 @@ const filterValues = Object.fromEntries(
   ]),
 );
 const trace: Array<Record<string, unknown>> = [];
+// Opt-in certification mode: serve the grid from the product's SSRM endpoints
+// (`register_ssrm_api`, e.g. http://127.0.0.1:8767/v1/ssrm/flagship) instead of the TS processor.
+const ssrmBackend = process.env.REFERENCE_SSRM_BACKEND?.replace(/\/+$/, '');
+
+async function forward(route: 'rows' | 'filter-values', payload: unknown): Promise<{ status: number; body: unknown }> {
+  const { globalSearch: _ignored, ...request } = payload as Record<string, unknown>;
+  const result = await fetch(`${ssrmBackend}/${route}`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request),
+  });
+  return { status: result.status, body: await result.json() };
+}
 const filterValuesTrace: Array<Record<string, unknown>> = [];
 
 function json(response: ServerResponse, status: number, body: unknown): void {
@@ -88,6 +99,12 @@ export function createReferenceHandler(fallback: RequestListener = staticFallbac
           json(response, 400, { error: 'Invalid Set Filter values request' });
           return;
         }
+        if (ssrmBackend && !scrollScenario) {
+          const forwarded = await forward('filter-values', payload);
+          filterValuesTrace.push({ request: payload, response: forwarded.body });
+          json(response, forwarded.status, forwarded.body);
+          return;
+        }
         const result = { values: distinctFilterValues(activeFixture.rows, payload.field, payload.filterModel) };
         filterValuesTrace.push({ request: payload, response: result });
         json(response, 200, result);
@@ -112,6 +129,12 @@ export function createReferenceHandler(fallback: RequestListener = staticFallbac
           response.end(JSON.stringify({ error: 'Data request unavailable' }));
           return;
         }
+        if (ssrmBackend && !scrollScenario) {
+          const forwarded = await forward('rows', payload);
+          trace.push({ at: new Date().toISOString(), request: payload, response: forwarded.body });
+          json(response, forwarded.status, forwarded.body);
+          return;
+        }
         const result = queryRows(activeFixture.rows, payload, { descendingPivotKeys: scrollScenario });
         trace.push({ at: new Date().toISOString(), request: payload, response: result });
         json(response, 200, result);
@@ -128,7 +151,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const vite = production ? undefined : await createViteServer({
     configFile: join(appRoot, 'vite.config.ts'),
     root: appRoot,
-    server: { middlewareMode: true },
+    // REFERENCE_HMR_PORT: this server's own HMR WebSocket port, so two servers (certification) never race for
+    // Vite's default one; the page's client connects to it either way.
+    server: {
+      middlewareMode: true,
+      ...(process.env.REFERENCE_HMR_PORT ? { hmr: { port: Number(process.env.REFERENCE_HMR_PORT) } } : {}),
+    },
     appType: 'spa',
   });
   const handler = createReferenceHandler(vite ? (request, response) => vite.middlewares(request, response) : staticFallback);

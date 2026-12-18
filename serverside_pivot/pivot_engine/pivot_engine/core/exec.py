@@ -12,7 +12,9 @@ import json
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import replace
-from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tuple, TypeVar
+
+import ibis
 
 from .authority.scope import current_scope, run_in_executor_scoped
 from .authority.verifier import verify_scoped
@@ -25,10 +27,11 @@ from .physical import STRATEGIES, check_capabilities, choose
 from .physical.capabilities import refusing_untranslatable
 from .physical.oracle_parameters import bind_values, binding
 from .registry import type_family
+from .rejection import RequestRejected
 
-__all__ = ["canonical", "clear_compile_cache", "compile_query", "compiled_sql",
+__all__ = ["CatalogTooLarge", "canonical", "clear_compile_cache", "compile_query", "compiled_sql",
            "execute", "execute_async", "fingerprint", "locate_row", "materialize",
-           "measure_expr", "record_predicate", "records", "scope_fingerprint", "statement_runner"]
+           "measure_expr", "record_predicate", "records", "scope_fingerprint", "source_relation", "statement_runner"]
 
 Resolver = Callable[[str], Any]
 StatementRunner = Callable[[Any], Any]
@@ -106,7 +109,8 @@ def canonical(query: PivotQuery) -> str:
         "totals": query.totals,
         "expanded": None if query.expanded is None
         else sorted(CanonicalPathCodec.encode(list(p)) for p in query.expanded),
-        "window": [query.window.offset, query.window.limit],
+        "window": [query.window.offset, query.window.limit,
+                   *([] if query.window.parent is None else [CanonicalPathCodec.encode(list(query.window.parent))])],
         "columns": list(query.columns),
         "derived": [[d.alias, d.func, d.of, d.of2, d.desc, None if d.frame is None else list(d.frame), d.null_value]
                     for d in query.derived],
@@ -212,6 +216,8 @@ def compile_query(query: PivotQuery, resolve: Resolver, *, strategy: Optional[st
     """
     from .physical.union_all import windowed
 
+    if query.window.parent is not None:
+        raise ValueError("a children window (REQ-PAGE-006) is read with execute(), not compiled to one statement.")
     tree = _tree(query, resolve, strategy)
     expr = windowed(tree, query.window, grand_total=grand_total)
     if expr is not tree:
@@ -223,8 +229,8 @@ def _tree(query: PivotQuery, resolve: Resolver, strategy: Optional[str]) -> Any:
     """The whole ordered tree of ``query`` (any window), from the plan tier of the compile cache."""
     from .physical.union_all import prepared
 
-    relation = resolve(query.dataset)
-    query.validate({name: type_family(dtype) for name, dtype in relation.schema().items()})
+    relation = source_relation(resolve, query.dataset)
+    query = _checked(query, relation.schema())
     whole = replace(query, window=Window())
     source = relation.op()
     backends, _ = relation._find_backends()
@@ -242,6 +248,40 @@ def _tree(query: PivotQuery, resolve: Resolver, strategy: Optional[str]) -> Any:
     return tree
 
 
+def _holds_nan(relation: Any) -> bool:
+    """Whether the backend can hold a NaN: one that cannot also has no ``isnan`` (SQLite stores NaN as NULL)."""
+    import ibis.expr.operations as ops
+
+    try:
+        has = getattr(relation._find_backend(), "has_operation", None)
+    except Exception:  # noqa: BLE001 - an unbound expression (memtables only): Arrow holds NaN
+        return True
+    return has is None or bool(has(ops.IsNan))
+
+
+def source_relation(resolve: Resolver, dataset: str) -> Any:
+    """``dataset`` as every core read sees it: a floating-point NaN is a missing value, NULL (REQ-NULL-005), so
+    it is the NULL member, matches what NULL matches and is skipped by aggregations, on every strategy."""
+    relation = resolve(dataset)
+    floats = {name: dtype for name, dtype in relation.schema().items() if dtype.is_floating()}
+    if not floats or not _holds_nan(relation):
+        return relation
+    return relation.mutate(**{name: relation[name].isnan().ifelse(ibis.null().cast(dtype), relation[name])
+                              for name, dtype in floats.items()})
+
+
+Q = TypeVar("Q", PivotQuery, DetailQuery, DistinctQuery)
+
+
+def _checked(query: Q, schema: Any) -> Q:
+    """``query`` validated against the resolved relation's schema, its literals fitted to the column types
+    (REQ-TOT-009): what every physical strategy reads."""
+    from .literals import fit_literals
+
+    query.validate({name: type_family(dtype) for name, dtype in schema.items()})
+    return fit_literals(query, schema)
+
+
 def locate_row(query: PivotQuery, resolve: Resolver, path: Tuple[Any, ...]) -> Optional[int]:
     """Return one zero-based grid position, excluding the synthetic total."""
     from .frame import ORD
@@ -249,9 +289,13 @@ def locate_row(query: PivotQuery, resolve: Resolver, path: Tuple[Any, ...]) -> O
 
     if not 0 < len(path) <= len(query.rows):
         return None
-    backend = resolve(query.dataset)._find_backend()
+    backend = source_relation(resolve, query.dataset)._find_backend()
     enabled = getattr(backend, "name", None) == "oracle" and getattr(backend, "_pivot_bind_values", True)
     with bind_values(enabled):
+        from .literals import fit_literals
+
+        node = replace(query, window=Window(parent=tuple(path)))
+        fit_literals(node, source_relation(resolve, query.dataset).schema())  # the path must name a node
         ordered = _tree(query, resolve, None)
         statement = locate(ordered, list(query.rows[:len(path)]), path)
         verify_scoped(statement)
@@ -266,7 +310,7 @@ def execute(query: PivotQuery, resolve: Resolver, *, strategy: Optional[str] = N
             _level_store: Any = None) -> ResultFrame:
     """The window's rows, with ``total`` and (``grand_total``) the grand total: one statement on a backend
     with window functions, else the window, the count and the grand total read from the same tree."""
-    relation = resolve(query.dataset)
+    relation = source_relation(resolve, query.dataset)
     backend = relation._find_backend()
     enabled = getattr(backend, "name", None) == "oracle" and getattr(backend, "_pivot_bind_values", True)
     with bind_values(enabled):
@@ -281,30 +325,92 @@ def _execute_resolved(query: PivotQuery, relation: Any, strategy: Optional[str],
         from .physical.capabilities import level_tables
         from .physical.level_tables import store_for
 
-        query.validate({name: type_family(dtype) for name, dtype in relation.schema().items()})
+        query = _checked(query, relation.schema())
         backend = relation._find_backend()
         if level_store is None and level_tables(backend):
             level_store = store_for(backend)
         if level_store is not None:
-            table, col_data = level_store.read(
-                query, relation, grand_total, prune_total=prune_total, build_table=_need_arrow
-            )
+            if query.window.parent is not None:
+                table, col_data = level_store.children(query, relation, grand_total, build_table=_need_arrow)
+            else:
+                table, col_data = level_store.read(
+                    query, relation, grand_total, prune_total=prune_total, build_table=_need_arrow
+                )
             return _frame([table], query, grand_total, col_data=col_data, build_table=_need_arrow)
+        if query.window.parent is not None:
+            return _children_reference(query, relation, strategy, grand_total)
         if query.columns:
             from .physical.long_form import read
 
             return _frame([read(query, relation, grand_total, prune_total=prune_total)], query, grand_total)
 
+    if query.window.parent is not None:
+        return _children_reference(query, relation, strategy, grand_total)
     tree = _tree(query, lambda _: relation, strategy)
     statements = _statements(tree, windowed(tree, query.window, grand_total=grand_total), query, grand_total)
     return _frame([materialize(s) for s in statements], query, grand_total)
+
+
+def _children_reference(query: PivotQuery, relation: Any, strategy: Optional[str], grand_total: bool) -> ResultFrame:
+    """REQ-PAGE-006 on any strategy: the parent's children, cut from the whole ordered tree.
+
+    The conformance reference for the sibling index; it reads the fully expanded tree, so it is never the
+    fast path.
+    """
+    import pyarrow as pa
+
+    from .frame import DEPTH, ORD, TOTAL
+
+    parent = tuple(query.window.parent or ())
+    flat = query.subtotals == "none" and bool(query.rows)
+    whole = replace(query, window=Window(), expanded=None, collapsed=frozenset())
+    tree = _tree(whole, lambda _: relation, strategy)
+    if ORD in tree.columns:
+        op = tree.op()
+        tree = (op.parent.to_expr() if isinstance(op, _sort_op()) else tree).order_by(ORD)
+    table = materialize(tree)
+    table = table.drop_columns([c for c in (ORD, TOTAL) if c in table.column_names])
+    depths = table.column(DEPTH).to_pylist()
+    keys = [table.column(k).to_pylist() for k in query.rows[:len(parent)]] if not flat else []
+    if flat:
+        hits = [i for i, d in enumerate(depths) if d == len(query.rows)] if parent == () else []
+    else:
+        hits = [i for i, d in enumerate(depths)
+                if d == len(parent) + 1 and all(_same_member(keys[j][i], parent[j]) for j in range(len(parent)))]
+    end = None if query.window.limit is None else query.window.offset + query.window.limit
+    window = hits[query.window.offset:end]
+    grand = [i for i, d in enumerate(depths) if d == 0]
+    return ResultFrame(
+        table=table.take(pa.array(window, type=pa.int64())),
+        rows=tuple(query.rows),
+        measures=tuple(query.value_columns()),
+        fingerprint=fingerprint(query),
+        window=(query.window.offset, query.window.limit),
+        total=len(hits),
+        grand_total=table.take(pa.array(grand, type=pa.int64())) if grand_total else None,
+    )
+
+
+def _same_member(value: Any, member: Any) -> bool:
+    """Typed member identity (REQ-ID-002): NULL is only NULL; a bool is never a number."""
+    if value is None or member is None:
+        return value is None and member is None
+    if isinstance(value, bool) or isinstance(member, bool):
+        return type(value) is type(member) and value == member
+    return bool(value == member)
+
+
+def _sort_op() -> Any:
+    from ibis.expr.operations import Sort
+
+    return Sort
 
 
 async def execute_async(query: PivotQuery, resolve: Resolver, *, strategy: Optional[str] = None,
                         grand_total: bool = False, prune_total: bool = False) -> ResultFrame:
     from .physical.union_all import windowed
 
-    if strategy is None:
+    if strategy is None or query.window.parent is not None:
         # The tier owns its lock, missing-block writes and read as one unit.
         # Scope and the bound cancellable runner propagate to the worker.
         loop = asyncio.get_running_loop()
@@ -364,15 +470,28 @@ def _frame(
     )
 
 
+class CatalogTooLarge(RequestRejected):
+    """The column catalog has more than ``at_most`` members (``column_members(at_most=...)``)."""
+
+    def __init__(self, at_most: int) -> None:
+        super().__init__(f"the column catalog has more than {at_most} members.")
+        self.at_most = at_most
+
+
 def column_members(query: PivotQuery, resolve: Resolver, *, limit: Optional[int] = None,
-                   offset: int = 0, order: Sequence[ColumnOrder] = ()) -> Tuple[Tuple[Any, ...], ...]:
-    """Slice the catalog shared by all viewports of this filtered, scoped revision."""
+                   offset: int = 0, order: Sequence[ColumnOrder] = (),
+                   at_most: Optional[int] = None) -> Tuple[Tuple[Any, ...], ...]:
+    """Slice the catalog shared by all viewports of this filtered, scoped revision.
+
+    ``at_most`` bounds the work for a consumer that needs the whole catalog (no column window, e.g. AG Grid
+    SSRM): a catalog not yet cached is probed for ``at_most + 1`` members in the engine, never more; past the
+    bound, ``CatalogTooLarge``, and nothing is cached. A catalog within it is complete and cached as usual."""
     from .catalog import catalog_meaning, store_for
     from .physical.capabilities import level_tables
     from .physical.level_tables import store_for as level_store_for
 
-    relation = resolve(query.dataset)
-    query.validate({name: type_family(dtype) for name, dtype in relation.schema().items()})
+    relation = source_relation(resolve, query.dataset)
+    query = _checked(query, relation.schema())
     if not query.columns:
         return ()
     backend = relation._find_backend()
@@ -385,7 +504,16 @@ def column_members(query: PivotQuery, resolve: Resolver, *, limit: Optional[int]
                 return from_levels
         return _column_members(query, lambda _name: relation, order=order)
 
-    members = store_for(backend).get(query, relation, identity, compute)
+    if at_most is None:
+        members = store_for(backend).get(query, relation, identity, compute)
+    else:
+        def probe() -> Tuple[Tuple[Any, ...], ...]:
+            return _column_members(query, lambda _name: relation, limit=at_most + 1, order=order)
+
+        # Fewer members than the probe asked for is the complete catalog: only that is cached.
+        members = store_for(backend).get(query, relation, identity, probe, keep=lambda m: len(m) <= at_most)
+        if len(members) > at_most:
+            raise CatalogTooLarge(at_most)
     return tuple(members[offset:None if limit is None else offset + limit])
 
 
@@ -398,11 +526,11 @@ def _column_members(query: PivotQuery, resolve: Resolver, *, limit: Optional[int
     its member order (REQ-DIM-006).  ``offset``/``limit`` select a column
     window.  The result feeds ``PivotQuery.column_members``.
     """
-    from .physical.union_all import DEPTH, _null_rank, filtered, tenor_days
+    from .physical.union_all import DEPTH, filtered, magnitude_ties, sort_terms, tenor_days
 
-    relation = resolve(query.dataset)
+    relation = source_relation(resolve, query.dataset)
     schema = relation.schema()
-    query.validate({name: type_family(dtype) for name, dtype in schema.items()})
+    query = _checked(query, schema)
     if not query.columns:
         return ()
     axis = query.unpivot
@@ -450,11 +578,11 @@ def _column_members(query: PivotQuery, resolve: Resolver, *, limit: Optional[int
             continue
         name, o = by_key[c]
         value = source[name] if name is not None else source[c]
-        if o.absolute:
-            value = value.abs()
-        expr_order += [_null_rank(value, o.nulls_first), value.desc() if o.desc else value.asc()]
+        expr_order += sort_terms(value, desc=o.desc, absolute=o.absolute, nulls_first=o.nulls_first)
         if name is not None:  # ties: the member value ascending, NULLS LAST
             expr_order += [source[c].isnull().ifelse(1, 0), source[c].asc()]
+        elif o.absolute and magnitude_ties(source[c]):  # -v and v tie (REQ-SORT-002); NULLs are placed
+            expr_order.append(source[c].asc())
     expr = source.order_by(expr_order)
     if limit is not None or offset:
         expr = expr.limit(limit, offset=offset)
@@ -466,9 +594,9 @@ def detail(query: DetailQuery, resolve: Resolver) -> Tuple[Any, int]:
     """(Arrow page, total matching records) for a drill-through / detail query."""
     from .physical.detail import lower_detail
 
-    relation = resolve(query.dataset)
+    relation = source_relation(resolve, query.dataset)
     schema = relation.schema()
-    query.validate({name: type_family(dtype) for name, dtype in schema.items()})
+    query = _checked(query, schema)
     page, count = lower_detail(query, relation)
     verify_scoped(page)
     verify_scoped(count)
@@ -480,8 +608,8 @@ def records(query: DetailQuery, resolve: Resolver) -> Any:
     (live aggregation): the same E0 the reads see, never a looser filter."""
     from .physical.detail import lower_records
 
-    relation = resolve(query.dataset)
-    query.validate({name: type_family(dtype) for name, dtype in relation.schema().items()})
+    relation = source_relation(resolve, query.dataset)
+    query = _checked(query, relation.schema())
     out = lower_records(query, relation)
     verify_scoped(out)
     return out
@@ -505,9 +633,9 @@ def distinct_values(query: DistinctQuery, resolve: Resolver) -> Tuple[List[Any],
     """(page of distinct values, total distinct values) for filter options."""
     from .physical.detail import lower_distinct
 
-    relation = resolve(query.dataset)
+    relation = source_relation(resolve, query.dataset)
     schema = relation.schema()
-    query.validate({name: type_family(dtype) for name, dtype in schema.items()})
+    query = _checked(query, schema)
     page, count = lower_distinct(query, relation)
     verify_scoped(page)
     verify_scoped(count)

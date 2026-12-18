@@ -554,7 +554,7 @@ def _grouping_sql_and_schema(source: Any, schema: Any, q: PivotQuery, depths: Li
     out = []
     for k in (*q.rows, *q.columns):
         term = dims[k].copy() if k in dims else sg.exp.Cast(
-            this=sg.exp.Null(), to=sg.exp.DataType.build(str(schema[k]), dialect="duckdb"))
+            this=sg.exp.Null(), to=sg.exp.DataType.build(duck_type(schema[k]), dialect="duckdb"))  # not Ibis' name
         out.append(sg.exp.alias_(term, k, quoted=True))
     for i, m in enumerate(q.measures):
         def at(d: int, i: int = i) -> Any:

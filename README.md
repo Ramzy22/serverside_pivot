@@ -19,6 +19,7 @@
 [**Interactive Dashboard Showcase**](#-interactive-dashboard-showcase) •
 [**The Core Problem**](#-the-problem-with-existing-solutions) •
 [**Quickstart (Dash / React / Streamlit)**](#-quickstart) •
+[**AG Grid SSRM integration**](docs/architecture/AG_GRID_SSRM.md) •
 [**Cloud Warehouses (Ibis Pushdown)**](#-cloud-data-warehouses--multi-backend-ibis-pushdown) •
 [**Client-Side DuckDB-WASM**](#-client-side-duckdb-wasm--hybrid-execution-mode) •
 [**Head-to-Head vs. Perspective & AG Grid**](#-head-to-head-breakdown) •

@@ -758,6 +758,8 @@ export function emitPivotSql(query: PivotQuery, options: EmitOptions): string {
     });
     const finalCols = [...rowOutput, ...[...valueColumns(query), DEPTH].map(quoteIdent)].join(', ');
     const window = query.window || {};
+    // REQ-PAGE-006 children windows are a server read (the sibling index), not an emitted tree.
+    if (window.parent !== undefined && window.parent !== null) throw new EmitterUnsupported('a children window');
     const offset = Number(window.offset || 0);
     const limit = window.limit === null || window.limit === undefined ? null : Number(window.limit);
     const page = `${limit !== null ? ` LIMIT ${limit}` : ''}${offset || limit !== null ? ` OFFSET ${offset}` : ''}`;
