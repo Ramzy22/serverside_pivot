@@ -728,11 +728,16 @@ def register_runtime_http_transport(
     mutation_authorizer: Optional[RuntimeMutationAuthorizer] = None,
     dataset_authorizer: Optional[RuntimeDatasetAuthorizer] = None,
     distributed_runtime: Optional[RedisRuntimeState] = None,
+    payload_url_prefix: Optional[str] = None,
 ) -> RuntimeHttpGateway:
     """Register the canonical V1 HTTP API on a FastAPI application.
 
     ``current_user_dependency`` is injectable for applications that already
     own authentication.  The default uses the package security dependency.
+
+    ``payload_url_prefix`` overrides the prefix of returned payload URLs for
+    hosts whose public path differs from ``route_prefix``. Browsers resolve a
+    relative prefix against the runtime endpoint.
     """
     try:
         from fastapi import APIRouter, Body, Depends, HTTPException, Request
@@ -749,7 +754,7 @@ def register_runtime_http_transport(
     gateway = RuntimeHttpGateway(
         runtime_service_getter,
         payload_store=payload_store,
-        payload_url_prefix=f"{normalized_prefix}/payload",
+        payload_url_prefix=payload_url_prefix or f"{normalized_prefix}/payload",
         inline_payload_bytes=inline_payload_bytes,
         mutation_authorizer=mutation_authorizer,
         dataset_authorizer=dataset_authorizer,

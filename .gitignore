@@ -10,12 +10,12 @@ __pycache__/
 .Python
 build/
 # The Streamlit V2 component is distributed with its compiled, hashed assets.
-!serverside_pivot/streamlit_pivot/
-!serverside_pivot/streamlit_pivot/frontend/
-!serverside_pivot/streamlit_pivot/frontend/build
-!serverside_pivot/streamlit_pivot/frontend/build/
-!serverside_pivot/streamlit_pivot/frontend/build/**
-serverside_pivot/streamlit_pivot/frontend/node_modules/
+!serverside_pivot/streamlit_serverside_pivot/
+!serverside_pivot/streamlit_serverside_pivot/frontend/
+!serverside_pivot/streamlit_serverside_pivot/frontend/build
+!serverside_pivot/streamlit_serverside_pivot/frontend/build/
+!serverside_pivot/streamlit_serverside_pivot/frontend/build/**
+serverside_pivot/streamlit_serverside_pivot/frontend/node_modules/
 .setuptools-build/
 develop-eggs/
 dist/
@@ -142,30 +142,6 @@ dmypy.json
 *.swp
 *.swo
 *~
-
-# ==============================================================================
-# AI Assistants, Agent Scratchpads & LLM Tooling
-# ==============================================================================
-.agents/
-.claude/
-.codex/
-.github/copilot-instructions.md
-.github/instructions/
-.github/prompts/
-.cursor*
-AGENTS.md
-CLAUDE.md
-GEMINI.md
-SKILL.md
-codex-session-*.md
-docs/gates/P2_IMPLEMENTATION.md
-.qwen/
-.planning/
-.superpowers/
-docs/superpowers/
-.gemini/
-.aider*
-*.prompt.md
 
 # ==============================================================================
 # Browser Harness & Qualification Run Artifacts

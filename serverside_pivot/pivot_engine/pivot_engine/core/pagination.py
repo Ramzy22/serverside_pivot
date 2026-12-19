@@ -38,9 +38,11 @@ import ibis
 from .authority.scope import current_scope
 from .authority.verifier import verify_scoped
 from .cache import CacheKey, CacheManager, key_for
+from .connection import exclusive, lookup
 from .exec import Resolver, canonical, execute, materialize, scope_fingerprint
 from .frame import ResultFrame
 from .ir import PivotQuery, Window
+from .literals import exact_decimals
 from .logical import plan as logical_plan
 from .physical import TREES, choose
 from .physical.union_all import DEPTH
@@ -107,7 +109,8 @@ class _Index:
 def _drop(_key: CacheKey, value: Any) -> None:
     if isinstance(value, _Materialized):
         try:
-            value.backend.drop_table(value.table, force=True)
+            with exclusive(value.backend):
+                value.backend.drop_table(value.table, force=True)
         except Exception:  # noqa: BLE001 - best effort: a temp table dies with its connection anyway
             _LOG.warning("could not drop materialized page table %s", value.table, exc_info=True)
 
@@ -274,13 +277,14 @@ class Pager:
         verify_scoped(numbered)
         backend = ibis.get_backend(numbered)
         name = f"__pivot_mat_{mat_id}"
-        backend.create_table(name, obj=numbered, temp=True)
-        table = backend.table(name)
+        with exclusive(backend), exact_decimals():  # a temporary table: every read of it falls back to this connection
+            backend.create_table(name, obj=numbered, temp=True)
+        table = lookup(backend, name)
         total = int(materialize(table.count()).as_py())
         return _Materialized(backend=backend, table=name, total=total)
 
     def _slice(self, query: PivotQuery, handle: _Materialized, offset: int, limit: int) -> ResultFrame:
-        t = handle.backend.table(handle.table)
+        t = lookup(handle.backend, handle.table)
         columns = [*query.rows, *query.value_columns(), DEPTH]
         page = t.filter((t[ROW] >= offset) & (t[ROW] < offset + limit)).order_by(ROW).select(*columns)
         return ResultFrame(

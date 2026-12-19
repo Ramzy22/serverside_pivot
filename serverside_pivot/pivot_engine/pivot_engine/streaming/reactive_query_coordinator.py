@@ -33,6 +33,7 @@ except ImportError:  # Python 3.10
         __str__ = str.__str__
         __format__ = str.__format__
 
+from ..core.connection import read
 from ..diff.baseline_comparison_service import BaselineComparisonResult, BaselineComparisonService
 from ..diff.snapshot_provider import SnapshotDescriptor, SnapshotProvider
 from ..resource_governor import (
@@ -413,7 +414,7 @@ class SharedLiveQuery:
                     )
                     group_cols = level_dims + col_dims
                     expr = sub_tbl.group_by(group_cols).aggregate(projections) if group_cols else sub_tbl.aggregate(projections)
-                    rows_out = expr.to_pyarrow().to_pylist()
+                    rows_out = read(expr).to_pylist()
 
                     # Pre-seed requested paths as empty (row_count=0) in case all members were deleted.
                     for pvals in paths_at_depth:

@@ -55,10 +55,10 @@ jobs:
       - name: Verify JavaScript dependency audit
         run: python scripts/ci/verify_npm_audit.py --audit security/reports/npm-audit.json
       - name: Install Streamlit frontend dependencies
-        working-directory: serverside_pivot/streamlit_pivot/frontend
+        working-directory: serverside_pivot/streamlit_serverside_pivot/frontend
         run: npm ci
       - name: Streamlit frontend JavaScript dependency audit
-        working-directory: serverside_pivot/streamlit_pivot/frontend
+        working-directory: serverside_pivot/streamlit_serverside_pivot/frontend
         run: |
           set +e
           npm audit --omit=dev --json > ../../../security/reports/npm-audit-streamlit.json

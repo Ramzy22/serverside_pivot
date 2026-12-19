@@ -414,7 +414,7 @@ def _served_alias_evidence(qualification, host, representation="alias/alias", da
     canonical, alias = {
         "dash": ("/_dash-component-suites/serverside_pivot/serverside_pivot.min.js",
                  "/_dash-component-suites/serverside_pivot/serverside_pivot.v0_0_88mabc123.min.js"),
-        "streamlit": ("/streamlit_pivot/frontend/build/pivot-workspace-123.js",
+        "streamlit": ("/streamlit_serverside_pivot/frontend/build/pivot-workspace-123.js",
                       "/_stcore/component/serverside-pivot/pivot-workspace-123.js"),
     }[host]
     origin = "http://127.0.0.1:39001"

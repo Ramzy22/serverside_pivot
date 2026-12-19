@@ -12,6 +12,8 @@ from __future__ import annotations
 from typing import Any, Tuple
 import pyarrow as pa
 
+from .core.connection import lookup, read
+
 
 class DataInputError(TypeError):
     """Raised when the data= prop receives an unsupported or unloadable type."""
@@ -58,7 +60,7 @@ def _polars_to_arrow(df) -> pa.Table:
 
 def _ibis_to_arrow(expr) -> pa.Table:
     """Convert Ibis table expression to Arrow via to_pyarrow()."""
-    return expr.to_pyarrow()
+    return read(expr)
 
 
 def _create_backend_for_connection_dict(data: dict) -> Tuple[Any, Any]:
@@ -92,7 +94,7 @@ def _create_backend_for_connection_dict(data: dict) -> Tuple[Any, Any]:
         try:
             table_expr = catalog.resolve_table(qualified)
         except Exception:
-            table_expr = backend.con.table(table_name)
+            table_expr = lookup(backend.con, table_name)
     else:
         table_expr = catalog.resolve_table(table_name)
     return backend, table_expr
@@ -108,7 +110,7 @@ def _connection_dict_to_arrow(data: dict) -> pa.Table:
     """
     backend, table_expr = _create_backend_for_connection_dict(data)
     with backend:
-        return table_expr.to_pyarrow()
+        return read(table_expr)
 
 
 def _should_register_connection_dict_lazily(data: dict, controller: Any) -> bool:

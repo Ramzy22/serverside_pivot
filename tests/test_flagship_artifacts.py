@@ -276,7 +276,7 @@ def test_dash_fingerprinted_asset_verifies_the_wheel_bytes() -> None:
 def test_streamlit_component_url_verifies_the_wheel_asset_bytes() -> None:
     digest = hashlib.sha256(b"installed component").hexdigest()
     binding = ArtifactBinding(expected_loaded_assets={
-        "streamlit": {"/streamlit_pivot/frontend/build/pivot-workspace-123.js": digest},
+        "streamlit": {"/streamlit_serverside_pivot/frontend/build/pivot-workspace-123.js": digest},
     })
     assert verify_loaded_asset(
         binding, "streamlit", "/_stcore/component/serverside-pivot/pivot-workspace-123.js", b"installed component"
@@ -290,7 +290,7 @@ def test_streamlit_component_url_verifies_the_wheel_asset_bytes() -> None:
 @pytest.mark.parametrize("host,canonical,alias", [
     ("dash", "/_dash-component-suites/serverside_pivot/serverside_pivot.min.js",
      "/_dash-component-suites/serverside_pivot/serverside_pivot.v0_0_88mabc123.min.js"),
-    ("streamlit", "/streamlit_pivot/frontend/build/pivot-workspace-123.js",
+    ("streamlit", "/streamlit_serverside_pivot/frontend/build/pivot-workspace-123.js",
      "/_stcore/component/serverside-pivot/pivot-workspace-123.js"),
 ])
 def test_asset_resolver_returns_canonical_paths_and_enforces_the_existing_origin_gate(host, canonical, alias):
@@ -783,18 +783,18 @@ def test_clean_artifacts_serve_installed_hosts_and_match_loaded_bytes(tmp_path: 
 
     with zipfile.ZipFile(binding.paths["wheel"]) as wheel:
         names = wheel.namelist()
-        assert any(name.startswith("streamlit_pivot/frontend/build/") and name.endswith(".js") for name in names)
+        assert any(name.startswith("streamlit_serverside_pivot/frontend/build/") and name.endswith(".js") for name in names)
         assert any(name.startswith("serverside_pivot/") and name.endswith(".min.js") for name in names)
 
     installed_origin = subprocess.check_output(
-        [str(binding.paths["python"]), "-c", "import streamlit_pivot; print(streamlit_pivot.__file__)"],
+        [str(binding.paths["python"]), "-c", "import streamlit_serverside_pivot; print(streamlit_serverside_pivot.__file__)"],
         cwd=binding.paths["app"], text=True,
     ).strip()
     assert str(binding.paths["app"]) not in installed_origin
     assert "site-packages" in installed_origin
     installed_streamlit = Path(installed_origin).parent
     for bound_path, digest in binding.expected_loaded_assets["streamlit"].items():
-        installed_asset = installed_streamlit / bound_path.removeprefix("/streamlit_pivot/")
+        installed_asset = installed_streamlit / bound_path.removeprefix("/streamlit_serverside_pivot/")
         assert installed_asset.is_file()
         assert hashlib.sha256(installed_asset.read_bytes()).hexdigest() == digest
 

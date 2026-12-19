@@ -120,7 +120,8 @@ def test_decimal_membership_is_exact(op, expected):
     from decimal import Decimal
 
     from pivot_engine.core.exec import execute
-    from pivot_engine.core.ir import MeasureRef, PivotQuery
+    from pivot_engine.core.ir import MeasureFilter, MeasureRef, PivotQuery
+    from pivot_engine.core.physical.long_form import number
 
     con = ibis.duckdb.connect()
     con.create_table("d", pa.table({
@@ -209,6 +210,45 @@ def test_filter_values_beyond_the_column_type_compare_exactly(table, op, a, b):
     page, total = detail(DetailQuery(table, filters=(Predicate("amount", op, value),), sort=(SortKey("id"),)),
                          con.table)
     assert [r["id"] for r in page.to_pylist()] == expected and total == len(expected)
+
+
+@pytest.mark.parametrize("text", [
+    "-99999999999999999999.999999999999999999",  # rounds out of the type's range
+    "-12345678901234567890.123456789012345678",  # rounds to another value the type holds
+    "12345678901234567890.123456789012345678",
+])
+def test_every_digit_of_a_decimal_reaches_the_statement(text):
+    """REQ-TOT-009: sqlglot 29 rounded negative literals to the caller's 28-digit decimal context."""
+    from decimal import localcontext
+
+    from pivot_engine.backends.ibis_backend import IbisBackend
+    from pivot_engine.core.exec import execute
+    from pivot_engine.core.ir import MeasureFilter, MeasureRef, PivotQuery
+    from pivot_engine.core.physical.long_form import number
+
+    value = Decimal(text)
+    assert number(value) == text
+    backend = IbisBackend(connection_uri="duckdb://:memory:")
+    con = backend.con
+    con.create_table("t", pa.table({"id": [1, 2], "amount": pa.array([value, Decimal(0)], pa.decimal128(38, 18))}))
+    try:
+        for prec in (28, 5):  # the caller's context must not matter
+            with localcontext() as ctx:
+                ctx.prec = prec
+                for op, given_value in (("=", value), ("in", (value,)), ("between", (value, value))):
+                    page, total = detail(DetailQuery("t", filters=(Predicate("amount", op, given_value),),
+                                                     sort=(SortKey("id"),)), con.table)
+                    assert (page["id"].to_pylist(), total) == ([1], 1), op
+                pivot = PivotQuery("t", ("id",), (MeasureRef("s", "sum", "amount"),), subtotals="none",
+                                   measure_filters=(MeasureFilter(1, "s", "=", value),))
+                rows = execute(pivot, con.table).table.to_pylist()
+                assert [r["s"] for r in rows if r["id"] is not None] == [value]
+        table = con.table("t")
+        matching = {"ibis_expr": table.filter(table.amount == ibis.literal(value, "decimal(38, 18)"))}
+        assert sum(b.num_rows for b in backend.execute_record_batches(matching)) == 1
+        assert backend.execute(matching).num_rows == 1
+    finally:
+        backend.close()
 
 
 @pytest.mark.parametrize("query", [

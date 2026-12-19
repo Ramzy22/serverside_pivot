@@ -24,9 +24,10 @@ def test_update_cell_parameterized():
     import inspect as ins
     from pivot_engine.scalable_pivot_controller import ScalablePivotController
     update_source = ins.getsource(ScalablePivotController.update_cell)
-    mutation_source = ins.getsource(ScalablePivotController._execute_parameterized_mutation)
+    from pivot_engine.editing.mutation_executor import DatabaseMutationExecutor
+    mutation_source = ins.getsource(DatabaseMutationExecutor._mutate)
     assert "_execute_parameterized_mutation(sql, [value, row_id])" in update_source
-    assert "con.execute(sql, [*params])" in mutation_source
+    assert "con.execute(adapted_sql, [*params])" in mutation_source
     assert "val_str}" not in update_source, "update_cell must not interpolate val_str into SQL"
 
 

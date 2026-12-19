@@ -9,6 +9,18 @@ const localRequire = createRequire(path.join(frontend, 'package.json'));
 const React = localRequire('react');
 const {renderToStaticMarkup} = localRequire('react-dom/server');
 const babel = localRequire('@babel/core');
+// Compiling is the slow part and does not depend on a test's mocks: each file once per process.
+const compiled = new Map();
+function compile(filename) {
+    if (!compiled.has(filename)) {
+        compiled.set(filename, babel.transformSync(fs.readFileSync(filename, 'utf8'), {filename, presets: [
+            [localRequire('@babel/preset-env'), {targets: {node: 'current'}, modules: 'commonjs'}],
+            localRequire('@babel/preset-typescript'), localRequire('@babel/preset-react'),
+        ]}).code);
+    }
+    return compiled.get(filename);
+}
+
 function loadSource(react, virtualizer, workspaceOnly = false) {
     const cache = new Map();
     function load(filename) {
@@ -17,10 +29,7 @@ function loadSource(react, virtualizer, workspaceOnly = false) {
         if (cache.has(filename)) return cache.get(filename).exports;
         const mod = {exports: {}};
         cache.set(filename, mod);
-        const code = babel.transformSync(fs.readFileSync(filename, 'utf8'), {filename, presets: [
-            [localRequire('@babel/preset-env'), {targets: {node: 'current'}, modules: 'commonjs'}],
-            localRequire('@babel/preset-typescript'), localRequire('@babel/preset-react'),
-        ]}).code;
+        const code = compile(filename);
         const requireSource = name => {
             if (name === 'react') return react;
             if (workspaceOnly && name === '../runtime/PivotRuntimeRoot') return {PivotRuntimeRoot: function Root() {}};

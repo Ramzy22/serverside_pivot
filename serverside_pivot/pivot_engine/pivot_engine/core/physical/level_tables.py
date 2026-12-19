@@ -11,9 +11,11 @@ import hashlib
 import threading
 import uuid
 from collections import OrderedDict
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, FrozenSet, Iterator, List, Optional, Sequence, Set, Tuple
 
 from ..authority.level_binding import SCHEMA_PREFIX, register, unregister
 from ..authority.verifier import PlanVerificationError, verify_scoped
@@ -51,6 +53,27 @@ class Block:
     complete: bool = False
     nbytes: int = 4096
     tried_unfiltered: bool = False
+    rows_loaded: int = 0
+
+    def account_rows(self, inserted: int) -> None:
+        """Estimate resident DuckDB column storage across incremental inserts."""
+        import duckdb
+
+        self.rows_loaded += inserted
+        if not self.rows_loaded:
+            return
+        columns = len(self.relation.columns)
+        # DuckDB 1.5 in-memory levels have a small initial vector, then
+        # allocate a 256 KiB segment per column above one vector and a
+        # second above eight vectors. Keep the row estimate for large levels.
+        vector = duckdb.__standard_vector_size__
+        per_column = 12 * 1024
+        if self.rows_loaded > vector:
+            per_column += 256 * 1024
+        if self.rows_loaded > 8 * vector:
+            per_column += 256 * 1024
+        payload = self.rows_loaded * max(64, columns * 16)
+        self.nbytes = max(self.nbytes, columns * per_column, payload)
 
 
 @dataclass
@@ -73,11 +96,28 @@ class MemberKeyTable:
     nbytes: int = 4096
 
 
+_store_lock = threading.Lock()
+_controller_lock: ContextVar[Any] = ContextVar("level_controller_lock", default=None)
+
+
+@contextmanager
+def controller_read(backend: Any, table: str, lock: Any) -> Iterator[None]:
+    """Identify the table lock owned by this worker for a local level read."""
+    token = _controller_lock.set((backend, table, lock))
+    try:
+        yield
+    finally:
+        _controller_lock.reset(token)
+
+
 def store_for(backend: Any) -> LevelTableStore:
     store = getattr(backend, "_pivot_level_store", None)
     if store is None:
-        store = LevelTableStore(backend)
-        object.__setattr__(backend, "_pivot_level_store", store)
+        with _store_lock:
+            store = getattr(backend, "_pivot_level_store", None)
+            if store is None:
+                store = LevelTableStore(backend)
+                object.__setattr__(backend, "_pivot_level_store", store)
     return store
 
 
@@ -127,6 +167,9 @@ class LevelTableStore:
         self.catalog = "memory" if database.startswith(":memory:") or database == ":default:" else Path(database).stem
         self.schema = SCHEMA_PREFIX + uuid.uuid4().hex
         self.lock = threading.RLock()
+        self._readers: Dict[str, Set[threading.Event]] = {}
+        self._building: Dict[CacheKey, threading.Event] = {}
+        self._budget = budget
         self.blocks: Dict[CacheKey, Block] = {}
         self.mk_tables: Dict[CacheKey, MemberKeyTable] = {}
         self.siblings: Dict[CacheKey, SiblingTable] = {}
@@ -135,6 +178,49 @@ class LevelTableStore:
         self._orphan_tables: List[Tuple[str, Any]] = []
         self.cache = CacheManager(budgets={"level": budget}, on_evict=self._drop)
         self._created = False
+
+    def _wait_for_readers(self, name: str) -> None:
+        """Called under the store lock, before modifying or dropping a table."""
+        for done in self._readers.get(name, ()):
+            done.wait()
+
+    def _table_lock(self, dataset: str) -> Any:
+        owner = _controller_lock.get()
+        if owner is not None and owner[0] is self.backend and owner[1] == dataset:
+            return owner[2]
+        return None
+
+    @contextmanager
+    def _independent_read(self, dataset: str, items: Sequence[Block | SiblingTable],
+                          member_keys: Sequence[Any] = ()) -> Iterator[None]:
+        """Run a page or private aggregate on its own cursor with pinned inputs.
+
+        Only published tables may be shared. A writer holds the store lock while
+        waiting, so a reader must signal completion *before* retaking locks.
+        """
+        lock = self._table_lock(dataset)
+        if lock is None or any(self.cache.peek(item.key) is not item for item in items):
+            yield
+            return
+        done = threading.Event()
+        names = {item.name for item in items}
+        # Member-key tables are published by _member_key_tables itself.
+        names.update(relation.op().name for relation in member_keys)
+        for name in names:
+            self._readers.setdefault(name, set()).add(done)
+        self.lock.release()
+        lock.release()
+        try:
+            yield
+        finally:
+            done.set()
+            lock.acquire()
+            self.lock.acquire()
+            for name in names:
+                pending = self._readers[name]
+                pending.remove(done)
+                if not pending:
+                    del self._readers[name]
 
     def _drain_orphans(self) -> None:
         from ..exec import materialize
@@ -150,6 +236,7 @@ class LevelTableStore:
         from ..exec import materialize
 
         with self.lock:
+            self._wait_for_readers(item.name)
             target = f'{lf.quote(self.catalog)}.{lf.quote(self.schema)}.{lf.quote(item.name)}'
             try:
                 materialize(BoundStatement(item.relation, f'DROP TABLE IF EXISTS {target}',
@@ -170,7 +257,7 @@ class LevelTableStore:
     def invalidate(self, dataset: Optional[str] = None) -> None:
         with self.lock:
             for name in ([dataset] if dataset is not None
-                         else {k.dataset for k in (*self.blocks, *self.mk_tables, *self.siblings)}):
+                         else {k.dataset for k in (*self.blocks, *self.mk_tables, *self.siblings, *self._building)}):
                 self.revisions[name] = self.revisions.get(name, 0) + 1
             self.cache.invalidate(dataset=dataset, tiers=("level",))
             if self._created:
@@ -247,13 +334,15 @@ class LevelTableStore:
                     return candidate
         return None
 
-    def _try_fill_from_unfiltered_lv1(self, block: Block, query: PivotQuery, relation: Any) -> bool:
+    def _try_fill_from_unfiltered_lv1(self, block: Block, query: PivotQuery, relation: Any,
+                                      base: Optional[Block] = None) -> bool:
         """Populate a filtered depth-1 block directly from an in-memory unfiltered depth-1 block (0 fact scans)."""
         from ..exec import materialize
         from .parameters import filters as build_filters
         from .parameters import parameter_sql
 
-        base = self._find_unfiltered_lv1(query, relation.op())
+        if base is None:
+            base = self._find_unfiltered_lv1(query, relation.op())
         if base is None:
             return False
         q_filtered = self._meaning(query)
@@ -296,7 +385,7 @@ class LevelTableStore:
             inserted = int(ins_res.column(0)[0].as_py()) if ins_res.num_rows else 0
             if inserted == 0:
                 return False
-            block.nbytes += max(64, inserted * max(64, len(block.relation.columns) * 16))
+            block.account_rows(inserted)
             block.complete = True
             return True
 
@@ -345,27 +434,64 @@ class LevelTableStore:
             else:
                 materialize(BoundStatement(block.relation, del_sql, kind="meta", verified_capabilities=True))
                 return False
-        block.nbytes += max(64, inserted * max(64, len(block.relation.columns) * 16))
+        block.account_rows(inserted)
         block.complete = True
         return True
 
     def _block(self, query: PivotQuery, relation: Any, depth: int, include_total: bool = True) -> Block:
-        from ibis.expr.operations import DatabaseTable, Namespace
-
-        from ..exec import canonical, materialize
+        from ..exec import canonical
 
         meaning = self._meaning(query)
         canon_meaning = canonical(meaning)
         rel_hash = hash(relation.op())
         identity = hashlib.sha256(
             f"{canon_meaning}|{rel_hash}|{depth}|{include_total}".encode()).hexdigest()
-        key = key_for("level", query.dataset, identity, str(self.revisions.get(query.dataset, 0)))
-        block = self.blocks.get(key)
-        if block is not None and block.source == relation.op():
-            self.cache.get(key)
-            return block
+        # Level one is requested first, before this request holds any other
+        # blocks. Its new table stays private until the fact scan completes.
+        parallel = depth == 1 and bool(query.filters) and self._table_lock(query.dataset) is not None
+        while True:
+            key = key_for("level", query.dataset, identity, str(self.revisions.get(query.dataset, 0)))
+            block = self.blocks.get(key)
+            if block is not None and block.source == relation.op():
+                self.cache.get(key)
+                return block
+            if not parallel or block is not None:
+                # A hash collision with a different source needs the normal
+                # serialized replacement path, not repeated speculative builds.
+                block = self._create_block(query, relation, depth, include_total, key, meaning, False)
+                self.blocks[key] = block
+                return block
+            pending = self._building.get(key)
+            if pending is not None:
+                # Never wait for a builder while holding locks it needs to publish.
+                with self._independent_read(query.dataset, ()):
+                    pending.wait()
+                continue
+            self._building[key] = ready = threading.Event()
+            try:
+                block = self._create_block(query, relation, depth, include_total, key, meaning, True)
+                # An edit, load or direct core read may have won the race.
+                if key.revision != str(self.revisions.get(query.dataset, 0)) or key in self.blocks:
+                    self._drop(key, block)
+                    # Bound retries even on a dataset with continuous writes.
+                    parallel = False
+                    continue
+                self.blocks[key] = block
+                if block.complete and block.nbytes <= self._budget:
+                    self.cache.put(key, block)
+                return block
+            finally:
+                del self._building[key]
+                ready.set()
+
+    def _create_block(self, query: PivotQuery, relation: Any, depth: int, include_total: bool,
+                      key: CacheKey, meaning: PivotQuery, parallel: bool) -> Block:
+        from ibis.expr.operations import DatabaseTable, Namespace
+
+        from ..exec import canonical, materialize
+
         base_identity = hashlib.sha256(
-            f"{canon_meaning}|{rel_hash}|1|{include_total}".encode()).hexdigest()
+            f"{canonical(meaning)}|{hash(relation.op())}|1|{include_total}".encode()).hexdigest()
         base = self.blocks.get(key_for("level", query.dataset, base_identity, key.revision)) if depth > 1 else None
         lowered = None
         unfiltered_base = None
@@ -390,10 +516,10 @@ class LevelTableStore:
         # from an already-complete unfiltered depth-1 block (saves separate CREATE TABLE + INSERT).
         ctas_complete = False
         ctas_tried = False
-        ctas_nbytes = 4096
+        ctas_rows = 0
         try:
-            if (depth == 1 and unfiltered_base is not None and include_total
-                    and all(m.agg in _ADDITIVE_AGGS for m in meaning.measures)):
+            if (depth == 1 and unfiltered_base is not None
+                    and (not include_total or all(m.agg in _ADDITIVE_AGGS for m in meaning.measures))):
                 params: Dict[str, Any] = {}
                 where_sql = lf.direct_filter_sql(meaning.filters, unfiltered_base.relation.schema(), params)
                 if where_sql is not None:
@@ -401,35 +527,39 @@ class LevelTableStore:
                     base_ref = self._table_ref(unfiltered_base.name)
                     extra_where = f' AND ({where_sql})' if where_sql else ''
                     select_sql = f'SELECT * FROM {base_ref} WHERE {lf.quote(DEPTH)} = 1{extra_where}'  # noqa: S608  # nosec B608
-                    agg_map = {"sum": "SUM", "min": "MIN", "max": "MAX", "count": "SUM"}
-                    col_exprs = []
-                    for c in unfiltered_base.relation.columns:
-                        if c in meaning.rows:
-                            col_exprs.append(f'CAST(NULL AS {lf.duck_type(block_schema[c])})')
-                        elif c in meaning.columns:
-                            col_exprs.append(lf.quote(c))
-                        elif c == DEPTH:
-                            col_exprs.append('0::SMALLINT')
-                        elif c == lf.CELL:
-                            col_exprs.append(lf.quote(lf.CELL))
-                        else:
-                            m = next(x for x in meaning.measures if x.alias == c)
-                            cast_type = lf.duck_type(block_schema[c])
-                            col_exprs.append(f'CAST({agg_map[m.agg]}({lf.quote(c)}) AS {cast_type})')
-                    gb = ', '.join([*(lf.quote(c) for c in meaning.columns), lf.quote(lf.CELL)])
-                    ctas_sql = (
-                        f'CREATE TABLE {target} AS WITH __m AS MATERIALIZED ({select_sql}) '  # noqa: S608  # nosec B608
-                        f'SELECT * FROM __m UNION ALL '
-                        f'SELECT {", ".join(col_exprs)} FROM __m GROUP BY {gb}'
-                    )
-                    ctas_res = materialize(BoundStatement(
-                        unfiltered_base.relation, ctas_sql, used_parameters(ctas_sql, params),
-                        kind="insert", verified_capabilities=True,
-                    ))
+                    if not include_total:
+                        ctas_sql = f'CREATE TABLE {target} AS {select_sql}'  # noqa: S608
+                    else:
+                        agg_map = {"sum": "SUM", "min": "MIN", "max": "MAX", "count": "SUM"}
+                        col_exprs = []
+                        for c in unfiltered_base.relation.columns:
+                            if c in meaning.rows:
+                                col_exprs.append(f'CAST(NULL AS {lf.duck_type(block_schema[c])})')
+                            elif c in meaning.columns:
+                                col_exprs.append(lf.quote(c))
+                            elif c == DEPTH:
+                                col_exprs.append('0::SMALLINT')
+                            elif c == lf.CELL:
+                                col_exprs.append(lf.quote(lf.CELL))
+                            else:
+                                m = next(x for x in meaning.measures if x.alias == c)
+                                cast_type = lf.duck_type(block_schema[c])
+                                col_exprs.append(f'CAST({agg_map[m.agg]}({lf.quote(c)}) AS {cast_type})')
+                        gb = ', '.join([*(lf.quote(c) for c in meaning.columns), lf.quote(lf.CELL)])
+                        ctas_sql = (
+                            f'CREATE TABLE {target} AS WITH __m AS MATERIALIZED ({select_sql}) '  # noqa: S608  # nosec B608
+                            f'SELECT * FROM __m UNION ALL '
+                            f'SELECT {", ".join(col_exprs)} FROM __m GROUP BY {gb}'
+                        )
+                    with self._independent_read(query.dataset, [unfiltered_base]):
+                        ctas_res = materialize(BoundStatement(
+                            unfiltered_base.relation, ctas_sql, used_parameters(ctas_sql, params),
+                            kind="insert", verified_capabilities=True,
+                        ))
                     inserted = int(ctas_res.column(0)[0].as_py()) if ctas_res.num_rows else 0
-                    if inserted > 0:
+                    if inserted > 0 or not include_total:
                         ctas_complete = True
-                        ctas_nbytes = max(64, inserted * max(64, len(block_schema) * 16))
+                        ctas_rows = inserted
                 else:
                     columns = ", ".join(f'{lf.quote(k)} {lf.duck_type(t)}'
                                         for k, t in block_schema.items())
@@ -448,11 +578,28 @@ class LevelTableStore:
                               Namespace(catalog=self.catalog, database=self.schema)).to_expr()
         register(table, query.dataset)
         block = Block(key, name, table, None, relation.op(), meaning, depth, include_total,
-                      complete=ctas_complete, nbytes=ctas_nbytes, tried_unfiltered=ctas_tried)
-        if lowered is not None and lowered.sql:
-            block.insert = self._insert(block, lowered)
-        self.blocks[key] = block
-        return block
+                      complete=ctas_complete, tried_unfiltered=ctas_tried)
+        if ctas_rows:
+            block.account_rows(ctas_rows)
+        try:
+            if parallel and unfiltered_base is not None and not block.tried_unfiltered:
+                # A single matching group can supply even a non-additive total.
+                with self._independent_read(query.dataset, [unfiltered_base]):
+                    self._try_fill_from_unfiltered_lv1(block, query, relation, unfiltered_base)
+                block.tried_unfiltered = True
+            if parallel and not block.complete and lowered is None:
+                lowered = self._lower(query, relation, depth, include_total)
+            if lowered is not None and lowered.sql:
+                block.insert = self._insert(block, lowered)
+            if parallel and not block.complete:
+                with self._independent_read(query.dataset, ()):
+                    self._load(block, None, depth, query, relation)
+                block.complete = True
+            return block
+        except BaseException:
+            unregister(table)
+            self._orphan_tables.append((name, proof))
+            raise
 
     def _lower(self, query: PivotQuery, relation: Any, depth: int, include_total: bool) -> lf.LongBlock:
         return lf.block(query, relation, depth, native=True, include_total=include_total)
@@ -469,6 +616,7 @@ class LevelTableStore:
         missing = None if parents is None else parents - block.parents
         if missing == frozenset():
             return
+        self._wait_for_readers(block.name)
         try:
             if (depth == 1 and missing is None and not block.tried_unfiltered
                     and self._try_fill_from_unfiltered_lv1(block, query, relation)):
@@ -524,7 +672,7 @@ class LevelTableStore:
         params = used_parameters(stmt.sql, raw_params)
         result = materialize(replace(stmt, params=params))
         inserted = int(result.column(0)[0].as_py()) if result.num_rows else 0
-        block.nbytes += max(64, inserted * max(64, len(block.relation.columns) * 16))
+        block.account_rows(inserted)
 
     def _member_key_tables(self, query: PivotQuery, relation: Any) -> Tuple[Dict[Tuple[int, str], str], List[Any]]:
         """Lazily build and cache small `(keys..., __mk)` tables ONLY when `SortKey.by` is requested."""
@@ -715,6 +863,7 @@ class LevelTableStore:
         missing = None if parents is None else frozenset(parents) - table.parents
         if missing == frozenset():
             return table
+        self._wait_for_readers(table.name)
         mk_refs, mk_rels = self._member_key_tables(query, relation)
         refs = {d: self._table_ref(b.name) for d, b in blocks.items()}
         source_schema = None
@@ -838,9 +987,12 @@ class LevelTableStore:
                 out_schema = native_view.output_schema(query, block_schema)
                 proof = _proof_expr({d: b.relation for d, b in blocks.items()}, [t.relation for t in tables])
                 verify_scoped(proof)
-                result = materialize(BoundStatement(proof, sql, used_parameters(sql, params), kind="read",
-                                                    schema=out_schema, verified_capabilities=True))
-                return pivot_long_with_data(result, query, lf.empty_cells(query, relation), build_table=build_table)
+                statement = BoundStatement(proof, sql, used_parameters(sql, params), kind="read",
+                                           schema=out_schema, verified_capabilities=True)
+                defaults = lf.empty_cells(query, relation)
+                with self._independent_read(query.dataset, [*blocks.values(), *tables]):
+                    result = materialize(statement)
+                    return pivot_long_with_data(result, query, defaults, build_table=build_table)
             finally:
                 for block in blocks.values():
                     if self.blocks.get(block.key) is block:
@@ -882,6 +1034,7 @@ class LevelTableStore:
                     tuple(sorted(mk_refs.items())),
                 )
                 cached = self.views.get(view_key)
+                defaults = lf.empty_cells(query, relation)
                 if cached is None:
                     tables = {d: b.relation for d, b in blocks.items()}
                     if 1 in tables:
@@ -900,7 +1053,7 @@ class LevelTableStore:
                         query,
                         tables,
                         synthetic_total=prune_total,
-                        defaults=lf.empty_cells(query, relation),
+                        defaults=defaults,
                         member_key_tables=mk_refs,
                         source_schema=source_schema,
                     )
@@ -917,12 +1070,12 @@ class LevelTableStore:
                     **native_view.collapse_params(query),
                 }
                 params = used_parameters(sql, raw_params)
-                result = materialize(BoundStatement(
+                statement = BoundStatement(
                     proof, sql, params, kind="read", schema=out_schema, verified_capabilities=True,
-                ))
-                return pivot_long_with_data(
-                    result, query, lf.empty_cells(query, relation), build_table=build_table
                 )
+                with self._independent_read(query.dataset, list(blocks.values()), mk_rels):
+                    result = materialize(statement)
+                    return pivot_long_with_data(result, query, defaults, build_table=build_table)
             finally:
                 # Tables stay pinned through the whole read; eviction drops
                 # complete tables only after the statement relinquishes them.

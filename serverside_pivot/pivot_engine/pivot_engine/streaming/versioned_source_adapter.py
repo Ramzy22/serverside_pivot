@@ -1068,29 +1068,29 @@ class VersionedSourceAdapter:
         """Record an out-of-band DDL/schema evolution and broadcast INVALIDATE to subscribers."""
         with self._execution_locks.lock_for(table):
             new_schema_ver, _, _ = self._inspect_schema_locked(table)
-            raw_con = self._raw_duckdb()
             now = time.time()
-            if raw_con is not None:
-                self._ensure_revisions_table_locked(raw_con)
-                row = raw_con.execute(
-                    f"SELECT data_revision FROM {quote_ident(_REVISIONS_TABLE)} WHERE table_name = ?",  # nosec B608
-                    [table],
-                ).fetchone()
-                next_rev = (int(row[0]) + 1) if row is not None else max(1, self._last_known_revisions.get(table, 0) + 1)
-                if row is None:
-                    raw_con.execute(
-                        f"INSERT INTO {quote_ident(_REVISIONS_TABLE)} VALUES (?, ?, ?, ?)",  # nosec B608
-                        [table, next_rev, new_schema_ver, now],
-                    )
+            with self._duckdb_cursor() as raw_con:
+                if raw_con is not None:
+                    self._ensure_revisions_table_locked(raw_con)
+                    row = raw_con.execute(
+                        f"SELECT data_revision FROM {quote_ident(_REVISIONS_TABLE)} WHERE table_name = ?",  # nosec B608
+                        [table],
+                    ).fetchone()
+                    next_rev = (int(row[0]) + 1) if row is not None else max(1, self._last_known_revisions.get(table, 0) + 1)
+                    if row is None:
+                        raw_con.execute(
+                            f"INSERT INTO {quote_ident(_REVISIONS_TABLE)} VALUES (?, ?, ?, ?)",  # nosec B608
+                            [table, next_rev, new_schema_ver, now],
+                        )
+                    else:
+                        raw_con.execute(
+                            f"UPDATE {quote_ident(_REVISIONS_TABLE)} "  # nosec B608
+                            "SET data_revision = ?, schema_version = ?, committed_at = ? "
+                            "WHERE table_name = ?",
+                            [next_rev, new_schema_ver, now, table],
+                        )
                 else:
-                    raw_con.execute(
-                        f"UPDATE {quote_ident(_REVISIONS_TABLE)} "  # nosec B608
-                        "SET data_revision = ?, schema_version = ?, committed_at = ? "
-                        "WHERE table_name = ?",
-                        [next_rev, new_schema_ver, now, table],
-                    )
-            else:
-                next_rev = self._last_known_revisions.get(table, 0) + 1
+                    next_rev = self._last_known_revisions.get(table, 0) + 1
 
             batch = CommittedChangeBatch(
                 table=table,

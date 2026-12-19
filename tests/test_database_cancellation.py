@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import asyncio
+import threading
 
 import pytest
 
 import pivot_engine.backends.duckdb_backend as duckdb_backend_module
-from pivot_engine.backends.execution import DatabaseExecutionError
-from pivot_engine.backends.execution import QueryCancelledError, QueryTimeoutError
-from pivot_engine.backends.duckdb_backend import ConnectionPool
-from pivot_engine.backends.duckdb_backend import DuckDBBackend
+from pivot_engine.backends.duckdb_backend import ConnectionPool, DuckDBBackend
+from pivot_engine.backends.execution import (
+    DatabaseExecution,
+    DatabaseExecutionError,
+    QueryCancelledError,
+    QueryTimeoutError,
+)
 from pivot_engine.backends.ibis_backend import IbisBackend
 from pivot_engine.core.exec import materialize
 from pivot_engine.scalable_pivot_controller import ScalablePivotController
@@ -48,8 +52,6 @@ class _HealthyCursor:
 
 def test_database_execution_interrupts_the_lease_attached_after_cancellation():
     """Removing native cancellation must leave a queued leased query uncancelled."""
-    from pivot_engine.backends.execution import DatabaseExecution
-
     cursor = _InterruptingCursor()
     execution = DatabaseExecution("query-1")
 
@@ -95,6 +97,114 @@ def test_connection_pool_close_releases_idle_cursors_and_rejects_new_leases():
     assert all(cursor.closed for cursor in created)
     with pytest.raises(RuntimeError, match="closed"):
         pool.checkout()
+
+
+@pytest.mark.parametrize("backend_kind", ["duckdb", "ibis"])
+@pytest.mark.parametrize("reason", ["client_cancelled", "query_timeout"])
+def test_cancel_in_driver_startup_is_delivered_after_duckdb_starts(backend_kind, reason, monkeypatch):
+    """A cursor can lose an interrupt between Python's last check and native startup."""
+    backend = DuckDBBackend(":memory:", max_connections=1) if backend_kind == "duckdb" else IbisBackend(connection_uri=":memory:")
+    pool = backend.pool if backend_kind == "duckdb" else backend._duckdb_pool
+    execution = DatabaseExecution("starting")
+    native = pool.checkout()
+    running, interrupted = threading.Event(), threading.Event()
+
+    class Cursor:
+        def interrupt(self):
+            if running.is_set():
+                interrupted.set()
+            native.interrupt()
+
+        def execute(self, sql, *args):
+            # The first interrupt happens while the cursor is still idle.
+            assert execution.request_cancel(reason)
+            running.set()
+            if not interrupted.wait(2):
+                return native.execute("SELECT 1")
+            raise InterruptedError("interrupted after startup")
+
+    checkin = pool.checkin
+    monkeypatch.setattr(pool, "checkout", Cursor)
+    monkeypatch.setattr(pool, "checkin", lambda _, **kw: checkin(native, **kw))
+    try:
+        expected = QueryTimeoutError if reason == "query_timeout" else QueryCancelledError
+        with pytest.raises(expected):
+            if backend_kind == "duckdb":
+                backend._execute_with_lease({"sql": "SELECT 1"}, execution)
+            else:
+                backend._execute_duckdb_ibis_with_lease({"sql": "SELECT 1"}, None, True, execution)
+        assert interrupted.is_set(), "the only interrupt arrived before the statement started"
+        assert execution.finished
+        assert execution.cancellation_succeeded
+    finally:
+        backend.close()
+
+
+def test_local_level_timeout_during_arrow_registration_prevents_execute():
+    """A local level load can be cancelled after checkout and before SQL."""
+    from types import SimpleNamespace
+
+    import ibis
+    from pivot_engine.core.physical.parameters import BoundStatement
+
+    execution = DatabaseExecution("registering")
+
+    class Cursor(_InterruptingCursor):
+        closed = False
+
+        def register(self, name, data):
+            assert execution.request_cancel("query_timeout")
+
+        def execute(self, *args):
+            pytest.fail("executed a cancelled statement")
+
+        def close(self):
+            self.closed = True
+
+    cursor = Cursor()
+    target = SimpleNamespace(con=SimpleNamespace(cursor=lambda: cursor))
+    statement = BoundStatement(ibis.literal(1).as_table(), "SELECT 1", target=target, arrow_input=object())
+    with pytest.raises(QueryTimeoutError):
+        statement.to_pyarrow(execution)
+    assert cursor.closed and cursor.interrupt_calls == 1
+
+
+def test_duckdb_retry_drains_before_lease_cleanup():
+    """A retry in progress must not reach cleanup or the next borrower."""
+    execution = DatabaseExecution("retry")
+    retry, resume, leaving, cleanup = (threading.Event() for _ in range(4))
+
+    class Cursor:
+        calls = 0
+
+        def interrupt(self):
+            self.calls += 1
+            if self.calls == 2:
+                retry.set()
+                assert resume.wait(5)
+
+    cursor = Cursor()
+    execution.attach_lease(cursor)
+
+    def run():
+        with execution.duckdb_statement():
+            execution.request_cancel("client_cancelled")
+            retry.wait(5)
+            leaving.set()
+        cleanup.set()
+        execution.release_lease()
+
+    worker = threading.Thread(target=run)
+    worker.start()
+    try:
+        assert retry.wait(5) and leaving.wait(5)
+        assert not cleanup.wait(0.1)
+    finally:
+        resume.set()
+        worker.join(5)
+    assert cleanup.is_set() and not worker.is_alive()
+    assert cursor.calls == 2 and execution.cancel_error is None
+    assert not execution.request_cancel("query_timeout")
 
 
 async def _wait_for_running_query(backend: DuckDBBackend) -> str:
@@ -281,9 +391,6 @@ def test_ibis_backend_reports_unavailable_cancellation_without_hard_deadline():
 
 @pytest.mark.parametrize("backend_kind", ["duckdb", "ibis"])
 def test_selected_cancel_drains_before_lease_becomes_borrowable(backend_kind, monkeypatch):
-    import threading
-    from pivot_engine.backends.execution import DatabaseExecution
-
     backend = DuckDBBackend(":memory:", max_connections=1) if backend_kind == "duckdb" else IbisBackend(connection_uri=":memory:")
     pool = backend.pool if backend_kind == "duckdb" else backend._duckdb_pool
     execution = DatabaseExecution("old")
@@ -335,9 +442,6 @@ def test_selected_cancel_drains_before_lease_becomes_borrowable(backend_kind, mo
 
 @pytest.mark.parametrize("backend_kind", ["duckdb", "ibis"])
 def test_old_cancel_cannot_interrupt_new_borrower_after_checkin(backend_kind, monkeypatch):
-    import threading
-    from pivot_engine.backends.execution import DatabaseExecution
-
     backend = DuckDBBackend(":memory:", max_connections=1) if backend_kind == "duckdb" else IbisBackend(connection_uri=":memory:")
     pool = backend.pool if backend_kind == "duckdb" else backend._duckdb_pool
     execution = DatabaseExecution("old")
@@ -383,9 +487,6 @@ def test_old_cancel_cannot_interrupt_new_borrower_after_checkin(backend_kind, mo
     assert not errors
 
 def test_late_cancel_does_not_interrupt_running_native_borrower(monkeypatch):
-    import threading
-    from pivot_engine.backends.execution import DatabaseExecution
-
     backend = DuckDBBackend(":memory:", max_connections=1)
     execution = DatabaseExecution("old")
     returned, finish_checkin = threading.Event(), threading.Event()
@@ -505,7 +606,6 @@ def test_a_lease_sees_the_in_memory_tables_of_its_expression():
     """Pooled cursors do not see the connection's in-memory tables unless registered on the lease."""
     pa = pytest.importorskip("pyarrow")
     import ibis
-    from pivot_engine.backends.execution import DatabaseExecution
 
     backend = IbisBackend(connection_uri=":memory:")
     backend.con.create_table("t", pa.table({"a": [1, 2, 3], "b": ["x", "y", "x"]}))
@@ -566,4 +666,28 @@ async def test_oracle_request_cancels_only_the_lease_and_releases_after_cleanup(
             worker.cancel()
             interrupted.set()
             await asyncio.gather(worker, return_exceptions=True)
+        backend.close()
+
+
+@pytest.mark.parametrize(("max_queries", "expected"), [(4, 10), (10, 10), (24, 24)])
+def test_statement_pool_follows_the_query_limit(max_queries, expected, monkeypatch):
+    """Admitted queries must not queue for a smaller cursor pool, and exports keep the old minimum."""
+    from pivot_engine.resource_governor import ResourceLimits
+
+    controller = ScalablePivotController(
+        backend_uri=":memory:", resource_limits=ResourceLimits(max_queries=max_queries))
+    pool = controller.backend._duckdb_pool
+    leases = [pool.checkout() for _ in range(expected)]  # blocks if the pool is smaller
+    try:
+        assert pool.max_size == expected
+    finally:
+        for lease in leases:
+            pool.checkin(lease)
+        controller.close()
+
+    monkeypatch.setenv("PIVOT_MAX_CONCURRENT_QUERIES", str(max_queries))
+    backend = IbisBackend(connection_uri=":memory:")
+    try:
+        assert backend._duckdb_pool.max_size == expected
+    finally:
         backend.close()

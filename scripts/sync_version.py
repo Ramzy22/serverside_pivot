@@ -96,10 +96,9 @@ VERSION_TARGETS: tuple[tuple[str, Callable[[Path, str, bool], bool]], ...] = (
     ("serverside_pivot/package-info.json", _sync_json_version),
     ("serverside_pivot/serverside_pivot/package-info.json", _sync_json_version),
     ("serverside_pivot/serverside_pivot/package.json", _sync_json_version),
-    ("serverside_pivot/streamlit_pivot/pyproject.toml", _sync_pyproject),
-    ("serverside_pivot/streamlit_pivot/__init__.py", _sync_streamlit_init),
-    ("serverside_pivot/streamlit_pivot/frontend/package.json", _sync_json_version),
-    ("serverside_pivot/streamlit_pivot/frontend/package-lock.json", _sync_json_version),
+    ("serverside_pivot/streamlit_serverside_pivot/__init__.py", _sync_streamlit_init),
+    ("serverside_pivot/streamlit_serverside_pivot/frontend/package.json", _sync_json_version),
+    ("serverside_pivot/streamlit_serverside_pivot/frontend/package-lock.json", _sync_json_version),
     ("examples/flagship_react/package.json", _sync_json_version),
     ("examples/flagship_react/package-lock.json", _sync_json_version),
 )

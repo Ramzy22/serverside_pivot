@@ -60,7 +60,7 @@ Server-side calculation engine using Excel-like syntax.
 *   **Natural Sorting:** Supports natural and financial tenor sorting (e.g. 1M, 3M, 1Y) when mapped in `sortOptions`.
 
 ## 6. Real-time & Connectivity
-*   **Tri-Host Support:** Identical `PivotWorkspace` core runs in Dash (`DashTanstackPivot`), React (`PivotWorkspace` with `HttpPivotTransport`), and Streamlit (`streamlit_pivot` zero-rerun iframe component).
+*   **Tri-Host Support:** Identical `PivotWorkspace` core runs in Dash (`DashTanstackPivot`), React (`PivotWorkspace` with `HttpPivotTransport`), and Streamlit (`streamlit_serverside_pivot` zero-rerun iframe component).
 *   **CDC Integration:** Native `PivotCDCManager` for incremental data updates and reversible state.
 *   **Streaming Processor:** Support for live-updating aggregations via `StreamAggregationProcessor`.
 *   **Export Governance:** High-speed, cancellable XLSX and CSV exports streaming from backend/worker with SheetJS client fallback.

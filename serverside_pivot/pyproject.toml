@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "serverside-pivot"
-version = "0.4.0"
+version = "0.4.1"
 description = "Enterprise server-side pivot table and 2D virtualized analytics grid for Python, Dash, and Streamlit powered by DuckDB, PyArrow, and Ibis"
 readme = "README_PYPI.md"
 # Keep the table form until the minimum supported setuptools can parse the
@@ -56,7 +56,9 @@ redis = [
     "redis>=4.0.0",
 ]
 streamlit = [
-    "streamlit>=1.51.0",
+    # st.App, which serves the runtime API next to Streamlit, starts at 1.57.
+    "streamlit>=1.57.0",
+    "fastapi>=0.100.0",
 ]
 api = [
     "fastapi>=0.100.0",
@@ -110,7 +112,7 @@ security = [
 include-package-data = false
 packages = [
     "serverside_pivot",
-    "streamlit_pivot",
+    "streamlit_serverside_pivot",
     "pivot_engine",
     "pivot_engine.cache",
     "pivot_engine.cdc",
@@ -134,17 +136,14 @@ serverside_pivot = [
     "*.js.map",
     "*.json",
 ]
-streamlit_pivot = ["pyproject.toml", "frontend/build/**/*"]
+streamlit_serverside_pivot = ["frontend/build/**/*"]
 pivot_engine = ["**/*.py", "**/*.json", "**/*.html"]
 
-# Streamlit V2 discovers file-backed component assets from the installed
-# distribution manifest.  The component key is built as
-# ``<project-name>.<component-name>``, so this registers
-# ``serverside-pivot.pivot_workspace`` while keeping the public component
-# name short and stable.
-[[tool.streamlit.component.components]]
-name = "pivot_workspace"
-asset_dir = "streamlit_pivot/frontend/build"
+# Do not declare ``[tool.streamlit.component]`` here or ship a manifest in the
+# wheel. Streamlit resolves ``asset_dir`` against the package named after the
+# distribution (``serverside_pivot``), cannot find it, and then abandons its
+# scan, which can leave other installed components unregistered. The host
+# registers its own manifest on first use instead.
 
 [tool.setuptools.exclude-package-data]
 # ``include-package-data = false`` already excludes undeclared build trees.

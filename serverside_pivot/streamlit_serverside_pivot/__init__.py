@@ -1,14 +1,20 @@
 """Streamlit V2 host for the host-neutral Pivot Runtime Protocol V1.
 
 The Streamlit component only mounts the shared React workspace.  All viewport
-and command traffic goes directly from the browser to ``/v1/runtime``; it is
+and command traffic goes directly from the browser to the runtime API; it is
 not serialized through Streamlit's rerun channel.  The optional ``view_state``
 output is deliberately reserved for durable, user-meaningful state changes.
+
+``st_serverside_pivot`` serves that API from the Streamlit server itself, via
+``st.App(..., routes=pivot_routes())``. ``pivot_workspace`` connects to a
+runtime API hosted elsewhere.
 """
 
 from __future__ import annotations
 
 import json
+import weakref
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Callable, Mapping, Optional, Sequence
 
@@ -68,7 +74,7 @@ def _get_component() -> Any:
         component_api = getattr(getattr(st, "components", None), "v2", None)
         if component_api is None or not hasattr(component_api, "component"):
             raise RuntimeError(
-                "The Streamlit host requires Streamlit >=1.51. "
+                "The Streamlit host requires Streamlit >=1.57. "
                 "Install serverside-pivot[streamlit]."
             )
         try:
@@ -91,7 +97,7 @@ def _get_component() -> Any:
                 manager.register_from_manifest(
                     ComponentManifest(
                         name="serverside-pivot",
-                        version="0.4.0",
+                        version="0.4.1",
                         components=[
                             ComponentConfig(
                                 name="pivot_workspace",
@@ -112,6 +118,54 @@ def _get_component() -> Any:
             isolate_styles=True,
         )
     return _component
+
+
+def _serializable_presenter(present: Callable[..., Any]) -> Callable[..., Any]:
+    """Keep Streamlit's presentation logic but expose a pickleable snapshot.
+
+    Streamlit 1.57 checks the presented value instead of the stored JSON.
+    Its V2 presenter creates a local dict subclass that pickle cannot import.
+    Only adapt this widget, and only when serializability is enforced.
+    """
+    def snapshot(value: Any, state: Any) -> Any:
+        result = present(value, state)
+        return dict(result) if isinstance(result, dict) else result
+
+    return snapshot
+
+
+def _mount_workspace(options: dict[str, Any]) -> Any:
+    component = _get_component()
+    import streamlit as st
+
+    if not st.get_option("runner.enforceSerializableSessionState"):
+        return component(**options)
+
+    from streamlit.runtime.scriptrunner import get_script_run_ctx
+
+    ctx = get_script_run_ctx()
+    if ctx is None:
+        return component(**options)
+    state = ctx.session_state._state
+    key = options["key"]
+    if key is not None:
+        result = component(**options)
+        widget_ids = (state._get_widget_id(str(key)),)
+    else:
+        # Unkeyed standalone mounts have no key-to-ID mapping. Newer
+        # Streamlit versions keep the run's IDs in a thread-safe set.
+        ids = getattr(ctx, "shared", ctx).widget_ids_this_run
+        snapshot = ids.snapshot if hasattr(ids, "snapshot") else ids.copy
+        before = snapshot()
+        result = component(**options)
+        widget_ids = snapshot() - before
+    for widget_id in widget_ids:
+        metadata = state._get_widget_metadata(widget_id)
+        if metadata is not None and metadata.presenter is not None:
+            state._set_widget_metadata(replace(
+                metadata, presenter=_serializable_presenter(metadata.presenter),
+            ))
+    return result
 
 
 def pivot_workspace(
@@ -138,6 +192,10 @@ def pivot_workspace(
     ``transport_headers`` are sent by browser requests. Prefer same-origin
     cookie authentication and never put a secret intended only for the Python
     process in this argument.
+
+    With ``runner.enforceSerializableSessionState`` enabled, the component's
+    entry in session state is a plain dictionary snapshot. Use
+    ``on_view_state_change`` to receive updates from the workspace.
     """
     normalized_table = str(table or "").strip()
     if not normalized_table:
@@ -184,7 +242,81 @@ def pivot_workspace(
     if on_view_state_change is not None:
         mount_options["default"] = {"view_state": dict(view_state or {})}
         mount_options["on_view_state_change"] = on_view_state_change
-    return _get_component()(**mount_options)
+    return _mount_workspace(mount_options)
 
 
-__all__ = ["pivot_workspace"]
+def pivot_routes() -> list[Any]:
+    """Return the routes to pass to ``st.App`` so ``st_serverside_pivot`` works.
+
+    ::
+
+        app = st.App("dashboard.py", routes=pivot_routes())
+    """
+    from .app_runtime import pivot_routes as create_routes
+
+    return create_routes()
+
+
+def st_serverside_pivot(
+    adapter: Any,
+    table: str,
+    *,
+    key: str,
+    row_fields: Optional[Sequence[str]] = None,
+    col_fields: Optional[Sequence[str]] = None,
+    val_configs: Optional[Sequence[Mapping[str, Any]]] = None,
+    view_state: Optional[Mapping[str, Any]] = None,
+    on_view_state_change: Optional[Callable[[], None]] = None,
+    **configuration: Any,
+) -> Any:
+    """Render a pivot over ``table`` in ``adapter``, with no separate server.
+
+    The app must be started through an ``st.App`` that mounts
+    :func:`pivot_routes`. ``adapter`` comes from
+    ``pivot_engine.create_tanstack_adapter``; create it in an
+    ``st.cache_resource`` function so reruns reuse it. ``key`` must be unique
+    within the session.
+
+    Access allows reads and exports of ``table`` only. It stops when the browser
+    session disconnects or within two cleanup checks (about 5–10 seconds) of a
+    completed run that omits the pivot. A run that ends in an error or ``st.stop()``
+    does not count, so call ``st.session_state.clear()`` when logging a user out.
+
+    Every session that renders the pivot can read the whole table; give users
+    different tables or databases to restrict rows. All
+    adapters created with ``":memory:"`` share one database, so separate them
+    by name, as in ``":memory:team_a"``.
+    """
+    table = str(table or "").strip()
+    if not table:
+        raise ValueError("st_serverside_pivot requires a non-empty table name.")
+    if not isinstance(key, str) or not key.strip():
+        raise ValueError("st_serverside_pivot requires a non-empty string key.")
+
+    from streamlit.runtime.scriptrunner import get_script_run_ctx
+
+    from .app_runtime import GRANT_HEADER, RUNTIME_ENDPOINT, view_grant
+
+    context = get_script_run_ctx()
+    if context is None:
+        raise RuntimeError("st_serverside_pivot must be called from a running Streamlit app.")
+    with view_grant(context.session_id, adapter=adapter, table=table, key=key) as grant:
+        result = pivot_workspace(
+            table,
+            runtime_endpoint=RUNTIME_ENDPOINT,
+            transport_headers={GRANT_HEADER: grant.token},
+            key=key,
+            row_fields=row_fields,
+            col_fields=col_fields,
+            val_configs=val_configs,
+            view_state=view_state,
+            on_view_state_change=on_view_state_change,
+            **configuration,
+        )
+        state = context.session_state._state
+        metadata = state._get_widget_metadata(state._get_widget_id(key))
+        grant.presenter = weakref.ref(metadata.presenter)
+        return result
+
+
+__all__ = ["pivot_routes", "pivot_workspace", "st_serverside_pivot"]

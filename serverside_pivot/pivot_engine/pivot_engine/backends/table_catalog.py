@@ -19,6 +19,7 @@ import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
+from ..core.connection import base_lookup
 from ..core.physical.oracle_parameters import OracleCteMode, OracleDatasetParameters
 
 _logger = logging.getLogger(__name__)
@@ -38,8 +39,9 @@ class _RawConnection:
 
     def __init__(self, con: Any) -> None:
         self._con = con
-        guard = getattr(con, "_pivot_scope_guard", None)
-        self.table = guard.raw_table if guard is not None else con.table
+
+    def table(self, name: str, **location: Any) -> Any:
+        return base_lookup(self._con, name, **location)
 
 
 class IbisTableCatalog:
@@ -72,12 +74,14 @@ class IbisTableCatalog:
         self._dataset_parameters: dict[str, OracleDatasetParameters] = {}
         self._schema_cache: Dict[str, Tuple[Any, List[str], float]] = {}
         self._table_expr_cache: Dict[str, Tuple[Any, Any, float]] = {}
+        self._generation = 0  # advanced by every change that can make a running lookup stale
 
     def set_backend(self, con: Optional[Any]) -> None:
         """Update the underlying Ibis backend connection if changed."""
         with self._lock:
             if con is not None and con is not self._con:
                 self._con = con
+                self._generation += 1
                 self._schema_cache.clear()
                 self._table_expr_cache.clear()
 
@@ -89,6 +93,7 @@ class IbisTableCatalog:
     def con(self, value: Optional[Any]) -> None:
         with self._lock:
             self._con = value
+            self._generation += 1
             self._schema_cache.clear()
             self._table_expr_cache.clear()
 
@@ -106,6 +111,7 @@ class IbisTableCatalog:
         if not key:
             raise ValueError("table_name must be a non-empty string")
         with self._lock:
+            self._generation += 1
             if self._registered_only is None and getattr(self._con, "name", None) == "oracle":
                 self._registered_only = True
                 self._schema_cache.clear()
@@ -128,6 +134,7 @@ class IbisTableCatalog:
         """Remove a registered lazy table expression and its cached schema."""
         key = str(table_name or "").strip()
         with self._lock:
+            self._generation += 1
             self._registered_tables.pop(key, None)
             self._oracle_cte_modes.pop(key, None)
             self._dataset_parameters.pop(key, None)
@@ -156,6 +163,7 @@ class IbisTableCatalog:
     def invalidate(self, table_name: Optional[str] = None) -> None:
         """Invalidate cached schema metadata for one table or all tables."""
         with self._lock:
+            self._generation += 1
             if table_name is None:
                 self._schema_cache.clear()
                 self._table_expr_cache.clear()
@@ -191,27 +199,30 @@ class IbisTableCatalog:
         return apply_scope(key, base, protected=protected)
 
     def _resolve_base(self, key: str, con: Optional[Any]) -> Any:
+        # The lock guards this object's maps only, never a database call: warm
+        # readers must not wait for another table's lookup. A lookup that an
+        # invalidation overtook serves its own request but is not cached.
         with self._lock:
             registered = self._registered_tables.get(key)
             if registered is None and self._registered_only:
                 raise ValueError(f"Dataset {key!r} is not registered")
-        if registered is not None:
-            return registered
+            if registered is not None:
+                return registered
 
-        if con is None or not hasattr(con, "table"):
-            raise ValueError(f"Cannot resolve table '{key}': no Ibis connection is configured")
+            if con is None or not hasattr(con, "table"):
+                raise ValueError(f"Cannot resolve table '{key}': no Ibis connection is configured")
 
-        now = time.monotonic()
-        if self.schema_cache_ttl > 0:
-            with self._lock:
+            if self.schema_cache_ttl > 0:
                 cached_expr = self._table_expr_cache.get(key)
-                if cached_expr is not None and cached_expr[0] is con and cached_expr[2] > now:
+                if cached_expr is not None and cached_expr[0] is con and cached_expr[2] > time.monotonic():
                     return cached_expr[1]
+            generation = self._generation
 
         resolved_expr = self._resolve_unregistered_table(key, _RawConnection(con))
         if self.schema_cache_ttl > 0 and resolved_expr is not None:
             with self._lock:
-                self._table_expr_cache[key] = (con, resolved_expr, now + self.schema_cache_ttl)
+                if self._generation == generation:
+                    self._table_expr_cache[key] = (con, resolved_expr, time.monotonic() + self.schema_cache_ttl)
         return resolved_expr
 
     def _resolve_unregistered_table(self, key: str, con: Any) -> Any:
@@ -272,6 +283,8 @@ class IbisTableCatalog:
                 if cached is not None and cached[2] > now:
                     return cached[0], list(cached[1])
 
+        with self._lock:
+            generation = self._generation
         # Schema metadata only: no rows are read, so the base relation is used.
         table_expr = self._resolve_base(key, fallback_con if fallback_con is not None else self._con)
         schema_fn = getattr(table_expr, "schema", None)
@@ -288,7 +301,8 @@ class IbisTableCatalog:
 
         if self.schema_cache_ttl > 0:
             with self._lock:
-                self._schema_cache[key] = (schema, columns, now + self.schema_cache_ttl)
+                if self._generation == generation:
+                    self._schema_cache[key] = (schema, columns, now + self.schema_cache_ttl)
         return schema, columns
 
     def close(self) -> None:

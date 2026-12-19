@@ -13,8 +13,8 @@ _PACKAGE_ROOT = Path(__file__).resolve().parents[1] / "serverside_pivot"
 
 def _module(monkeypatch):
     monkeypatch.syspath_prepend(str(_PACKAGE_ROOT))
-    sys.modules.pop("streamlit_pivot", None)
-    return importlib.import_module("streamlit_pivot")
+    sys.modules.pop("streamlit_serverside_pivot", None)
+    return importlib.import_module("streamlit_serverside_pivot")
 
 
 def test_streamlit_host_is_optional_until_it_is_rendered(monkeypatch):
@@ -51,6 +51,7 @@ def test_streamlit_host_registers_v2_component_and_keeps_runtime_direct(monkeypa
         return render
 
     fake_streamlit = types.SimpleNamespace(
+        get_option=lambda _: False,
         components=types.SimpleNamespace(v2=types.SimpleNamespace(component=component))
     )
     monkeypatch.setitem(sys.modules, "streamlit", fake_streamlit)
@@ -103,6 +104,7 @@ def test_streamlit_host_preserves_shared_workspace_layout_fields(monkeypatch):
         return render
 
     fake_streamlit = types.SimpleNamespace(
+        get_option=lambda _: False,
         components=types.SimpleNamespace(v2=types.SimpleNamespace(component=component))
     )
     monkeypatch.setitem(sys.modules, "streamlit", fake_streamlit)
@@ -132,6 +134,7 @@ def test_streamlit_view_state_output_is_an_explicit_opt_in(monkeypatch):
         return render
 
     fake_streamlit = types.SimpleNamespace(
+        get_option=lambda _: False,
         components=types.SimpleNamespace(v2=types.SimpleNamespace(component=component))
     )
     monkeypatch.setitem(sys.modules, "streamlit", fake_streamlit)

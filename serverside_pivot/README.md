@@ -379,7 +379,7 @@ Use `'text'` to keep every digit. For direct runtime XLSX requests, set
 - **Standalone React**: `npm install serverside_pivot` (`import { PivotWorkspace } from 'serverside_pivot/react'`)
 - **Core Python Engine**: `pip install serverside-pivot` (`import pivot_engine`)
 - **Python Plotly Dash**: `pip install "serverside-pivot[dash]"` (`from serverside_pivot import DashTanstackPivot`)
-- **Streamlit**: `pip install "serverside-pivot[streamlit]"` (`from streamlit_pivot import st_serverside_pivot`)
+- **Streamlit**: `pip install "serverside-pivot[streamlit]"` (`from streamlit_serverside_pivot import st_serverside_pivot`)
 - **Backend Pushdown**: Powered by **DuckDB**, **PyArrow**, and **Ibis** (Snowflake, BigQuery, Postgres, ClickHouse, MotherDuck, Databricks, Trino)
 
 For comprehensive documentation, live Python/Dash showcases, and interactive examples, visit the **[GitHub Repository](https://github.com/Ramzy22/serverside_pivot)**.

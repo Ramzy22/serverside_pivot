@@ -43,7 +43,7 @@ pip install "serverside-pivot[redis]"
 | :--- | :--- | :--- |
 | **Core Engine** | `pip install serverside-pivot` | `pivot_engine` |
 | **Plotly Dash** | `pip install "serverside-pivot[dash]"` | `serverside_pivot` (`DashTanstackPivot`) |
-| **Streamlit** | `pip install "serverside-pivot[streamlit]"` | `streamlit_pivot` (`st_serverside_pivot`) |
+| **Streamlit** | `pip install "serverside-pivot[streamlit]"` | `streamlit_serverside_pivot` (`st_serverside_pivot`, `pivot_routes`) |
 | **React (npm)** | `npm install serverside_pivot` | `serverside_pivot` / `serverside_pivot/react` |
 
 ---
@@ -85,26 +85,48 @@ app.layout = html.Div(
     )
 )
 
-register_pivot_app(app, adapter_getter=lambda: adapter)
+register_pivot_app(app, adapter_getter=lambda: adapter, pivot_id="pivot-grid")
 
 if __name__ == "__main__":
     app.run(debug=False)
 ```
 
-### 2. Streamlit (`streamlit_pivot`)
+### 2. Streamlit (`streamlit_serverside_pivot`)
+
+Create two files. `app.py` adds the pivot's API to the Streamlit server, so there is no second server to run:
 
 ```python
+# app.py
+import streamlit as st
+from streamlit_serverside_pivot import pivot_routes
+
+app = st.App("dashboard.py", routes=pivot_routes())
+```
+
+```python
+# dashboard.py
 import pandas as pd
 import streamlit as st
 from pivot_engine import create_tanstack_adapter
-from streamlit_pivot import st_serverside_pivot
+from streamlit_serverside_pivot import st_serverside_pivot
 
 st.set_page_config(layout="wide")
-adapter = create_tanstack_adapter(backend_uri=":memory:")
-adapter.load_data(pd.read_parquet("sales.parquet"), "sales")
+
+
+@st.cache_resource
+def get_adapter():
+    adapter = create_tanstack_adapter(backend_uri=":memory:")
+    adapter.load_data(pd.DataFrame({
+        "region": ["North America", "North America", "Europe", "Europe"],
+        "country": ["USA", "Canada", "Germany", "France"],
+        "year": ["2024", "2025", "2024", "2025"],
+        "revenue": [150000, 90000, 130000, 110000],
+    }), "sales")
+    return adapter
+
 
 st_serverside_pivot(
-    adapter=adapter,
+    adapter=get_adapter(),
     table="sales",
     row_fields=["region", "country"],
     col_fields=["year"],
@@ -112,6 +134,16 @@ st_serverside_pivot(
     key="sales-pivot",
 )
 ```
+
+```bash
+streamlit run app.py
+```
+
+Requires Streamlit 1.57 or later. `st.App` is marked experimental by Streamlit. Each browser session can read and export only the tables its script rendered, and only while it is connected. Everyone who can open the page sees the whole table. To show users different rows, give them different tables or databases. Adapters created with `":memory:"` all share one database, so name them apart, for example `":memory:team_a"`.
+
+When a completed run removes a pivot, the server revokes its access after two cleanup checks (about 5–10 seconds), even if another widget reuses its key. Replacing the pivot's table or adapter revokes the previous grant immediately.
+
+With `runner.enforceSerializableSessionState = true`, the pivot exposes a plain dictionary snapshot in session state. Use `on_view_state_change` to receive updates. Streamlit still checks serialization for every other widget.
 
 ### 3. Cloud Data Warehouses via Ibis Pushdown
 
@@ -132,7 +164,7 @@ adapter = create_tanstack_adapter(backend_uri="duckdb:///analytics.db")
 - **2D Virtualization**: Streams bounded row/column viewports over HTTP/Dash callbacks so multi-million-row tables keep browser RAM low.
 - **Calculated Measures & Window Functions**: Calculated formulas and window expressions (`percent_of_grand_total`, running totals, diffs).
 - **Streaming Async Exports**: Server-side CSV and formatted XLSX workbook exports with cancellation and job progress tracking.
-- **Multi-Host UI**: Same workspace capabilities across Dash (`serverside_pivot`), Streamlit (`streamlit_pivot`), and standalone React (`serverside_pivot` on npm via FastAPI V1 runtime).
+- **Multi-Host UI**: Same workspace capabilities across Dash (`serverside_pivot`), Streamlit (`streamlit_serverside_pivot`), and standalone React (`serverside_pivot` on npm via FastAPI V1 runtime).
 - **Read-Only Analytical Scope**: Cell editing and edit transactions are not a supported public capability; legacy editing props are ignored no-ops.
 
 ---

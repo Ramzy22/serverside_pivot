@@ -15,7 +15,6 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 import ibis
-import sqlglot as sg
 
 from ..frame import DEPTH
 from ..ir import PivotQuery
@@ -147,8 +146,7 @@ def sql(query: PivotQuery, depth: int, tables: Dict[int, str], block_schema: Any
                         + f" AND NOT p.{quote(lf.CELL)})")
             derived_join = f" LEFT JOIN pp ON {_match(parent_keys, 'o', 'pp')}"
 
-        def number(v: Any) -> str:
-            return str(sg.exp.convert(v).sql(dialect="duckdb"))
+        number = lf.number
 
         expressions = []
         for d in q.derived:
@@ -189,7 +187,7 @@ def sql(query: PivotQuery, depth: int, tables: Dict[int, str], block_schema: Any
 
     if q.result_filters and depth == len(q.rows) and depth:
         checks = " AND ".join(
-            f"{quote(p.field)} {'<>' if p.op == '!=' else p.op} {sg.exp.convert(p.value).sql(dialect='duckdb')}"
+            f"{quote(p.field)} {'<>' if p.op == '!=' else p.op} {lf.number(p.value)}"
             for p in q.result_filters)
         ctes.append(f"f AS (SELECT * FROM {last} WHERE {checks})")  # nosec B608
         last = "f"

@@ -24,6 +24,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 import pyarrow as pa
 
+from ..core.connection import read
 from ..streaming.exact_measure_engine import (
     CanonicalPathCodec,
     ExactMeasureEngine,
@@ -218,7 +219,7 @@ class BaselineComparisonService:
                     expr = filtered.group_by(group_cols).aggregate(projections)
                 else:
                     expr = filtered.aggregate(projections)
-                arrow_res = expr.to_pyarrow()
+                arrow_res = read(expr)
                 for rdict in arrow_res.to_pylist():
                     path_vals = tuple(rdict.get(d) for d in level_row_dims)
                     cpath = CanonicalPathCodec.encode(path_vals)

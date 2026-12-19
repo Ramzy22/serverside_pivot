@@ -245,8 +245,8 @@ def test_wheel_contract_rejects_runtime_schemas_missing_from_distribution(tmp_pa
             "serverside_pivot/serverside_pivot.min.js": "// dash",
             "serverside_pivot/package-info.json": "{}",
             "pivot_engine/scalable_pivot_controller.py": "",
-            "streamlit_pivot/__init__.py": "",
-            "streamlit_pivot/frontend/build/pivot-workspace-manifest.json": "{}",
+            "streamlit_serverside_pivot/__init__.py": "",
+            "streamlit_serverside_pivot/frontend/build/pivot-workspace-manifest.json": "{}",
         },
     )
 
@@ -267,8 +267,8 @@ def test_wheel_contract_rejects_missing_streamlit_manifest_entry(tmp_path):
             "pivot_engine/scalable_pivot_controller.py": "",
             "pivot_engine/runtime/runtime-contract.schema.json": "{}",
             "pivot_engine/runtime/runtime-response.schema.json": "{}",
-            "streamlit_pivot/__init__.py": "",
-            "streamlit_pivot/frontend/build/pivot-workspace-manifest.json": (
+            "streamlit_serverside_pivot/__init__.py": "",
+            "streamlit_serverside_pivot/frontend/build/pivot-workspace-manifest.json": (
                 '{"src/index.tsx":{"file":"pivot-workspace-missing.js","isEntry":true}}'
             ),
         },
@@ -276,7 +276,7 @@ def test_wheel_contract_rejects_missing_streamlit_manifest_entry(tmp_path):
 
     violations = _wheel_verifier_module().verify_wheel(wheel_path)
 
-    assert "Streamlit manifest entry is missing from wheel: streamlit_pivot/frontend/build/pivot-workspace-missing.js" in violations
+    assert "Streamlit manifest entry is missing from wheel: streamlit_serverside_pivot/frontend/build/pivot-workspace-missing.js" in violations
 
 
 def test_clean_wheel_installs_complete_streamlit_component_build(tmp_path):
@@ -317,7 +317,7 @@ def test_clean_wheel_installs_complete_streamlit_component_build(tmp_path):
     wheel_path = wheels[0]
 
     assert _wheel_verifier_module().verify_wheel(wheel_path) == []
-    build_prefix = "streamlit_pivot/frontend/build/"
+    build_prefix = "streamlit_serverside_pivot/frontend/build/"
     manifest_name = f"{build_prefix}pivot-workspace-manifest.json"
     with zipfile.ZipFile(wheel_path) as archive:
         names = set(archive.namelist())
@@ -393,10 +393,10 @@ def test_clean_wheel_installs_complete_streamlit_component_build(tmp_path):
             (
                 "import pathlib, sys; "
                 f"sys.path.insert(0, {str(install_dir)!r}); "
-                "import streamlit_pivot; "
-                "package_dir = pathlib.Path(streamlit_pivot.__file__).resolve().parent; "
+                "import streamlit_serverside_pivot; "
+                "package_dir = pathlib.Path(streamlit_serverside_pivot.__file__).resolve().parent; "
                 "build_dir = package_dir / 'frontend' / 'build'; "
-                "entry = streamlit_pivot._component_script(); "
+                "entry = streamlit_serverside_pivot._component_script(); "
                 "assert (build_dir / entry).is_file(); "
                 "print(entry)"
             ),
@@ -408,7 +408,7 @@ def test_clean_wheel_installs_complete_streamlit_component_build(tmp_path):
     )
     assert component_result.returncode == 0, component_result.stdout + component_result.stderr
     assert component_result.stdout.strip() == entry_file
-    installed_build_dir = install_dir / "streamlit_pivot" / "frontend" / "build"
+    installed_build_dir = install_dir / "streamlit_serverside_pivot" / "frontend" / "build"
     installed_javascript = "\n".join(
         path.read_text(encoding="utf-8")
         for path in sorted(installed_build_dir.rglob("*.js"))
@@ -418,7 +418,7 @@ def test_clean_wheel_installs_complete_streamlit_component_build(tmp_path):
 
 def test_host_build_contract_rejects_missing_react_and_streamlit_assets(tmp_path):
     package_dir = tmp_path / "serverside_pivot"
-    streamlit_dir = package_dir / "streamlit_pivot" / "frontend" / "build"
+    streamlit_dir = package_dir / "streamlit_serverside_pivot" / "frontend" / "build"
     streamlit_dir.mkdir(parents=True)
     (streamlit_dir / "pivot-workspace-manifest.json").write_text(
         '{"src/index.tsx":{"file":"pivot-workspace-missing.js","isEntry":true}}',
@@ -577,19 +577,19 @@ def test_combined_host_build_installs_the_streamlit_lockfile():
     package_json = json.loads((PKG_DIR / "package.json").read_text(encoding="utf-8"))
     streamlit_build = package_json["scripts"]["build:streamlit"]
 
-    assert "npm --prefix streamlit_pivot/frontend ci" in streamlit_build
-    assert "npm --prefix streamlit_pivot/frontend run build" in streamlit_build
+    assert "npm --prefix streamlit_serverside_pivot/frontend ci" in streamlit_build
+    assert "npm --prefix streamlit_serverside_pivot/frontend run build" in streamlit_build
 
 
 def test_streamlit_frontend_lockfile_is_a_tracked_build_prerequisite():
     """The nested npm ci build must not depend on a local-only lockfile."""
-    relative = "serverside_pivot/streamlit_pivot/frontend/package-lock.json"
+    relative = "serverside_pivot/streamlit_serverside_pivot/frontend/package-lock.json"
     tracked = subprocess.run(
         ["git", "ls-files", "--error-unmatch", relative],
         cwd=REPO_ROOT, text=True, capture_output=True, check=False,
     )
     assert tracked.returncode == 0, tracked.stderr
-    frontend = PKG_DIR / "streamlit_pivot" / "frontend"
+    frontend = PKG_DIR / "streamlit_serverside_pivot" / "frontend"
     package = json.loads((frontend / "package.json").read_text(encoding="utf-8"))
     lock = json.loads((frontend / "package-lock.json").read_text(encoding="utf-8"))
     for section in ("dependencies", "devDependencies"):

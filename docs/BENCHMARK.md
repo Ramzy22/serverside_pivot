@@ -20,6 +20,41 @@ guards against repeated JSON scans. The JUnit properties in
 The page tests use the 192-record integration fixture. Repeat with representative
 data before using these timings for capacity planning.
 
+## Concurrent DuckDB reads
+
+Run a single controller with one million rows per table and synchronized readers.
+
+```bash
+python scripts/performance/concurrent_reads.py --users 1 2 4 8 --waves 48
+python scripts/performance/concurrent_reads.py --changing-filters --users 1 2 4 8 --waves 48
+```
+
+Both runs bypass the response cache and compare concurrent reads on one table
+with reads on separate tables. The first command times 100-row pages from
+prebuilt levels. Its cold catalog case invalidates metadata before each wave
+to repeat the first-lookup race without rebuilding the aggregate levels.
+
+The second command changes a lower bound on the fact row ID for every request.
+Each filter selects roughly half the records and forces a new aggregation.
+The bounds advance through the visible groups so each new filter changes
+at least one sum on the page. The harness verifies group IDs and sums. Distinct filters
+can build their first level concurrently. Requests for the same scoped level
+normally wait for the first build and reuse its result when it fits the cache.
+A caller that already holds the table lock builds independently so it cannot
+block the first builder from publishing. Throughput can plateau after the
+first few readers. Compare latency as well as total throughput at each load.
+
+Long runs can cross the eviction threshold. The DuckDB level cache estimates
+the space used by each column as well as the row payload. Compare runs with
+the same `PIVOT_CACHE_MAX_BYTES`, user counts and wave count. All cases in
+one command share a controller, so later cases include the effects of prior
+cache pressure.
+
+Each JSON line reports successful reads per second, median and p95 latency in
+milliseconds, and errors by type. A query error or incorrect result makes the
+run fail. Use `--rows` and `--groups` to change the dataset. Compare runs on the
+same idle host. Neither command measures HTTP overhead.
+
 ## DuckDB and AG Grid
 
 **Script:** `scripts/benchmark_core_vs_aggrid.py` (the M6 gate harness; see

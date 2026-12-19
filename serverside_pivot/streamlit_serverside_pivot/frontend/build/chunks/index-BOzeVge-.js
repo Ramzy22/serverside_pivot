@@ -1,4 +1,4 @@
-import { r as e0, g as t0, a as g, R as Xe, c as ju } from "./charts-DthW1Q8W.js";
+import { r as t0, g as n0, a as g, R as Xe, c as ju } from "./charts-DthW1Q8W.js";
 var Du = {}, xf = { exports: {} }, uo = {}, Sf = { exports: {} }, wf = {};
 /**
  * @license React
@@ -10,7 +10,7 @@ var Du = {}, xf = { exports: {} }, uo = {}, Sf = { exports: {} }, wf = {};
  * LICENSE file in the root directory of this source tree.
  */
 var $m;
-function tS() {
+function nS() {
   return $m || ($m = 1, (function(t) {
     function r(V, z) {
       var W = V.length;
@@ -210,8 +210,8 @@ function tS() {
   })(wf)), wf;
 }
 var Hm;
-function nS() {
-  return Hm || (Hm = 1, Sf.exports = tS()), Sf.exports;
+function rS() {
+  return Hm || (Hm = 1, Sf.exports = nS()), Sf.exports;
 }
 /**
  * @license React
@@ -223,10 +223,10 @@ function nS() {
  * LICENSE file in the root directory of this source tree.
  */
 var Wm;
-function rS() {
+function oS() {
   if (Wm) return uo;
   Wm = 1;
-  var t = e0(), r = nS();
+  var t = t0(), r = rS();
   function e(i) {
     for (var s = "https://reactjs.org/docs/error-decoder.html?invariant=" + i, f = 1; f < arguments.length; f++) s += "&args[]=" + encodeURIComponent(arguments[f]);
     return "Minified React error #" + i + "; visit " + s + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
@@ -1442,7 +1442,7 @@ function rS() {
     return i.type === "keydown" || i.type === "keyup" ? i.keyCode : 0;
   }, which: function(i) {
     return i.type === "keypress" ? An(i) : i.type === "keydown" || i.type === "keyup" ? i.keyCode : 0;
-  } }), Mr = On(kr), Er = W({}, to, { pointerId: 0, width: 0, height: 0, pressure: 0, tangentialPressure: 0, tiltX: 0, tiltY: 0, twist: 0, pointerType: 0, isPrimary: 0 }), yo = On(Er), bi = W({}, Qn, { touches: 0, targetTouches: 0, changedTouches: 0, altKey: 0, metaKey: 0, ctrlKey: 0, shiftKey: 0, getModifierState: Ln }), Bl = On(bi), Vl = W({}, Ir, { propertyName: 0, elapsedTime: 0, pseudoElement: 0 }), Gv = On(Vl), Kv = W({}, to, {
+  } }), Mr = On(kr), Er = W({}, to, { pointerId: 0, width: 0, height: 0, pressure: 0, tangentialPressure: 0, tiltX: 0, tiltY: 0, twist: 0, pointerType: 0, isPrimary: 0 }), yo = On(Er), bi = W({}, Qn, { touches: 0, targetTouches: 0, changedTouches: 0, altKey: 0, metaKey: 0, ctrlKey: 0, shiftKey: 0, getModifierState: Ln }), Bl = On(bi), Vl = W({}, Ir, { propertyName: 0, elapsedTime: 0, pseudoElement: 0 }), Kv = On(Vl), Yv = W({}, to, {
     deltaX: function(i) {
       return "deltaX" in i ? i.deltaX : "wheelDeltaX" in i ? -i.wheelDeltaX : 0;
     },
@@ -1451,13 +1451,13 @@ function rS() {
     },
     deltaZ: 0,
     deltaMode: 0
-  }), Yv = On(Kv), Xv = [9, 13, 27, 32], Zc = u && "CompositionEvent" in window, _a = null;
+  }), Xv = On(Yv), Jv = [9, 13, 27, 32], Zc = u && "CompositionEvent" in window, _a = null;
   u && "documentMode" in document && (_a = document.documentMode);
-  var Jv = u && "TextEvent" in window && !_a, jh = u && (!Zc || _a && 8 < _a && 11 >= _a), Dh = " ", Nh = !1;
+  var Qv = u && "TextEvent" in window && !_a, jh = u && (!Zc || _a && 8 < _a && 11 >= _a), Dh = " ", Nh = !1;
   function Lh(i, s) {
     switch (i) {
       case "keyup":
-        return Xv.indexOf(s.keyCode) !== -1;
+        return Jv.indexOf(s.keyCode) !== -1;
       case "keydown":
         return s.keyCode !== 229;
       case "keypress":
@@ -1472,7 +1472,7 @@ function rS() {
     return i = i.detail, typeof i == "object" && "data" in i ? i.data : null;
   }
   var Ps = !1;
-  function Qv(i, s) {
+  function Zv(i, s) {
     switch (i) {
       case "compositionend":
         return zh(s);
@@ -1484,7 +1484,7 @@ function rS() {
         return null;
     }
   }
-  function Zv(i, s) {
+  function ex(i, s) {
     if (Ps) return i === "compositionend" || !Zc && Lh(i, s) ? (i = Un(), En = _n = sn = null, Ps = !1, i) : null;
     switch (i) {
       case "paste":
@@ -1501,23 +1501,23 @@ function rS() {
         return null;
     }
   }
-  var ex = { color: !0, date: !0, datetime: !0, "datetime-local": !0, email: !0, month: !0, number: !0, password: !0, range: !0, search: !0, tel: !0, text: !0, time: !0, url: !0, week: !0 };
+  var tx = { color: !0, date: !0, datetime: !0, "datetime-local": !0, email: !0, month: !0, number: !0, password: !0, range: !0, search: !0, tel: !0, text: !0, time: !0, url: !0, week: !0 };
   function Oh(i) {
     var s = i && i.nodeName && i.nodeName.toLowerCase();
-    return s === "input" ? !!ex[i.type] : s === "textarea";
+    return s === "input" ? !!tx[i.type] : s === "textarea";
   }
   function Bh(i, s, f, w) {
     Tn(w), s = Ul(s, "onChange"), 0 < s.length && (f = new go("onChange", "change", null, f, w), i.push({ event: f, listeners: s }));
   }
   var ka = null, Ma = null;
-  function tx(i) {
+  function nx(i) {
     og(i, 0);
   }
   function $l(i) {
     var s = js(i);
     if (le(s)) return i;
   }
-  function nx(i, s) {
+  function rx(i, s) {
     if (i === "change") return s;
   }
   var Vh = !1;
@@ -1539,25 +1539,25 @@ function rS() {
   function Wh(i) {
     if (i.propertyName === "value" && $l(Ma)) {
       var s = [];
-      Bh(s, Ma, i, zt(i)), Me(tx, s);
+      Bh(s, Ma, i, zt(i)), Me(nx, s);
     }
   }
-  function rx(i, s, f) {
+  function ox(i, s, f) {
     i === "focusin" ? (Hh(), ka = s, Ma = f, ka.attachEvent("onpropertychange", Wh)) : i === "focusout" && Hh();
   }
-  function ox(i) {
+  function ix(i) {
     if (i === "selectionchange" || i === "keyup" || i === "keydown") return $l(Ma);
   }
-  function ix(i, s) {
+  function sx(i, s) {
     if (i === "click") return $l(s);
   }
-  function sx(i, s) {
+  function ax(i, s) {
     if (i === "input" || i === "change") return $l(s);
   }
-  function ax(i, s) {
+  function lx(i, s) {
     return i === s && (i !== 0 || 1 / i === 1 / s) || i !== i && s !== s;
   }
-  var Do = typeof Object.is == "function" ? Object.is : ax;
+  var Do = typeof Object.is == "function" ? Object.is : lx;
   function Ea(i, s) {
     if (Do(i, s)) return !0;
     if (typeof i != "object" || i === null || typeof s != "object" || s === null) return !1;
@@ -1614,7 +1614,7 @@ function rS() {
     var s = i && i.nodeName && i.nodeName.toLowerCase();
     return s && (s === "input" && (i.type === "text" || i.type === "search" || i.type === "tel" || i.type === "url" || i.type === "password") || s === "textarea" || i.contentEditable === "true");
   }
-  function lx(i) {
+  function ux(i) {
     var s = Kh(), f = i.focusedElem, w = i.selectionRange;
     if (s !== f && f && f.ownerDocument && Gh(f.ownerDocument.documentElement, f)) {
       if (w !== null && nd(f)) {
@@ -1634,7 +1634,7 @@ function rS() {
       for (typeof f.focus == "function" && f.focus(), f = 0; f < s.length; f++) i = s[f], i.element.scrollLeft = i.left, i.element.scrollTop = i.top;
     }
   }
-  var ux = u && "documentMode" in document && 11 >= document.documentMode, Fs = null, rd = null, Pa = null, od = !1;
+  var cx = u && "documentMode" in document && 11 >= document.documentMode, Fs = null, rd = null, Pa = null, od = !1;
   function Yh(i, s, f) {
     var w = f.window === f ? f.document : f.nodeType === 9 ? f : f.ownerDocument;
     od || Fs == null || Fs !== ge(w) || (w = Fs, "selectionStart" in w && nd(w) ? w = { start: w.selectionStart, end: w.selectionEnd } : (w = (w.ownerDocument && w.ownerDocument.defaultView || window).getSelection(), w = { anchorNode: w.anchorNode, anchorOffset: w.anchorOffset, focusNode: w.focusNode, focusOffset: w.focusOffset }), Pa && Ea(Pa, w) || (Pa = w, w = Ul(rd, "onSelect"), 0 < w.length && (s = new go("onSelect", "select", null, s, f), i.push({ event: s, listeners: w }), s.target = Fs)));
@@ -1657,11 +1657,11 @@ function rS() {
     tg.set(i, s), a(s, [i]);
   }
   for (var sd = 0; sd < ng.length; sd++) {
-    var ad = ng[sd], cx = ad.toLowerCase(), dx = ad[0].toUpperCase() + ad.slice(1);
-    vi(cx, "on" + dx);
+    var ad = ng[sd], dx = ad.toLowerCase(), fx = ad[0].toUpperCase() + ad.slice(1);
+    vi(dx, "on" + fx);
   }
   vi(Jh, "onAnimationEnd"), vi(Qh, "onAnimationIteration"), vi(Zh, "onAnimationStart"), vi("dblclick", "onDoubleClick"), vi("focusin", "onFocus"), vi("focusout", "onBlur"), vi(eg, "onTransitionEnd"), l("onMouseEnter", ["mouseout", "mouseover"]), l("onMouseLeave", ["mouseout", "mouseover"]), l("onPointerEnter", ["pointerout", "pointerover"]), l("onPointerLeave", ["pointerout", "pointerover"]), a("onChange", "change click focusin focusout input keydown keyup selectionchange".split(" ")), a("onSelect", "focusout contextmenu dragend focusin keydown keyup mousedown mouseup selectionchange".split(" ")), a("onBeforeInput", ["compositionend", "keypress", "textInput", "paste"]), a("onCompositionEnd", "compositionend focusout keydown keypress keyup mousedown".split(" ")), a("onCompositionStart", "compositionstart focusout keydown keypress keyup mousedown".split(" ")), a("onCompositionUpdate", "compositionupdate focusout keydown keypress keyup mousedown".split(" "));
-  var Fa = "abort canplay canplaythrough durationchange emptied encrypted ended error loadeddata loadedmetadata loadstart pause play playing progress ratechange resize seeked seeking stalled suspend timeupdate volumechange waiting".split(" "), fx = new Set("cancel close invalid load scroll toggle".split(" ").concat(Fa));
+  var Fa = "abort canplay canplaythrough durationchange emptied encrypted ended error loadeddata loadedmetadata loadstart pause play playing progress ratechange resize seeked seeking stalled suspend timeupdate volumechange waiting".split(" "), px = new Set("cancel close invalid load scroll toggle".split(" ").concat(Fa));
   function rg(i, s, f) {
     var w = i.type || "unknown-event";
     i.currentTarget = f, yt(w, s, void 0, i), i.currentTarget = null;
@@ -1700,7 +1700,7 @@ function rS() {
   function Aa(i) {
     if (!i[ql]) {
       i[ql] = !0, n.forEach(function(f) {
-        f !== "selectionchange" && (fx.has(f) || ld(f, !1, i), ld(f, !0, i));
+        f !== "selectionchange" && (px.has(f) || ld(f, !1, i), ld(f, !0, i));
       });
       var s = i.nodeType === 9 ? i : i.ownerDocument;
       s === null || s[ql] || (s[ql] = !0, ld("selectionchange", !1, s));
@@ -1800,13 +1800,13 @@ function rS() {
               Wt = Ct;
               break;
             case eg:
-              Wt = Gv;
+              Wt = Kv;
               break;
             case "scroll":
               Wt = eo;
               break;
             case "wheel":
-              Wt = Yv;
+              Wt = Xv;
               break;
             case "copy":
             case "cut":
@@ -1854,13 +1854,13 @@ function rS() {
           }
         }
         e: {
-          if (mt = Ue ? js(Ue) : window, Wt = mt.nodeName && mt.nodeName.toLowerCase(), Wt === "select" || Wt === "input" && mt.type === "file") var an = nx;
-          else if (Oh(mt)) if (Vh) an = sx;
+          if (mt = Ue ? js(Ue) : window, Wt = mt.nodeName && mt.nodeName.toLowerCase(), Wt === "select" || Wt === "input" && mt.type === "file") var an = rx;
+          else if (Oh(mt)) if (Vh) an = ax;
           else {
-            an = ox;
-            var mn = rx;
+            an = ix;
+            var mn = ox;
           }
-          else (Wt = mt.nodeName) && Wt.toLowerCase() === "input" && (mt.type === "checkbox" || mt.type === "radio") && (an = ix);
+          else (Wt = mt.nodeName) && Wt.toLowerCase() === "input" && (mt.type === "checkbox" || mt.type === "radio") && (an = sx);
           if (an && (an = an(i, Ue))) {
             Bh(Rt, an, f, bt);
             break e;
@@ -1883,7 +1883,7 @@ function rS() {
             od = !1, Yh(Rt, f, bt);
             break;
           case "selectionchange":
-            if (ux) break;
+            if (cx) break;
           case "keydown":
           case "keyup":
             Yh(Rt, f, bt);
@@ -1904,7 +1904,7 @@ function rS() {
           Rn = void 0;
         }
         else Ps ? Lh(i, f) && (Rn = "onCompositionEnd") : i === "keydown" && f.keyCode === 229 && (Rn = "onCompositionStart");
-        Rn && (jh && f.locale !== "ko" && (Ps || Rn !== "onCompositionStart" ? Rn === "onCompositionEnd" && Ps && (yn = Un()) : (sn = bt, _n = "value" in sn ? sn.value : sn.textContent, Ps = !0)), mn = Ul(Ue, Rn), 0 < mn.length && (Rn = new Nn(Rn, i, null, f, bt), Rt.push({ event: Rn, listeners: mn }), yn ? Rn.data = yn : (yn = zh(f), yn !== null && (Rn.data = yn)))), (yn = Jv ? Qv(i, f) : Zv(i, f)) && (Ue = Ul(Ue, "onBeforeInput"), 0 < Ue.length && (bt = new Nn("onBeforeInput", "beforeinput", null, f, bt), Rt.push({ event: bt, listeners: Ue }), bt.data = yn));
+        Rn && (jh && f.locale !== "ko" && (Ps || Rn !== "onCompositionStart" ? Rn === "onCompositionEnd" && Ps && (yn = Un()) : (sn = bt, _n = "value" in sn ? sn.value : sn.textContent, Ps = !0)), mn = Ul(Ue, Rn), 0 < mn.length && (Rn = new Nn(Rn, i, null, f, bt), Rt.push({ event: Rn, listeners: mn }), yn ? Rn.data = yn : (yn = zh(f), yn !== null && (Rn.data = yn)))), (yn = Qv ? Zv(i, f) : ex(i, f)) && (Ue = Ul(Ue, "onBeforeInput"), 0 < Ue.length && (bt = new Nn("onBeforeInput", "beforeinput", null, f, bt), Rt.push({ event: bt, listeners: Ue }), bt.data = yn));
       }
       og(Rt, s);
     });
@@ -1934,10 +1934,10 @@ function rS() {
     }
     G.length !== 0 && i.push({ event: s, listeners: G });
   }
-  var px = /\r\n?/g, hx = /\u0000|\uFFFD/g;
+  var hx = /\r\n?/g, gx = /\u0000|\uFFFD/g;
   function ag(i) {
-    return (typeof i == "string" ? i : "" + i).replace(px, `
-`).replace(hx, "");
+    return (typeof i == "string" ? i : "" + i).replace(hx, `
+`).replace(gx, "");
   }
   function Gl(i, s, f) {
     if (s = ag(s), ag(i) !== s && f) throw Error(e(425));
@@ -1948,10 +1948,10 @@ function rS() {
   function fd(i, s) {
     return i === "textarea" || i === "noscript" || typeof s.children == "string" || typeof s.children == "number" || typeof s.dangerouslySetInnerHTML == "object" && s.dangerouslySetInnerHTML !== null && s.dangerouslySetInnerHTML.__html != null;
   }
-  var pd = typeof setTimeout == "function" ? setTimeout : void 0, gx = typeof clearTimeout == "function" ? clearTimeout : void 0, lg = typeof Promise == "function" ? Promise : void 0, mx = typeof queueMicrotask == "function" ? queueMicrotask : typeof lg < "u" ? function(i) {
-    return lg.resolve(null).then(i).catch(yx);
+  var pd = typeof setTimeout == "function" ? setTimeout : void 0, mx = typeof clearTimeout == "function" ? clearTimeout : void 0, lg = typeof Promise == "function" ? Promise : void 0, yx = typeof queueMicrotask == "function" ? queueMicrotask : typeof lg < "u" ? function(i) {
+    return lg.resolve(null).then(i).catch(bx);
   } : pd;
-  function yx(i) {
+  function bx(i) {
     setTimeout(function() {
       throw i;
     });
@@ -1996,7 +1996,7 @@ function rS() {
     }
     return null;
   }
-  var Is = Math.random().toString(36).slice(2), Ko = "__reactFiber$" + Is, Ia = "__reactProps$" + Is, ti = "__reactContainer$" + Is, gd = "__reactEvents$" + Is, bx = "__reactListeners$" + Is, vx = "__reactHandles$" + Is;
+  var Is = Math.random().toString(36).slice(2), Ko = "__reactFiber$" + Is, Ia = "__reactProps$" + Is, ti = "__reactContainer$" + Is, gd = "__reactEvents$" + Is, vx = "__reactListeners$" + Is, xx = "__reactHandles$" + Is;
   function Xi(i) {
     var s = i[Ko];
     if (s) return s;
@@ -2071,7 +2071,7 @@ function rS() {
   function pg(i) {
     ni === null ? ni = [i] : ni.push(i);
   }
-  function xx(i) {
+  function Sx(i) {
     Ql = !0, pg(i);
   }
   function Ci() {
@@ -2198,7 +2198,7 @@ function rS() {
   function wd(i) {
     No === null ? No = [i] : No.push(i);
   }
-  var Sx = F.ReactCurrentBatchConfig;
+  var wx = F.ReactCurrentBatchConfig;
   function Da(i, s, f) {
     if (i = f.ref, i !== null && typeof i != "function" && typeof i != "object") {
       if (f._owner) {
@@ -2361,8 +2361,8 @@ function rS() {
         return ar && Zi(Ve, Rn), an;
       }
       for (yn = w(Ve, yn); !Gn.done; Rn++, Gn = We.next()) Gn = Wt(yn, Ve, Rn, Gn.value, Et), Gn !== null && (i && Gn.alternate !== null && yn.delete(Gn.key === null ? Rn : Gn.key), Ee = O(Gn, Ee, Rn), mn === null ? an = Gn : mn.sibling = Gn, mn = Gn);
-      return i && yn.forEach(function(eS) {
-        return s(Ve, eS);
+      return i && yn.forEach(function(tS) {
+        return s(Ve, tS);
       }), ar && Zi(Ve, Rn), an;
     }
     function br(Ve, Ee, We, Et) {
@@ -2620,7 +2620,7 @@ function rS() {
     for (var i = 0; i < Ad.length; i++) Ad[i]._workInProgressVersionPrimary = null;
     Ad.length = 0;
   }
-  var lu = F.ReactCurrentDispatcher, Id = F.ReactCurrentBatchConfig, ns = 0, pr = null, Rr = null, Pr = null, uu = !1, Oa = !1, Ba = 0, wx = 0;
+  var lu = F.ReactCurrentDispatcher, Id = F.ReactCurrentBatchConfig, ns = 0, pr = null, Rr = null, Pr = null, uu = !1, Oa = !1, Ba = 0, Cx = 0;
   function $r() {
     throw Error(e(321));
   }
@@ -2630,11 +2630,11 @@ function rS() {
     return !0;
   }
   function Dd(i, s, f, w, M, O) {
-    if (ns = O, pr = s, s.memoizedState = null, s.updateQueue = null, s.lanes = 0, lu.current = i === null || i.memoizedState === null ? kx : Mx, i = f(w, M), Oa) {
+    if (ns = O, pr = s, s.memoizedState = null, s.updateQueue = null, s.lanes = 0, lu.current = i === null || i.memoizedState === null ? Mx : Ex, i = f(w, M), Oa) {
       O = 0;
       do {
         if (Oa = !1, Ba = 0, 25 <= O) throw Error(e(301));
-        O += 1, Pr = Rr = null, s.updateQueue = null, lu.current = Ex, i = f(w, M);
+        O += 1, Pr = Rr = null, s.updateQueue = null, lu.current = Px, i = f(w, M);
       } while (Oa);
     }
     if (lu.current = fu, s = Rr !== null && Rr.next !== null, ns = 0, Pr = Rr = pr = null, uu = !1, s) throw Error(e(300));
@@ -2756,7 +2756,7 @@ function rS() {
   }
   function jg(i) {
     var s = Xo();
-    return typeof i == "function" && (i = i()), s.memoizedState = s.baseState = i, i = { pending: null, interleaved: null, lanes: 0, dispatch: null, lastRenderedReducer: Va, lastRenderedState: i }, s.queue = i, i = i.dispatch = _x.bind(null, pr, i), [s.memoizedState, i];
+    return typeof i == "function" && (i = i()), s.memoizedState = s.baseState = i, i = { pending: null, interleaved: null, lanes: 0, dispatch: null, lastRenderedReducer: Va, lastRenderedState: i }, s.queue = i, i = i.dispatch = kx.bind(null, pr, i), [s.memoizedState, i];
   }
   function $a(i, s, f, w) {
     return i = { tag: i, create: s, destroy: f, deps: w, next: null }, s = pr.updateQueue, s === null ? (s = { lastEffect: null, stores: null }, pr.updateQueue = s, s.lastEffect = i.next = i) : (f = s.lastEffect, f === null ? s.lastEffect = i.next = i : (w = f.next, f.next = i, i.next = w, s.lastEffect = i)), i;
@@ -2821,7 +2821,7 @@ function rS() {
   function Hg(i, s, f) {
     return (ns & 21) === 0 ? (i.baseState && (i.baseState = !1, so = !0), i.memoizedState = f) : (Do(f, s) || (f = Kn(), pr.lanes |= f, rs |= f, i.baseState = !0), s);
   }
-  function Cx(i, s) {
+  function Rx(i, s) {
     var f = _e;
     _e = f !== 0 && 4 > f ? f : 4, i(!0);
     var w = Id.transition;
@@ -2835,7 +2835,7 @@ function rS() {
   function Wg() {
     return Po().memoizedState;
   }
-  function Rx(i, s, f) {
+  function _x(i, s, f) {
     var w = Pi(i);
     if (f = { lane: w, action: f, hasEagerState: !1, eagerState: null, next: null }, qg(i)) Ug(s, f);
     else if (f = wg(i, s, f, w), f !== null) {
@@ -2843,7 +2843,7 @@ function rS() {
       Bo(f, i, w, M), Gg(f, s, w);
     }
   }
-  function _x(i, s, f) {
+  function kx(i, s, f) {
     var w = Pi(i), M = { lane: w, action: f, hasEagerState: !1, eagerState: null, next: null };
     if (qg(i)) Ug(s, M);
     else {
@@ -2876,7 +2876,7 @@ function rS() {
       w &= i.pendingLanes, f |= w, s.lanes = f, xe(i, f);
     }
   }
-  var fu = { readContext: Eo, useCallback: $r, useContext: $r, useEffect: $r, useImperativeHandle: $r, useInsertionEffect: $r, useLayoutEffect: $r, useMemo: $r, useReducer: $r, useRef: $r, useState: $r, useDebugValue: $r, useDeferredValue: $r, useTransition: $r, useMutableSource: $r, useSyncExternalStore: $r, useId: $r, unstable_isNewReconciler: !1 }, kx = { readContext: Eo, useCallback: function(i, s) {
+  var fu = { readContext: Eo, useCallback: $r, useContext: $r, useEffect: $r, useImperativeHandle: $r, useInsertionEffect: $r, useLayoutEffect: $r, useMemo: $r, useReducer: $r, useRef: $r, useState: $r, useDebugValue: $r, useDeferredValue: $r, useTransition: $r, useMutableSource: $r, useSyncExternalStore: $r, useId: $r, unstable_isNewReconciler: !1 }, Mx = { readContext: Eo, useCallback: function(i, s) {
     return Xo().memoizedState = [i, s === void 0 ? null : s], i;
   }, useContext: Eo, useEffect: Ng, useImperativeHandle: function(i, s, f) {
     return f = f != null ? f.concat([i]) : null, cu(
@@ -2894,7 +2894,7 @@ function rS() {
     return s = s === void 0 ? null : s, i = i(), f.memoizedState = [i, s], i;
   }, useReducer: function(i, s, f) {
     var w = Xo();
-    return s = f !== void 0 ? f(s) : s, w.memoizedState = w.baseState = s, i = { pending: null, interleaved: null, lanes: 0, dispatch: null, lastRenderedReducer: i, lastRenderedState: s }, w.queue = i, i = i.dispatch = Rx.bind(null, pr, i), [w.memoizedState, i];
+    return s = f !== void 0 ? f(s) : s, w.memoizedState = w.baseState = s, i = { pending: null, interleaved: null, lanes: 0, dispatch: null, lastRenderedReducer: i, lastRenderedState: s }, w.queue = i, i = i.dispatch = _x.bind(null, pr, i), [w.memoizedState, i];
   }, useRef: function(i) {
     var s = Xo();
     return i = { current: i }, s.memoizedState = i;
@@ -2902,7 +2902,7 @@ function rS() {
     return Xo().memoizedState = i;
   }, useTransition: function() {
     var i = jg(!1), s = i[0];
-    return i = Cx.bind(null, i[1]), Xo().memoizedState = i, [s, i];
+    return i = Rx.bind(null, i[1]), Xo().memoizedState = i, [s, i];
   }, useMutableSource: function() {
   }, useSyncExternalStore: function(i, s, f) {
     var w = pr, M = Xo();
@@ -2926,9 +2926,9 @@ function rS() {
     if (ar) {
       var f = oi, w = ri;
       f = (w & ~(1 << 32 - Je(w) - 1)).toString(32) + f, s = ":" + s + "R" + f, f = Ba++, 0 < f && (s += "H" + f.toString(32)), s += ":";
-    } else f = wx++, s = ":" + s + "r" + f.toString(32) + ":";
+    } else f = Cx++, s = ":" + s + "r" + f.toString(32) + ":";
     return i.memoizedState = s;
-  }, unstable_isNewReconciler: !1 }, Mx = {
+  }, unstable_isNewReconciler: !1 }, Ex = {
     readContext: Eo,
     useCallback: Vg,
     useContext: Eo,
@@ -2955,7 +2955,7 @@ function rS() {
     useSyncExternalStore: Eg,
     useId: Wg,
     unstable_isNewReconciler: !1
-  }, Ex = { readContext: Eo, useCallback: Vg, useContext: Eo, useEffect: Od, useImperativeHandle: Bg, useInsertionEffect: Lg, useLayoutEffect: zg, useMemo: $g, useReducer: zd, useRef: Dg, useState: function() {
+  }, Px = { readContext: Eo, useCallback: Vg, useContext: Eo, useEffect: Od, useImperativeHandle: Bg, useInsertionEffect: Lg, useLayoutEffect: zg, useMemo: $g, useReducer: zd, useRef: Dg, useState: function() {
     return zd(Va);
   }, useDebugValue: Bd, useDeferredValue: function(i) {
     var s = Po();
@@ -3032,7 +3032,7 @@ Error generating stack: ` + O.message + `
       });
     }
   }
-  var Px = typeof WeakMap == "function" ? WeakMap : Map;
+  var Fx = typeof WeakMap == "function" ? WeakMap : Map;
   function Jg(i, s, f) {
     f = si(-1, f), f.tag = 3, f.payload = { element: null };
     var w = s.value;
@@ -3061,11 +3061,11 @@ Error generating stack: ` + O.message + `
   function Zg(i, s, f) {
     var w = i.pingCache;
     if (w === null) {
-      w = i.pingCache = new Px();
+      w = i.pingCache = new Fx();
       var M = /* @__PURE__ */ new Set();
       w.set(s, M);
     } else M = w.get(s), M === void 0 && (M = /* @__PURE__ */ new Set(), w.set(s, M));
-    M.has(f) || (M.add(f), i = Hx.bind(null, i, s, f), s.then(i, i));
+    M.has(f) || (M.add(f), i = Wx.bind(null, i, s, f), s.then(i, i));
   }
   function em(i) {
     do {
@@ -3078,7 +3078,7 @@ Error generating stack: ` + O.message + `
   function tm(i, s, f, w, M) {
     return (i.mode & 1) === 0 ? (i === s ? i.flags |= 65536 : (i.flags |= 128, f.flags |= 131072, f.flags &= -52805, f.tag === 1 && (f.alternate === null ? f.tag = 17 : (s = si(-1, 1), s.tag = 2, _i(f, s, 1))), f.lanes |= 1), i) : (i.flags |= 65536, i.lanes = M, i);
   }
-  var Fx = F.ReactCurrentOwner, so = !1;
+  var Ax = F.ReactCurrentOwner, so = !1;
   function Jr(i, s, f, w) {
     s.child = i === null ? Sg(s, null, f, w) : Bs(s, i.child, f, w);
   }
@@ -3152,7 +3152,7 @@ Error generating stack: ` + O.message + `
     sm(i, s);
     var G = (s.flags & 128) !== 0;
     if (!w && !G) return M && fg(s, f, !1), ai(i, s, O);
-    w = s.stateNode, Fx.current = s;
+    w = s.stateNode, Ax.current = s;
     var fe = G && typeof f.getDerivedStateFromError != "function" ? null : w.render();
     return s.flags |= 1, i !== null && G ? (s.child = Bs(s, i.child, null, O), s.child = Bs(s, null, fe, O)) : Jr(i, s, fe, O), s.memoizedState = w.state, M && fg(s, f, !0), s.child;
   }
@@ -3171,7 +3171,7 @@ Error generating stack: ` + O.message + `
     var w = s.pendingProps, M = fr.current, O = !1, G = (s.flags & 128) !== 0, fe;
     if ((fe = G) || (fe = i !== null && i.memoizedState === null ? !1 : (M & 2) !== 0), fe ? (O = !0, s.flags &= -129) : (i === null || i.memoizedState !== null) && (M |= 1), rr(fr, M & 1), i === null)
       return Sd(s), i = s.memoizedState, i !== null && (i = i.dehydrated, i !== null) ? ((s.mode & 1) === 0 ? s.lanes = 1 : i.data === "$!" ? s.lanes = 8 : s.lanes = 1073741824, null) : (G = w.children, i = w.fallback, O ? (w = s.mode, O = s.child, G = { mode: "hidden", children: G }, (w & 1) === 0 && O !== null ? (O.childLanes = 0, O.pendingProps = G) : O = Mu(G, w, 0, null), i = as(i, w, f, null), O.return = s, i.return = s, O.sibling = i, s.child = O, s.child.memoizedState = Kd(f), s.memoizedState = Gd, i) : Yd(s, G));
-    if (M = i.memoizedState, M !== null && (fe = M.dehydrated, fe !== null)) return Ax(i, s, G, w, fe, M, f);
+    if (M = i.memoizedState, M !== null && (fe = M.dehydrated, fe !== null)) return Tx(i, s, G, w, fe, M, f);
     if (O) {
       O = w.fallback, G = s.mode, M = i.child, fe = M.sibling;
       var Se = { mode: "hidden", children: w.children };
@@ -3185,7 +3185,7 @@ Error generating stack: ` + O.message + `
   function hu(i, s, f, w) {
     return w !== null && wd(w), Bs(s, i.child, null, f), i = Yd(s, s.pendingProps.children), i.flags |= 2, s.memoizedState = null, i;
   }
-  function Ax(i, s, f, w, M, O, G) {
+  function Tx(i, s, f, w, M, O, G) {
     if (f)
       return s.flags & 256 ? (s.flags &= -257, w = Hd(Error(e(422))), hu(i, s, G, w)) : s.memoizedState !== null ? (s.child = i.child, s.flags |= 128, null) : (O = w.fallback, M = s.mode, w = Mu({ mode: "visible", children: w.children }, M, 0, null), O = as(O, M, G, null), O.flags |= 2, w.return = s, O.return = s, w.sibling = O, s.child = w, (s.mode & 1) !== 0 && Bs(s, i.child, null, G), s.child.memoizedState = Kd(G), s.memoizedState = Gd, O);
     if ((s.mode & 1) === 0) return hu(i, s, G, null);
@@ -3235,7 +3235,7 @@ Error generating stack: ` + O.message + `
       }
       return ff(), w = Hd(Error(e(421))), hu(i, s, G, w);
     }
-    return M.data === "$?" ? (s.flags |= 128, s.child = i.child, s = Wx.bind(null, i), M._reactRetry = s, null) : (i = O.treeContext, vo = xi(M.nextSibling), bo = s, ar = !0, No = null, i !== null && (ko[Mo++] = ri, ko[Mo++] = oi, ko[Mo++] = Qi, ri = i.id, oi = i.overflow, Qi = s), s = Yd(s, w.children), s.flags |= 4096, s);
+    return M.data === "$?" ? (s.flags |= 128, s.child = i.child, s = qx.bind(null, i), M._reactRetry = s, null) : (i = O.treeContext, vo = xi(M.nextSibling), bo = s, ar = !0, No = null, i !== null && (ko[Mo++] = ri, ko[Mo++] = oi, ko[Mo++] = Qi, ri = i.id, oi = i.overflow, Qi = s), s = Yd(s, w.children), s.flags |= 4096, s);
   }
   function dm(i, s, f) {
     i.lanes |= s;
@@ -3302,7 +3302,7 @@ Error generating stack: ` + O.message + `
     }
     return s.child;
   }
-  function Tx(i, s, f) {
+  function Ix(i, s, f) {
     switch (s.tag) {
       case 3:
         lm(s), Os();
@@ -3416,7 +3416,7 @@ Error generating stack: ` + O.message + `
     else for (M = i.child; M !== null; ) f |= M.lanes | M.childLanes, w |= M.subtreeFlags, w |= M.flags, M.return = i, M = M.sibling;
     return i.subtreeFlags |= w, i.childLanes = f, s;
   }
-  function Ix(i, s, f) {
+  function jx(i, s, f) {
     var w = s.pendingProps;
     switch (vd(s), s.tag) {
       case 2:
@@ -3662,7 +3662,7 @@ Error generating stack: ` + O.message + `
     }
     throw Error(e(156, s.tag));
   }
-  function jx(i, s) {
+  function Dx(i, s) {
     switch (vd(s), s.tag) {
       case 1:
         return io(s.type) && Xl(), i = s.flags, i & 65536 ? (s.flags = i & -65537 | 128, s) : null;
@@ -3691,7 +3691,7 @@ Error generating stack: ` + O.message + `
         return null;
     }
   }
-  var mu = !1, Wr = !1, Dx = typeof WeakSet == "function" ? WeakSet : Set, Yt = null;
+  var mu = !1, Wr = !1, Nx = typeof WeakSet == "function" ? WeakSet : Set, Yt = null;
   function qs(i, s) {
     var f = i.ref;
     if (f !== null) if (typeof f == "function") try {
@@ -3709,7 +3709,7 @@ Error generating stack: ` + O.message + `
     }
   }
   var mm = !1;
-  function Nx(i, s) {
+  function Lx(i, s) {
     if (cd = Oe, i = Kh(), nd(i)) {
       if ("selectionStart" in i) var f = { start: i.selectionStart, end: i.selectionEnd };
       else e: {
@@ -3821,7 +3821,7 @@ Error generating stack: ` + O.message + `
   }
   function ym(i) {
     var s = i.alternate;
-    s !== null && (i.alternate = null, ym(s)), i.child = null, i.deletions = null, i.sibling = null, i.tag === 5 && (s = i.stateNode, s !== null && (delete s[Ko], delete s[Ia], delete s[gd], delete s[bx], delete s[vx])), i.stateNode = null, i.return = null, i.dependencies = null, i.memoizedProps = null, i.memoizedState = null, i.pendingProps = null, i.stateNode = null, i.updateQueue = null;
+    s !== null && (i.alternate = null, ym(s)), i.child = null, i.deletions = null, i.sibling = null, i.tag === 5 && (s = i.stateNode, s !== null && (delete s[Ko], delete s[Ia], delete s[gd], delete s[vx], delete s[xx])), i.stateNode = null, i.return = null, i.dependencies = null, i.memoizedProps = null, i.memoizedState = null, i.pendingProps = null, i.stateNode = null, i.updateQueue = null;
   }
   function bm(i) {
     return i.tag === 5 || i.tag === 3 || i.tag === 4;
@@ -3907,8 +3907,8 @@ Error generating stack: ` + O.message + `
     if (s !== null) {
       i.updateQueue = null;
       var f = i.stateNode;
-      f === null && (f = i.stateNode = new Dx()), s.forEach(function(w) {
-        var M = qx.bind(null, i, w);
+      f === null && (f = i.stateNode = new Nx()), s.forEach(function(w) {
+        var M = Ux.bind(null, i, w);
         f.has(w) || (f.add(w), w.then(M, M));
       });
     }
@@ -4145,7 +4145,7 @@ Error generating stack: ` + O.message + `
     }
     s & 4096 && (i.flags &= -4097);
   }
-  function Lx(i, s, f) {
+  function zx(i, s, f) {
     Yt = i, Cm(i);
   }
   function Cm(i, s, f) {
@@ -4331,12 +4331,12 @@ Error generating stack: ` + O.message + `
       Yt = s.return;
     }
   }
-  var zx = Math.ceil, bu = F.ReactCurrentDispatcher, nf = F.ReactCurrentOwner, Fo = F.ReactCurrentBatchConfig, Wn = 0, Fr = null, xr = null, Nr = 0, xo = 0, Us = Si(0), _r = 0, qa = null, rs = 0, vu = 0, rf = 0, Ua = null, ao = null, of = 0, Gs = 1 / 0, li = null, xu = !1, sf = null, Mi = null, Su = !1, Ei = null, wu = 0, Ga = 0, af = null, Cu = -1, Ru = 0;
+  var Ox = Math.ceil, bu = F.ReactCurrentDispatcher, nf = F.ReactCurrentOwner, Fo = F.ReactCurrentBatchConfig, Wn = 0, Fr = null, xr = null, Nr = 0, xo = 0, Us = Si(0), _r = 0, qa = null, rs = 0, vu = 0, rf = 0, Ua = null, ao = null, of = 0, Gs = 1 / 0, li = null, xu = !1, sf = null, Mi = null, Su = !1, Ei = null, wu = 0, Ga = 0, af = null, Cu = -1, Ru = 0;
   function Qr() {
     return (Wn & 6) !== 0 ? De() : Cu !== -1 ? Cu : Cu = De();
   }
   function Pi(i) {
-    return (i.mode & 1) === 0 ? 1 : (Wn & 2) !== 0 && Nr !== 0 ? Nr & -Nr : Sx.transition !== null ? (Ru === 0 && (Ru = Kn()), Ru) : (i = _e, i !== 0 || (i = window.event, i = i === void 0 ? 16 : Bt(i.type)), i);
+    return (i.mode & 1) === 0 ? 1 : (Wn & 2) !== 0 && Nr !== 0 ? Nr & -Nr : wx.transition !== null ? (Ru === 0 && (Ru = Kn()), Ru) : (i = _e, i !== 0 || (i = window.event, i = i === void 0 ? 16 : Bt(i.type)), i);
   }
   function Bo(i, s, f, w) {
     if (50 < Ga) throw Ga = 0, af = null, Error(e(185));
@@ -4348,7 +4348,7 @@ Error generating stack: ` + O.message + `
     var w = gn(i, i === Fr ? Nr : 0);
     if (w === 0) f !== null && ln(f), i.callbackNode = null, i.callbackPriority = 0;
     else if (s = w & -w, i.callbackPriority !== s) {
-      if (f != null && ln(f), s === 1) i.tag === 0 ? xx(Em.bind(null, i)) : pg(Em.bind(null, i)), mx(function() {
+      if (f != null && ln(f), s === 1) i.tag === 0 ? Sx(Em.bind(null, i)) : pg(Em.bind(null, i)), yx(function() {
         (Wn & 6) === 0 && Ci();
       }), f = null;
       else {
@@ -4388,7 +4388,7 @@ Error generating stack: ` + O.message + `
       (Fr !== i || Nr !== s) && (li = null, Gs = De() + 500, is(i, s));
       do
         try {
-          Vx();
+          $x();
           break;
         } catch (fe) {
           Pm(i, fe);
@@ -4400,7 +4400,7 @@ Error generating stack: ` + O.message + `
       if (s === 2 && (M = $n(i), M !== 0 && (w = M, s = lf(i, M))), s === 1) throw f = qa, is(i, 0), Fi(i, w), lo(i, De()), f;
       if (s === 6) Fi(i, w);
       else {
-        if (M = i.current.alternate, (w & 30) === 0 && !Ox(M) && (s = _u(i, w), s === 2 && (O = $n(i), O !== 0 && (w = O, s = lf(i, O))), s === 1)) throw f = qa, is(i, 0), Fi(i, w), lo(i, De()), f;
+        if (M = i.current.alternate, (w & 30) === 0 && !Bx(M) && (s = _u(i, w), s === 2 && (O = $n(i), O !== 0 && (w = O, s = lf(i, O))), s === 1)) throw f = qa, is(i, 0), Fi(i, w), lo(i, De()), f;
         switch (i.finishedWork = M, i.finishedLanes = w, s) {
           case 0:
           case 1:
@@ -4426,7 +4426,7 @@ Error generating stack: ` + O.message + `
               var G = 31 - Je(w);
               O = 1 << G, G = s[G], G > M && (M = G), w &= ~O;
             }
-            if (w = M, w = De() - w, w = (120 > w ? 120 : 480 > w ? 480 : 1080 > w ? 1080 : 1920 > w ? 1920 : 3e3 > w ? 3e3 : 4320 > w ? 4320 : 1960 * zx(w / 1960)) - w, 10 < w) {
+            if (w = M, w = De() - w, w = (120 > w ? 120 : 480 > w ? 480 : 1080 > w ? 1080 : 1920 > w ? 1920 : 3e3 > w ? 3e3 : 4320 > w ? 4320 : 1960 * Ox(w / 1960)) - w, 10 < w) {
               i.timeoutHandle = pd(ss.bind(null, i, ao, li), w);
               break;
             }
@@ -4449,7 +4449,7 @@ Error generating stack: ` + O.message + `
   function uf(i) {
     ao === null ? ao = i : ao.push.apply(ao, i);
   }
-  function Ox(i) {
+  function Bx(i) {
     for (var s = i; ; ) {
       if (s.flags & 16384) {
         var f = s.updateQueue;
@@ -4521,7 +4521,7 @@ Error generating stack: ` + O.message + `
   function is(i, s) {
     i.finishedWork = null, i.finishedLanes = 0;
     var f = i.timeoutHandle;
-    if (f !== -1 && (i.timeoutHandle = -1, gx(f)), xr !== null) for (f = xr.return; f !== null; ) {
+    if (f !== -1 && (i.timeoutHandle = -1, mx(f)), xr !== null) for (f = xr.return; f !== null; ) {
       var w = f;
       switch (vd(w), w.tag) {
         case 1:
@@ -4654,7 +4654,7 @@ Error generating stack: ` + O.message + `
     (Fr !== i || Nr !== s) && (li = null, is(i, s));
     do
       try {
-        Bx();
+        Vx();
         break;
       } catch (M) {
         Pm(i, M);
@@ -4663,10 +4663,10 @@ Error generating stack: ` + O.message + `
     if (Rd(), Wn = f, bu.current = w, xr !== null) throw Error(e(261));
     return Fr = null, Nr = 0, _r;
   }
-  function Bx() {
+  function Vx() {
     for (; xr !== null; ) Am(xr);
   }
-  function Vx() {
+  function $x() {
     for (; xr !== null && !vn(); ) Am(xr);
   }
   function Am(i) {
@@ -4678,12 +4678,12 @@ Error generating stack: ` + O.message + `
     do {
       var f = s.alternate;
       if (i = s.return, (s.flags & 32768) === 0) {
-        if (f = Ix(f, s, xo), f !== null) {
+        if (f = jx(f, s, xo), f !== null) {
           xr = f;
           return;
         }
       } else {
-        if (f = jx(f, s), f !== null) {
+        if (f = Dx(f, s), f !== null) {
           f.flags &= 32767, xr = f;
           return;
         }
@@ -4704,13 +4704,13 @@ Error generating stack: ` + O.message + `
   function ss(i, s, f) {
     var w = _e, M = Fo.transition;
     try {
-      Fo.transition = null, _e = 1, $x(i, s, f, w);
+      Fo.transition = null, _e = 1, Hx(i, s, f, w);
     } finally {
       Fo.transition = M, _e = w;
     }
     return null;
   }
-  function $x(i, s, f, w) {
+  function Hx(i, s, f, w) {
     do
       Ks();
     while (Ei !== null);
@@ -4728,7 +4728,7 @@ Error generating stack: ` + O.message + `
       var G = _e;
       _e = 1;
       var fe = Wn;
-      Wn |= 4, nf.current = null, Nx(i, f), wm(f, i), lx(dd), Oe = !!cd, dd = cd = null, i.current = f, Lx(f), en(), Wn = fe, _e = G, Fo.transition = O;
+      Wn |= 4, nf.current = null, Lx(i, f), wm(f, i), ux(dd), Oe = !!cd, dd = cd = null, i.current = f, zx(f), en(), Wn = fe, _e = G, Fo.transition = O;
     } else i.current = f;
     if (Su && (Su = !1, Ei = i, wu = M), O = i.pendingLanes, O === 0 && (Mi = null), rt(f.stateNode), lo(i, De()), s !== null) for (w = i.onRecoverableError, f = 0; f < s.length; f++) M = s[f], w(M.value, { componentStack: M.stack, digest: M.digest });
     if (xu) throw xu = !1, i = sf, sf = null, i;
@@ -4864,7 +4864,7 @@ Error generating stack: ` + O.message + `
       s = s.return;
     }
   }
-  function Hx(i, s, f) {
+  function Wx(i, s, f) {
     var w = i.pingCache;
     w !== null && w.delete(s), s = Qr(), i.pingedLanes |= i.suspendedLanes & f, Fr === i && (Nr & f) === f && (_r === 4 || _r === 3 && (Nr & 130023424) === Nr && 500 > De() - of ? is(i, 0) : rf |= f), lo(i, s);
   }
@@ -4873,11 +4873,11 @@ Error generating stack: ` + O.message + `
     var f = Qr();
     i = ii(i, s), i !== null && (K(i, s, f), lo(i, f));
   }
-  function Wx(i) {
+  function qx(i) {
     var s = i.memoizedState, f = 0;
     s !== null && (f = s.retryLane), jm(i, f);
   }
-  function qx(i, s) {
+  function Ux(i, s) {
     var f = 0;
     switch (i.tag) {
       case 13:
@@ -4896,7 +4896,7 @@ Error generating stack: ` + O.message + `
   Dm = function(i, s, f) {
     if (i !== null) if (i.memoizedProps !== s.pendingProps || oo.current) so = !0;
     else {
-      if ((i.lanes & f) === 0 && (s.flags & 128) === 0) return so = !1, Tx(i, s, f);
+      if ((i.lanes & f) === 0 && (s.flags & 128) === 0) return so = !1, Ix(i, s, f);
       so = (i.flags & 131072) !== 0;
     }
     else so = !1, ar && (s.flags & 1048576) !== 0 && hg(s, eu, s.index);
@@ -4911,7 +4911,7 @@ Error generating stack: ` + O.message + `
       case 16:
         w = s.elementType;
         e: {
-          switch (gu(i, s), i = s.pendingProps, M = w._init, w = M(w._payload), s.type = w, M = s.tag = Gx(w), i = Lo(w, i), M) {
+          switch (gu(i, s), i = s.pendingProps, M = w._init, w = M(w._payload), s.type = w, M = s.tag = Kx(w), i = Lo(w, i), M) {
             case 0:
               s = qd(null, s, w, i, f);
               break e;
@@ -5045,16 +5045,16 @@ Error generating stack: ` + O.message + `
   function Nm(i, s) {
     return In(i, s);
   }
-  function Ux(i, s, f, w) {
+  function Gx(i, s, f, w) {
     this.tag = i, this.key = f, this.sibling = this.child = this.return = this.stateNode = this.type = this.elementType = null, this.index = 0, this.ref = null, this.pendingProps = s, this.dependencies = this.memoizedState = this.updateQueue = this.memoizedProps = null, this.mode = w, this.subtreeFlags = this.flags = 0, this.deletions = null, this.childLanes = this.lanes = 0, this.alternate = null;
   }
   function Ao(i, s, f, w) {
-    return new Ux(i, s, f, w);
+    return new Gx(i, s, f, w);
   }
   function pf(i) {
     return i = i.prototype, !(!i || !i.isReactComponent);
   }
-  function Gx(i) {
+  function Kx(i) {
     if (typeof i == "function") return pf(i) ? 1 : 0;
     if (i != null) {
       if (i = i.$$typeof, i === j) return 11;
@@ -5118,13 +5118,13 @@ Error generating stack: ` + O.message + `
   function gf(i, s, f) {
     return s = Ao(4, i.children !== null ? i.children : [], i.key, s), s.lanes = f, s.stateNode = { containerInfo: i.containerInfo, pendingChildren: null, implementation: i.implementation }, s;
   }
-  function Kx(i, s, f, w, M) {
+  function Yx(i, s, f, w, M) {
     this.tag = s, this.containerInfo = i, this.finishedWork = this.pingCache = this.current = this.pendingChildren = null, this.timeoutHandle = -1, this.callbackNode = this.pendingContext = this.context = null, this.callbackPriority = 0, this.eventTimes = tr(0), this.expirationTimes = tr(-1), this.entangledLanes = this.finishedLanes = this.mutableReadLanes = this.expiredLanes = this.pingedLanes = this.suspendedLanes = this.pendingLanes = 0, this.entanglements = tr(0), this.identifierPrefix = w, this.onRecoverableError = M, this.mutableSourceEagerHydrationData = null;
   }
   function mf(i, s, f, w, M, O, G, fe, Se) {
-    return i = new Kx(i, s, f, fe, Se), s === 1 ? (s = 1, O === !0 && (s |= 8)) : s = 0, O = Ao(3, null, null, s), i.current = O, O.stateNode = i, O.memoizedState = { element: w, isDehydrated: f, cache: null, transitions: null, pendingSuspenseBoundaries: null }, Ed(O), i;
+    return i = new Yx(i, s, f, fe, Se), s === 1 ? (s = 1, O === !0 && (s |= 8)) : s = 0, O = Ao(3, null, null, s), i.current = O, O.stateNode = i, O.memoizedState = { element: w, isDehydrated: f, cache: null, transitions: null, pendingSuspenseBoundaries: null }, Ed(O), i;
   }
-  function Yx(i, s, f) {
+  function Xx(i, s, f) {
     var w = 3 < arguments.length && arguments[3] !== void 0 ? arguments[3] : null;
     return { $$typeof: D, key: w == null ? null : "" + w, children: i, containerInfo: s, implementation: f };
   }
@@ -5180,7 +5180,7 @@ Error generating stack: ` + O.message + `
   function yf(i, s) {
     Om(i, s), (i = i.alternate) && Om(i, s);
   }
-  function Xx() {
+  function Jx() {
     return null;
   }
   var Bm = typeof reportError == "function" ? reportError : function(i) {
@@ -5222,7 +5222,7 @@ Error generating stack: ` + O.message + `
   }
   function Vm() {
   }
-  function Jx(i, s, f, w, M) {
+  function Qx(i, s, f, w, M) {
     if (M) {
       if (typeof w == "function") {
         var O = w;
@@ -5259,7 +5259,7 @@ Error generating stack: ` + O.message + `
         };
       }
       Eu(s, G, i, M);
-    } else G = Jx(f, s, i, M, w);
+    } else G = Qx(f, s, i, M, w);
     return Pu(G);
   }
   Ke = function(i) {
@@ -5329,20 +5329,20 @@ Error generating stack: ` + O.message + `
         s = f.value, s != null && je(i, !!f.multiple, s, !1);
     }
   }, ne = cf, ue = os;
-  var Qx = { usingClientEntryPoint: !1, Events: [ja, js, Yl, Tn, Gt, cf] }, Ka = { findFiberByHostInstance: Xi, bundleType: 0, version: "18.3.1", rendererPackageName: "react-dom" }, Zx = { bundleType: Ka.bundleType, version: Ka.version, rendererPackageName: Ka.rendererPackageName, rendererConfig: Ka.rendererConfig, overrideHookState: null, overrideHookStateDeletePath: null, overrideHookStateRenamePath: null, overrideProps: null, overridePropsDeletePath: null, overridePropsRenamePath: null, setErrorHandler: null, setSuspenseHandler: null, scheduleUpdate: null, currentDispatcherRef: F.ReactCurrentDispatcher, findHostInstanceByFiber: function(i) {
+  var Zx = { usingClientEntryPoint: !1, Events: [ja, js, Yl, Tn, Gt, cf] }, Ka = { findFiberByHostInstance: Xi, bundleType: 0, version: "18.3.1", rendererPackageName: "react-dom" }, eS = { bundleType: Ka.bundleType, version: Ka.version, rendererPackageName: Ka.rendererPackageName, rendererConfig: Ka.rendererConfig, overrideHookState: null, overrideHookStateDeletePath: null, overrideHookStateRenamePath: null, overrideProps: null, overridePropsDeletePath: null, overridePropsRenamePath: null, setErrorHandler: null, setSuspenseHandler: null, scheduleUpdate: null, currentDispatcherRef: F.ReactCurrentDispatcher, findHostInstanceByFiber: function(i) {
     return i = Pn(i), i === null ? null : i.stateNode;
-  }, findFiberByHostInstance: Ka.findFiberByHostInstance || Xx, findHostInstancesForRefresh: null, scheduleRefresh: null, scheduleRoot: null, setRefreshHandler: null, getCurrentFiber: null, reconcilerVersion: "18.3.1-next-f1338f8080-20240426" };
+  }, findFiberByHostInstance: Ka.findFiberByHostInstance || Jx, findHostInstancesForRefresh: null, scheduleRefresh: null, scheduleRoot: null, setRefreshHandler: null, getCurrentFiber: null, reconcilerVersion: "18.3.1-next-f1338f8080-20240426" };
   if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ < "u") {
     var Iu = __REACT_DEVTOOLS_GLOBAL_HOOK__;
     if (!Iu.isDisabled && Iu.supportsFiber) try {
-      Le = Iu.inject(Zx), Fe = Iu;
+      Le = Iu.inject(eS), Fe = Iu;
     } catch {
     }
   }
-  return uo.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED = Qx, uo.createPortal = function(i, s) {
+  return uo.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED = Zx, uo.createPortal = function(i, s) {
     var f = 2 < arguments.length && arguments[2] !== void 0 ? arguments[2] : null;
     if (!vf(s)) throw Error(e(200));
-    return Yx(i, s, null, f);
+    return Xx(i, s, null, f);
   }, uo.createRoot = function(i, s) {
     if (!vf(i)) throw Error(e(299));
     var f = !1, w = "", M = Bm;
@@ -5384,7 +5384,7 @@ Error generating stack: ` + O.message + `
   }, uo.version = "18.3.1-next-f1338f8080-20240426", uo;
 }
 var qm;
-function n0() {
+function r0() {
   if (qm) return xf.exports;
   qm = 1;
   function t() {
@@ -5395,16 +5395,16 @@ function n0() {
         console.error(r);
       }
   }
-  return t(), xf.exports = rS(), xf.exports;
+  return t(), xf.exports = oS(), xf.exports;
 }
 var Um;
-function oS() {
+function iS() {
   if (Um) return Du;
   Um = 1;
-  var t = n0();
+  var t = r0();
   return Du.createRoot = t.createRoot, Du.hydrateRoot = t.hydrateRoot, Du;
 }
-var iS = oS(), Cf = { exports: {} }, Ya = {};
+var sS = iS(), Cf = { exports: {} }, Ya = {};
 /**
  * @license React
  * react-jsx-runtime.production.min.js
@@ -5415,10 +5415,10 @@ var iS = oS(), Cf = { exports: {} }, Ya = {};
  * LICENSE file in the root directory of this source tree.
  */
 var Gm;
-function sS() {
+function aS() {
   if (Gm) return Ya;
   Gm = 1;
-  var t = e0(), r = Symbol.for("react.element"), e = Symbol.for("react.fragment"), n = Object.prototype.hasOwnProperty, o = t.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED.ReactCurrentOwner, a = { key: !0, ref: !0, __self: !0, __source: !0 };
+  var t = t0(), r = Symbol.for("react.element"), e = Symbol.for("react.fragment"), n = Object.prototype.hasOwnProperty, o = t.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED.ReactCurrentOwner, a = { key: !0, ref: !0, __self: !0, __source: !0 };
   function l(u, c, d) {
     var p, b = {}, h = null, y = null;
     d !== void 0 && (h = "" + d), c.key !== void 0 && (h = "" + c.key), c.ref !== void 0 && (y = c.ref);
@@ -5429,18 +5429,18 @@ function sS() {
   return Ya.Fragment = e, Ya.jsx = l, Ya.jsxs = l, Ya;
 }
 var Km;
-function aS() {
-  return Km || (Km = 1, Cf.exports = sS()), Cf.exports;
+function lS() {
+  return Km || (Km = 1, Cf.exports = aS()), Cf.exports;
 }
-var m = aS();
-const Sc = 3, ys = 14, lS = (t, r, e) => t * r + (e ? r : 0), uS = (t, r = {}) => {
+var m = lS();
+const Sc = 3, ys = 14, uS = (t, r, e) => t * r + (e ? r : 0), cS = (t, r = {}) => {
   const e = t == null ? "" : String(t);
   return !r || typeof r != "object" ? e : e.replace(
     /\{([A-Za-z0-9_]+)\}/g,
     /** @param {any} [match] @param {any} [key] @returns {any} */
     (n, o) => Object.prototype.hasOwnProperty.call(r, o) ? String(r[o]) : n
   );
-}, cS = /* @__PURE__ */ new Set(["__row_number__", "__row_checkbox__", "__report_config__"]), So = (t, r) => {
+}, dS = /* @__PURE__ */ new Set(["__row_number__", "__row_checkbox__", "__report_config__"]), So = (t, r) => {
   if (typeof t == "number" && Number.isFinite(t)) return t;
   if (typeof t == "string" && t.trim()) {
     const e = Number.parseFloat(t.trim());
@@ -5490,7 +5490,7 @@ const Sc = 3, ys = 14, lS = (t, r, e) => t * r + (e ? r : 0), uS = (t, r = {}) =
     ((x) => d(x) + [...x].length * h)
   );
   return (a ? eh(y, S) : S(y)) + (l && u === "arrow" ? ys + Sc : 0);
-}, r0 = ({
+}, o0 = ({
   columnId: t,
   baseSize: r = 100,
   minSize: e = 20,
@@ -5557,7 +5557,7 @@ const Sc = 3, ys = 14, lS = (t, r, e) => t * r + (e ? r : 0), uS = (t, r = {}) =
     preferredSize: Math.ceil(Math.max(W, N + V)),
     getRequiredWidth: z
   };
-}, o0 = (t, r, e, n = 10, o) => {
+}, i0 = (t, r, e, n = 10, o) => {
   const a = t && typeof t == "object" ? t : {}, l = Number.isFinite(r) && r > 0 ? Math.min(1, r) : 1, u = So(n, 10), c = So(
     a.headerFontSize !== void 0 && a.headerFontSize !== null ? a.headerFontSize : a.fontSize,
     13
@@ -5601,7 +5601,7 @@ const Sc = 3, ys = 14, lS = (t, r, e) => t * r + (e ? r : 0), uS = (t, r = {}) =
   for (; o > 0; )
     a[c % a.length] += 1, o -= 1, c += 1;
   return a;
-}, dS = ({
+}, fS = ({
   columns: t = [],
   containerWidth: r = 0,
   baseFontSize: e = 13,
@@ -5625,7 +5625,7 @@ const Sc = 3, ys = 14, lS = (t, r, e) => t * r + (e ? r : 0), uS = (t, r = {}) =
       preferredSize: Number.isFinite(Number(E.preferredSize)) && Number(E.preferredSize) > 0 ? Number(E.preferredSize) : null,
       getRequiredWidth: E.getRequiredWidth
     };
-    cS.has(E.id) ? p.push(I) : b.push(I);
+    dS.has(E.id) ? p.push(I) : b.push(I);
   }), b.length === 0)
     return { columnSizing: {}, fontSize: u };
   const h = p.reduce((E, T) => E + ((a == null ? void 0 : a(T.id)) ?? T.base), 0), y = Math.max(0, Math.floor(l) - h - 2);
@@ -5643,7 +5643,7 @@ const Sc = 3, ys = 14, lS = (t, r, e) => t * r + (e ? r : 0), uS = (t, r = {}) =
       };
     }
     const j = { ...o, fontSize: u }, N = So(j.headerFontSize, u), B = So(j.headerGroupFontSize, N), A = (W, q) => {
-      const U = W / u, Y = o0(j, U, W, d, q), J = Y.headerFontSize / N, Q = Y.headerGroupFontSize / B, te = E.map((ve) => ve.getRequiredWidth ? ve.getRequiredWidth(Y, U, J, Q) : Math.max(20, Math.ceil(ve.content * U)));
+      const U = W / u, Y = i0(j, U, W, d, q), J = Y.headerFontSize / N, Q = Y.headerGroupFontSize / B, te = E.map((ve) => ve.getRequiredWidth ? ve.getRequiredWidth(Y, U, J, Q) : Math.max(20, Math.ceil(ve.content * U)));
       return { fontSize: W, widths: te, compactTheme: Y };
     };
     let $ = A(d);
@@ -5774,7 +5774,7 @@ const Sc = 3, ys = 14, lS = (t, r, e) => t * r + (e ? r : 0), uS = (t, r = {}) =
     /* @__PURE__ */ m.jsx("line", { x1: "8", y1: "2", x2: "8", y2: "6" }),
     /* @__PURE__ */ m.jsx("line", { x1: "3", y1: "10", x2: "21", y2: "10" })
   ] })
-}, fS = ({ message: t, type: r, onClose: e }) => {
+}, pS = ({ message: t, type: r, onClose: e }) => {
   const n = r === "error" ? "var(--sp-danger, #ef4444)" : r === "warning" ? "var(--sp-warning, #f59e0b)" : r === "success" ? "var(--sp-success, #10b981)" : "var(--sp-primary, #4F46E5)";
   return /* @__PURE__ */ m.jsxs("div", { role: "status", "aria-live": "polite", className: "sp-toast-surface", style: {
     // Centred with auto margins rather than a transform, so the enter
@@ -5836,8 +5836,8 @@ const Sc = 3, ys = 14, lS = (t, r, e) => t * r + (e ? r : 0), uS = (t, r = {}) =
     }, children: /* @__PURE__ */ m.jsx(Dt.Close, {}) })
   ] });
 };
-var i0 = n0();
-const wl = /* @__PURE__ */ t0(i0), ps = {
+var s0 = r0();
+const wl = /* @__PURE__ */ n0(s0), ps = {
   light: {
     name: "light",
     primary: "#4F46E5",
@@ -6223,16 +6223,16 @@ const wl = /* @__PURE__ */ t0(i0), ps = {
     }
     r[n] = o;
   }
-}), r), {}), s0 = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i, a0 = /^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})(?:[\s,/]+([0-9]*\.?[0-9]+))?\s*\)$/i, cr = (t, r, e = null) => {
+}), r), {}), a0 = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i, l0 = /^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})(?:[\s,/]+([0-9]*\.?[0-9]+))?\s*\)$/i, cr = (t, r, e = null) => {
   if (typeof t != "string") return e;
   const n = t.trim(), o = Math.max(0, Math.min(1, Number(r)));
   if (Number.isNaN(o)) return e || n;
-  const a = n.match(a0);
+  const a = n.match(l0);
   if (a) {
     const [, u, c, d] = a;
     return `rgba(${u}, ${c}, ${d}, ${o})`;
   }
-  const l = n.match(s0);
+  const l = n.match(a0);
   if (l) {
     const u = l[1], c = u.length === 3 ? u.split("").map(
       /** @param {any} [char] @returns {any} */
@@ -6244,7 +6244,7 @@ const wl = /* @__PURE__ */ t0(i0), ps = {
 }, qo = (t) => {
   if (typeof t != "string") return null;
   const r = t.trim();
-  if (!s0.test(r)) return null;
+  if (!a0.test(r)) return null;
   const e = r.slice(1);
   return e.length === 3 ? `#${e.split("").map(
     /** @param {any} [char] @returns {any} */
@@ -6257,11 +6257,11 @@ const wl = /* @__PURE__ */ t0(i0), ps = {
     g: parseInt(r.slice(3, 5), 16),
     b: parseInt(r.slice(5, 7), 16)
   } : null;
-}, l0 = (t) => !t || !Number.isFinite(t.r) || !Number.isFinite(t.g) || !Number.isFinite(t.b) ? null : `#${[t.r, t.g, t.b].map((r) => Math.max(0, Math.min(255, Math.round(r))).toString(16).padStart(2, "0")).join("")}`.toUpperCase(), To = (t, r, e = 0.15) => {
+}, u0 = (t) => !t || !Number.isFinite(t.r) || !Number.isFinite(t.g) || !Number.isFinite(t.b) ? null : `#${[t.r, t.g, t.b].map((r) => Math.max(0, Math.min(255, Math.round(r))).toString(16).padStart(2, "0")).join("")}`.toUpperCase(), To = (t, r, e = 0.15) => {
   const n = Xm(t), o = Xm(r);
   if (!n || !o) return null;
   const a = Math.max(0, Math.min(1, e));
-  return l0({
+  return u0({
     r: n.r * a + o.r * (1 - a),
     g: n.g * a + o.g * (1 - a),
     b: n.b * a + o.b * (1 - a)
@@ -6269,17 +6269,17 @@ const wl = /* @__PURE__ */ t0(i0), ps = {
 }, lr = (t) => typeof t == "string" && t.trim() ? t.trim() : null, wc = (t, r = "#000000") => {
   const e = qo(t);
   if (e) return e;
-  const n = typeof t == "string" ? t.trim().match(a0) : null;
+  const n = typeof t == "string" ? t.trim().match(l0) : null;
   if (n) {
     const [, o, a, l] = n;
-    return l0({
+    return u0({
       r: Number(o),
       g: Number(a),
       b: Number(l)
     }) || r;
   }
   return r;
-}, pS = (t, r = null) => {
+}, hS = (t, r = null) => {
   const e = t && typeof t == "object" ? t : {}, n = r && typeof r == "object" ? r : {}, o = xa(e), a = qo(e.primary) || (o ? "#93C5FD" : "#2563EB"), l = qo(e.surfaceBg || e.background || e.pageBg) || (o ? "#111827" : "#FFFFFF"), u = qo(
     e.surfaceInset || e.headerSubtleBg || e.headerBg
   ) || To(a, l, o ? 0.12 : 0.04) || l, c = lr(e.text) || (o ? "#F8FAFC" : "#111827"), d = lr(e.sortedHeaderText) || lr(e.primary) || c, p = lr(n.primary), b = lr(
@@ -6294,7 +6294,7 @@ const wl = /* @__PURE__ */ t0(i0), ps = {
     totalText: P,
     totalTextStrong: E
   };
-}, hS = (t, r = null) => {
+}, gS = (t, r = null) => {
   const e = t && typeof t == "object" ? t : {}, n = r && typeof r == "object" ? r : {}, o = xa(e), a = qo(e.surfaceBg || e.background || e.pageBg) || (o ? "#111827" : "#FFFFFF"), l = qo(
     e.surfaceInset || e.headerSubtleBg || e.headerBg
   ) || a, u = qo(e.text) || qo(e.textSec) || (o ? "#F8FAFC" : "#111827"), c = lr(e.text) || (o ? "#F8FAFC" : "#111827"), d = qo(e.editedCellBorder) || qo(e.editedPaletteBase) || (o ? "#7BC1B1" : "#8FAF92"), p = lr(n.editedCellBg), b = lr(n.editedCellBorder), h = lr(n.editedCellText), y = p || To(d, l, o ? 0.2 : 0.14) || To(d, a, o ? 0.22 : 0.16) || (o ? "#20332F" : "#ECF5ED"), S = p ? To(u, p, o ? 0.22 : 0.18) || To(a, p, o ? 0.1 : 0.16) : null, x = b || S || To(d, a, o ? 0.62 : 0.34) || d;
@@ -6354,7 +6354,7 @@ const wl = /* @__PURE__ */ t0(i0), ps = {
     return o ?? e;
   }
   return t ?? e;
-}, gS = (t, r) => {
+}, mS = (t, r) => {
   if (!Rf(r)) return {};
   const e = new Set(Object.keys(ps)), n = {};
   Object.entries(r).forEach(([a, l]) => {
@@ -6478,7 +6478,7 @@ const wl = /* @__PURE__ */ t0(i0), ps = {
   return Object.entries(h).forEach(([S, x]) => {
     x != null && (y[S] = x);
   }), y;
-}, u0 = (t) => {
+}, c0 = (t) => {
   const r = t.radius || "4px", e = t.radiusSm || "8px", n = $c(t), o = wr(t.cellPaddingX, "12px"), a = wr(
     t.headerPaddingX !== void 0 && t.headerPaddingX !== null ? t.headerPaddingX : t.cellPaddingX,
     "12px"
@@ -6732,7 +6732,7 @@ const wl = /* @__PURE__ */ t0(i0), ps = {
     }
   };
 };
-function mS(t, r = document.documentElement) {
+function yS(t, r = document.documentElement) {
   if (!t || typeof document > "u" || !r) return;
   const e = Dl(t);
   Object.entries(e).forEach(([n, o]) => {
@@ -6743,21 +6743,21 @@ const nh = g.createContext(
   /** @type {any} */
   null
 );
-function yS() {
+function bS() {
   if (typeof document > "u" || document.getElementById("sp-css-baseline")) return;
   const t = document.createElement("style");
   t.id = "sp-css-baseline", t.textContent = ":root{--sp-font-sans:'Inter',ui-sans-serif,system-ui,sans-serif;--sp-font-mono:'JetBrains Mono','Courier New',monospace;}", document.head.appendChild(t);
 }
-function bS({ theme: t, styles: r, children: e }) {
+function vS({ theme: t, styles: r, children: e }) {
   g.useEffect(() => {
-    yS();
+    bS();
   }, []), g.useEffect(() => {
-    mS(t);
+    yS(t);
   }, [t]);
   const n = g.useMemo(() => ({ theme: t, styles: r }), [t, r]);
   return /* @__PURE__ */ m.jsx(nh.Provider, { value: n, children: e });
 }
-function c0() {
+function d0() {
   const t = g.useContext(nh);
   if (!t) throw new Error("usePivotTheme must be used within PivotThemeProvider");
   return t;
@@ -6836,7 +6836,7 @@ function oh(t = null) {
   }
   return document.body;
 }
-function d0({ children: t, theme: r, anchorEl: e = null, zIndex: n = 1e4 }) {
+function f0({ children: t, theme: r, anchorEl: e = null, zIndex: n = 1e4 }) {
   const o = oh(e), a = g.useMemo(() => r ? Dl(r) : {}, [r]);
   return !o || typeof wl.createPortal != "function" ? /* @__PURE__ */ m.jsx(m.Fragment, { children: t }) : wl.createPortal(
     /* @__PURE__ */ m.jsx(
@@ -6869,15 +6869,15 @@ function d0({ children: t, theme: r, anchorEl: e = null, zIndex: n = 1e4 }) {
     o
   );
 }
-let vS = 1;
-const f0 = (t, r = null) => {
+let xS = 1;
+const p0 = (t, r = null) => {
   const e = [];
   return Xe.Children.forEach(t, (n) => {
     if (!Xe.isValidElement(n)) return;
     const o = typeof n.type == "string" ? n.type.toLowerCase() : "", a = n.props || {};
     if (o === "optgroup") {
       const l = a.label || "";
-      e.push(...f0(a.children, l));
+      e.push(...p0(a.children, l));
       return;
     }
     if (o === "option") {
@@ -6926,7 +6926,7 @@ const f0 = (t, r = null) => {
       /** @type {string | null} */
       null
     );
-    A.current === null && (A.current = `sp-select-${vS++}`);
+    A.current === null && (A.current = `sp-select-${xS++}`);
     const $ = `${_ || A.current}-listbox`, [H, V] = g.useState(!1), [z, W] = g.useState({ top: 0, left: 0, minWidth: 120, maxHeight: 280 }), [q, U] = g.useState(e !== void 0 ? String(e) : "");
     g.useEffect(() => () => {
       B.current && clearTimeout(B.current);
@@ -6940,7 +6940,7 @@ const f0 = (t, r = null) => {
         group: ae.group || null,
         title: ae.title
       } : { value: String(ae), label: String(ae), disabled: !1, group: null }
-    ) : f0(d), [c, d]), J = r != null ? String(r) : q, Q = Y.find(
+    ) : p0(d), [c, d]), J = r != null ? String(r) : q, Q = Y.find(
       /** @param {any} opt */
       (ae) => ae.value === J
     ) || null, [te, ve] = g.useState(() => {
@@ -7224,8 +7224,8 @@ const f0 = (t, r = null) => {
       ee && pe ? wl.createPortal(ee, pe) : ee
     ] });
   }
-), xS = 250;
-function SS({ value: t, onCommit: r, style: e, placeholder: n }) {
+), SS = 250;
+function wS({ value: t, onCommit: r, style: e, placeholder: n }) {
   const [o, a] = g.useState(t), l = g.useRef(
     /** @type {ReturnType<typeof setTimeout> | null} */
     null
@@ -7244,7 +7244,7 @@ function SS({ value: t, onCommit: r, style: e, placeholder: n }) {
     }
     l.current = setTimeout(() => {
       l.current = null, c.current = p, u.current(p);
-    }, xS);
+    }, SS);
   };
   return /* @__PURE__ */ m.jsx(
     "input",
@@ -7260,17 +7260,17 @@ function SS({ value: t, onCommit: r, style: e, placeholder: n }) {
     }
   );
 }
-const p0 = (t, r, e) => t ? `${t}_${r}_${e}` : `${r}_${e}`, Bn = (t) => {
+const h0 = (t, r, e) => t ? `${t}_${r}_${e}` : `${r}_${e}`, Bn = (t) => {
   if (t == null) return "";
   const r = String(t).trim();
   return r ? r.replace(/[_]+/g, " ").replace(/\s+/g, " ").split(" ").map(
     /** @param {any} [word] @returns {any} */
     (e) => !e || /^[A-Z0-9]+$/.test(e) ? e : e.charAt(0).toUpperCase() + e.slice(1)
   ).join(" ") : "";
-}, wS = (t) => {
+}, CS = (t) => {
   const r = String(t || "").trim().toLowerCase();
   return r === "weighted_avg" || r === "wavg" || r === "weighted_mean";
-}, h0 = (t, r = null) => {
+}, g0 = (t, r = null) => {
   const e = String(t || "").trim().toLowerCase(), o = {
     sum: "Sum",
     avg: "Avg",
@@ -7281,8 +7281,8 @@ const p0 = (t, r, e) => t ? `${t}_${r}_${e}` : `${r}_${e}`, Bn = (t) => {
     wavg: "Weighted Avg",
     weighted_mean: "Weighted Avg"
   }[e] || Bn(e);
-  return wS(e) && r ? `${o} by ${Bn(r)}` : o;
-}, CS = /\s*\((?:sum|avg|average|mean|cnt|count|count distinct|distinct|min|max|first|last|median|stddev|std|var|variance|percentile|p\d{1,2}|array agg|formula|fx|weighted avg(?:\s+by\s+[^)]+)?)\)$/i, RS = (t) => (t == null ? "" : String(t)).replace(CS, ""), Nl = "comma", Ui = "$", g0 = Object.freeze({
+  return CS(e) && r ? `${o} by ${Bn(r)}` : o;
+}, RS = /\s*\((?:sum|avg|average|mean|cnt|count|count distinct|distinct|min|max|first|last|median|stddev|std|var|variance|percentile|p\d{1,2}|array agg|formula|fx|weighted avg(?:\s+by\s+[^)]+)?)\)$/i, _S = (t) => (t == null ? "" : String(t)).replace(RS, ""), Nl = "comma", Ui = "$", m0 = Object.freeze({
   comma: ",",
   space: " ",
   thin_space: " ",
@@ -7291,14 +7291,14 @@ const p0 = (t, r, e) => t ? `${t}_${r}_${e}` : `${r}_${e}`, Bn = (t) => {
   plain_space: " ",
   apostrophe: "'",
   none: ""
-}), Zo = (t) => Object.prototype.hasOwnProperty.call(g0, t) ? t : Nl, m0 = (t, r = Nl) => {
+}), Zo = (t) => Object.prototype.hasOwnProperty.call(m0, t) ? t : Nl, y0 = (t, r = Nl) => {
   const e = Zo(r);
-  return t.replace(/,/g, g0[e]);
-}, Lu = /* @__PURE__ */ new Map(), _S = 128, kS = (t = {}) => {
+  return t.replace(/,/g, m0[e]);
+}, Lu = /* @__PURE__ */ new Map(), kS = 128, MS = (t = {}) => {
   const r = Object.keys(t).sort(), e = r.length === 0 ? "" : r.map((o) => `${o}:${String(t[o])}`).join("|");
   let n = Lu.get(e);
-  return n || (Lu.size >= _S && Lu.clear(), n = new Intl.NumberFormat("en-US", t), Lu.set(e, n)), n;
-}, Qo = (t, r = {}, e = Nl) => m0(kS(r).format(t), e), y0 = (t) => {
+  return n || (Lu.size >= kS && Lu.clear(), n = new Intl.NumberFormat("en-US", t), Lu.set(e, n)), n;
+}, Qo = (t, r = {}, e = Nl) => y0(MS(r).format(t), e), b0 = (t) => {
   const r = typeof t == "string" ? t.trim() : "";
   return r === "currency" || r === "accounting" ? {
     type: r,
@@ -7310,13 +7310,13 @@ const p0 = (t, r, e) => t ? `${t}_${r}_${e}` : `${r}_${e}`, Bn = (t) => {
     type: "accounting",
     symbol: r.slice(11)
   } : null;
-}, MS = (t, r, e, n, o = !1) => {
+}, ES = (t, r, e, n, o = !1) => {
   const a = r || Ui, l = Qo(Math.abs(t), {
     minimumFractionDigits: e ?? 2,
     maximumFractionDigits: e ?? 2
   }, n);
   return t < 0 ? o ? `(${a}${l})` : `-${a}${l}` : `${a}${l}`;
-}, ES = (t) => {
+}, PS = (t) => {
   if (typeof t == "string") return t;
   if (typeof t == "boolean") return t ? "true" : "false";
   if (Array.isArray(t)) {
@@ -7335,7 +7335,7 @@ const p0 = (t, r, e) => t ? `${t}_${r}_${e}` : `${r}_${e}`, Bn = (t) => {
     }
   }
   return String(t);
-}, bs = (t) => Object.is(t, -0) || t === 0 ? 0 : t, b0 = (t, r = null) => {
+}, bs = (t) => Object.is(t, -0) || t === 0 ? 0 : t, v0 = (t, r = null) => {
   if (typeof t != "number" || !Number.isFinite(t)) return t;
   const e = Number(r);
   return Number.isFinite(e) && e !== 0 && e !== 1 ? bs(t / e) : bs(t);
@@ -7352,7 +7352,7 @@ const p0 = (t, r, e) => t ? `${t}_${r}_${e}` : `${r}_${e}`, Bn = (t) => {
 }, sh = (t) => {
   const r = typeof t == "string" ? t.trim() : "";
   return r ? r === "pill" ? { isPill: !0, innerFormat: "" } : r.startsWith("pill:") ? { isPill: !0, innerFormat: r.slice(5).trim() } : { isPill: !1, innerFormat: r } : { isPill: !1, innerFormat: "" };
-}, v0 = (t) => {
+}, x0 = (t) => {
   if (t === "signed_percent") return { decimals: null };
   if (typeof t == "string" && t.startsWith("signed_percent:")) {
     const r = parseInt(t.slice(15), 10);
@@ -7361,19 +7361,19 @@ const p0 = (t, r, e) => t ? `${t}_${r}_${e}` : `${r}_${e}`, Bn = (t) => {
   return null;
 }, Cl = (t, r, e, n = {}) => {
   if (typeof t != "number" || !Number.isFinite(t)) return t;
-  const o = b0(t, n && n.valueScale), a = sh(r).innerFormat, l = e != null && Number.isFinite(Number(e));
+  const o = v0(t, n && n.valueScale), a = sh(r).innerFormat, l = e != null && Number.isFinite(Number(e));
   if (a === "compact" || a.startsWith("compact:")) {
     const b = l ? Number(e) : a.startsWith("compact:") ? parseInt(a.slice(8), 10) : null, h = ih(o, Number.isFinite(b) ? b : null);
     return bs(h.value);
   }
-  const u = v0(a);
+  const u = x0(a);
   if (a === "percent" || u) {
     const b = u && u.decimals !== null ? u.decimals : u ? 1 : 2, h = l ? Math.max(0, Math.min(20, Math.floor(Number(e)))) : b, y = pl(o * 100, h);
     return bs(y / 100);
   }
   if (a === "scientific")
     return bs(o);
-  if (y0(a)) {
+  if (b0(a)) {
     const b = l ? Math.max(0, Math.min(20, Math.floor(Number(e)))) : 2;
     return pl(o, b);
   }
@@ -7392,16 +7392,16 @@ const p0 = (t, r, e) => t ? `${t}_${r}_${e}` : `${r}_${e}`, Bn = (t) => {
   if (t && typeof t == "object" && typeof t.__decimal__ == "string") {
     const p = t.__decimal__.trim();
     if (!r) {
-      const h = p.startsWith("-"), y = h ? p.slice(1) : p, S = y.indexOf("."), x = S >= 0 ? y.slice(0, S) : y, R = S >= 0 ? y.slice(S + 1) : "", C = m0(x.replace(/\B(?=(\d{3})+(?!\d))/g, ","), n);
+      const h = p.startsWith("-"), y = h ? p.slice(1) : p, S = y.indexOf("."), x = S >= 0 ? y.slice(0, S) : y, R = S >= 0 ? y.slice(S + 1) : "", C = y0(x.replace(/\B(?=(\d{3})+(?!\d))/g, ","), n);
       return R ? `${h ? "-" : ""}${C}.${R}` : `${h ? "-" : ""}${C}`;
     }
     const b = Number(p);
     if (!Number.isFinite(b)) return p;
     t = b;
   }
-  if (typeof t != "number") return ES(t);
+  if (typeof t != "number") return PS(t);
   if (Number.isNaN(t)) return "";
-  const a = o && typeof o == "object" ? o : {}, l = typeof a.unitSuffix == "string" ? a.unitSuffix : "", u = (p) => l && p !== "" ? `${p}${l}` : p, c = b0(t, a.valueScale), d = Cl(t, r, e, a);
+  const a = o && typeof o == "object" ? o : {}, l = typeof a.unitSuffix == "string" ? a.unitSuffix : "", u = (p) => l && p !== "" ? `${p}${l}` : p, c = v0(t, a.valueScale), d = Cl(t, r, e, a);
   if (!r)
     return e != null ? u(Qo(d, {
       minimumFractionDigits: e,
@@ -7421,16 +7421,16 @@ const p0 = (t, r, e) => t ? `${t}_${r}_${e}` : `${r}_${e}`, Bn = (t) => {
       }, n);
       return u(`${C}${R.suffix}`);
     }
-    const h = y0(b);
+    const h = b0(b);
     if (h)
-      return u(MS(
+      return u(ES(
         d,
         h.symbol,
         e,
         n,
         h.type === "accounting"
       ));
-    const y = v0(b);
+    const y = x0(b);
     if (b === "percent" || y) {
       const S = e != null && Number.isFinite(Number(e)), x = y && y.decimals !== null ? y.decimals : y ? 1 : 2, R = S ? e : x, _ = Qo(d, { style: "percent", minimumFractionDigits: R, maximumFractionDigits: R }, n), k = y && typeof d == "number" && d > 0 ? "+" : "";
       return u(`${k}${_}`);
@@ -7451,20 +7451,20 @@ const p0 = (t, r, e) => t ? `${t}_${r}_${e}` : `${r}_${e}`, Bn = (t) => {
     minimumFractionDigits: e,
     maximumFractionDigits: e
   }, n)) : u(Qo(d, {}, n));
-}, PS = (t) => t.columns && t.columns.length > 0, FS = (t, r) => {
+}, FS = (t) => t.columns && t.columns.length > 0, AS = (t, r) => {
   const e = t.getIsPinned();
   return !t.columns || t.columns.length === 0 ? e === r || r === "unpinned" && !e : t.columns.some(
     /** @param {any} [child] @returns {any} */
-    (n) => FS(n, r)
+    (n) => AS(n, r)
   );
-}, x0 = (t) => !t.columns || t.columns.length === 0 ? [t] : t.columns.flatMap(x0), Rp = (t) => x0(t).map(
+}, S0 = (t) => !t.columns || t.columns.length === 0 ? [t] : t.columns.flatMap(S0), Rp = (t) => S0(t).map(
   /** @param {any} [c] @returns {any} */
   (r) => r.id
-), hl = "__edited_cells__", S0 = g.createContext(
+), hl = "__edited_cells__", w0 = g.createContext(
   /** @type {any} */
   null
 );
-function AS({
+function TS({
   filters: t,
   setFilters: r,
   pivotMode: e,
@@ -7557,26 +7557,26 @@ function AS({
     v,
     j
   ]);
-  return /* @__PURE__ */ m.jsx(S0.Provider, { value: B, children: N });
+  return /* @__PURE__ */ m.jsx(w0.Provider, { value: B, children: N });
 }
-function w0() {
-  const t = g.useContext(S0);
+function C0() {
+  const t = g.useContext(w0);
   if (!t) throw new Error("usePivotConfig must be used within PivotConfigProvider");
   return t;
 }
-const Qm = 500, Zm = 500, ey = 500, Wo = () => Date.now(), C0 = (t) => {
+const Qm = 500, Zm = 500, ey = 500, Wo = () => Date.now(), R0 = (t) => {
   if (typeof window > "u") return !1;
   try {
     return window.localStorage.getItem(t) === "1";
   } catch {
     return !1;
   }
-}, ah = () => typeof window > "u" ? !1 : window.__PIVOT_PROFILE__ === !0 || C0("pivot-profile"), _p = () => typeof window > "u" ? !1 : window.__PIVOT_PROFILE_CONSOLE__ === !0 || C0("pivot-profile-console"), TS = (t) => !t || typeof t != "object" ? null : {
+}, ah = () => typeof window > "u" ? !1 : window.__PIVOT_PROFILE__ === !0 || R0("pivot-profile"), _p = () => typeof window > "u" ? !1 : window.__PIVOT_PROFILE_CONSOLE__ === !0 || R0("pivot-profile-console"), IS = (t) => !t || typeof t != "object" ? null : {
   ...t,
   profile: t.profile && typeof t.profile == "object" ? JSON.parse(JSON.stringify(t.profile)) : null,
   meta: t.meta && typeof t.meta == "object" ? { ...t.meta } : {},
   derived: t.derived && typeof t.derived == "object" ? { ...t.derived } : null
-}, zu = (t, r) => ({ ...t && typeof t == "object" ? t : {}, ...r && typeof r == "object" ? r : {} }), IS = (t) => {
+}, zu = (t, r) => ({ ...t && typeof t == "object" ? t : {}, ...r && typeof r == "object" ? r : {} }), jS = (t) => {
   var d, p, b, h;
   if (!t || typeof t != "object") return null;
   const r = Number.isFinite(t.queuedAt) ? t.queuedAt : null, e = Number.isFinite(t.emittedAt) ? t.emittedAt : null, n = Number.isFinite(t.responseReceivedAt) ? t.responseReceivedAt : null, o = Number.isFinite(t.stateQueuedAt) ? t.stateQueuedAt : null, a = Number.isFinite(t.layoutCommittedAt) ? t.layoutCommittedAt : null, l = Number.isFinite(t.committedAt) ? t.committedAt : null, u = Number.isFinite(t.finishedAt) ? t.finishedAt : l ?? n ?? e ?? r, c = r ?? e ?? n ?? u;
@@ -7598,7 +7598,7 @@ const Qm = 500, Zm = 500, ey = 500, Wo = () => Date.now(), C0 = (t) => {
   if (e.length === 0) return null;
   const n = Math.max(0, Math.min(e.length - 1, Math.ceil(e.length * r) - 1));
   return wo(e[n]);
-}, jS = (t) => {
+}, DS = (t) => {
   var e, n, o, a, l, u, c, d, p, b, h, y, S, x, R, C, _;
   if (!_p() || !t) return;
   const r = t.derived || {};
@@ -7619,7 +7619,7 @@ const Qm = 500, Zm = 500, ey = 500, Wo = () => Date.now(), C0 = (t) => {
     cacheKey: ((h = (b = t.profile) == null ? void 0 : b.request) == null ? void 0 : h.cacheKey) ?? ((S = (y = t.profile) == null ? void 0 : y.adapter) == null ? void 0 : S.responseCacheKey) ?? ((x = t.meta) == null ? void 0 : x.cacheKey) ?? null,
     cancellationOutcome: ((C = (R = t.profile) == null ? void 0 : R.request) == null ? void 0 : C.cancellationOutcome) ?? ((_ = t.meta) == null ? void 0 : _.cancellationOutcome) ?? null
   });
-}, DS = () => {
+}, NS = () => {
   const t = /* @__PURE__ */ new Map(), r = [], e = [], n = /* @__PURE__ */ new Map(), o = [], a = (u, c = {}) => {
     if (!u) return null;
     const d = String(u), p = t.get(d);
@@ -7647,9 +7647,9 @@ const Qm = 500, Zm = 500, ey = 500, Wo = () => Date.now(), C0 = (t) => {
     if (!u) return null;
     Object.entries(c).forEach(([p, b]) => {
       b == null || p === "meta" || p === "profile" || (u[p] = b);
-    }), c.meta && typeof c.meta == "object" && (u.meta = zu(u.meta, c.meta)), c.profile && typeof c.profile == "object" && (u.profile = zu(u.profile, c.profile)), u.finishedAt = Number.isFinite(c.finishedAt) ? c.finishedAt : u.finishedAt ?? Wo(), u.derived = IS(u), t.delete(u.requestId);
-    const d = TS(u);
-    return r.push(d), r.length > Qm && r.splice(0, r.length - Qm), jS(d), d;
+    }), c.meta && typeof c.meta == "object" && (u.meta = zu(u.meta, c.meta)), c.profile && typeof c.profile == "object" && (u.profile = zu(u.profile, c.profile)), u.finishedAt = Number.isFinite(c.finishedAt) ? c.finishedAt : u.finishedAt ?? Wo(), u.derived = jS(u), t.delete(u.requestId);
+    const d = IS(u);
+    return r.push(d), r.length > Qm && r.splice(0, r.length - Qm), DS(d), d;
   };
   return {
     /** @param {any} [meta] @returns {any} */
@@ -7826,7 +7826,7 @@ const Qm = 500, Zm = 500, ey = 500, Wo = () => Date.now(), C0 = (t) => {
       };
     }
   };
-}, lh = () => typeof window > "u" ? null : ((!window.__pivotProfiler || typeof window.__pivotProfiler != "object") && (window.__pivotProfiler = DS()), window.__pivotProfiler), kp = () => typeof performance < "u" && typeof performance.now == "function" ? performance.now() : Wo(), ty = (t, r, e = {}) => {
+}, lh = () => typeof window > "u" ? null : ((!window.__pivotProfiler || typeof window.__pivotProfiler != "object") && (window.__pivotProfiler = NS()), window.__pivotProfiler), kp = () => typeof performance < "u" && typeof performance.now == "function" ? performance.now() : Wo(), ty = (t, r, e = {}) => {
   if (!ah()) return null;
   const n = lh();
   if (!n || typeof n.measure != "function") return null;
@@ -7840,7 +7840,7 @@ const Qm = 500, Zm = 500, ey = 500, Wo = () => Date.now(), C0 = (t) => {
     meta: e
   });
 };
-function R0(t, r = null) {
+function _0(t, r = null) {
   const e = g.useRef(0);
   return e.current += 1, g.useEffect(() => {
     if (!ah()) return;
@@ -7853,18 +7853,18 @@ function R0(t, r = null) {
     });
   }), e.current;
 }
-function rF(t, r) {
+function sF(t, r) {
   return JSON.parse(JSON.stringify({
     colFields: Array.isArray(t) ? t : [],
     valConfigs: Array.isArray(r) ? r : []
   }));
 }
-function NS(t, { setReportDef: r, setActiveReportId: e, setColFields: n, setValConfigs: o }) {
+function LS(t, { setReportDef: r, setActiveReportId: e, setColFields: n, setValConfigs: o }) {
   if (!t || !t.reportDef || typeof r != "function") return !1;
   const a = t.layout;
   return a && Array.isArray(a.colFields) && Array.isArray(a.valConfigs) ? (typeof n == "function" && n([...a.colFields]), typeof o == "function" && o(JSON.parse(JSON.stringify(a.valConfigs)))) : typeof n == "function" && n([]), r(JSON.parse(JSON.stringify(t.reportDef))), typeof e == "function" && e(t.id), !0;
 }
-const Rc = (t, r) => !!(r && (r.contains(t.target) || typeof t.composedPath == "function" && t.composedPath().includes(r))), _0 = (t, r) => {
+const Rc = (t, r) => !!(r && (r.contains(t.target) || typeof t.composedPath == "function" && t.composedPath().includes(r))), k0 = (t, r) => {
   if (!t || !r) return !1;
   if (typeof t.composedPath == "function") {
     const e = t.composedPath();
@@ -7872,17 +7872,17 @@ const Rc = (t, r) => !!(r && (r.contains(t.target) || typeof t.composedPath == "
       return e.some((n) => !!(n && typeof n.matches == "function" && n.matches(r)));
   }
   return !!(t.target && typeof t.target.closest == "function" && t.target.closest(r));
-}, k0 = (t) => Object.fromEntries(
+}, M0 = (t) => Object.fromEntries(
   Object.entries(t && typeof t == "object" && !Array.isArray(t) ? t : {}).filter(([r, e]) => r && typeof e == "number" && Number.isFinite(e) && e > 0)
-), M0 = (t) => String(t || "").trim().toLowerCase() === "underbar" ? "underbar" : "fill", LS = (t, r, e) => {
-  const n = k0(t);
+), E0 = (t) => String(t || "").trim().toLowerCase() === "underbar" ? "underbar" : "fill", zS = (t, r, e) => {
+  const n = M0(t);
   return r.forEach(
     /** @param {any} [column] @returns {any} */
     (o) => {
       typeof e == "number" && Number.isFinite(e) && e > 0 ? n[o] = e : delete n[o];
     }
   ), n;
-}, zS = (t, r) => typeof t == "number" && Number.isFinite(t) && t > 0 ? t : r && Number.isFinite(r.min) && Number.isFinite(r.max) ? Math.max(Math.abs(r.max), Math.abs(r.min), 1e-9) : null, E0 = (t, {
+}, OS = (t, r) => typeof t == "number" && Number.isFinite(t) && t > 0 ? t : r && Number.isFinite(r.min) && Number.isFinite(r.max) ? Math.max(Math.abs(r.max), Math.abs(r.min), 1e-9) : null, P0 = (t, {
   width: r,
   contentHeight: e,
   viewportWidth: n,
@@ -8039,18 +8039,18 @@ function Xa({ theme: t, children: r }) {
     }
   );
 }
-const OS = [
+const BS = [
   { value: "off", label: "Off" },
   { value: "row", label: "By Row" },
   { value: "col", label: "By Column" },
   { value: "table", label: "By Table" }
-], BS = [
+], VS = [
   { value: "redGreen", label: "Red to Green" },
   { value: "greenRed", label: "Green to Red" },
   { value: "blueWhite", label: "Blue to White" },
   { value: "yellowBlue", label: "Yellow to Blue" },
   { value: "orangePurp", label: "Orange to Purple" }
-], VS = [
+], $S = [
   { value: "'Inter', system-ui, sans-serif", label: "Inter" },
   { value: "'JetBrains Mono', monospace", label: "JetBrains Mono" },
   { value: "'Plus Jakarta Sans', sans-serif", label: "Plus Jakarta Sans" },
@@ -8070,20 +8070,20 @@ const OS = [
   { value: '"Lucida Console", monospace', label: "Lucida Console" },
   { value: '"Lucida Sans Unicode", sans-serif', label: "Lucida Sans Unicode" },
   { value: '"MS Sans Serif", sans-serif', label: "MS Sans Serif" }
-], $S = ["8px", "9px", "10px", "11px", "12px", "13px", "14px", "15px", "16px", "18px", "20px", "24px"], P0 = [
+], HS = ["8px", "9px", "10px", "11px", "12px", "13px", "14px", "15px", "16px", "18px", "20px", "24px"], F0 = [
   { value: "comma", label: "Comma" },
   { value: "space", label: "Space" },
   { value: "thin_space", label: "Thin Space" },
   { value: "apostrophe", label: "Apostrophe" },
   { value: "none", label: "None" }
-], F0 = [
+], A0 = [
   { value: "number", label: "Number" },
   { value: "currency", label: "Currency" },
   { value: "accounting", label: "Accounting" },
   { value: "percentage", label: "Percentage" },
   { value: "pill_percent", label: "+% Pill Badge" },
   { value: "scientific", label: "Scientific" }
-], ny = ["flash", "dark", "bloomberg_black", "bloomberg"], HS = {
+], ny = ["flash", "dark", "bloomberg_black", "bloomberg"], WS = {
   flash: "Flash",
   dark: "Dark",
   bloomberg_black: "Bloomberg Black",
@@ -8095,13 +8095,13 @@ const OS = [
   crystal: "Crystal",
   alabaster: "Alabaster",
   satin: "Satin"
-}, fa = 0, vs = 6, Ou = 40, Bu = 200, Vu = 10, WS = (t) => {
+}, fa = 0, vs = 6, Ou = 40, Bu = 200, Vu = 10, qS = (t) => {
   const r = typeof t == "string" ? t.trim() : "";
   return r === "currency" || r.startsWith("currency:") ? "currency" : r === "accounting" || r.startsWith("accounting:") ? "accounting" : r === "pill:signed_percent" || r.startsWith("pill:signed_percent:") ? "pill_percent" : r === "percent" || r === "signed_percent" ? "percentage" : r === "scientific" ? "scientific" : "number";
-}, qS = (t) => {
+}, US = (t) => {
   const r = typeof t == "string" ? t.trim() : "";
   return r.startsWith("currency:") ? r.slice(9) : r.startsWith("accounting:") ? r.slice(11) : Ui;
-}, A0 = (t, r = Ui) => {
+}, T0 = (t, r = Ui) => {
   const e = typeof r == "string" && r.length > 0 ? r : Ui;
   switch (t) {
     case "currency":
@@ -8118,7 +8118,7 @@ const OS = [
       return "";
   }
 };
-function US({
+function GS({
   open: t,
   theme: r,
   styles: e,
@@ -8141,7 +8141,7 @@ function US({
     };
     return document.addEventListener("keydown", v), () => document.removeEventListener("keydown", v);
   }, [t, n]), !t) return null;
-  const L = x ? C : "none", D = A0(b, k) || null, P = b === "percentage" || b === "pill_percent" ? 0.12345 : 1234567891e-3, E = Go(P, D, y, L), T = Go(-P, D, y, L), I = d ? "Category format will apply only to the selected columns." : "Category format will become the default for numeric values without an explicit field format.";
+  const L = x ? C : "none", D = T0(b, k) || null, P = b === "percentage" || b === "pill_percent" ? 0.12345 : 1234567891e-3, E = Go(P, D, y, L), T = Go(-P, D, y, L), I = d ? "Category format will apply only to the selected columns." : "Category format will become the default for numeric values without an explicit field format.";
   return /* @__PURE__ */ m.jsx(
     "div",
     {
@@ -8211,7 +8211,7 @@ function US({
                 overflowY: "auto"
               }, children: [
                 /* @__PURE__ */ m.jsx("div", { style: { fontSize: "11px", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: r.textSec, padding: "0 8px 10px" }, children: "Category" }),
-                F0.map((v) => {
+                A0.map((v) => {
                   const j = b === v.value;
                   return /* @__PURE__ */ m.jsx(
                     "button",
@@ -8323,7 +8323,7 @@ function US({
                           cursor: x ? "pointer" : "not-allowed",
                           opacity: x ? 1 : 0.55
                         },
-                        children: P0.filter((v) => v.value !== "none").map((v) => /* @__PURE__ */ m.jsx("option", { value: v.value, children: v.label }, v.value))
+                        children: F0.filter((v) => v.value !== "none").map((v) => /* @__PURE__ */ m.jsx("option", { value: v.value, children: v.label }, v.value))
                       }
                     )
                   ] })
@@ -8404,7 +8404,7 @@ function US({
     }
   );
 }
-const GS = [
+const KS = [
   { value: "", label: "No custom border" },
   { value: "solid", label: "Solid" },
   { value: "dashed", label: "Dashed" },
@@ -8440,13 +8440,13 @@ function Ja({ label: t, value: r, onChange: e, fallback: n, theme: o }) {
     ] })
   ] });
 }
-function KS({ theme: t, styles: r, cellFormatRules: e, setCellFormatRules: n, selectedCellKeys: o, onClose: a, anchorRef: l }) {
+function YS({ theme: t, styles: r, cellFormatRules: e, setCellFormatRules: n, selectedCellKeys: o, onClose: a, anchorRef: l }) {
   const u = o && o.length > 0 ? o[0] : null, c = u && e && e[u] || {}, d = e && e[hl] || {}, [p, b] = g.useState(c.bg || ""), [h, y] = g.useState(c.color || ""), [S, x] = g.useState(c.bold || !1), [R, C] = g.useState(c.italic || !1), [_, k] = g.useState(c.textAlign || ""), [F, L] = g.useState(c.borderStyle || ""), [D, P] = g.useState(c.borderColor || ""), [E, T] = g.useState(c.borderWidth || 1), [I, v] = g.useState(d.bg || t.editedCellBg || "#E8F1FF"), [j, N] = g.useState(d.color || t.editedCellText || t.text || "#111827"), [B, A] = g.useState(d.bold || !1), [$, H] = g.useState(d.italic || !1), V = g.useRef(null), [z, W] = g.useState(null);
   g.useLayoutEffect(() => {
     const re = () => {
       const de = l && l.current;
       if (!de || typeof window > "u") return;
-      const le = de.getBoundingClientRect(), ge = 12, Re = Math.min(360, Math.max(280, window.innerWidth - ge * 2)), we = E0(le, {
+      const le = de.getBoundingClientRect(), ge = 12, Re = Math.min(360, Math.max(280, window.innerWidth - ge * 2)), we = P0(le, {
         width: Re,
         contentHeight: V.current ? V.current.scrollHeight : void 0,
         viewportWidth: window.innerWidth,
@@ -8469,7 +8469,7 @@ function KS({ theme: t, styles: r, cellFormatRules: e, setCellFormatRules: n, se
     v(re.bg || t.editedCellBg || "#E8F1FF"), N(re.color || t.editedCellText || t.text || "#111827"), A(re.bold || !1), H(re.italic || !1);
   }, [e, t.editedCellBg, t.editedCellText, t.text]), g.useEffect(() => {
     const re = (de) => {
-      _0(de, '[data-themed-select-menu="true"]') || V.current && l.current && !Rc(de, V.current) && !Rc(de, l.current) && a();
+      k0(de, '[data-themed-select-menu="true"]') || V.current && l.current && !Rc(de, V.current) && !Rc(de, l.current) && a();
     };
     return document.addEventListener("mousedown", re), () => document.removeEventListener("mousedown", re);
   }, [a, l]);
@@ -8594,7 +8594,7 @@ function KS({ theme: t, styles: r, cellFormatRules: e, setCellFormatRules: n, se
       /* @__PURE__ */ m.jsxs("div", { style: { display: "grid", gridTemplateColumns: "1.25fr 0.9fr 58px", gap: "8px", alignItems: "end", marginBottom: "12px" }, children: [
         /* @__PURE__ */ m.jsxs("label", { style: { display: "flex", flexDirection: "column", gap: "5px", fontSize: "11px", color: t.textSec, fontWeight: 600 }, children: [
           "Style",
-          /* @__PURE__ */ m.jsx(Io, { size: "sm", "aria-label": "Border style", value: F, onChange: (re) => L(re.target.value), style: { height: "30px", border: `1px solid ${t.border}`, borderRadius: "6px", background: t.background, color: t.text, fontSize: "11px", width: "100%" }, children: GS.map((re) => /* @__PURE__ */ m.jsx("option", { value: re.value, children: re.label }, re.value || "none")) })
+          /* @__PURE__ */ m.jsx(Io, { size: "sm", "aria-label": "Border style", value: F, onChange: (re) => L(re.target.value), style: { height: "30px", border: `1px solid ${t.border}`, borderRadius: "6px", background: t.background, color: t.text, fontSize: "11px", width: "100%" }, children: KS.map((re) => /* @__PURE__ */ m.jsx("option", { value: re.value, children: re.label }, re.value || "none")) })
         ] }),
         /* @__PURE__ */ m.jsx(Ja, { label: "Color", value: D, onChange: P, fallback: "#CBD5E1", theme: t }),
         /* @__PURE__ */ m.jsxs("label", { style: { display: "flex", flexDirection: "column", gap: "5px", fontSize: "11px", color: t.textSec, fontWeight: 600 }, children: [
@@ -8662,7 +8662,7 @@ function KS({ theme: t, styles: r, cellFormatRules: e, setCellFormatRules: n, se
   ] }), Z = oh(l.current);
   return Z ? wl.createPortal(X, Z) : X;
 }
-function YS({ columns: t, maximums: r, onApply: e, onClose: n, theme: o, styles: a }) {
+function XS({ columns: t, maximums: r, onApply: e, onClose: n, theme: o, styles: a }) {
   const l = t.map(
     /** @param {any} [column] @returns {any} */
     (h) => r && r[h]
@@ -8696,7 +8696,7 @@ function YS({ columns: t, maximums: r, onApply: e, onClose: n, theme: o, styles:
     ] })
   ] }) });
 }
-const XS = [
+const JS = [
   { key: "primary", label: "Primary" },
   { key: "pageBg", label: "Page Bg" },
   { key: "surfaceBg", label: "Surface Bg" },
@@ -8706,18 +8706,18 @@ const XS = [
   { key: "border", label: "Border" },
   { key: "text", label: "Text" },
   { key: "textSec", label: "Muted Text" }
-], JS = [
+], QS = [
   { key: "hierarchyBg", label: "Hierarchy Bg" },
   { key: "totalBg", label: "Total Bg" },
   { key: "totalBgStrong", label: "Total Header Bg" },
   { key: "totalText", label: "Total Text" },
   { key: "totalTextStrong", label: "Total Header Text" }
-], QS = [
+], ZS = [
   { key: "editedCellBg", label: "Edited Background" },
   { key: "editedCellBorder", label: "Edited Border" },
   { key: "editedCellText", label: "Edited Text" }
 ];
-function ZS({ theme: t, themeName: r, themeOverrides: e, setThemeOverrides: n, onClose: o, anchorRef: a }) {
+function ew({ theme: t, themeName: r, themeOverrides: e, setThemeOverrides: n, onClose: o, anchorRef: a }) {
   const l = g.useRef(null), [u, c] = g.useState({ top: 12, left: 12, width: 440, maxHeight: 560 }), d = th(
     t,
     null,
@@ -8726,7 +8726,7 @@ function ZS({ theme: t, themeName: r, themeOverrides: e, setThemeOverrides: n, o
   ) || {};
   g.useEffect(() => {
     const x = (R) => {
-      _0(R, '[data-themed-select-menu="true"]') || l.current && a.current && !Rc(R, l.current) && !Rc(R, a.current) && o();
+      k0(R, '[data-themed-select-menu="true"]') || l.current && a.current && !Rc(R, l.current) && !Rc(R, a.current) && o();
     };
     return document.addEventListener("mousedown", x), () => document.removeEventListener("mousedown", x);
   }, [o, a]), g.useLayoutEffect(() => {
@@ -8815,7 +8815,7 @@ function ZS({ theme: t, themeName: r, themeOverrides: e, setThemeOverrides: n, o
       " with saved overrides"
     ] }),
     /* @__PURE__ */ m.jsx("div", { style: { fontSize: "11px", fontWeight: 700, color: t.textSec, letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "8px" }, children: "Core Colors" }),
-    /* @__PURE__ */ m.jsx("div", { style: { display: "grid", gridTemplateColumns: h, gap: "8px" }, children: XS.map(y) }),
+    /* @__PURE__ */ m.jsx("div", { style: { display: "grid", gridTemplateColumns: h, gap: "8px" }, children: JS.map(y) }),
     /* @__PURE__ */ m.jsxs("div", { style: {
       marginTop: "12px",
       paddingTop: "12px",
@@ -8872,7 +8872,7 @@ function ZS({ theme: t, themeName: r, themeOverrides: e, setThemeOverrides: n, o
           }, children: "Total Header" })
         ] })
       ] }),
-      /* @__PURE__ */ m.jsx("div", { style: { display: "grid", gridTemplateColumns: h, gap: "8px" }, children: JS.map(y) })
+      /* @__PURE__ */ m.jsx("div", { style: { display: "grid", gridTemplateColumns: h, gap: "8px" }, children: QS.map(y) })
     ] }),
     /* @__PURE__ */ m.jsxs("div", { style: {
       marginTop: "12px",
@@ -8896,14 +8896,14 @@ function ZS({ theme: t, themeName: r, themeOverrides: e, setThemeOverrides: n, o
         ] }),
         /* @__PURE__ */ m.jsx("div", { style: { fontWeight: 700 }, children: "12,480" })
       ] }),
-      /* @__PURE__ */ m.jsx("div", { style: { display: "grid", gridTemplateColumns: h, gap: "8px" }, children: QS.map(y) })
+      /* @__PURE__ */ m.jsx("div", { style: { display: "grid", gridTemplateColumns: h, gap: "8px" }, children: ZS.map(y) })
     ] }),
     /* @__PURE__ */ m.jsxs("div", { style: { display: "flex", gap: "8px", marginTop: "12px" }, children: [
       /* @__PURE__ */ m.jsx("button", { type: "button", className: "sp-btn sp-btn-subtle", onClick: b, style: { border: `1px solid ${t.border}`, background: t.headerSubtleBg || t.hover, color: t.text, borderRadius: "8px", padding: "7px 10px", cursor: "pointer", flex: 1, fontWeight: 600 }, children: "Clear Overrides" }),
       /* @__PURE__ */ m.jsx("button", { type: "button", className: "sp-btn sp-btn-primary", onClick: o, style: { border: `1px solid ${t.primary}`, background: t.primary, color: "#fff", borderRadius: "8px", padding: "7px 10px", cursor: "pointer", flex: 1, fontWeight: 600 }, children: "Done" })
     ] })
   ] });
-  return /* @__PURE__ */ m.jsx(d0, { theme: t, anchorEl: a.current, zIndex: 10002, children: /* @__PURE__ */ m.jsx("div", { style: { pointerEvents: "auto" }, children: S }) });
+  return /* @__PURE__ */ m.jsx(f0, { theme: t, anchorEl: a.current, zIndex: 10002, children: /* @__PURE__ */ m.jsx("div", { style: { pointerEvents: "auto" }, children: S }) });
 }
 function ry({ exportPivot: t, isExporting: r, buttonStyle: e, theme: n, compact: o = !1 }) {
   const a = g.useRef(null), [l, u] = g.useState(!1), c = () => {
@@ -9032,7 +9032,7 @@ function ry({ exportPivot: t, isExporting: r, buttonStyle: e, theme: n, compact:
     )
   ] });
 }
-const ew = Xe.memo(
+const tw = Xe.memo(
   /** @param {{ setShowSubtotals?: { (updater: (prev: any) => any): any; (val?: any): any }, [key: string]: any }} p0 @returns {any} */
   function({
     compact: r = !1,
@@ -9104,8 +9104,8 @@ const ew = Xe.memo(
     onAddChartPane: be,
     uiConfig: Ce = {}
   }) {
-    R0("PivotAppBar");
-    const { theme: me, styles: ut } = c0(), {
+    _0("PivotAppBar");
+    const { theme: me, styles: ut } = d0(), {
       filters: _t,
       setFilters: Zt,
       pivotMode: He,
@@ -9132,7 +9132,7 @@ const ew = Xe.memo(
       setShowRowNumbers: Vt,
       numberGroupSeparator: at,
       setNumberGroupSeparator: yt
-    } = w0(), dt = (
+    } = C0(), dt = (
       /** @type {{ (updater: (prev: any) => any): any; (val?: any): any }} */
       kt
     ), Ft = g.useMemo(() => {
@@ -9198,7 +9198,7 @@ const ew = Xe.memo(
         (st) => Q && Object.prototype.hasOwnProperty.call(Q, st) ? Q[st] : ie
       );
       return new Set(ke).size === 1 ? ke[0] : ie;
-    }, [In, Q, le, q]), De = g.useMemo(() => WS(dn ? en : q), [dn, en, q]), it = g.useMemo(() => qS(dn ? en : q), [dn, en, q]), [se, $e] = g.useState(!1), lt = g.useRef(null), [pt, ht] = g.useState(!1), [Le, Fe] = g.useState(null), [rt, Je] = g.useState(!1), Mt = g.useRef(null), [et, Tt] = g.useState({
+    }, [In, Q, le, q]), De = g.useMemo(() => qS(dn ? en : q), [dn, en, q]), it = g.useMemo(() => US(dn ? en : q), [dn, en, q]), [se, $e] = g.useState(!1), lt = g.useRef(null), [pt, ht] = g.useState(!1), [Le, Fe] = g.useState(null), [rt, Je] = g.useState(!1), Mt = g.useRef(null), [et, Tt] = g.useState({
       view: !1,
       format: !1,
       charts: !1,
@@ -9267,13 +9267,13 @@ const ew = Xe.memo(
       );
     }, nr = ({ category: ie, decimalPlaces: ke, groupSeparator: st, currencySymbol: jt }) => {
       Cn(ke), gn(st);
-      const St = A0(ie, jt);
+      const St = T0(ie, jt);
       Mn(St), ht(!1);
     }, $n = !0, Kn = g.useMemo(() => {
-      const ie = F0.find((ke) => ke.value === De);
+      const ie = A0.find((ke) => ke.value === De);
       return ie ? ie.label : "Number";
     }, [De]), tr = g.useMemo(() => {
-      const ie = P0.find((ke) => ke.value === vn);
+      const ie = F0.find((ke) => ke.value === vn);
       return ie ? ie.label : "Comma";
     }, [vn]), K = !!q || z !== 0 || Zo(at) !== "comma" || Object.keys(Y || {}).length > 0 || Object.keys(Q || {}).length > 0 || Object.keys(ve || {}).length > 0, ce = (ie) => {
       Tt(
@@ -9551,7 +9551,7 @@ const ew = Xe.memo(
           }
         ),
         se && /* @__PURE__ */ m.jsx(
-          KS,
+          YS,
           {
             theme: me,
             styles: ut,
@@ -9601,7 +9601,7 @@ const ew = Xe.memo(
           ] }),
           children: (ie) => /* @__PURE__ */ m.jsxs(m.Fragment, { children: [
             /* @__PURE__ */ m.jsx(Xa, { theme: me, children: "Scale" }),
-            OS.map((ke) => /* @__PURE__ */ m.jsx(
+            BS.map((ke) => /* @__PURE__ */ m.jsx(
               co,
               {
                 theme: me,
@@ -9617,7 +9617,7 @@ const ew = Xe.memo(
             )),
             C !== "off" ? /* @__PURE__ */ m.jsxs(m.Fragment, { children: [
               /* @__PURE__ */ m.jsx(Xa, { theme: me, children: "Palette" }),
-              BS.map((ke) => /* @__PURE__ */ m.jsx(
+              VS.map((ke) => /* @__PURE__ */ m.jsx(
                 co,
                 {
                   theme: me,
@@ -9710,7 +9710,7 @@ const ew = Xe.memo(
           onChange: (ie) => B(ie.target.value),
           title: "Font family",
           style: { ...Hn, fontFamily: N },
-          children: VS.map((ie) => /* @__PURE__ */ m.jsx("option", { value: ie.value, children: ie.label }, ie.value))
+          children: $S.map((ie) => /* @__PURE__ */ m.jsx("option", { value: ie.value, children: ie.label }, ie.value))
         }
       ),
       /* @__PURE__ */ m.jsx(
@@ -9721,7 +9721,7 @@ const ew = Xe.memo(
           onChange: (ie) => $(ie.target.value),
           title: "Font size",
           style: Hn,
-          children: $S.map((ie) => /* @__PURE__ */ m.jsx("option", { value: ie, children: ie }, ie))
+          children: HS.map((ie) => /* @__PURE__ */ m.jsx("option", { value: ie, children: ie }, ie))
         }
       )
     ] }), It = /* @__PURE__ */ m.jsxs(m.Fragment, { children: [
@@ -9773,7 +9773,7 @@ const ew = Xe.memo(
           }
         ),
         rt && /* @__PURE__ */ m.jsx(
-          ZS,
+          ew,
           {
             theme: me,
             themeName: l,
@@ -9796,7 +9796,7 @@ const ew = Xe.memo(
             "option",
             {
               value: ie,
-              children: HS[ie] || ie.replace(/_/g, " ").replace(
+              children: WS[ie] || ie.replace(/_/g, " ").replace(
                 /\b\w/g,
                 /** @param {any} [c] @returns {any} */
                 (ke) => ke.toUpperCase()
@@ -9911,7 +9911,7 @@ const ew = Xe.memo(
     }, children: [
       /* @__PURE__ */ m.jsx(Dt.Search, {}),
       /* @__PURE__ */ m.jsx(
-        SS,
+        wS,
         {
           style: { border: "none", background: "transparent", marginLeft: r ? "3px" : "8px", outline: "none", width: "100%", minWidth: 0, flex: "1 1 0", color: me.text, fontSize: "13px" },
           placeholder: r ? "Search" : "Search records...",
@@ -10024,7 +10024,7 @@ const ew = Xe.memo(
                   /** @param {any} [r] @returns {any} */
                   (jt) => jt.id === ke
                 );
-                st && st.reportDef && Pt && NS(st, { setReportDef: Pt, setActiveReportId: ne, setColFields: Jt, setValConfigs: Xt });
+                st && st.reportDef && Pt && LS(st, { setReportDef: Pt, setActiveReportId: ne, setColFields: Jt, setValConfigs: Xt });
               },
               style: {
                 ...Qe,
@@ -10146,7 +10146,7 @@ const ew = Xe.memo(
         ) }) : null
       ] }),
       Le && /* @__PURE__ */ m.jsx(
-        YS,
+        XS,
         {
           columns: Le,
           maximums: tt,
@@ -10158,14 +10158,14 @@ const ew = Xe.memo(
             ((ie) => {
               vt(
                 /** @param {any} [previous] @returns {any} */
-                (ke) => LS(ke, Le, ie)
+                (ke) => zS(ke, Le, ie)
               ), Fe(null), k && k();
             })
           )
         }
       ),
       /* @__PURE__ */ m.jsx(
-        US,
+        GS,
         {
           open: pt,
           theme: me,
@@ -10270,11 +10270,11 @@ function Hc({ variant: t = "panel", height: r = void 0, width: e = void 0, style
     }
   );
 }
-const tw = Xe.lazy(() => import(
+const nw = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-sidebar" */
-  "./SidebarPanel-0eMfCo-v.js"
+  "./SidebarPanel-B-XHgBzS.js"
 ).then((t) => ({ default: t.SidebarPanel })));
-function nw({ toolbar: t }) {
+function rw({ toolbar: t }) {
   const {
     activeChartDefinitionId: r,
     autoSizeIncludesHeaderNext: e,
@@ -10344,7 +10344,7 @@ function nw({ toolbar: t }) {
     isExporting: nt
   } = t;
   return /* @__PURE__ */ m.jsx(
-    ew,
+    tw,
     {
       compact: t.compact,
       immersiveMode: v,
@@ -10480,7 +10480,7 @@ function oy({ sidebar: t }) {
     valConfigs: Ye
   } = t;
   return /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: /* @__PURE__ */ m.jsx(Hc, { variant: "sidebar", width: Ge }), children: /* @__PURE__ */ m.jsx(
-    tw,
+    nw,
     {
       sidebarTab: we,
       setSidebarTab: re,
@@ -10546,7 +10546,7 @@ function uh(t) {
   const r = t.map((e) => e ?? "").join("|||");
   return t.some((e) => e === null || e === "" || e === "null" || e === "__null__" || e.includes("|||") || e.startsWith("|") || e.endsWith("|")) || Object.prototype.hasOwnProperty.call(Object.prototype, r) || r.startsWith(Rl) || ["__ALL__", "__COLLAPSED__", "__grand_total__", "__color_scale_stats__"].includes(t[0] ?? "") ? `${Rl}${encodeURIComponent(JSON.stringify(t))}` : r;
 }
-function T0(t) {
+function I0(t) {
   if (t.startsWith(Rl))
     try {
       const r = JSON.parse(decodeURIComponent(t.slice(Rl.length)));
@@ -10565,29 +10565,29 @@ function _c(t) {
   const r = t._rowKey ?? t._canonicalPath;
   return typeof r == "string" ? r : "";
 }
-function I0(t) {
+function j0(t) {
   if (!t) return null;
   const r = t._path ?? t._id;
   return r == null ? null : String(r);
 }
-function rw(t) {
-  return _c(t) || I0(t) || "";
-}
 function ow(t) {
+  return _c(t) || j0(t) || "";
+}
+function iw(t) {
   const r = /* @__PURE__ */ new Map(), e = /* @__PURE__ */ new Set();
   for (const n of t) {
-    const o = I0(n), a = _c(n);
+    const o = j0(n), a = _c(n);
     if (o === null || !a) continue;
     const l = r.get(o);
     l === void 0 ? r.set(o, a) : l !== a && e.add(o);
   }
   return e;
 }
-const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 280, pa = 0, $i = 320, j0 = 420, iw = 180, sw = 200, aw = /* @__PURE__ */ new Set(["left", "right", "top", "bottom"]), Ec = 1.4, Ss = "__table_overlay_chart__", lw = 300, uw = 128, Mp = /* @__PURE__ */ new Set(["bar", "bar3d", "line3d", "scatter3d", "range", "line", "area", "sparkline", "combo", "pie", "donut", "scatter", "waterfall", "icicle", "sunburst", "sankey", "heatmap", "bubble", "radar", "funnel", "histogram", "boxplot", "nightingale"]), Ep = /* @__PURE__ */ new Set(["natural", "value_desc", "value_asc", "label_asc", "label_desc"]), Pp = /* @__PURE__ */ new Set(["focus", "filter", "event"]), kl = /* @__PURE__ */ new Set(["viewport", "root"]), cw = /* @__PURE__ */ new Set(["pivot", "report", "tree", "table"]), dw = /* @__PURE__ */ new Set(["none", "inline", "sidepanel", "drawer"]), fw = /* @__PURE__ */ new Set(["rows", "everything", "nothing"]), pw = /* @__PURE__ */ new Set(["none", "viewport", "smart", "structural", "full", "patch"]), hw = /* @__PURE__ */ new Set(["undo", "redo", "revert", "replace"]), gw = 100, mw = 2e3, yw = 1e4, bw = /* @__PURE__ */ new Set(["", "currency", "accounting", "percent", "scientific"]), qn = "__grand_total__", ur = (t) => {
+const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 280, pa = 0, $i = 320, D0 = 420, sw = 180, aw = 200, lw = /* @__PURE__ */ new Set(["left", "right", "top", "bottom"]), Ec = 1.4, Ss = "__table_overlay_chart__", uw = 300, cw = 128, Mp = /* @__PURE__ */ new Set(["bar", "bar3d", "line3d", "scatter3d", "range", "line", "area", "sparkline", "combo", "pie", "donut", "scatter", "waterfall", "icicle", "sunburst", "sankey", "heatmap", "bubble", "radar", "funnel", "histogram", "boxplot", "nightingale"]), Ep = /* @__PURE__ */ new Set(["natural", "value_desc", "value_asc", "label_asc", "label_desc"]), Pp = /* @__PURE__ */ new Set(["focus", "filter", "event"]), kl = /* @__PURE__ */ new Set(["viewport", "root"]), dw = /* @__PURE__ */ new Set(["pivot", "report", "tree", "table"]), fw = /* @__PURE__ */ new Set(["none", "inline", "sidepanel", "drawer"]), pw = /* @__PURE__ */ new Set(["rows", "everything", "nothing"]), hw = /* @__PURE__ */ new Set(["none", "viewport", "smart", "structural", "full", "patch"]), gw = /* @__PURE__ */ new Set(["undo", "redo", "revert", "replace"]), mw = 100, yw = 2e3, bw = 1e4, vw = /* @__PURE__ */ new Set(["", "currency", "accounting", "percent", "scientific"]), qn = "__grand_total__", ur = (t) => {
   if (!t || typeof t != "object") return !1;
   const r = t.original && typeof t.original == "object" ? t.original : t;
   return !r._isTotal && !r.__isGrandTotal__ && Array.isArray(r._pathFields) && r._pathFields.length ? !1 : !!(r.__isGrandTotal__ === !0 || r._path === qn || r._id === "Grand Total" || t.id === qn || r._isTotal && !r.__isSubtotal__ && !r._isTabularSubtotal && !r._isSubtotalFooter && (!r._path || r._path === qn));
-}, iy = Symbol("missing-persisted-value"), D0 = "__custom_category__", vw = /* @__PURE__ */ new Set(["category", "date_group", "number_group"]), xw = /* @__PURE__ */ new Set(["year", "quarter", "month", "week", "day"]), Sw = /* @__PURE__ */ new Set([
+}, iy = Symbol("missing-persisted-value"), N0 = "__custom_category__", xw = /* @__PURE__ */ new Set(["category", "date_group", "number_group"]), Sw = /* @__PURE__ */ new Set(["year", "quarter", "month", "week", "day"]), ww = /* @__PURE__ */ new Set([
   "eq",
   "ne",
   "not_eq",
@@ -10602,24 +10602,24 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
   "not_in",
   "is_null",
   "is_not_null"
-]), N0 = (t, r = "category") => {
+]), L0 = (t, r = "category") => {
   const n = (t == null ? "" : String(t)).trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, ""), o = String(r || "category").trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "category", a = n || o;
   return /^[a-z_]/.test(a) ? a : `c_${a}`;
-}, L0 = (t) => `${D0}${N0(t)}`, ch = (t) => typeof t == "string" && t.startsWith(D0), ww = (t) => {
+}, z0 = (t) => `${N0}${L0(t)}`, ch = (t) => typeof t == "string" && t.startsWith(N0), Cw = (t) => {
   const r = String(t || "category").trim().toLowerCase().replace(/[\s-]+/g, "_");
-  return r === "date" || r === "date_bucket" || r === "date_grouping" ? "date_group" : r === "number" || r === "numeric" || r === "numeric_bucket" || r === "number_bucket" || r === "number_grouping" ? "number_group" : vw.has(r) ? r : "category";
-}, z0 = (t) => {
-  const r = String(t || "month").trim().toLowerCase().replace(/[\s-]+/g, "_");
-  return r === "yyyy" || r === "yr" ? "year" : r === "q" || r === "qtr" ? "quarter" : r === "mon" || r === "year_month" || r === "ym" ? "month" : r === "weekday" ? "day" : xw.has(r) ? r : "month";
+  return r === "date" || r === "date_bucket" || r === "date_grouping" ? "date_group" : r === "number" || r === "numeric" || r === "numeric_bucket" || r === "number_bucket" || r === "number_grouping" ? "number_group" : xw.has(r) ? r : "category";
 }, O0 = (t) => {
+  const r = String(t || "month").trim().toLowerCase().replace(/[\s-]+/g, "_");
+  return r === "yyyy" || r === "yr" ? "year" : r === "q" || r === "qtr" ? "quarter" : r === "mon" || r === "year_month" || r === "ym" ? "month" : r === "weekday" ? "day" : Sw.has(r) ? r : "month";
+}, B0 = (t) => {
   const r = Number(t);
   return Number.isFinite(r) ? Math.max(1, Math.min(12, Math.floor(r))) : 1;
-}, Cw = (t) => {
+}, Rw = (t) => {
   if (t instanceof Date && !Number.isNaN(t.getTime())) return t;
   if (t == null || t === "") return null;
   const r = new Date(t);
   return Number.isNaN(r.getTime()) ? null : r;
-}, $u = (t) => String(t).padStart(2, "0"), Rw = (t) => {
+}, $u = (t) => String(t).padStart(2, "0"), _w = (t) => {
   const r = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())), e = r.getUTCDay() || 7;
   r.setUTCDate(r.getUTCDate() + 4 - e);
   const n = new Date(Date.UTC(r.getUTCFullYear(), 0, 1)), o = Math.ceil(((r - n) / 864e5 + 1) / 7);
@@ -10632,10 +10632,10 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     minimumFractionDigits: 0,
     maximumFractionDigits: n
   });
-}, _w = (t, r) => {
-  const e = r && r.sourceField, n = Cw(e ? t && t[e] : null);
+}, kw = (t, r) => {
+  const e = r && r.sourceField, n = Rw(e ? t && t[e] : null);
   if (!n) return r && r.fallbackLabel || "No date";
-  const o = z0(r && r.granularity), a = O0(r && r.fiscalYearStartMonth), l = n.getFullYear(), u = n.getMonth(), c = u + 1;
+  const o = O0(r && r.granularity), a = B0(r && r.fiscalYearStartMonth), l = n.getFullYear(), u = n.getMonth(), c = u + 1;
   if (o === "year") return String(l);
   if (o === "quarter") {
     if (a !== 1) {
@@ -10645,11 +10645,11 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     return `${l} Q${Math.floor(u / 3) + 1}`;
   }
   if (o === "week") {
-    const { year: d, week: p } = Rw(n);
+    const { year: d, week: p } = _w(n);
     return `${d} W${$u(p)}`;
   }
   return o === "day" ? `${l}-${$u(c)}-${$u(n.getDate())}` : `${l}-${$u(c)}`;
-}, kw = (t, r) => {
+}, Mw = (t, r) => {
   const e = r && r.sourceField, n = Number(e ? t && t[e] : null);
   if (!Number.isFinite(n)) return r && r.fallbackLabel || "No value";
   const o = Math.abs(Number(r && r.binSize));
@@ -10659,17 +10659,17 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
   if (u && n >= d) return `>= ${Hu(d, a)}`;
   const p = l ? c : Number.isFinite(Number(r && r.startValue)) ? Number(r.startValue) : 0, b = p + Math.floor((n - p) / o) * o, h = b + o;
   return `${Hu(b, a)} - < ${Hu(h, a)}`;
-}, dh = (t) => !t || typeof t != "object" ? "" : typeof t.field == "string" && ch(t.field) ? t.field : L0(t.id || t.name || t.label || "category"), B0 = (t) => {
+}, dh = (t) => !t || typeof t != "object" ? "" : typeof t.field == "string" && ch(t.field) ? t.field : z0(t.id || t.name || t.label || "category"), V0 = (t) => {
   const r = String(t || "eq").trim();
   if (r === "=") return "eq";
   if (r === "!=") return "ne";
   const e = r.replace(/\s+/g, "_").toLowerCase();
-  return e === "startswith" ? "starts_with" : e === "endswith" ? "ends_with" : e === "notin" ? "not_in" : e === "isnull" ? "is_null" : e === "isnotnull" ? "is_not_null" : Sw.has(e) ? e : "eq";
+  return e === "startswith" ? "starts_with" : e === "endswith" ? "ends_with" : e === "notin" ? "not_in" : e === "isnull" ? "is_null" : e === "isnotnull" ? "is_not_null" : ww.has(e) ? e : "eq";
 }, sy = (t, r = "") => {
   if (!t || typeof t != "object") return null;
   const e = typeof t.field == "string" && t.field.trim() ? t.field.trim() : r;
   if (!e) return null;
-  const n = B0(t.operator || t.op || t.type), a = (Array.isArray(t.values) ? t.values : Array.isArray(t.value) ? t.value : ["in", "not_in"].includes(n) && typeof t.value == "string" ? t.value.split(",") : []).map(
+  const n = V0(t.operator || t.op || t.type), a = (Array.isArray(t.values) ? t.values : Array.isArray(t.value) ? t.value : ["in", "not_in"].includes(n) && typeof t.value == "string" ? t.value.split(",") : []).map(
     /** @param {any} [item] @returns {any} */
     (u) => u == null ? "" : String(u).trim()
   ).filter(
@@ -10683,7 +10683,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     values: a,
     caseSensitive: t.caseSensitive === !0
   };
-}, V0 = (t, r = "") => {
+}, $0 = (t, r = "") => {
   const e = t && typeof t == "object" ? t : {}, n = String(e.op || e.operator || "AND").trim().toUpperCase() === "OR" ? "OR" : "AND", a = (Array.isArray(e.clauses) ? e.clauses : Array.isArray(e.conditions) ? e.conditions : []).map(
     /** @param {any} [clause] @returns {any} */
     (l) => sy(l, r)
@@ -10698,9 +10698,9 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
   const r = /* @__PURE__ */ new Set();
   return t.map((e, n) => {
     if (!e || typeof e != "object") return null;
-    const o = ww(e.kind || e.type || e.mode), a = typeof e.name == "string" && e.name.trim() ? e.name.trim() : typeof e.label == "string" && e.label.trim() ? e.label.trim() : `Custom Category ${n + 1}`, l = N0(e.id || a, `category_${n + 1}`);
+    const o = Cw(e.kind || e.type || e.mode), a = typeof e.name == "string" && e.name.trim() ? e.name.trim() : typeof e.label == "string" && e.label.trim() ? e.label.trim() : `Custom Category ${n + 1}`, l = L0(e.id || a, `category_${n + 1}`);
     let u = dh({ ...e, id: l, name: a });
-    r.has(u) && (u = L0(`${l}_${n + 1}`)), r.add(u);
+    r.has(u) && (u = z0(`${l}_${n + 1}`)), r.add(u);
     const c = typeof e.fallbackLabel == "string" && e.fallbackLabel.trim() ? e.fallbackLabel.trim() : typeof e.defaultLabel == "string" && e.defaultLabel.trim() ? e.defaultLabel.trim() : o === "date_group" ? "No date" : o === "number_group" ? "No value" : "Other";
     if (o === "date_group") {
       const b = typeof e.sourceField == "string" && e.sourceField.trim() ? e.sourceField.trim() : typeof e.baseField == "string" && e.baseField.trim() ? e.baseField.trim() : "";
@@ -10710,8 +10710,8 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
         name: a,
         kind: o,
         sourceField: b,
-        granularity: z0(e.granularity || e.datePart),
-        fiscalYearStartMonth: O0(e.fiscalYearStartMonth),
+        granularity: O0(e.granularity || e.datePart),
+        fiscalYearStartMonth: B0(e.fiscalYearStartMonth),
         fallbackLabel: c,
         order: "calendar"
       } : null;
@@ -10745,7 +10745,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
       /** @param {any} [rule] @param {any} [ruleIndex] @returns {any} */
       (b, h) => {
         if (!b || typeof b != "object") return null;
-        const y = typeof b.label == "string" && b.label.trim() ? b.label.trim() : `Rule ${h + 1}`, S = V0(b.condition || b, b.field || "");
+        const y = typeof b.label == "string" && b.label.trim() ? b.label.trim() : `Rule ${h + 1}`, S = $0(b.condition || b, b.field || "");
         return S.clauses.length ? {
           id: typeof b.id == "string" && b.id.trim() ? b.id.trim() : `${l}_rule_${h + 1}`,
           label: y,
@@ -10763,16 +10763,16 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
       order: typeof e.order == "string" && p.includes(e.order) ? e.order : "creation"
     };
   }).filter(Boolean);
-}, Mw = (t, r) => {
+}, Ew = (t, r) => {
   if (!ch(r)) return "";
   const e = (Array.isArray(t) ? t : []).find((n) => dh(n) === r);
   return e && e.name ? e.name : "";
-}, Ew = (t, r = []) => Mw(r, t) || Bn(t), ay = (t) => t == null || typeof t == "string" && t.trim() === "", kf = (t, r = !1) => {
+}, Pw = (t, r = []) => Ew(r, t) || Bn(t), ay = (t) => t == null || typeof t == "string" && t.trim() === "", kf = (t, r = !1) => {
   const e = t == null ? "" : String(t);
   return r ? e : e.toLowerCase();
-}, Pw = (t, r) => {
+}, Fw = (t, r) => {
   if (!t || !r || !r.field) return !1;
-  const e = B0(r.operator || r.op || r.type), n = t[r.field];
+  const e = V0(r.operator || r.op || r.type), n = t[r.field];
   if (e === "is_null") return ay(n);
   if (e === "is_not_null") return !ay(n);
   const o = r.caseSensitive === !0, a = r.value, l = kf(n, o), u = kf(a, o);
@@ -10790,27 +10790,27 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
   }
   const c = Number(n), d = Number(a), p = Number.isFinite(c) && Number.isFinite(d), b = p ? c : l, h = p ? d : u;
   return e === "gt" ? b > h : e === "gte" ? b >= h : e === "lt" ? b < h : e === "lte" ? b <= h : !1;
-}, Fw = (t, r) => {
-  const e = V0(r);
+}, Aw = (t, r) => {
+  const e = $0(r);
   if (!e.clauses.length) return !1;
   const n = e.clauses.map(
     /** @param {any} [clause] @returns {any} */
-    (o) => Pw(t, o)
+    (o) => Fw(t, o)
   );
   return e.op === "OR" ? n.some(Boolean) : n.every(Boolean);
-}, Aw = (t, r) => {
+}, Tw = (t, r) => {
   const e = _s([r])[0];
   if (!e) return "";
   if (e.kind === "date_group")
-    return _w(t, e);
-  if (e.kind === "number_group")
     return kw(t, e);
+  if (e.kind === "number_group")
+    return Mw(t, e);
   const n = e.rules.find(
     /** @param {any} [rule] @returns {any} */
-    (o) => Fw(t, o.condition)
+    (o) => Aw(t, o.condition)
   );
   return n ? n.label : e.fallbackLabel;
-}, Tw = (t, r = []) => {
+}, Iw = (t, r = []) => {
   if (!Array.isArray(t) || t.length === 0) return Array.isArray(t) ? t : [];
   const e = _s(r);
   return e.length ? t.map((n) => {
@@ -10819,11 +10819,11 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     return e.forEach(
       /** @param {any} [dimension] @returns {any} */
       (a) => {
-        o[a.field] = Aw(o, a);
+        o[a.field] = Tw(o, a);
       }
     ), o;
   }) : t;
-}, Iw = (t, r = []) => {
+}, jw = (t, r = []) => {
   const n = [...Array.isArray(t) ? t.filter(Boolean) : []], o = new Set(n);
   return (Array.isArray(r) ? r : []).forEach((a) => {
     const l = dh(a);
@@ -10836,19 +10836,19 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
   } catch {
     return r;
   }
-}, bl = (t) => cw.has(t) ? t : null, Wu = (t) => dw.has(t) ? t : null, jw = (t) => {
+}, bl = (t) => dw.has(t) ? t : null, Wu = (t) => fw.has(t) ? t : null, Dw = (t) => {
   const r = typeof t == "string" ? t.trim().toLowerCase() : "";
   return r === "path" || r === "data_path" || r === "datapath" ? "path" : r === "parentid" || r === "parent_id" || r === "adjacency" ? "adjacency" : r === "nested" || r === "children" ? "nested" : "adjacency";
-}, Dw = (t) => {
+}, Nw = (t) => {
   if (typeof t != "string") return "singleColumn";
   const r = t.trim().toLowerCase();
   return r === "multiplecolumns" || r === "multiple_columns" || r === "multiple" || r === "tabular" || r === "outline" ? "multipleColumns" : "singleColumn";
-}, Nw = (t) => {
+}, Lw = (t) => {
   const r = Number(t);
   if (!Number.isFinite(r)) return 0;
   const e = Math.floor(r);
   return e < -1 ? -1 : e;
-}, Lw = (t) => {
+}, zw = (t) => {
   if (!Array.isArray(t)) return [];
   const r = [];
   return t.forEach((e) => {
@@ -10861,19 +10861,19 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
       n && r.push(n);
     }
   }), Array.from(new Set(r));
-}, zw = (t) => Array.isArray(t) ? t.map((r) => typeof r == "string" ? r.trim() : "").filter(Boolean) : [], Ow = (t) => {
+}, Ow = (t) => Array.isArray(t) ? t.map((r) => typeof r == "string" ? r.trim() : "").filter(Boolean) : [], Bw = (t) => {
   const r = typeof t == "string" ? t.trim().toLowerCase() : "";
-  return fw.has(r) ? r : "rows";
-}, Bw = (t) => !!(t && typeof t == "object") && ["add", "remove", "update", "upsert"].some((r) => Array.isArray(t[r]) && t[r].length > 0), fh = (t, r = "smart") => {
+  return pw.has(r) ? r : "rows";
+}, Vw = (t) => !!(t && typeof t == "object") && ["add", "remove", "update", "upsert"].some((r) => Array.isArray(t[r]) && t[r].length > 0), fh = (t, r = "smart") => {
   const e = typeof t == "string" ? t.trim().toLowerCase() : "";
-  return pw.has(e) ? e : r;
-}, Vw = (t) => {
+  return hw.has(e) ? e : r;
+}, $w = (t) => {
   const r = typeof t == "string" ? t.trim().toLowerCase() : "";
-  return hw.has(r) ? r : null;
-}, $0 = (t, r = "equal") => {
+  return gw.has(r) ? r : null;
+}, H0 = (t, r = "equal") => {
   const e = typeof t == "string" ? t.trim().toLowerCase().replace(/[\s-]+/g, "_") : "";
-  return ["equal", "even", "default", "delta", "uniform", "equal_delta", "balanced_delta", "uniform_shift", "balanced_shift"].includes(e) ? "equal" : ["proportional", "ratio", "scale", "scaled"].includes(e) ? "proportional" : r == null || r === t ? null : $0(r, null);
-}, $w = (t, r) => {
+  return ["equal", "even", "default", "delta", "uniform", "equal_delta", "balanced_delta", "uniform_shift", "balanced_shift"].includes(e) ? "equal" : ["proportional", "ratio", "scale", "scaled"].includes(e) ? "proportional" : r == null || r === t ? null : H0(r, null);
+}, Hw = (t, r) => {
   if (!t || typeof t != "object") return !1;
   const e = t.aggregation && typeof t.aggregation == "object" ? t.aggregation : null;
   if (!(e && e.agg ? String(e.agg).trim().toLowerCase() : "") || e.windowFn) return !1;
@@ -10881,9 +10881,9 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
   if (!a || a === qn) return !1;
   const l = a.split("|||").filter(Boolean).length, u = Array.isArray(r) ? r.length : 0;
   return u > 0 && l > 0 && l < u;
-}, Hw = (t, r = {}) => {
+}, Ww = (t, r = {}) => {
   if (!t || typeof t != "object") return null;
-  const e = Vw(
+  const e = $w(
     r.eventAction !== void 0 ? r.eventAction : t.eventAction || t.event_action
   ), n = Tr({
     add: Array.isArray(t.add) ? t.add : [],
@@ -10901,15 +10901,15 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     eventIds: Array.isArray(t.eventIds) ? t.eventIds : Array.isArray(t.event_ids) ? t.event_ids : [],
     propagationStrategy: (() => {
       const o = t.propagationStrategy !== void 0 ? t.propagationStrategy : t.propagation_strategy;
-      return $0(o, null) || o;
+      return H0(o, null) || o;
     })()
   }, null);
-  return Bw(n) || e ? n : null;
-}, H0 = (t, r) => {
+  return Vw(n) || e ? n : null;
+}, W0 = (t, r) => {
   if (Object.is(t, r)) return !0;
   const e = Number(t), n = Number(r);
   return Number.isFinite(e) && Number.isFinite(n) ? e === n : String(t) === String(r);
-}, Ww = (t) => !!(t && typeof t == "object") && Object.values(t.applied && typeof t.applied == "object" ? t.applied : {}).some((r) => Number(r) > 0), qw = (t) => {
+}, qw = (t) => !!(t && typeof t == "object") && Object.values(t.applied && typeof t.applied == "object" ? t.applied : {}).some((r) => Number(r) > 0), Uw = (t) => {
   if (!t || typeof t != "object") return !0;
   const r = fh(t.refreshMode, "smart");
   return r === "structural" || r === "full" || r === "smart_structural" ? !0 : ["add", "remove", "upsert"].some((e) => Array.isArray(t[e]) && t[e].length > 0);
@@ -10922,7 +10922,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
   const r = typeof (t == null ? void 0 : t.composedPath) == "function" ? t.composedPath() : [];
   return Array.isArray(r) && r.some(ly);
 }, Ef = (t) => {
-  const r = t && typeof t == "object" ? t : {}, e = jw(
+  const r = t && typeof t == "object" ? t : {}, e = Dw(
     r.sourceType || r.source_type || r.mode || r.treeDataMode || r.tree_data_mode
   ), n = Array.isArray(r.valueFields) ? r.valueFields.filter(
     /** @param {any} [field] @returns {any} */
@@ -10930,7 +10930,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
   ) : [], o = Array.isArray(r.extraFields) ? r.extraFields.filter(
     /** @param {any} [field] @returns {any} */
     (c) => typeof c == "string" && c
-  ) : [], a = Object.prototype.hasOwnProperty.call(r, "openByDefault") ? r.openByDefault : r.open_by_default, l = Array.isArray(a) ? void 0 : a !== void 0 ? a : r.groupDefaultExpanded !== void 0 ? r.groupDefaultExpanded : r.group_default_expanded !== void 0 ? r.group_default_expanded : r.defaultOpenDepth, u = Lw(
+  ) : [], a = Object.prototype.hasOwnProperty.call(r, "openByDefault") ? r.openByDefault : r.open_by_default, l = Array.isArray(a) ? void 0 : a !== void 0 ? a : r.groupDefaultExpanded !== void 0 ? r.groupDefaultExpanded : r.group_default_expanded !== void 0 ? r.group_default_expanded : r.defaultOpenDepth, u = zw(
     Array.isArray(a) ? a : r.defaultOpenPaths || r.default_open_paths
   );
   return {
@@ -10945,11 +10945,11 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     sortDir: (r.sortDir || r.sort_dir) === "desc" ? "desc" : "asc",
     valueFields: n,
     extraFields: o,
-    displayMode: Dw(r.displayMode || r.display_mode || r.treeDataDisplayType || r.tree_data_display_type),
-    groupDefaultExpanded: Nw(l),
+    displayMode: Nw(r.displayMode || r.display_mode || r.treeDataDisplayType || r.tree_data_display_type),
+    groupDefaultExpanded: Lw(l),
     defaultOpenPaths: u,
     suppressGroupRowsSticky: !!(r.suppressGroupRowsSticky || r.suppress_group_rows_sticky || r.disableStickyGroups || r.disable_sticky_groups),
-    levelLabels: zw(r.levelLabels || r.level_labels)
+    levelLabels: Ow(r.levelLabels || r.level_labels)
   };
 }, di = (t, r, e) => {
   const n = Number(t);
@@ -10969,14 +10969,14 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
       1,
       1e3
     ) || 10,
-    refreshStrategy: Ow(r.refreshStrategy || r.refresh_strategy)
+    refreshStrategy: Bw(r.refreshStrategy || r.refresh_strategy)
   };
-}, Uw = (t) => !t || typeof t != "object" ? !1 : Number.isFinite(Number(t.groupDefaultExpanded)) && Number(t.groupDefaultExpanded) !== 0 ? !0 : Array.isArray(t.defaultOpenPaths) && t.defaultOpenPaths.length > 0, Gw = (t) => t === "report" || t === "pivot" ? t : null, Kw = (t) => Number.isFinite(Number(t)) && Number(t) > 0 ? Math.floor(Number(t)) : null, ha = (t) => {
+}, Gw = (t) => !t || typeof t != "object" ? !1 : Number.isFinite(Number(t.groupDefaultExpanded)) && Number(t.groupDefaultExpanded) !== 0 ? !0 : Array.isArray(t.defaultOpenPaths) && t.defaultOpenPaths.length > 0, Kw = (t) => t === "report" || t === "pivot" ? t : null, Yw = (t) => Number.isFinite(Number(t)) && Number(t) > 0 ? Math.floor(Number(t)) : null, ha = (t) => {
   const r = t && typeof t == "object" ? t : {}, e = {
     ...r,
     field: typeof r.field == "string" ? r.field : "",
     label: typeof r.label == "string" ? r.label : "",
-    topN: Kw(r.topN),
+    topN: Yw(r.topN),
     sortBy: typeof r.sortBy == "string" && r.sortBy.trim() ? r.sortBy.trim() : null,
     sortDir: r.sortDir === "asc" ? "asc" : "desc"
   }, n = r.childrenByValue && typeof r.childrenByValue == "object" ? r.childrenByValue : r.conditionalChildren && typeof r.conditionalChildren == "object" ? r.conditionalChildren : null;
@@ -11034,7 +11034,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     root: o,
     levels: e
   };
-}, W0 = (t) => {
+}, q0 = (t) => {
   const r = [], e = /* @__PURE__ */ new Set(), n = (o) => {
     !o || typeof o != "object" || (o.field && !e.has(o.field) && (e.add(o.field), r.push(o.field)), o.defaultChild && n(o.defaultChild), Array.isArray(o.branches) && o.branches.forEach(
       /** @param {any} [branch] @returns {any} */
@@ -11044,7 +11044,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     ), o.childrenByValue && typeof o.childrenByValue == "object" && Object.values(o.childrenByValue).forEach((a) => n(a)));
   };
   return t && typeof t == "object" && n(t.root), r;
-}, Yw = (t) => {
+}, Xw = (t) => {
   const r = t && typeof t == "object" ? t.root : null;
   return !r || typeof r != "object" ? "Lines" : r.label && r.label.trim() ? r.label.trim() : r.field && r.field.trim() ? Bn(r.field) : "Lines";
 }, Ff = (t) => Array.isArray(t) ? t.filter((r) => r && typeof r == "object").map((r, e) => ({
@@ -11101,7 +11101,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     })
   );
   return n.length > 0 ? n : [Ki(r, r)];
-}, q0 = (t) => {
+}, U0 = (t) => {
   if (!t || typeof t != "object") return null;
   const r = t.columnDef && t.columnDef.meta || t.meta || null;
   return r && r.isSparklineSummary ? null : {
@@ -11111,9 +11111,9 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
       header: typeof t.columnDef.header == "string" ? t.columnDef.header : null,
       headerVal: t.columnDef.headerVal !== void 0 ? t.columnDef.headerVal : null
     } : null,
-    parent: t.parent ? q0(t.parent) : null
+    parent: t.parent ? U0(t.parent) : null
   };
-}, U0 = (t) => Array.isArray(t) ? t.map((r) => q0(r)).filter(Boolean) : [], Ap = (t, r) => t === "combo" ? Array.from(new Set(
+}, G0 = (t) => Array.isArray(t) ? t.map((r) => U0(r)).filter(Boolean) : [], Ap = (t, r) => t === "combo" ? Array.from(new Set(
   (Array.isArray(r) ? r : []).map((e) => e && typeof e.columnId == "string" ? e.columnId.trim() : "").filter(Boolean)
 )) : [], ph = (t, r = null) => {
   const e = t && typeof t == "object" ? t : {}, n = e.id || (typeof t == "string" ? t : r) || null;
@@ -11128,7 +11128,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     },
     parent: e.parent ? ph(e.parent) : null
   };
-}, G0 = (t) => Array.isArray(t) ? t.map((r) => ph(r)).filter(Boolean) : [], Xw = (t) => t && Array.isArray(t.columns) ? t.columns.map(
+}, K0 = (t) => Array.isArray(t) ? t.map((r) => ph(r)).filter(Boolean) : [], Jw = (t) => t && Array.isArray(t.columns) ? t.columns.map(
   /** @param {any} [column] @returns {any} */
   (r) => ph({
     id: r && r.id ? r.id : null,
@@ -11136,10 +11136,10 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     headerVal: r && r.headerVal !== void 0 ? r.headerVal : r && r.id ? r.id : null
   })
 ).filter(Boolean) : [], ls = (t, r = []) => {
-  const e = G0(t && t.columns);
-  return e.length > 0 ? e : U0(r);
-}, K0 = (t, r = []) => {
-  const e = G0(t && t.columns), n = Xw(t && t.colSchema), o = U0(r);
+  const e = K0(t && t.columns);
+  return e.length > 0 ? e : G0(r);
+}, Y0 = (t, r = []) => {
+  const e = K0(t && t.columns), n = Jw(t && t.colSchema), o = G0(r);
   if (n.length === 0)
     return e.length > 0 ? e : o;
   const a = new Map(e.map(
@@ -11170,16 +11170,16 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
   if (t == null || t === "") return r;
   const e = Number(t);
   return Number.isFinite(e) ? e : r;
-}, Jw = (t) => {
+}, Qw = (t) => {
   const r = t && typeof t == "object" ? t.id : t;
   return String(r || "").trim() === "__col_schema";
 }, uy = (t) => {
   if (!Array.isArray(t)) return null;
   const r = t.find((e) => e && typeof e == "object" && e.id === "__col_schema" && e.col_schema && typeof e.col_schema == "object");
   return r ? r.col_schema : null;
-}, Qw = (t, r = []) => (Array.isArray(t) ? t : Array.isArray(r) ? r : []).filter(
+}, Zw = (t, r = []) => (Array.isArray(t) ? t : Array.isArray(r) ? r : []).filter(
   /** @param {any} [column] @returns {any} */
-  (n) => !Jw(n)
+  (n) => !Qw(n)
 ), Ml = (t, r = {}) => {
   const e = t && typeof t == "object" ? t : {}, n = e.stateEpoch !== void 0 ? e.stateEpoch : e.state_epoch, o = r.stateEpoch !== void 0 ? r.stateEpoch : r.state_epoch, a = Array.isArray(e.availableFields) ? e.availableFields : Array.isArray(e.available_fields) ? e.available_fields : null, l = a !== null ? a.filter(Boolean).map(String) : Array.isArray(r.availableFields) ? r.availableFields : null, u = e.colSchema || e.col_schema || uy(e.columns) || r.colSchema || r.col_schema || uy(r.columns) || null, c = gr(e.dataOffset, gr(r.dataOffset, 0)), d = e.rowMeta && typeof e.rowMeta == "object" && !Array.isArray(e.rowMeta) ? e.rowMeta : null, p = Array.isArray(e.data) ? e.data : Array.isArray(r.data) ? r.data : [];
   return {
@@ -11191,14 +11191,14 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
       return S && typeof S == "object" && !Array.isArray(S) ? { ...b, _rowMeta: S } : b;
     }) : p,
     rowCount: gr(e.rowCount, gr(r.rowCount, null)),
-    columns: Qw(e.columns, r.columns),
+    columns: Zw(e.columns, r.columns),
     availableFields: l,
     colSchema: u,
     dataOffset: c,
     dataVersion: gr(e.dataVersion, gr(r.dataVersion, 0)),
     stateEpoch: gr(n, gr(o, null))
   };
-}, Tp = (t) => !t || typeof t != "object" ? null : ur(t) ? "__grand_total__" : t._path !== void 0 && t._path !== null && t._path !== "" ? String(t._path) : t.id !== void 0 && t.id !== null && t.id !== "" ? String(t.id) : t._id !== void 0 && t._id !== null && t._id !== "" ? String(t._id) : null, Zw = (t, r = {}) => {
+}, Tp = (t) => !t || typeof t != "object" ? null : ur(t) ? "__grand_total__" : t._path !== void 0 && t._path !== null && t._path !== "" ? String(t._path) : t.id !== void 0 && t.id !== null && t.id !== "" ? String(t.id) : t._id !== void 0 && t._id !== null && t._id !== "" ? String(t._id) : null, eC = (t, r = {}) => {
   const e = t && typeof t == "object" ? t : {}, n = r && typeof r == "object" ? r : {}, o = Array.isArray(n.data) ? n.data : [], a = Array.isArray(e.rows) ? e.rows.filter(
     /** @param {any} [row] @returns {any} */
     (c) => c && typeof c == "object"
@@ -11242,7 +11242,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
   stateOverride: t.stateOverride && typeof t.stateOverride == "object" ? Tr(t.stateOverride, null) : null,
   visibleColumns: Array.isArray(t.visibleColumns) ? Tr(t.visibleColumns, []) : [],
   requestSignature: typeof t.requestSignature == "string" ? t.requestSignature : null
-}, Wc = (t, r = "right") => aw.has(t) ? t : r, eC = /* @__PURE__ */ new Set(["none", "circle", "square", "diamond", "triangle", "cross"]), tC = /* @__PURE__ */ new Set(["linear", "moving_avg", "exponential"]), nC = /* @__PURE__ */ new Set(["bottom", "top", "none"]), rC = /* @__PURE__ */ new Set(["outside", "inside", "center"]), oC = /* @__PURE__ */ new Set(["auto", "number", "compact", "percent", "currency"]), iC = /* @__PURE__ */ new Set(["none", "value_desc", "value_asc", "alpha_asc", "alpha_desc"]), sC = (t) => {
+}, Wc = (t, r = "right") => lw.has(t) ? t : r, tC = /* @__PURE__ */ new Set(["none", "circle", "square", "diamond", "triangle", "cross"]), nC = /* @__PURE__ */ new Set(["linear", "moving_avg", "exponential"]), rC = /* @__PURE__ */ new Set(["bottom", "top", "none"]), oC = /* @__PURE__ */ new Set(["outside", "inside", "center"]), iC = /* @__PURE__ */ new Set(["auto", "number", "compact", "percent", "currency"]), sC = /* @__PURE__ */ new Set(["none", "value_desc", "value_asc", "alpha_asc", "alpha_desc"]), aC = (t) => {
   const r = t && typeof t == "object" ? t : {}, e = r.yAxisMin !== void 0 ? String(r.yAxisMin) : "", n = r.yAxisMax !== void 0 ? String(r.yAxisMax) : "", o = r.yAxisMinRight !== void 0 ? String(r.yAxisMinRight) : "", a = r.yAxisMaxRight !== void 0 ? String(r.yAxisMaxRight) : "";
   return {
     chartSubtitle: typeof r.chartSubtitle == "string" ? r.chartSubtitle : "",
@@ -11254,12 +11254,12 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     tickCount: Number.isFinite(Number(r.tickCount)) ? Math.max(2, Math.min(20, Math.floor(Number(r.tickCount)))) : 5,
     labelAngle: Number.isFinite(Number(r.labelAngle)) ? Math.max(0, Math.min(90, Math.floor(Number(r.labelAngle)))) : 0,
     colorPalette: typeof r.colorPalette == "string" && r.colorPalette ? r.colorPalette : "default",
-    valueFormat: oC.has(r.valueFormat) ? r.valueFormat : "auto",
+    valueFormat: iC.has(r.valueFormat) ? r.valueFormat : "auto",
     showDataLabels: !!r.showDataLabels,
     decimalPlaces: Number.isFinite(Number(r.decimalPlaces)) ? Math.max(-1, Math.floor(Number(r.decimalPlaces))) : -1,
-    labelPosition: rC.has(r.labelPosition) ? r.labelPosition : "outside",
-    legendPosition: nC.has(r.legendPosition) ? r.legendPosition : "bottom",
-    markerShape: eC.has(r.markerShape) ? r.markerShape : "circle",
+    labelPosition: oC.has(r.labelPosition) ? r.labelPosition : "outside",
+    legendPosition: rC.has(r.legendPosition) ? r.legendPosition : "bottom",
+    markerShape: tC.has(r.markerShape) ? r.markerShape : "circle",
     markerSize: Number.isFinite(Number(r.markerSize)) ? Math.max(1, Math.min(20, Math.floor(Number(r.markerSize)))) : 4,
     showGradient: !!r.showGradient,
     gradientDirection: r.gradientDirection === "horizontal" ? "horizontal" : "vertical",
@@ -11267,17 +11267,17 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     showAnimations: r.showAnimations !== !1,
     showCalloutLabels: !!r.showCalloutLabels,
     showTrendline: !!r.showTrendline,
-    trendlineMode: tC.has(r.trendlineMode) ? r.trendlineMode : "linear",
+    trendlineMode: nC.has(r.trendlineMode) ? r.trendlineMode : "linear",
     trendlinePeriod: Number.isFinite(Number(r.trendlinePeriod)) ? Math.max(2, Math.min(50, Math.floor(Number(r.trendlinePeriod)))) : 3,
     trendlineColor: typeof r.trendlineColor == "string" ? r.trendlineColor : "",
     trendlineWidth: Number.isFinite(Number(r.trendlineWidth)) ? Math.max(1, Math.min(8, Math.floor(Number(r.trendlineWidth)))) : 2,
-    seriesSort: iC.has(r.seriesSort) ? r.seriesSort : "none",
+    seriesSort: sC.has(r.seriesSort) ? r.seriesSort : "none",
     seriesColors: Tr(r.seriesColors && typeof r.seriesColors == "object" && !Array.isArray(r.seriesColors) ? r.seriesColors : {}, {}),
     customPaletteColors: Tr(Array.isArray(r.customPaletteColors) ? r.customPaletteColors : [], []),
     lineDashStyles: Tr(r.lineDashStyles && typeof r.lineDashStyles == "object" && !Array.isArray(r.lineDashStyles) ? r.lineDashStyles : {}, {}),
     referenceLines: Tr(Array.isArray(r.referenceLines) ? r.referenceLines : [], [])
   };
-}, Y0 = (t, r, e = 0) => {
+}, X0 = (t, r, e = 0) => {
   const n = t && typeof t == "object" ? t : {}, o = Ki(n, {
     ...r,
     id: n.id || `chart-pane-${e + 1}`,
@@ -11293,10 +11293,10 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     lockedModel: Tr(n.lockedModel, null),
     lockedRequest: Ip(n.lockedRequest),
     immersiveMode: !!n.immersiveMode,
-    chartSettings: sC(n.chartSettings),
+    chartSettings: aC(n.chartSettings),
     settingsPanelWidth: Number.isFinite(l) && l >= 300 ? Math.min(680, Math.floor(l)) : null
   };
-}, If = (t, r) => Array.isArray(t) ? t.filter((e) => e && typeof e == "object").map((e, n) => Y0(e, r, n)) : [], aC = (t) => {
+}, If = (t, r) => Array.isArray(t) ? t.filter((e) => e && typeof e == "object").map((e, n) => X0(e, r, n)) : [], lC = (t) => {
   if (!Number.isFinite(t) || t <= 0)
     return { minWidth: Rs, maxWidth: Mc };
   const r = Math.min(320, Math.max(Rs, Math.floor(t * 0.3))), e = Math.min(
@@ -11309,7 +11309,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
   rows: Number.isFinite(Number(t.rows)) ? Math.max(1, Math.floor(Number(t.rows))) : null,
   columns: Number.isFinite(Number(t.columns)) ? Math.max(1, Math.floor(Number(t.columns))) : null,
   scope: kl.has(t.scope) ? t.scope : "viewport"
-}, lC = (t = "pivot-grid") => {
+}, uC = (t = "pivot-grid") => {
   if (typeof window > "u") return `${t}-anonymous`;
   const r = `pivot-session-${t}`;
   try {
@@ -11323,7 +11323,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
   } catch {
   }
   return e;
-}, uC = (t = "pivot-grid") => `${t}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, dy = (t, r = 288) => {
+}, cC = (t = "pivot-grid") => `${t}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, dy = (t, r = 288) => {
   const e = Number(t);
   return Number.isFinite(e) ? Math.max(200, Math.min(600, Math.floor(e))) : r;
 }, fy = (t, r = 0) => {
@@ -11331,8 +11331,8 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
   return Number.isFinite(e) ? Math.max(0, Math.min(6, Math.floor(e))) : r;
 }, jf = (t) => {
   const r = typeof t == "string" ? t.trim() : "";
-  return r.startsWith("currency:") || r.startsWith("accounting:") || bw.has(r) ? r : "";
-}, cC = (t, r, e = 140) => {
+  return r.startsWith("currency:") || r.startsWith("accounting:") || vw.has(r) ? r : "";
+}, dC = (t, r, e = 140) => {
   if (!r || typeof r != "object") return t;
   const n = Number(r.total_center_cols);
   if (!Number.isFinite(n) || n < 0) return t;
@@ -11353,7 +11353,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     layoutRevision: r.layoutRevision || (t == null ? void 0 : t.layoutRevision) || null,
     columns: l
   };
-}, dC = (t) => {
+}, fC = (t) => {
   const r = (Array.isArray(t) ? t : []).map((a) => Number(a && a.index)).filter((a) => Number.isFinite(a)).map((a) => Math.max(0, Math.floor(a)));
   if (r.length === 0) return { start: null, end: null };
   const e = new Set(r);
@@ -11361,7 +11361,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
   for (; e.has(n - 1); ) n -= 1;
   for (; e.has(o + 1); ) o += 1;
   return { start: n, end: o };
-}, fC = (t, r, e) => {
+}, pC = (t, r, e) => {
   if (!t || !Array.isArray(t.columns)) return !1;
   const n = Number.isFinite(Number(t.total_center_cols)) ? Math.max(0, Math.floor(Number(t.total_center_cols))) : t.columns.length;
   if (n === 0) return !0;
@@ -11372,7 +11372,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     if (!u || typeof u.id != "string" || !u.id) return !1;
   }
   return !0;
-}, pC = (t) => {
+}, hC = (t) => {
   const r = t && typeof t == "object" ? t : {};
   return {
     cacheBlockSize: di(r.cacheBlockSize, 16, 1024),
@@ -11390,19 +11390,19 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     duckdbWasmInstance: r.duckdbWasmInstance || void 0,
     legacyClientTable: !!r.legacyClientTable
   };
-}, hC = ({ serverSide: t, totalCenterCols: r, colFields: e }) => {
+}, gC = ({ serverSide: t, totalCenterCols: r, colFields: e }) => {
   const n = Number(r);
-  if (!t || !Number.isFinite(n) || n < mw)
+  if (!t || !Number.isFinite(n) || n < yw)
     return null;
-  const o = Math.max(0, Math.floor(n)), a = o >= yw ? "warning" : "info", l = new Intl.NumberFormat().format(o), u = Array.isArray(e) && e.length > 0 ? e.map((c) => Bn(c)).join(" × ") : "the current column shape";
+  const o = Math.max(0, Math.floor(n)), a = o >= bw ? "warning" : "info", l = new Intl.NumberFormat().format(o), u = Array.isArray(e) && e.length > 0 ? e.map((c) => Bn(c)).join(" × ") : "the current column shape";
   return {
     tone: a,
     label: a === "warning" ? `Wide pivot: ${l} cols` : `${l} cols`,
     detail: `${u} creates ${l} center columns. Bucket numeric fields, roll up dates, or move one field to Rows or Filters for smoother interaction.`,
     notification: `${u} creates ${l} center columns. For smoother interaction, bucket numeric fields, roll up dates, or move one field to Rows or Filters.`
   };
-}, gC = (t) => t == null ? !1 : typeof t == "string" ? t.trim().length > 0 : Array.isArray(t) ? t.length > 0 : typeof t == "object" ? Object.keys(t).length > 0 : !0, py = (t) => !t || typeof t != "object" ? 0 : Object.values(t).reduce(
-  (r, e) => r + (gC(e) ? 1 : 0),
+}, mC = (t) => t == null ? !1 : typeof t == "string" ? t.trim().length > 0 : Array.isArray(t) ? t.length > 0 : typeof t == "object" ? Object.keys(t).length > 0 : !0, py = (t) => !t || typeof t != "object" ? 0 : Object.values(t).reduce(
+  (r, e) => r + (mC(e) ? 1 : 0),
   0
 ), qc = (t) => ({
   top: Array.isArray(t && t.top) ? t.top : [],
@@ -11410,7 +11410,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
 }), mc = (t, r) => {
   const e = qc(t);
   return e.top.includes(r) ? "top" : e.bottom.includes(r) ? "bottom" : null;
-}, hy = (t) => t === "top" || t === "bottom" || t === !1 ? t : null, mC = (t, r, e) => t ? e === !1 || e === "top" || e === "bottom" ? e : r === "bottom" ? "bottom" : "top" : !1, yC = (t, r, e) => {
+}, hy = (t) => t === "top" || t === "bottom" || t === !1 ? t : null, yC = (t, r, e) => t ? e === !1 || e === "top" || e === "bottom" ? e : r === "bottom" ? "bottom" : "top" : !1, bC = (t, r, e) => {
   const n = qc(t), o = {
     ...n,
     top: n.top.filter(
@@ -11423,7 +11423,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     )
   };
   return e === "top" && o.top.push(r), e === "bottom" && o.bottom.push(r), o;
-}, bC = (t) => {
+}, vC = (t) => {
   const r = {
     left: [],
     right: [],
@@ -11443,7 +11443,7 @@ const yl = 50, kc = 10, Gi = 320, _l = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
   const n = Number(r && r[t.id]);
   return Number.isFinite(n) ? Math.max(e, Math.floor(n)) : null;
 };
-function vC({
+function xC({
   children: t,
   chartCanvasLayoutRef: r,
   chartLayoutRef: e,
@@ -11669,17 +11669,17 @@ function vC({
   );
 }
 var Df = { exports: {} }, Nf, my;
-function xC() {
+function SC() {
   if (my) return Nf;
   my = 1;
   var t = "SECRET_DO_NOT_PASS_THIS_OR_YOU_WILL_BE_FIRED";
   return Nf = t, Nf;
 }
 var Lf, yy;
-function SC() {
+function wC() {
   if (yy) return Lf;
   yy = 1;
-  var t = /* @__PURE__ */ xC();
+  var t = /* @__PURE__ */ SC();
   function r() {
   }
   function e() {
@@ -11724,11 +11724,11 @@ function SC() {
   }, Lf;
 }
 var by;
-function wC() {
-  return by || (by = 1, Df.exports = /* @__PURE__ */ SC()()), Df.exports;
+function CC() {
+  return by || (by = 1, Df.exports = /* @__PURE__ */ wC()()), Df.exports;
 }
-var CC = /* @__PURE__ */ wC();
-const qu = /* @__PURE__ */ t0(CC), RC = [10, 25, 50, 100, 200], X0 = Xe.memo(
+var RC = /* @__PURE__ */ CC();
+const qu = /* @__PURE__ */ n0(RC), _C = [10, 25, 50, 100, 200], J0 = Xe.memo(
   /** @param {any} p0 @returns {any} */
   function({ table: r, theme: e, pageSize: n, onPageSizeChange: o }) {
     var b;
@@ -11772,7 +11772,7 @@ const qu = /* @__PURE__ */ t0(CC), RC = [10, 25, 50, 100, 200], X0 = Xe.memo(
               padding: "2px 6px",
               fontSize: "11px"
             },
-            children: RC.map((h) => /* @__PURE__ */ m.jsx("option", { value: h, children: h }, h))
+            children: _C.map((h) => /* @__PURE__ */ m.jsx("option", { value: h, children: h }, h))
           }
         )
       ] }),
@@ -11823,7 +11823,7 @@ const qu = /* @__PURE__ */ t0(CC), RC = [10, 25, 50, 100, 200], X0 = Xe.memo(
     ] });
   }
 );
-X0.propTypes = {
+J0.propTypes = {
   table: qu.object.isRequired,
   theme: qu.object.isRequired,
   pageSize: qu.number.isRequired,
@@ -11846,10 +11846,10 @@ const vy = ["22%", "16%", "18%", "14%"], zf = ({ style: t, rowHeight: r }) => {
     },
     o
   )) });
-}, vr = (t, r = 0, e) => t == null || t === "" || !Number.isFinite(Number(t)) ? "--" : Go(Number(t), null, r, e), _C = (t) => {
+}, vr = (t, r = 0, e) => t == null || t === "" || !Number.isFinite(Number(t)) ? "--" : Go(Number(t), null, r, e), kC = (t) => {
   const r = Number(t);
   return Number.isFinite(r) ? r : null;
-}, J0 = (t, r = "default") => r === "warning" ? {
+}, Q0 = (t, r = "default") => r === "warning" ? {
   background: "rgba(245, 158, 11, 0.12)",
   border: "rgba(217, 119, 6, 0.28)",
   accent: "#B45309"
@@ -11865,20 +11865,20 @@ const vy = ["22%", "16%", "18%", "14%"], zf = ({ style: t, rowHeight: r }) => {
   background: t.surfaceBg || t.background,
   border: t.border,
   accent: t.text
-}, kC = (t) => {
+}, MC = (t) => {
   const r = typeof t == "string" ? t.lastIndexOf(":") : -1;
   return r < 0 ? { rowId: t, colId: null } : {
     rowId: t.slice(0, r),
     colId: t.slice(r + 1)
   };
-}, MC = (t) => {
+}, EC = (t) => {
   const r = t && typeof t == "object" ? t : {}, e = Object.keys(r), n = /* @__PURE__ */ new Set(), o = /* @__PURE__ */ new Set(), a = [];
   e.forEach(
     /** @param {any} [selectionKey] @returns {any} */
     (h) => {
-      const { rowId: y, colId: S } = kC(h);
+      const { rowId: y, colId: S } = MC(h);
       y && n.add(y), S && o.add(S);
-      const x = _C(r[h]);
+      const x = kC(r[h]);
       x !== null && a.push(x);
     }
   ), a.sort((h, y) => h - y);
@@ -11905,7 +11905,7 @@ const vy = ["22%", "16%", "18%", "14%"], zf = ({ style: t, rowHeight: r }) => {
   /* @__PURE__ */ m.jsx("span", { style: { fontSize: "11px", fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", opacity: 0.72 }, children: t }),
   /* @__PURE__ */ m.jsx("span", { style: { fontSize: "13px", fontWeight: 700, color: e || "inherit" }, children: r })
 ] }), us = ({ id: t, theme: r, icon: e, label: n, tone: o = "default", children: a, title: l = null }) => {
-  const u = J0(r, o);
+  const u = Q0(r, o);
   return /* @__PURE__ */ m.jsxs(
     "div",
     {
@@ -11931,7 +11931,7 @@ const vy = ["22%", "16%", "18%", "14%"], zf = ({ style: t, rowHeight: r }) => {
     }
   );
 }, Uu = ({ id: t, label: r, onClick: e, disabled: n = !1, theme: o, icon: a = null, tone: l = "default", iconOnly: u = !1, ariaExpanded: c = void 0 }) => {
-  const d = J0(o, l);
+  const d = Q0(o, l);
   return /* @__PURE__ */ m.jsxs(
     "button",
     {
@@ -11964,7 +11964,7 @@ const vy = ["22%", "16%", "18%", "14%"], zf = ({ style: t, rowHeight: r }) => {
       ]
     }
   );
-}, EC = ({
+}, PC = ({
   statusModel: t,
   statusActions: r,
   theme: e,
@@ -11972,7 +11972,7 @@ const vy = ["22%", "16%", "18%", "14%"], zf = ({ style: t, rowHeight: r }) => {
   compact: o = !1
 }) => {
   const [a, l] = Xe.useState(!1), u = t && t.selection ? t.selection.selectedCells : {}, c = g.useMemo(
-    () => MC(u),
+    () => EC(u),
     [u]
   ), d = t && t.selection && typeof t.selection.formatValue == "function" ? t.selection.formatValue : (C, _ = 2) => vr(C, _, n), p = t && t.data ? t.data : {}, b = t && t.runtime ? t.runtime : {}, h = t && t.editing ? t.editing : {}, y = t && t.charts ? t.charts : {}, S = r && typeof r == "object" ? r : {}, x = Xe.useCallback(() => {
     l(
@@ -12170,7 +12170,7 @@ const vy = ["22%", "16%", "18%", "14%"], zf = ({ style: t, rowHeight: r }) => {
 }, Ac = (t) => {
   const r = t && t.columnDef ? t.columnDef.meta : null, e = r ? Number(r.rowSpanGroupIndex) : Number.NaN;
   return Number.isFinite(e) ? e : Number.MAX_SAFE_INTEGER;
-}, PC = (t) => t && t.id != null ? String(t.id) : null, xy = (t) => !!(t && t.original && (t.original._isTotal || t.original.__isGrandTotal__ || t.original._path === "__grand_total__" || t.original._id === "Grand Total")), FC = (t) => {
+}, FC = (t) => t && t.id != null ? String(t.id) : null, xy = (t) => !!(t && t.original && (t.original._isTotal || t.original.__isGrandTotal__ || t.original._path === "__grand_total__" || t.original._id === "Grand Total")), AC = (t) => {
   if (t == null) return null;
   if (typeof t == "number")
     return Number.isFinite(t) ? `number:${t}` : null;
@@ -12182,11 +12182,11 @@ const vy = ["22%", "16%", "18%", "14%"], zf = ({ style: t, rowHeight: r }) => {
 }, Gu = (t, r) => {
   if (!t || !r || !r.id) return null;
   const e = typeof t.getValue == "function" ? t.getValue(r.id) : t.original ? t.original[r.id] : void 0;
-  return FC(e);
+  return AC(e);
 }, Sy = (t, r, e, n) => {
-  const o = PC(r);
+  const o = FC(r);
   !o || !e || !e.id || (t.has(o) || t.set(o, /* @__PURE__ */ new Map()), t.get(o).set(e.id, n));
-}, AC = (t, r, e, n) => {
+}, TC = (t, r, e, n) => {
   if (!t || !r || !e || xy(t) || xy(r)) return !1;
   const o = Gu(t, e);
   if (o === null || o !== Gu(r, e))
@@ -12200,7 +12200,7 @@ const vy = ["22%", "16%", "18%", "14%"], zf = ({ style: t, rowHeight: r }) => {
       return !1;
   }
   return !0;
-}, TC = (t) => (Array.isArray(t) ? t : []).filter((r) => !!(r && r.columnDef && r.columnDef.meta && r.columnDef.meta.rowSpan)).sort((r, e) => Ac(r) - Ac(e)), IC = ({ rowEntries: t, rowSpanColumns: r }) => {
+}, IC = (t) => (Array.isArray(t) ? t : []).filter((r) => !!(r && r.columnDef && r.columnDef.meta && r.columnDef.meta.rowSpan)).sort((r, e) => Ac(r) - Ac(e)), jC = ({ rowEntries: t, rowSpanColumns: r }) => {
   const e = /* @__PURE__ */ new Map();
   return !Array.isArray(t) || t.length < 2 || !Array.isArray(r) || r.length === 0 || r.forEach((n) => {
     let o = 0, a = Number(t[0] && t[0].size) || 0;
@@ -12222,7 +12222,7 @@ const vy = ["22%", "16%", "18%", "14%"], zf = ({ style: t, rowHeight: r }) => {
     };
     for (let u = 1; u <= t.length; u += 1) {
       const c = t[u - 1], d = t[u];
-      if (d && AC(c.row, d.row, n, r)) {
+      if (d && TC(c.row, d.row, n, r)) {
         a += Number(d.size) || 0;
         continue;
       }
@@ -12230,7 +12230,7 @@ const vy = ["22%", "16%", "18%", "14%"], zf = ({ style: t, rowHeight: r }) => {
     }
   }), e;
 }, wy = "(prefers-reduced-motion: reduce)";
-function jC() {
+function DC() {
   const [t, r] = g.useState(() => {
     if (typeof window > "u" || typeof window.matchMedia != "function")
       return !1;
@@ -12260,12 +12260,12 @@ function jC() {
       return e.addListener(n), () => e && e.removeListener(n);
   }, []), t;
 }
-const Ku = "cubic-bezier(0.22, 1, 0.36, 1)", ds = 1400, Tc = 480, Cy = 30, Q0 = 220, DC = 14, NC = 110, LC = -6;
-function zC(t) {
+const Ku = "cubic-bezier(0.22, 1, 0.36, 1)", ds = 1400, Tc = 480, Cy = 30, Z0 = 220, NC = 14, LC = 110, zC = -6;
+function OC(t) {
   const r = Math.abs(Number(t) || 0);
   return r <= 0 ? 215 : Math.round(Math.max(210, Math.min(300, 185 + Math.sqrt(r) * 4.5)));
 }
-function OC({
+function BC({
   stickyHeaderHeight: t,
   topPinnedCount: r,
   bottomPinnedCount: e,
@@ -12277,7 +12277,7 @@ function OC({
   const u = Number(o) > 0 ? Number(o) : 36, c = Math.max(0, Number(e) || 0) * u, d = (Number(t) || 0) + Math.max(0, Number(r) || 0) * u + Math.max(0, Number(n) || 0) - (Number(a) || 0), p = Number(l) || 0, b = p > 0 ? Math.max(0, p - c) : d;
   return Math.min(d, b);
 }
-function BC({
+function VC({
   committedSnapshots: t,
   prevTopByKey: r,
   hasRecentlyExpandedAncestor: e,
@@ -12357,7 +12357,7 @@ function BC({
     }
   }), { revealByKey: o, maxRevealTravelPx: c };
 }
-function VC({
+function $C({
   committedSnapshots: t,
   prevSkeletonIndices: r,
   prevTopByKey: e,
@@ -12374,20 +12374,20 @@ function VC({
   for (let p = 0; p < t.length; p += 1) {
     const b = t[p];
     if (!b || !b.rowKey || e && e.has(b.rowKey) || n && n.has(b.rowKey) || !c && !r.has(b.virtualIndex)) continue;
-    const h = Math.min(d * DC, NC);
+    const h = Math.min(d * NC, LC);
     a.set(b.rowKey, {
       delayMs: h,
-      durationMs: Q0,
-      offsetYPx: LC,
+      durationMs: Z0,
+      offsetYPx: zC,
       order: d
     }), d += 1;
   }
   return a;
 }
-const $C = Xe.lazy(() => import(
+const HC = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-detail-inline" */
-  "./InlineDetailPanel-Bee26Jcy.js"
-)), HC = (t) => t.totalBg || t.select || t.background, Of = (t, r, e) => {
+  "./InlineDetailPanel-DQYd0cI9.js"
+)), WC = (t) => t.totalBg || t.select || t.background, Of = (t, r, e) => {
   const n = [], o = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Set(), l = (u) => {
     if (!u) return 1;
     if (Number.isFinite(u.rowSpan) && u.rowSpan > 1) return u.rowSpan;
@@ -12420,7 +12420,7 @@ const $C = Xe.lazy(() => import(
       );
     }
   ), { coveredByLevel: n, spanHeightsByHeaderId: o };
-}, WC = (t, r) => {
+}, qC = (t, r) => {
   if (!t) return [];
   const e = t.id || t;
   if (r.has(e)) return r.get(e);
@@ -12440,12 +12440,12 @@ const $C = Xe.lazy(() => import(
       a && a.id && n.push(a.id);
     }
   ), n.length === 0 && t.id && n.push(t.id), r.set(e, n), n;
-}, qC = (t) => {
+}, UC = (t) => {
   if (!Array.isArray(t) || t.length <= 1) return !0;
   for (let r = 1; r < t.length; r += 1)
     if (t[r] !== t[r - 1] + 1) return !1;
   return !0;
-}, UC = Xe.memo(
+}, GC = Xe.memo(
   /** @param {any} p0 @returns {any} */
   function({
     // Scroll container
@@ -12517,8 +12517,8 @@ const $C = Xe.lazy(() => import(
     onDetailSort: je,
     onDetailFilter: he
   }) {
-    R0("PivotTableBody");
-    const { theme: ee, styles: pe } = c0(), {
+    _0("PivotTableBody");
+    const { theme: ee, styles: pe } = d0(), {
       filters: ae,
       pivotMode: Ie,
       reportDef: qe,
@@ -12527,7 +12527,7 @@ const $C = Xe.lazy(() => import(
       showColTotals: nt,
       numberGroupSeparator: be,
       viewMode: Ce
-    } = w0(), me = Xe.useMemo(() => {
+    } = C0(), me = Xe.useMemo(() => {
       const oe = /* @__PURE__ */ new Set();
       return [...p, ...b].forEach((Pe) => {
         Pe && Pe.id && oe.add(Pe.id);
@@ -12559,7 +12559,7 @@ const $C = Xe.lazy(() => import(
           Pe && Pe.id && oe.set(Pe.id, Pe);
         }
       ), oe;
-    }, [h]), un = jC(), zt = Xe.useRef(
+    }, [h]), un = DC(), zt = Xe.useRef(
       /** @type {Map<string, HTMLElement>} */
       /* @__PURE__ */ new Map()
     ), Pt = Xe.useCallback((oe, Pe) => {
@@ -12660,7 +12660,7 @@ const $C = Xe.lazy(() => import(
       const oe = kp(), Pe = /* @__PURE__ */ new Map(), Ne = /* @__PURE__ */ new Map();
       for (const Oe of ln)
         for (const ie of Oe.headers) {
-          const ke = WC(ie.column, Ne), st = [];
+          const ke = qC(ie.column, Ne), st = [];
           for (let jt = 0; jt < ke.length; jt += 1) {
             const St = ke[jt], Bt = v.has(St) ? v.get(St) : -1;
             Bt >= 0 && st.push(Bt);
@@ -12669,7 +12669,7 @@ const $C = Xe.lazy(() => import(
             indices: st,
             minIdx: st[0],
             maxIdx: st[st.length - 1],
-            contiguous: qC(st)
+            contiguous: UC(st)
           }));
         }
       return ty("PivotTableBody.headerLeafIndexMap", oe, {
@@ -12747,7 +12747,7 @@ const $C = Xe.lazy(() => import(
       zIndex: 10,
       boxShadow: `0 4px 12px -6px ${cr(ee.border, 0.5, "rgba(15,23,42,0.12)")}`,
       animation: "pivot-band-enter 160ms var(--sp-ease-apple, cubic-bezier(0.22, 1, 0.36, 1)) both"
-    }), [pe.row, a, ee.surfaceMuted, ee.headerSubtleBg, ee.border]), nn = !!(x && x.isScrolling), Ut = un || !Xt.current || nn || Jt.current, Cn = ee.leafBg || ee.surfaceBg || ee.background, gn = HC(ee), Mn = Xe.useCallback((oe) => {
+    }), [pe.row, a, ee.surfaceMuted, ee.headerSubtleBg, ee.border]), nn = !!(x && x.isScrolling), Ut = un || !Xt.current || nn || Jt.current, Cn = ee.leafBg || ee.surfaceBg || ee.background, gn = WC(ee), Mn = Xe.useCallback((oe) => {
       if (!oe || !oe.original) return Cn;
       if (oe.original._isTotal) return gn;
       if (!!oe.original._has_children || typeof oe.getIsGrouped == "function" && oe.getIsGrouped() || !!(oe.subRows && oe.subRows.length > 0)) {
@@ -12856,7 +12856,7 @@ const $C = Xe.lazy(() => import(
         return He.get(Ne) || null;
       }
       return h[oe] || null;
-    }, [He, h, C, _]), kn = Xe.useMemo(() => A !== "tabular" ? [] : TC([...E, ...T, ...I]), [A, E, T, I]), tn = kn.length > 0, jn = Xe.useMemo(() => tn ? y.reduce(
+    }, [He, h, C, _]), kn = Xe.useMemo(() => A !== "tabular" ? [] : IC([...E, ...T, ...I]), [A, E, T, I]), tn = kn.length > 0, jn = Xe.useMemo(() => tn ? y.reduce(
       /** @param {any} [entries] @param {any} [virtualRow] @returns {any} */
       (oe, Pe) => {
         if (_ && _t.has(Pe.index)) return oe;
@@ -12868,7 +12868,7 @@ const $C = Xe.lazy(() => import(
       },
       []
     ) : [], [tn, y, _, _t, hn, N]), cn = Xe.useMemo(
-      () => IC({ rowEntries: jn, rowSpanColumns: kn }),
+      () => jC({ rowEntries: jn, rowSpanColumns: kn }),
       [jn, kn]
     ), Fn = Xe.useMemo(
       () => o.map(
@@ -13005,18 +13005,18 @@ const $C = Xe.lazy(() => import(
         /** @param {number} sum @param {any} snap */
         (Ct, Ot) => Ct + (Number(Ot && Ot.size) > 0 ? Number(Ot.size) : N),
         0
-      ), Ir = En && fn.length > 0 && Ae.current.size > 0 ? BC({
+      ), Ir = En && fn.length > 0 && Ae.current.size > 0 ? VC({
         committedSnapshots: fn,
         prevTopByKey: Ae.current,
         hasRecentlyExpandedAncestor: sn,
         rowHeight: N
-      }) : { revealByKey: /* @__PURE__ */ new Map(), maxRevealTravelPx: 0 }, go = An && fn.length > 0 ? VC({
+      }) : { revealByKey: /* @__PURE__ */ new Map(), maxRevealTravelPx: 0 }, go = An && fn.length > 0 ? $C({
         committedSnapshots: fn,
         prevSkeletonIndices: Vt.current,
         prevTopByKey: Ae.current,
         expandRevealByKey: Ir.revealByKey,
         isInitialMount: Un
-      }) : /* @__PURE__ */ new Map(), Qn = dt.current, eo = r && r.current, Gr = !!(Qn && eo && b.length > 0), jr = Gr ? OC({
+      }) : /* @__PURE__ */ new Map(), Qn = dt.current, eo = r && r.current, Gr = !!(Qn && eo && b.length > 0), jr = Gr ? BC({
         stickyHeaderHeight: ht,
         topPinnedCount: p.length,
         bottomPinnedCount: b.length,
@@ -13038,7 +13038,7 @@ const $C = Xe.lazy(() => import(
             Lt >= 1 && Lt <= ds && Lt > jo && (jo = Lt);
           }
         }
-      const Zn = zC(jo);
+      const Zn = OC(jo);
       if (Dn.length > 0) {
         wt.current && clearTimeout(wt.current);
         const Ct = r && r.current, Ot = Jn + ht + (p.length + b.length) * N, Lt = !!(Ct && Ct.scrollTop > 2 && Ot < Ct.scrollTop + Ct.clientHeight) && Me.current > Jn ? Me.current : 0, Nn = Math.min(Math.max(On, 8), Tc), ro = Dn.map(
@@ -13187,7 +13187,7 @@ const $C = Xe.lazy(() => import(
           Ct && typeof Ct.cancel == "function" && (Ct.cancel(), Ft.current = null), Qn.style && (Qn.style.willChange = "opacity");
           const Ot = Qn.animate(
             [{ opacity: 0 }, { opacity: 1 }],
-            { duration: Q0, easing: "ease-out", fill: "backwards" }
+            { duration: Z0, easing: "ease-out", fill: "backwards" }
           );
           Ft.current = Ot;
           const Be = () => {
@@ -13836,7 +13836,7 @@ const $C = Xe.lazy(() => import(
                     }
                   ),
                   Ge === "inline" && tt && tt.anchorRowId === ie.id && /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: /* @__PURE__ */ m.jsx(Hc, { variant: "inline", height: vt }), children: /* @__PURE__ */ m.jsx(
-                    $C,
+                    HC,
                     {
                       detailState: tt,
                       onClose: Te,
@@ -13874,7 +13874,7 @@ const $C = Xe.lazy(() => import(
         }
       ),
       !Re && /* @__PURE__ */ m.jsx(
-        EC,
+        PC,
         {
           compact: te,
           statusModel: de || {
@@ -13916,7 +13916,7 @@ const $C = Xe.lazy(() => import(
     ] });
   }
 );
-function GC({ error: t, onRetry: r, theme: e }) {
+function KC({ error: t, onRetry: r, theme: e }) {
   return t ? /* @__PURE__ */ m.jsxs("div", { role: "alert", style: {
     display: "flex",
     alignItems: "center",
@@ -13948,17 +13948,17 @@ function GC({ error: t, onRetry: r, theme: e }) {
     )
   ] }) : null;
 }
-const KC = Xe.lazy(() => Promise.resolve().then(() => YP).then((t) => ({ default: t.LiveStreamDiffBar }))), YC = Xe.lazy(() => Promise.resolve().then(() => eF).then((t) => ({ default: t.LiveExplainSidePanel }))), XC = Xe.lazy(() => import(
+const YC = Xe.lazy(() => Promise.resolve().then(() => XP).then((t) => ({ default: t.LiveStreamDiffBar }))), XC = Xe.lazy(() => Promise.resolve().then(() => tF).then((t) => ({ default: t.LiveExplainSidePanel }))), JC = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-detail-drawer" */
-  "./DetailDrawer-C9G8MrcX.js"
-)), JC = Xe.lazy(() => import(
-  /* webpackChunkName: "pivot-detail-sidepanel" */
-  "./DetailSidePanel-C-ATOXgr.js"
+  "./DetailDrawer-DBH6K89C.js"
 )), QC = Xe.lazy(() => import(
+  /* webpackChunkName: "pivot-detail-sidepanel" */
+  "./DetailSidePanel-BO6hq1Q4.js"
+)), ZC = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-edit-panel" */
-  "./EditSidePanel-B2LEDTiP.js"
+  "./EditSidePanel-Bc0vMCJm.js"
 ));
-function ZC({ canvas: t, compact: r = !1 }) {
+function e1({ canvas: t, compact: r = !1 }) {
   const {
     activeColumnSkeletonCount: e,
     activeDetailDisplayMode: n,
@@ -14054,7 +14054,7 @@ function ZC({ canvas: t, compact: r = !1 }) {
     liveSubscriptionStore: $t
   } = t;
   return /* @__PURE__ */ m.jsx(
-    vC,
+    xC,
     {
       chartCanvasLayoutRef: b,
       chartLayoutRef: h,
@@ -14065,7 +14065,7 @@ function ZC({ canvas: t, compact: r = !1 }) {
       tableCanvasSize: ue,
       minTablePanelWidth: pa,
       minChartPaneWidth: $i,
-      defaultDockedPaneHeight: j0,
+      defaultDockedPaneHeight: D0,
       defaultChartGraphHeight: Gi,
       chartPanelVerticalChromeHeight: xs,
       theme: Ae,
@@ -14074,7 +14074,7 @@ function ZC({ canvas: t, compact: r = !1 }) {
       renderModal: ee,
       tableAdjacentContent: /* @__PURE__ */ m.jsxs(m.Fragment, { children: [
         n === "sidepanel" && R && /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: null, children: /* @__PURE__ */ m.jsx(
-          JC,
+          QC,
           {
             detailState: R,
             onClose: () => He(null),
@@ -14085,9 +14085,9 @@ function ZC({ canvas: t, compact: r = !1 }) {
             width: x.sidepanelWidth
           }
         ) }),
-        $t ? /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: null, children: /* @__PURE__ */ m.jsx(YC, { store: $t, theme: Ae }) }) : null,
+        $t ? /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: null, children: /* @__PURE__ */ m.jsx(XC, { store: $t, theme: Ae }) }) : null,
         k && (F && _.length > 0 || tt) ? /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: null, children: /* @__PURE__ */ m.jsx(
-          QC,
+          ZC,
           {
             editedCells: _,
             propagationLog: Te.current,
@@ -14116,11 +14116,11 @@ function ZC({ canvas: t, compact: r = !1 }) {
       onHorizontalResizeStart: Q,
       onVerticalResizeStart: te,
       children: /* @__PURE__ */ m.jsxs("div", { style: { display: "flex", flex: 1, minWidth: 0, minHeight: 0, overflow: "hidden", flexDirection: "column" }, children: [
-        /* @__PURE__ */ m.jsx(GC, { error: Z, onRetry: re, theme: Ae }),
-        $t ? /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: null, children: /* @__PURE__ */ m.jsx(KC, { store: $t, theme: Ae }) }) : null,
+        /* @__PURE__ */ m.jsx(KC, { error: Z, onRetry: re, theme: Ae }),
+        $t ? /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: null, children: /* @__PURE__ */ m.jsx(YC, { store: $t, theme: Ae }) }) : null,
         /* @__PURE__ */ m.jsxs("div", { style: { display: "flex", flex: 1, minWidth: 0, minHeight: 0, overflow: "hidden" }, children: [
           /* @__PURE__ */ m.jsx(
-            UC,
+            GC,
             {
               parentRef: Ge,
               handleKeyDown: z,
@@ -14182,7 +14182,7 @@ function ZC({ canvas: t, compact: r = !1 }) {
             }
           ),
           Re.enabled && !_t && /* @__PURE__ */ m.jsx(
-            X0,
+            J0,
             {
               table: ne,
               theme: Ae,
@@ -14194,7 +14194,7 @@ function ZC({ canvas: t, compact: r = !1 }) {
             }
           ),
           n === "drawer" && R && /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: null, children: /* @__PURE__ */ m.jsx(
-            XC,
+            JC,
             {
               detailState: R,
               onClose: () => He(null),
@@ -14210,7 +14210,7 @@ function ZC({ canvas: t, compact: r = !1 }) {
     }
   );
 }
-class e1 extends Xe.Component {
+class t1 extends Xe.Component {
   /** @param {any} props */
   constructor(r) {
     super(r), this.state = { hasError: !1, error: (
@@ -14268,11 +14268,11 @@ class e1 extends Xe.Component {
     return this.props.children;
   }
 }
-const Z0 = g.createContext(
+const ev = g.createContext(
   /** @type {any} */
   null
 );
-function t1({
+function n1({
   editValueDisplayMode: t,
   resolveCellDisplayValue: r,
   resolveCurrentCellValue: e,
@@ -14293,18 +14293,18 @@ function t1({
     n,
     o
   ]);
-  return /* @__PURE__ */ m.jsx(Z0.Provider, { value: l, children: a });
+  return /* @__PURE__ */ m.jsx(ev.Provider, { value: l, children: a });
 }
-function n1() {
-  return g.useContext(Z0);
+function r1() {
+  return g.useContext(ev);
 }
 const jp = (t, r = 4) => {
   const e = Number(t);
   return Number.isFinite(e) ? e.toLocaleString(void 0, { maximumFractionDigits: r }) : t == null ? "" : String(t);
-}, r1 = (t) => (Array.isArray(t) ? t : []).map((r) => Number(r && r.value)).filter((r) => Number.isFinite(r)), Ry = (t, r) => {
-  const e = r1(t);
+}, o1 = (t) => (Array.isArray(t) ? t : []).map((r) => Number(r && r.value)).filter((r) => Number.isFinite(r)), Ry = (t, r) => {
+  const e = o1(t);
   return e.length === 0 ? "" : jp(r === "min" ? Math.min(...e) : Math.max(...e));
-}, oF = (t, r) => {
+}, aF = (t, r) => {
   if (!Array.isArray(t) || t.length === 0) return { min: 0, max: 1 };
   let e = Math.min(...t), n = Math.max(...t);
   if ((r === "column" || r === "bar") && (e = Math.min(e, 0), n = Math.max(n, 0)), e === n) {
@@ -14312,26 +14312,26 @@ const jp = (t, r = 4) => {
     return { min: e - o, max: n + o };
   }
   return { min: e, max: n };
-}, iF = (t, r, e, n, o) => {
+}, lF = (t, r, e, n, o) => {
   if (e === r) return (n + o) / 2;
   const a = (Number(t) - r) / (e - r);
   return o - (o - n) * a;
 };
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-C1FZi16U.js"
+  "./PivotCharts-ClNjbbKZ.js"
 ).then((t) => ({ default: t.PivotChartModal })));
-const o1 = Xe.lazy(() => import(
+const i1 = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-C1FZi16U.js"
-).then((t) => ({ default: t.PivotChartPanel }))), i1 = Xe.lazy(() => import(
+  "./PivotCharts-ClNjbbKZ.js"
+).then((t) => ({ default: t.PivotChartPanel }))), s1 = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-context-menu" */
-  "./ContextMenu-BeAU0BbU.js"
-)), s1 = Xe.lazy(() => import(
+  "./ContextMenu-wgAkc5rM.js"
+)), a1 = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-sparkline-detail" */
-  "./SparklineDetailGraph-CVTZOKmd.js"
-).then((t) => ({ default: t.SparklineDetailGraph }))), a1 = () => /* @__PURE__ */ m.jsx(Hc, { variant: "chart" }), l1 = (t) => /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: /* @__PURE__ */ m.jsx(a1, {}), children: /* @__PURE__ */ m.jsx(o1, { ...t }) }), u1 = 720;
-function c1({ zoomLevel: t, showToolbar: r, sidebarEnabled: e, sidebarOpen: n, controls: o, canvas: a, fontFamily: l, fontSize: u, children: c }) {
+  "./SparklineDetailGraph-DsuvBTiZ.js"
+).then((t) => ({ default: t.SparklineDetailGraph }))), l1 = () => /* @__PURE__ */ m.jsx(Hc, { variant: "chart" }), u1 = (t) => /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: /* @__PURE__ */ m.jsx(l1, {}), children: /* @__PURE__ */ m.jsx(i1, { ...t }) }), c1 = 720;
+function d1({ zoomLevel: t, showToolbar: r, sidebarEnabled: e, sidebarOpen: n, controls: o, canvas: a, fontFamily: l, fontSize: u, children: c }) {
   var P, E;
   const d = Xe.useRef(
     /** @type {HTMLDivElement | null} */
@@ -14343,7 +14343,7 @@ function c1({ zoomLevel: t, showToolbar: r, sidebarEnabled: e, sidebarOpen: n, c
     const I = new ResizeObserver((v) => {
       var B;
       const j = v && v[0], N = j && j.contentRect ? j.contentRect.width : T.clientWidth;
-      N > 0 && (b(N < u1), x(typeof C == "number" && N < C), (B = a == null ? void 0 : a.onWorkspaceResize) == null || B.call(a, N));
+      N > 0 && (b(N < c1), x(typeof C == "number" && N < C), (B = a == null ? void 0 : a.onWorkspaceResize) == null || B.call(a, N));
     });
     return I.observe(T), () => I.disconnect();
   }, [a == null ? void 0 : a.onWorkspaceResize, C]), Xe.useEffect(() => {
@@ -14357,12 +14357,12 @@ function c1({ zoomLevel: t, showToolbar: r, sidebarEnabled: e, sidebarOpen: n, c
       "data-compact-layout": p ? "true" : void 0,
       style: { display: "flex", flexDirection: "column", flex: 1, overflow: "hidden", zoom: t / 100 },
       children: [
-        r && /* @__PURE__ */ m.jsx(nw, { toolbar: k }),
-        /* @__PURE__ */ m.jsxs(e1, { children: [
+        r && /* @__PURE__ */ m.jsx(rw, { toolbar: k }),
+        /* @__PURE__ */ m.jsxs(t1, { children: [
           /* @__PURE__ */ m.jsxs("div", { style: { display: "flex", flexDirection: D === "bottom" ? "column" : "row", flex: 1, minHeight: 0, overflow: "hidden", position: "relative", fontFamily: l, fontSize: u }, children: [
             /* @__PURE__ */ m.jsxs("div", { style: { display: "flex", flex: 1, minWidth: 0, minHeight: 0, overflow: "hidden", position: "relative" }, children: [
               F && !p && /* @__PURE__ */ m.jsx(oy, { sidebar: L }),
-              /* @__PURE__ */ m.jsx(ZC, { canvas: a, compact: p }),
+              /* @__PURE__ */ m.jsx(e1, { canvas: a, compact: p }),
               F && p && /* @__PURE__ */ m.jsxs(m.Fragment, { children: [
                 /* @__PURE__ */ m.jsx(
                   "div",
@@ -14375,7 +14375,7 @@ function c1({ zoomLevel: t, showToolbar: r, sidebarEnabled: e, sidebarOpen: n, c
                 /* @__PURE__ */ m.jsx("div", { className: "sp-compact-drawer", "data-pivot-compact-drawer": "true", children: /* @__PURE__ */ m.jsx(oy, { sidebar: L }) })
               ] })
             ] }),
-            R && /* @__PURE__ */ m.jsx(d1, { sidePanel: R, position: D, theme: a.theme }, R.panel.id)
+            R && /* @__PURE__ */ m.jsx(f1, { sidePanel: R, position: D, theme: a.theme }, R.panel.id)
           ] }),
           c
         ] })
@@ -14383,7 +14383,7 @@ function c1({ zoomLevel: t, showToolbar: r, sidebarEnabled: e, sidebarOpen: n, c
     }
   );
 }
-function d1({ sidePanel: t, position: r, theme: e }) {
+function f1({ sidePanel: t, position: r, theme: e }) {
   const { panel: n, context: o } = t, a = `1px solid ${e.panelBorder || e.border}`, l = e.panelPadding ?? 12, u = r === "right" ? { width: n.width ?? 320, maxWidth: "100%", borderLeft: a } : { width: "100%", maxHeight: "45%", borderTop: a };
   return /* @__PURE__ */ m.jsxs("aside", { "aria-label": n.label, "data-pivot-side-panel": n.id, "data-panel-position": r, style: {
     display: "flex",
@@ -14404,8 +14404,8 @@ function d1({ sidePanel: t, position: r, theme: e }) {
     /* @__PURE__ */ m.jsx("div", { style: { minHeight: 0, overflow: "auto", padding: l }, children: n.render(o) })
   ] });
 }
-const f1 = `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@300;500&family=Plus+Jakarta+Sans:wght@300;500;800&display=swap');
-`, p1 = `
+const p1 = `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@300;500&family=Plus+Jakarta+Sans:wght@300;500;800&display=swap');
+`, h1 = `
 [data-pivot-workspace-root], [data-pivot-workspace-root] *, [data-pivot-workspace-root] *::before, [data-pivot-workspace-root] *::after { box-sizing: border-box; }
 [data-pivot-workspace-root] [role="row"]:hover { --sp-row-current-bg: var(--sp-row-hover-bg); }
 [data-pivot-workspace-root] [role="row"]:hover [data-grid-cell-tint="true"] {
@@ -14817,7 +14817,7 @@ const f1 = `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400
     }
 }
 `;
-function h1({ exportProgress: t, isCopying: r, theme: e, cancelActiveExportRequest: n, retryExportJob: o, dismissExportJob: a }) {
+function g1({ exportProgress: t, isCopying: r, theme: e, cancelActiveExportRequest: n, retryExportJob: o, dismissExportJob: a }) {
   const l = t && typeof t == "object" ? t : null, u = l == null ? void 0 : l.phase, c = (l == null ? void 0 : l.delivery) === "pending", d = !c && ["cancelled", "completed", "failed", "interrupted"].includes(u), p = l ? l.percent : typeof t == "number" ? t : null, b = {
     queued: "Queued",
     running: "Running",
@@ -14879,7 +14879,7 @@ function h1({ exportProgress: t, isCopying: r, theme: e, cancelActiveExportReque
     )
   ] }) });
 }
-function g1({ workspace: t }) {
+function m1({ workspace: t }) {
   var Vt;
   const r = t.presentation, {
     COPY_ROW_LIMIT: e,
@@ -14968,7 +14968,7 @@ function g1({ workspace: t }) {
     headerHeight: Me,
     setColFields: Ze,
     setValConfigs: ot
-  } = r, wt = (Tn === !0 && !(He && He.fontFamily) ? f1 : "") + p1, At = Gt || He && He.immersiveExitPosition || "top-right", qt = ne || He && He.fontFamily || F, kt = ue || L, $t = {
+  } = r, wt = (Tn === !0 && !(He && He.fontFamily) ? p1 : "") + h1, At = Gt || He && He.immersiveExitPosition || "top-right", qt = ne || He && He.fontFamily || F, kt = ue || L, $t = {
     colorScheme: He && He.isDark ? "dark" : "light",
     "--sp-scrollbar-thumb": He && He.isDark ? "rgba(255, 255, 255, 0.22)" : "rgba(15, 23, 42, 0.18)",
     "--sp-scrollbar-thumb-hover": He && He.isDark ? "rgba(255, 255, 255, 0.38)" : "rgba(15, 23, 42, 0.34)",
@@ -14988,8 +14988,8 @@ function g1({ workspace: t }) {
       children: [
         /* @__PURE__ */ m.jsx("style", { children: wt }),
         /* @__PURE__ */ m.jsx("div", { style: Ce, role: "status", "aria-live": "polite", children: l }),
-        /* @__PURE__ */ m.jsx(bS, { theme: He, styles: _t, children: /* @__PURE__ */ m.jsxs(
-          AS,
+        /* @__PURE__ */ m.jsx(vS, { theme: He, styles: _t, children: /* @__PURE__ */ m.jsxs(
+          TS,
           {
             filters: k,
             setFilters: re,
@@ -15057,7 +15057,7 @@ function g1({ workspace: t }) {
                 }
               ),
               /* @__PURE__ */ m.jsx(
-                t1,
+                n1,
                 {
                   editValueDisplayMode: x,
                   resolveCellDisplayValue: U,
@@ -15065,7 +15065,7 @@ function g1({ workspace: t }) {
                   setEditValueDisplayMode: Z,
                   hasComparedValues: b.activeCount > 0,
                   children: /* @__PURE__ */ m.jsxs(
-                    c1,
+                    d1,
                     {
                       zoomLevel: bn,
                       showToolbar: !I && zt.showToolbar,
@@ -15076,8 +15076,8 @@ function g1({ workspace: t }) {
                       fontFamily: qt,
                       fontSize: kt,
                       children: [
-                        h && /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: null, children: /* @__PURE__ */ m.jsx(i1, { ...h, theme: He, onClose: () => ve(null) }) }),
-                        A && /* @__PURE__ */ m.jsx(fS, { message: A.message, type: A.type, onClose: () => ge(null) }),
+                        h && /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: null, children: /* @__PURE__ */ m.jsx(s1, { ...h, theme: He, onClose: () => ve(null) }) }),
+                        A && /* @__PURE__ */ m.jsx(pS, { message: A.message, type: A.type, onClose: () => ge(null) }),
                         z && (() => {
                           const at = d.find(
                             /** @param {any} [p] @returns {any} */
@@ -15094,7 +15094,7 @@ function g1({ workspace: t }) {
                               ] })
                             ] }),
                             /* @__PURE__ */ m.jsx("div", { style: { flex: 1, minHeight: 0, overflow: "hidden", display: "flex" }, children: /* @__PURE__ */ m.jsx(
-                              l1,
+                              u1,
                               {
                                 open: !0,
                                 variant: "preview",
@@ -15114,7 +15114,7 @@ function g1({ workspace: t }) {
                                   /** @param {any} [value] @returns {any} */
                                   ((dt) => Pt(at.id, { chartLayers: dt }))
                                 ),
-                                availableColumns: K0(p[at.id], Xt),
+                                availableColumns: Y0(p[at.id], Xt),
                                 barLayout: at.barLayout,
                                 onBarLayoutChange: (
                                   /** @param {any} [value] @returns {any} */
@@ -15308,7 +15308,7 @@ function g1({ workspace: t }) {
                             ) })
                           ] }) });
                         })(),
-                        (N || j || R && typeof R == "object") && /* @__PURE__ */ m.jsx(h1, { exportProgress: R, isCopying: j, theme: He, cancelActiveExportRequest: u, retryExportJob: C, dismissExportJob: _ }),
+                        (N || j || R && typeof R == "object") && /* @__PURE__ */ m.jsx(g1, { exportProgress: R, isCopying: j, theme: He, cancelActiveExportRequest: u, retryExportJob: C, dismissExportJob: _ }),
                         be && /* @__PURE__ */ m.jsx(
                           "div",
                           {
@@ -15351,7 +15351,7 @@ function g1({ workspace: t }) {
                                     )
                                   ] }),
                                   /* @__PURE__ */ m.jsxs("div", { style: { display: "flex", flexWrap: "wrap", overflow: "hidden", flex: 1, minHeight: 0 }, children: [
-                                    /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: null, children: /* @__PURE__ */ m.jsx(s1, { modal: be, theme: He }) }),
+                                    /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: null, children: /* @__PURE__ */ m.jsx(a1, { modal: be, theme: He }) }),
                                     /* @__PURE__ */ m.jsx(
                                       "div",
                                       {
@@ -15416,8 +15416,8 @@ function g1({ workspace: t }) {
     }
   );
 }
-const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}) => {
-  const e = t && typeof t == "object" ? t : {}, n = r && typeof r == "object" ? r : {}, o = e.placement || e.axis || e.measureAxis || e.measurePlacement || n.placement || "none", a = String(o).trim().toLowerCase(), l = m1.has(a) ? a : (
+const y1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}) => {
+  const e = t && typeof t == "object" ? t : {}, n = r && typeof r == "object" ? r : {}, o = e.placement || e.axis || e.measureAxis || e.measurePlacement || n.placement || "none", a = String(o).trim().toLowerCase(), l = y1.has(a) ? a : (
     /** @type {Record<string, string>} */
     { row: "rows", column: "columns", value: "none", values: "none", off: "none" }[a] || "none"
   ), u = String(
@@ -15440,15 +15440,15 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
     suppressZeroMembers: !!(e.suppressZeroMembers || e.suppress_zero_members),
     totalsPolicy: String(e.totalsPolicy || e.totals_policy || n.totalsPolicy || "per_member")
   };
-}, ev = (t) => String(t && t.agg || "sum").trim() || "sum", y1 = (t) => {
+}, tv = (t) => String(t && t.agg || "sum").trim() || "sum", b1 = (t) => {
   if (!t || typeof t != "object" || !t.field) return "";
-  const r = ev(t);
+  const r = tv(t);
   return String(
     t.alias || t.id || (r === "formula" ? t.field : `${t.field}_${r}`)
   ).trim();
-}, b1 = (t) => String(
+}, v1 = (t) => String(
   t && (t.measureAlias || t.measure_alias || t.alias || t.id) || ""
-).trim(), v1 = (t) => String(
+).trim(), x1 = (t) => String(
   t && (t.sourceField || t.source_field || t.field || t.aggregationField || t.aggregation_field) || ""
 ).trim(), Dp = (t, r = []) => {
   const e = hs(t);
@@ -15458,9 +15458,9 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
     /** @param {any} [member] @returns {any} */
     (d) => {
       if (!d || typeof d != "object") return;
-      const p = b1(d);
+      const p = v1(d);
       p && !a.has(p) && a.set(p, d);
-      const b = v1(d), h = String(d.agg || d.aggregation || "sum").trim().toLowerCase();
+      const b = x1(d), h = String(d.agg || d.aggregation || "sum").trim().toLowerCase();
       if (b) {
         const y = `${b}|||${h}`;
         l.has(y) || l.set(y, d);
@@ -15470,7 +15470,7 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
   const u = /* @__PURE__ */ new Set(), c = n.reduce(
     /** @param {any} [members] @param {any} [config] @returns {any} */
     (d, p) => {
-      const b = ev(p), h = String(b).trim().toLowerCase(), y = y1(p);
+      const b = tv(p), h = String(b).trim().toLowerCase(), y = b1(p);
       if (!y || u.has(y)) return d;
       const S = String(p.field || "").trim(), x = a.get(y) || l.get(`${S}|||${h}`) || {};
       return u.add(y), d.push({
@@ -15497,7 +15497,7 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
     const o = String(n).trim();
     !o || r.has(o) || (r.add(o), e.push(o));
   }), e;
-}, x1 = (t) => {
+}, S1 = (t) => {
   const r = [], e = /* @__PURE__ */ new Set(), n = (o) => {
     Array.isArray(o) && o.forEach((a) => {
       if (!a || typeof a != "object") return;
@@ -15525,7 +15525,7 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
       l.has(u) || a.push(u);
     }
   ), a;
-}, S1 = (t, r, e) => {
+}, w1 = (t, r, e) => {
   const n = Array.isArray(e == null ? void 0 : e.columns) ? e.columns.filter(Boolean) : [], o = new Map(n.filter(
     /** @param {any} [entry] @returns {any} */
     (b) => b.layoutId
@@ -15543,7 +15543,7 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
   );
   for (; d < l.length; ) p.push(l[d++]);
   return Cr(p);
-}, tv = (t, r, e, n, o, a = !1, l = {}, u = !1) => {
+}, nv = (t, r, e, n, o, a = !1, l = {}, u = !1) => {
   const c = Cr(t), d = Array.isArray(o == null ? void 0 : o.columns) ? o.columns.filter(Boolean) : [], p = new Map(d.filter(
     /** @param {any} [entry] @returns {any} */
     (h) => h.layoutId
@@ -15559,7 +15559,7 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
     layoutManifest: u || a || !r || e !== c.join("") ? c : void 0,
     pinnedColumnIds: b
   };
-}, Ic = (t, r) => Array.isArray(t) && Array.isArray(r) && t.length === r.length && t.every((e, n) => e === r[n]), w1 = (t, r, e, n = "before") => {
+}, Ic = (t, r) => Array.isArray(t) && Array.isArray(r) && t.length === r.length && t.every((e, n) => e === r[n]), C1 = (t, r, e, n = "before") => {
   const o = Cr(t), a = r == null ? "" : String(r), l = e == null ? "" : String(e);
   if (!a || !l || a === l) return o;
   const u = o.indexOf(a), c = o.indexOf(l);
@@ -15567,14 +15567,14 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
   const d = [...o], [p] = d.splice(u, 1);
   let b = d.indexOf(l);
   return b < 0 && (b = c), n === "after" && (b += 1), d.splice(Math.max(0, Math.min(b, d.length)), 0, p), d;
-}, C1 = (t, r, e) => {
+}, R1 = (t, r, e) => {
   const n = Cr(t), o = r == null ? "" : String(r), a = n.indexOf(o);
   if (a < 0) return n;
   const l = Math.max(0, Math.min(n.length - 1, a + e));
   if (l === a) return n;
   const u = [...n], [c] = u.splice(a, 1);
   return u.splice(l, 0, c), u;
-}, R1 = /* @__PURE__ */ new Set([
+}, _1 = /* @__PURE__ */ new Set([
   "text",
   "number",
   "select",
@@ -15582,7 +15582,7 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
   "checkbox",
   "date",
   "textarea"
-]), _1 = /* @__PURE__ */ new Set(["distinct", "asyncDistinct", "serverDistinct"]), Vo = (t, r = "Value") => {
+]), k1 = /* @__PURE__ */ new Set(["distinct", "asyncDistinct", "serverDistinct"]), Vo = (t, r = "Value") => {
   switch (String(t && t.type || "").trim().toLowerCase()) {
     case "required":
       return `${r} is required.`;
@@ -15623,7 +15623,7 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
   if (r == null) return;
   const e = String(r).trim();
   e && t.add(e);
-}, nv = (t) => {
+}, rv = (t) => {
   const r = t && typeof t == "object" ? t : {}, e = String(r.mode || r.editMode || "hybrid").trim().toLowerCase(), n = ["cell", "row", "hybrid"].includes(e) ? e : "hybrid", o = r.columns && typeof r.columns == "object" ? r.columns : {};
   return {
     mode: n,
@@ -15632,7 +15632,7 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
     validateOnBlur: r.validateOnBlur !== !1,
     columns: o
   };
-}, rv = (t, r = null) => {
+}, ov = (t, r = null) => {
   const e = /* @__PURE__ */ new Set();
   if (Yu(e, t), r && typeof r == "object") {
     Yu(e, r.id), Yu(e, r.field);
@@ -15655,19 +15655,19 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
   }), r;
 }, []) : [], Ll = (t, r = void 0) => {
   const e = String(t || "").trim().toLowerCase();
-  return R1.has(e) ? e : e === "dropdown" ? "select" : e === "toggle" || e === "boolean" ? "checkbox" : e === "multiline" ? "textarea" : typeof r == "boolean" ? "checkbox" : typeof r == "number" ? "number" : "text";
+  return _1.has(e) ? e : e === "dropdown" ? "select" : e === "toggle" || e === "boolean" ? "checkbox" : e === "multiline" ? "textarea" : typeof r == "boolean" ? "checkbox" : typeof r == "number" ? "number" : "text";
 }, gh = (t, r, e = null) => {
   if (!t || typeof t != "object" || !t.optionsSource || typeof t.optionsSource != "object")
     return null;
   const n = t.optionsSource, o = String(n.kind || "").trim();
-  return _1.has(o) ? {
+  return k1.has(o) ? {
     kind: "distinct",
     columnId: String(
       n.columnId || n.field || n.sourceColumnId || e && e.field || r || ""
     ).trim()
   } : null;
-}, k1 = (t, r, e = null, n = null) => {
-  const o = rv(r, e);
+}, M1 = (t, r, e = null, n = null) => {
+  const o = ov(r, e);
   let a = [];
   if (t && typeof t == "object") {
     for (const l of o)
@@ -15677,7 +15677,7 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
       }
   }
   return Array.isArray(n) && n.length > 0 && (a = [...a, ...n]), a.filter((l) => l && typeof l == "object");
-}, M1 = ({
+}, E1 = ({
   editingConfig: t,
   validationRules: r,
   columnId: e,
@@ -15685,7 +15685,7 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
   currentValue: o = void 0,
   defaultEditable: a = !1
 }) => {
-  const l = nv(t), u = rv(e, n);
+  const l = rv(t), u = ov(e, n);
   let c = null;
   for (const y of u)
     if (l.columns && l.columns[y] && typeof l.columns[y] == "object") {
@@ -15694,7 +15694,7 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
     }
   if (!c && !a)
     return null;
-  const d = Ll(c && c.editor, o), p = hh(c && c.options), b = gh(c, e, n), h = k1(
+  const d = Ll(c && c.editor, o), p = hh(c && c.options), b = gh(c, e, n), h = M1(
     r,
     e,
     n,
@@ -15714,16 +15714,16 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
     saveOnChange: c && c.saveOnChange !== void 0 ? !!c.saveOnChange : d === "checkbox" || d === "select",
     validationRules: h
   };
-}, E1 = (t, r) => hh(t).find(
+}, P1 = (t, r) => hh(t).find(
   /** @param {any} [option] @returns {any} */
   (n) => Object.is(n.value, r) || String(n.value) === String(r)
-) || null, P1 = (t, r, e) => {
+) || null, F1 = (t, r, e) => {
   if (t == null) return "";
   const n = Ll(r && r.editor, t);
   if (n === "checkbox")
     return t ? "True" : "False";
   if (n === "select" || n === "richSelect") {
-    const o = E1(r && r.options, t);
+    const o = P1(r && r.options, t);
     return o ? o.label : String(t);
   }
   return typeof e == "function" ? e(t) : String(t);
@@ -15740,7 +15740,7 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
 }, Js = (t, r) => {
   const e = Ll(r && r.editor, t);
   return e === "checkbox" ? !!t : t == null ? "" : e === "date" ? String(t).slice(0, 10) : t;
-}, ky = (t) => t == null || t === "", F1 = (t, r) => {
+}, ky = (t) => t == null || t === "", A1 = (t, r) => {
   if (!(!t || typeof t != "object" || !r))
     return t[r];
 }, mh = (t, r, e = {}) => {
@@ -15803,7 +15803,7 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
           continue;
         }
         if (["ltfield", "ltefield", "gtfield", "gtefield", "eqfield", "neqfield"].includes(l)) {
-          const u = F1(e.rowValues, a.field);
+          const u = A1(e.rowValues, a.field);
           if (u === void 0) continue;
           const c = Number(t), d = Number(u), p = Number.isFinite(c) && Number.isFinite(d), b = p ? c : String(t), h = p ? d : String(u);
           if (!(l === "ltfield" && b < h || l === "ltefield" && b <= h || l === "gtfield" && b > h || l === "gtefield" && b >= h || l === "eqfield" && b === h || l === "neqfield" && b !== h))
@@ -15814,7 +15814,7 @@ const m1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), hs = (t, r = {}
   }
   return { valid: !0, error: null };
 };
-function A1({
+function T1({
   detailConfig: t,
   detailMode: r,
   viewMode: e,
@@ -16077,7 +16077,7 @@ function A1({
     handleDetailClose: H
   };
 }
-function T1({
+function I1({
   chartCanvasPanes: t,
   chartPanelAxisMode: r,
   chartPanelBarLayout: e,
@@ -16114,7 +16114,7 @@ function T1({
             ...$,
             ...B || {}
           };
-          return Y0(H, _);
+          return X0(H, _);
         }
       )
     );
@@ -16224,7 +16224,7 @@ function T1({
     updateChartCanvasPane: E
   };
 }
-function I1({
+function j1({
   chartCanvasFloatingDragRef: t,
   chartCanvasFloatingResizeRef: r,
   chartCanvasLayoutRef: e,
@@ -16436,7 +16436,7 @@ function I1({
     handleToggleChartPanelFloating: _
   };
 }
-function j1({
+function D1({
   bumpComparisonCellEpoch: t,
   bumpEditedCellEpoch: r,
   bumpOptimisticCellEpoch: e,
@@ -16606,7 +16606,7 @@ function j1({
   }, [e, n, c]);
   return { applyComparisonValuePlan: R, applyEditedCellMarkerPlan: C, buildComparisonValuePlan: x, buildEditedCellMarkerPlan: S, reconcileOptimisticCellValuesWithPayload: _ };
 }
-function D1({
+function N1({
   applyComparisonValuePlan: t,
   applyEditedCellMarkerPlan: r,
   buildComparisonValuePlan: e,
@@ -16716,7 +16716,7 @@ function D1({
   }, [N]);
   return { analyzeServerEditOwnership: v, dispatchBatchUpdateRequest: N, dispatchInlineCellEdit: B, dispatchServerEditUpdates: j, resolvePropagationFormulaUpdates: I };
 }
-function N1({
+function L1({
   editValueDisplayMode: t,
   externalEditState: r,
   id: e,
@@ -16793,7 +16793,7 @@ function N1({
     lastRestoredViewEditComparisonKeyRef: R
   };
 }
-function L1({
+function z1({
   Icons: t,
   cancelRowEditSession: r,
   closeRowEditSession: e,
@@ -16935,10 +16935,10 @@ function L1({
     ] });
   }, [t, r, a, l.mode, l.rowActions, h, d.border, d.headerSubtleBg, d.primary, d.surfaceBg, d.textSec]), saveRowEditSession: h };
 }
-const z1 = /* @__PURE__ */ new Set(["line", "area", "column", "bar"]), O1 = 24, My = 160, Qa = typeof WeakMap < "u" ? /* @__PURE__ */ new WeakMap() : null, B1 = (t, r, e) => Math.max(r, Math.min(e, t)), qi = (t) => {
+const O1 = /* @__PURE__ */ new Set(["line", "area", "column", "bar"]), B1 = 24, My = 160, Qa = typeof WeakMap < "u" ? /* @__PURE__ */ new WeakMap() : null, V1 = (t, r, e) => Math.max(r, Math.min(e, t)), qi = (t) => {
   const r = Number(t);
   return Number.isFinite(r) ? r : null;
-}, V1 = (t, r) => {
+}, $1 = (t, r) => {
   if (t == null) return null;
   if (typeof t == "number")
     return Number.isFinite(t) ? { index: r, value: t, label: String(r + 1) } : null;
@@ -16971,7 +16971,7 @@ const z1 = /* @__PURE__ */ new Set(["line", "area", "column", "bar"]), O1 = 24, 
   const n = typeof e.type == "string" ? e.type.trim().toLowerCase() : "";
   return {
     enabled: !0,
-    type: z1.has(n) ? n : r,
+    type: O1.has(n) ? n : r,
     metric: typeof e.metric == "string" && e.metric.trim() ? e.metric.trim().toLowerCase() : "last",
     header: typeof e.header == "string" && e.header.trim() ? e.header.trim() : null,
     color: typeof e.color == "string" && e.color.trim() ? e.color.trim() : null,
@@ -16979,7 +16979,7 @@ const z1 = /* @__PURE__ */ new Set(["line", "area", "column", "bar"]), O1 = 24, 
     negativeColor: typeof e.negativeColor == "string" && e.negativeColor.trim() ? e.negativeColor.trim() : null,
     showCurrentValue: e.showCurrentValue !== !1,
     showDelta: e.showDelta !== !1,
-    areaOpacity: Number.isFinite(Number(e.areaOpacity)) ? B1(Number(e.areaOpacity), 0.02, 0.45) : 0.14,
+    areaOpacity: Number.isFinite(Number(e.areaOpacity)) ? V1(Number(e.areaOpacity), 0.02, 0.45) : 0.14,
     compact: !!e.compact,
     hideColumns: !!e.hideColumns,
     source: typeof e.source == "string" && e.source.trim().toLowerCase() === "field" ? "field" : "pivot",
@@ -16991,7 +16991,7 @@ const z1 = /* @__PURE__ */ new Set(["line", "area", "column", "bar"]), O1 = 24, 
   if (!Array.isArray(r)) return [];
   if (Qa && Qa.has(r))
     return Qa.get(r);
-  const e = r.map((n, o) => V1(n, o)).filter(Boolean);
+  const e = r.map((n, o) => $1(n, o)).filter(Boolean);
   return Qa && Qa.set(r, e), e;
 }, Ey = ({
   rowData: t,
@@ -17042,10 +17042,10 @@ const z1 = /* @__PURE__ */ new Set(["line", "area", "column", "bar"]), O1 = 24, 
   if (e === r) return (n + o) / 2;
   const a = (t - r) / (e - r);
   return n + (o - n) * a;
-}, $1 = (t) => Math.max(
-  O1,
+}, H1 = (t) => Math.max(
+  B1,
   Math.min(My, Math.floor(Number(t) || My))
-), H1 = (t, r, e) => {
+), W1 = (t, r, e) => {
   let n = 0, o = 0;
   for (let l = r; l < e; l += 1)
     n += Number(t[l].value), o += 1;
@@ -17055,13 +17055,13 @@ const z1 = /* @__PURE__ */ new Set(["line", "area", "column", "bar"]), O1 = 24, 
     value: o > 0 ? n / o : Number(a.value),
     label: r + 1 === e ? a.label : `${a.label || r + 1}-${t[e - 1].label || e}`
   };
-}, W1 = (t, r, e) => {
+}, q1 = (t, r, e) => {
   if (!Array.isArray(t) || t.length <= r) return t;
   if (e === "column" || e === "bar") {
     const c = [], d = t.length / r;
     for (let p = 0; p < r; p += 1) {
       const b = Math.floor(p * d), h = Math.min(t.length, Math.max(b + 1, Math.floor((p + 1) * d)));
-      c.push(H1(t, b, h));
+      c.push(W1(t, b, h));
     }
     return c;
   }
@@ -17079,7 +17079,7 @@ const z1 = /* @__PURE__ */ new Set(["line", "area", "column", "bar"]), O1 = 24, 
   if (a.push(t[t.length - 1]), a.length <= r) return a;
   const l = Math.ceil(a.length / r), u = a.filter((c, d) => d % l === 0).slice(0, Math.max(1, r - 1));
   return u.push(t[t.length - 1]), u;
-}, q1 = ({
+}, U1 = ({
   points: t,
   width: r = 120,
   height: e = 30,
@@ -17106,7 +17106,7 @@ const z1 = /* @__PURE__ */ new Set(["line", "area", "column", "bar"]), O1 = 24, 
       baselineY: null,
       baselineX: null
     };
-  const c = W1(a, $1(r), o), d = o === "column" || o === "bar" ? Math.min(l, 0) : l, p = o === "column" || o === "bar" ? Math.max(u, 0) : u, b = Math.max(r, n * 2 + 8), h = Math.max(e, n * 2 + 8), y = Math.max(1, b - n * 2), S = Math.max(1, h - n * 2), x = Xu(0, d, p, h - n, n), R = Xu(0, d, p, n, b - n);
+  const c = q1(a, H1(r), o), d = o === "column" || o === "bar" ? Math.min(l, 0) : l, p = o === "column" || o === "bar" ? Math.max(u, 0) : u, b = Math.max(r, n * 2 + 8), h = Math.max(e, n * 2 + 8), y = Math.max(1, b - n * 2), S = Math.max(1, h - n * 2), x = Xu(0, d, p, h - n, n), R = Xu(0, d, p, n, b - n);
   if (o === "bar") {
     const L = S / Math.max(c.length, 1), D = Math.max(2, L * 0.62), P = c.map(
       /** @param {any} [point] @param {any} [index] @returns {any} */
@@ -17188,7 +17188,7 @@ const z1 = /* @__PURE__ */ new Set(["line", "area", "column", "bar"]), O1 = 24, 
   if (!t || typeof t != "object") return "";
   const r = t.field === void 0 || t.field === null ? "" : String(t.field), e = t.agg === void 0 || t.agg === null ? "" : String(t.agg);
   return `${r}::${e}`;
-}, U1 = (t) => {
+}, G1 = (t) => {
   const r = /* @__PURE__ */ new Map();
   return Array.isArray(t) && t.forEach((e) => {
     if (!e || typeof e != "object" || !e.sparkline || e.sparkline === !1) return;
@@ -17198,7 +17198,7 @@ const z1 = /* @__PURE__ */ new Set(["line", "area", "column", "bar"]), O1 = 24, 
     r.set(n, { ...o, placement: "before" });
   }), r;
 }, hi = (t, r = []) => {
-  const e = U1(r);
+  const e = G1(r);
   return Array.isArray(t) ? t.map((n) => {
     if (!n || typeof n != "object") return n;
     const o = e.get(yh(n)), l = !!(o && n.sparkline && typeof n.sparkline == "object" && n.sparkline.enabled === !1) || n.sparkline === !1 || n.sparkline === null || n.sparkline === void 0 ? o : n.sparkline;
@@ -17210,11 +17210,11 @@ const z1 = /* @__PURE__ */ new Set(["line", "area", "column", "bar"]), O1 = 24, 
       }
     } : n;
   }) : [];
-}, G1 = (t) => {
+}, K1 = (t) => {
   const r = typeof t == "string" ? t.trim().toLowerCase() : "";
   return r === "outline" || r === "tabular" ? r : "hierarchy";
 };
-function K1({
+function Y1({
   layoutHistorySnapshot: t,
   layoutHistorySnapshotRef: r,
   normalizedInitialValConfigs: e,
@@ -17287,7 +17287,7 @@ function K1({
   }, [E, C]);
   return {
     applyLayoutHistorySnapshot: g.useCallback((W) => {
-      !W || typeof W != "object" || (R(Array.isArray(W.rowFields) ? W.rowFields : []), u(Array.isArray(W.colFields) ? W.colFields : []), D(hi(Array.isArray(W.valConfigs) ? W.valConfigs : [], e)), y(W.filters && typeof W.filters == "object" ? W.filters : {}), L(Array.isArray(W.sorting) ? W.sorting : []), h(W.expanded && typeof W.expanded == "object" ? W.expanded : {}), l(W.colExpanded && typeof W.colExpanded == "object" ? W.colExpanded : {}), b(W.columnPinning && typeof W.columnPinning == "object" ? W.columnPinning : { left: ["hierarchy"], right: [] }), c(Array.isArray(W.columnOrder) ? Cr(W.columnOrder) : []), d(Array.isArray(W.pivotLayoutOrder) ? Cr(W.pivotLayoutOrder) : []), p(W.pivotPinnedLayoutIds && typeof W.pivotPinnedLayoutIds == "object" ? W.pivotPinnedLayoutIds : {}), C(W.rowPinning && typeof W.rowPinning == "object" ? W.rowPinning : { top: [], bottom: [] }), k(!!W.showRowTotals), _(!!W.showColTotals), F(Object.prototype.hasOwnProperty.call(W, "showSubtotals") ? !!W.showSubtotals : !0), x(G1(W.layoutMode)), S(W.grandTotalPinOverride === "top" || W.grandTotalPinOverride === "bottom" ? W.grandTotalPinOverride : !1));
+      !W || typeof W != "object" || (R(Array.isArray(W.rowFields) ? W.rowFields : []), u(Array.isArray(W.colFields) ? W.colFields : []), D(hi(Array.isArray(W.valConfigs) ? W.valConfigs : [], e)), y(W.filters && typeof W.filters == "object" ? W.filters : {}), L(Array.isArray(W.sorting) ? W.sorting : []), h(W.expanded && typeof W.expanded == "object" ? W.expanded : {}), l(W.colExpanded && typeof W.colExpanded == "object" ? W.colExpanded : {}), b(W.columnPinning && typeof W.columnPinning == "object" ? W.columnPinning : { left: ["hierarchy"], right: [] }), c(Array.isArray(W.columnOrder) ? Cr(W.columnOrder) : []), d(Array.isArray(W.pivotLayoutOrder) ? Cr(W.pivotLayoutOrder) : []), p(W.pivotPinnedLayoutIds && typeof W.pivotPinnedLayoutIds == "object" ? W.pivotPinnedLayoutIds : {}), C(W.rowPinning && typeof W.rowPinning == "object" ? W.rowPinning : { top: [], bottom: [] }), k(!!W.showRowTotals), _(!!W.showColTotals), F(Object.prototype.hasOwnProperty.call(W, "showSubtotals") ? !!W.showSubtotals : !0), x(K1(W.layoutMode)), S(W.grandTotalPinOverride === "top" || W.grandTotalPinOverride === "bottom" ? W.grandTotalPinOverride : !1));
     }, [e, l, u, c, d, p, b, h, y, S, x, R, C, _, k, F, L, D]),
     clearPendingLayoutHistoryCapture: P,
     pushImmediateLayoutHistoryEntry: j,
@@ -17303,7 +17303,7 @@ function K1({
     toggleCol: A
   };
 }
-function Y1({
+function X1({
   requestLayoutHistoryCapture: t,
   setGrandTotalPinOverride: r,
   setProps: e,
@@ -17312,32 +17312,32 @@ function Y1({
   return { handlePinRow: (a, l) => {
     t("layout:row-pinning"), a === qn && r(l === "top" || l === "bottom" ? l : !1), n(
       /** @param {any} [previous] @returns {any} */
-      (u) => yC(u, a, l),
+      (u) => bC(u, a, l),
       "layout:row-pinning"
     ), e && e({ rowPinned: { rowId: a, pinState: l, timestamp: Date.now() } });
   } };
 }
-const X1 = 48;
+const J1 = 48;
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-C1FZi16U.js"
+  "./PivotCharts-ClNjbbKZ.js"
 ).then((t) => ({
   default: t.PivotChartModal
 })));
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-C1FZi16U.js"
+  "./PivotCharts-ClNjbbKZ.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 })));
-function J1(t, r) {
+function Q1(t, r) {
   const e = { ...t }, {
     emit: n
   } = r.port, { publish: o } = r.host, a = g.useRef(o);
   g.useEffect(() => {
     a.current = o;
   }, [o]);
-  const l = N1({
+  const l = L1({
     editValueDisplayMode: e.editValueDisplayMode,
     externalEditState: e.externalEditState,
     id: e.id,
@@ -17354,11 +17354,11 @@ function J1(t, r) {
     viewState: e.viewState
   });
   for (const [S, x] of Object.entries(l)) e[S] = x;
-  const u = j1({
+  const u = D1({
     bumpComparisonCellEpoch: e.bumpComparisonCellEpoch,
     bumpEditedCellEpoch: e.bumpEditedCellEpoch,
     bumpOptimisticCellEpoch: e.bumpOptimisticCellEpoch,
-    cellValuesMatch: H0,
+    cellValuesMatch: W0,
     comparisonCellCountsRef: e.comparisonCellCountsRef,
     comparisonCellOriginalValuesRef: e.comparisonCellOriginalValuesRef,
     editedCellMarkersRef: e.editedCellMarkersRef,
@@ -17371,7 +17371,7 @@ function J1(t, r) {
     tableDataRef: e.tableDataRef
   });
   for (const [S, x] of Object.entries(u)) e[S] = x;
-  const c = K1({
+  const c = Y1({
     layoutHistorySnapshot: e.layoutHistorySnapshot,
     layoutHistorySnapshotRef: e.layoutHistorySnapshotRef,
     normalizedInitialValConfigs: e.normalizedInitialValConfigs,
@@ -17463,7 +17463,7 @@ function J1(t, r) {
     handleDetailSort: e.handleDetailSort,
     handleDetailFilter: e.handleDetailFilter,
     handleDetailClose: e.handleDetailClose
-  } = A1({
+  } = T1({
     detailConfig: e.detailConfig,
     detailMode: e.detailMode,
     viewMode: e.viewMode,
@@ -17485,12 +17485,12 @@ function J1(t, r) {
     pivotProfilerRef: e.pivotProfilerRef,
     profilerComponentIdRef: e.profilerComponentIdRef
   }), e.supportsPatchTransactionRefresh = g.useMemo(() => !e.serverSide || e.viewMode !== "pivot" || e.detailMode !== "none" || !Array.isArray(e.rowFields) || e.rowFields.length === 0 ? !1 : !(Array.isArray(e.valConfigs) && e.valConfigs.some((S) => !S || typeof S != "object" ? !1 : String(S.agg || "").trim().toLowerCase() === "formula" || !!S.windowFn)), [e.detailMode, e.rowFields, e.serverSide, e.valConfigs, e.viewMode]), e.configureTransactions({
-    maxHistoryEntries: gw,
+    maxHistoryEntries: mw,
     normalizeTrackedEventIds: e.normalizeTrackedEventIds,
-    normalizeTransactionHistoryPayload: Hw,
+    normalizeTransactionHistoryPayload: Ww,
     normalizeTransactionRefreshModeValue: fh,
-    shouldShowTransactionLoading: qw,
-    hasAppliedTransactionWork: Ww,
+    shouldShowTransactionLoading: Uw,
+    hasAppliedTransactionWork: qw,
     setPropsRef: a,
     serverSide: e.serverSide,
     showNotification: e.showNotification,
@@ -17499,7 +17499,7 @@ function J1(t, r) {
     colFields: e.colFields,
     latestRequestedViewportRef: e.latestRequestedViewportRef,
     latestViewportRef: e.latestViewportRef,
-    defaultServerSideBlockSize: X1,
+    defaultServerSideBlockSize: J1,
     resolveStableRequestedColumnWindow: e.resolveStableRequestedColumnWindow,
     beginExpansionRequest: e.beginExpansionRequest,
     markRequestPending: e.markRequestPending,
@@ -17538,7 +17538,7 @@ function J1(t, r) {
       e.propagationLogRef.current = [], e.setPropagationLogEpoch((S) => S + 1);
     }
   });
-  const d = D1({
+  const d = N1({
     applyComparisonValuePlan: e.applyComparisonValuePlan,
     applyEditedCellMarkerPlan: e.applyEditedCellMarkerPlan,
     buildComparisonValuePlan: e.buildComparisonValuePlan,
@@ -17550,7 +17550,7 @@ function J1(t, r) {
     editingEnabled: e.editingEnabled,
     findTransactionHistoryEntryByEventId: e.findTransactionHistoryEntryByEventId,
     getOptimisticCellKey: e.getOptimisticCellKey,
-    isParentAggregatePropagationEdit: $w,
+    isParentAggregatePropagationEdit: Hw,
     lastPropagationFormulaRef: e.lastPropagationFormulaRef,
     pendingPropagationUpdatesRef: e.pendingPropagationUpdatesRef,
     queueTransactionHistoryRequest: e.queueTransactionHistoryRequest,
@@ -17567,7 +17567,7 @@ function J1(t, r) {
     supportsPatchTransactionRefresh: e.supportsPatchTransactionRefresh
   });
   for (const [S, x] of Object.entries(d)) e[S] = x;
-  const p = L1({
+  const p = z1({
     Icons: Dt,
     cancelRowEditSession: e.cancelRowEditSession,
     closeRowEditSession: e.closeRowEditSession,
@@ -17624,7 +17624,7 @@ function J1(t, r) {
     }, null);
   }, [e.viewMode, e.detailMode, e.treeConfig, e.detailConfig, e.reportDef, e.customDimensions, e.measureAxis, e.rowFields, e.colFields, e.valConfigs, e.normalizedInitialValConfigs, e.filters, e.sorting, e.effectiveSortOptions, e.expanded, e.immersiveMode, e.showRowTotals, e.showColTotals, e.showSubtotals, e.groupAllowUnbalanced, e.unbalancedValues, e.showGrandTotal]), e.buildChartStateOverrideSnapshot = g.useCallback(() => e.buildRuntimeRequestStateOverride(), [e.buildRuntimeRequestStateOverride]), e.dispatchServerSideRuntimeSetProps = g.useCallback((S) => {
     var L, D;
-    const x = S && typeof S == "object" ? S.runtimeRequest : null, R = x && typeof x == "object" && x.payload && typeof x.payload == "object" ? x.payload : null, C = (x == null ? void 0 : x.kind) === "export" && (!(R != null && R.action) || R.action === "start"), _ = e.layoutScopeCacheKeyRef.current !== e.serverSideCacheKey, k = R && (x.kind === "data" || C) ? tv(
+    const x = S && typeof S == "object" ? S.runtimeRequest : null, R = x && typeof x == "object" && x.payload && typeof x.payload == "object" ? x.payload : null, C = (x == null ? void 0 : x.kind) === "export" && (!(R != null && R.action) || R.action === "start"), _ = e.layoutScopeCacheKeyRef.current !== e.serverSideCacheKey, k = R && (x.kind === "data" || C) ? nv(
       e.pivotLayoutOrderRef.current,
       e.layoutRevisionRef.current,
       e.layoutAcknowledgedManifestRef.current,
@@ -17677,7 +17677,7 @@ function J1(t, r) {
       ...x ? { state_override: x } : {}
     };
   }, [e.serverSide, e.needsColSchema, e.totalCenterCols, e.normalizedChartServerWindow, e.colRequestStart, e.colRequestEnd, e.visibleColRange.start, e.tableName, e.showColTotals]);
-  const b = T1({
+  const b = I1({
     chartCanvasPanes: e.chartCanvasPanes,
     chartPanelAxisMode: e.chartPanelAxisMode,
     chartPanelBarLayout: e.chartPanelBarLayout,
@@ -17704,7 +17704,7 @@ function J1(t, r) {
     setTableCanvasSize: e.setTableCanvasSize
   });
   for (const [S, x] of Object.entries(b)) e[S] = x;
-  const h = I1({
+  const h = j1({
     chartCanvasFloatingDragRef: e.chartCanvasFloatingDragRef,
     chartCanvasFloatingResizeRef: e.chartCanvasFloatingResizeRef,
     chartCanvasLayoutRef: e.chartCanvasLayoutRef,
@@ -17729,7 +17729,7 @@ function J1(t, r) {
     const S = () => e.setContextMenu(null);
     return document.addEventListener("click", S), () => document.removeEventListener("click", S);
   }, []);
-  const y = Y1({
+  const y = X1({
     requestLayoutHistoryCapture: e.requestLayoutHistoryCapture,
     setGrandTotalPinOverride: e.setGrandTotalPinOverride,
     setProps: e.setProps,
@@ -17740,7 +17740,7 @@ function J1(t, r) {
 }
 const Sr = (t) => typeof t == "function" ? t : () => {
 }, ji = (t) => Object.freeze(t);
-function Q1(t, r) {
+function Z1(t, r) {
   const e = ji({
     ...t,
     tableRef: t.refs.table,
@@ -17749,7 +17749,7 @@ function Q1(t, r) {
     sessionIdRef: t.refs.session,
     savePersistedState: t.persistence.save,
     loadPersistedState: t.persistence.load
-  }), n = J1(e, r);
+  }), n = Q1(e, r);
   return ji({
     ...n,
     fields: ji({
@@ -17786,7 +17786,7 @@ function Q1(t, r) {
     })
   });
 }
-function Z1(t) {
+function eR(t) {
   const r = g.useCallback((n) => {
     const o = bl(n) || "pivot";
     if (o === t.viewMode) return;
@@ -17797,7 +17797,7 @@ function Z1(t) {
         colFields: t.colFields,
         valConfigs: t.valConfigs.map((c) => ({ ...c }))
       });
-      const u = W0(t.reportDef);
+      const u = q0(t.reportDef);
       u.length > 0 && t.setRowFields(u), t.setExpanded({});
     } else l && (o === "pivot" && t.frozenPivotConfig && (t.setRowFields(t.frozenPivotConfig.rowFields || []), t.setColFields(t.frozenPivotConfig.colFields || []), t.setValConfigs(hi(t.frozenPivotConfig.valConfigs || [], t.normalizedInitialValConfigs)), t.setFrozenPivotConfig(null)), t.setExpanded({}));
     t.setViewMode(o);
@@ -17816,17 +17816,17 @@ function Ju(t, r, e, n, o) {
     a !== e.current && (e.current = a, n((l) => JSON.stringify(l || o) === a ? l : r));
   }, [t, r, e, n, o]);
 }
-const eR = { head: null, pending: [] };
-function tR(t, r) {
+const tR = { head: null, pending: [] };
+function nR(t, r) {
   return r == null ? t : t.head === null || t.pending.length === 0 && t.head === r ? t.head === r ? t : { head: r, pending: t.pending } : { head: t.head, pending: [...t.pending, r] };
 }
-function nR(t) {
+function rR(t) {
   return t.pending.length === 0 ? t : { head: t.pending[0], pending: t.pending.slice(1) };
 }
-function ov() {
-  const [t, r] = g.useState(() => eR), e = g.useCallback((n) => r((o) => tR(o, n)), []);
+function iv() {
+  const [t, r] = g.useState(() => tR), e = g.useCallback((n) => r((o) => nR(o, n)), []);
   return g.useEffect(() => {
-    t.pending.length > 0 && r(nR);
+    t.pending.length > 0 && r(rR);
   }, [t]), [t.head, e];
 }
 const ca = Object.freeze({
@@ -17834,7 +17834,7 @@ const ca = Object.freeze({
   maxWidth: 520,
   minHeight: 44,
   maxHeight: 560
-}), rR = Object.freeze({
+}), oR = Object.freeze({
   availableFields: Object.freeze({
     ...ca,
     minHeight: 56
@@ -17865,11 +17865,11 @@ const ca = Object.freeze({
 function Py(t, r, e) {
   return Math.max(r, Math.min(e, t));
 }
-function oR(t) {
-  return rR[t] || ca;
+function iR(t) {
+  return oR[t] || ca;
 }
-function iv(t, r) {
-  const e = oR(t), n = El[t] || { width: null, height: e.minHeight }, o = r && typeof r == "object" ? r : {}, a = o.width === null || o.width === void 0 || o.width === "" ? NaN : Number(o.width), l = o.height === null || o.height === void 0 || o.height === "" ? NaN : Number(o.height);
+function sv(t, r) {
+  const e = iR(t), n = El[t] || { width: null, height: e.minHeight }, o = r && typeof r == "object" ? r : {}, a = o.width === null || o.width === void 0 || o.width === "" ? NaN : Number(o.width), l = o.height === null || o.height === void 0 || o.height === "" ? NaN : Number(o.height);
   return {
     width: Number.isFinite(a) ? Py(Math.round(a), e.minWidth, e.maxWidth) : n.width,
     height: Number.isFinite(l) ? Py(Math.round(l), e.minHeight, e.maxHeight) : n.height
@@ -17878,34 +17878,34 @@ function iv(t, r) {
 function Vi(t) {
   const r = t && typeof t == "object" ? t : {};
   return Object.keys(El).reduce(
-    (e, n) => (e[n] = iv(n, r[n]), e),
+    (e, n) => (e[n] = sv(n, r[n]), e),
     /** @type {Record<string, any>} */
     {}
   );
 }
-function sF(t, r, e) {
+function uF(t, r, e) {
   const n = Vi(t);
   if (!Object.prototype.hasOwnProperty.call(El, r))
     return n;
   const o = { ...n[r] };
   return e && typeof e == "object" && (e.width !== void 0 && (o.width = e.width), e.height !== void 0 && (o.height = e.height)), {
     ...n,
-    [r]: iv(r, o)
+    [r]: sv(r, o)
   };
 }
-const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", sv = (t) => {
+const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", av = (t) => {
   const r = [], e = /* @__PURE__ */ new Set();
   return Array.isArray(t) && t.forEach((n) => {
     !n || typeof n != "object" || Object.keys(n).forEach((o) => {
       !bh(o) || e.has(o) || (e.add(o), r.push(o));
     });
   }), r;
-}, av = (t, r) => {
+}, lv = (t, r) => {
   const e = Number(t), n = Number(r);
   return Number.isFinite(e) && Number.isFinite(n) ? e - n : String(t).localeCompare(String(r), void 0, { numeric: !0, sensitivity: "base" });
-}, iR = (t, r) => {
+}, sR = (t, r) => {
   const e = {}, n = Array.isArray(t) ? t : [];
-  return (Array.isArray(r) && r.length > 0 ? r : sv(n)).forEach(
+  return (Array.isArray(r) && r.length > 0 ? r : av(n)).forEach(
     /** @param {any} [field] @returns {any} */
     (a) => {
       if (!bh(a)) return;
@@ -17919,10 +17919,10 @@ const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", 
           const p = `${typeof d}:${String(d)}`;
           u.has(p) || (u.add(p), l.push(d));
         }
-      ), e[a] = l.sort(av);
+      ), e[a] = l.sort(lv);
     }
   ), e;
-}, sR = "default", aR = "branch:", Fy = (t) => `${aR}${t}`, ks = (t) => t == null ? "" : String(t), lR = (t, r, e) => {
+}, aR = "default", lR = "branch:", Fy = (t) => `${lR}${t}`, ks = (t) => t == null ? "" : String(t), uR = (t, r, e) => {
   if (!t || !r) return !1;
   const n = ks(e);
   return (t.condition && Array.isArray(t.condition.clauses) ? t.condition.clauses : []).some(
@@ -17933,7 +17933,7 @@ const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", 
   const r = [];
   return !t || typeof t != "object" ? r : (t.defaultChild && typeof t.defaultChild == "object" && r.push({
     kind: "default",
-    segment: sR,
+    segment: aR,
     child: t.defaultChild
   }), Array.isArray(t.branches) ? (t.branches.forEach(
     /** @param {any} [branch] @param {any} [index] @returns {any} */
@@ -17953,15 +17953,15 @@ const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", 
       valueKey: e
     });
   }), r));
-}, lv = (t) => !t || typeof t != "object" ? [] : Array.isArray(t._pathValues) ? t._pathValues.map(ks) : typeof t._path == "string" && t._path && t._path !== "__grand_total__" ? t._path.split("|||").map(ks) : [], uR = (t, r, e) => {
-  const n = lv(t);
+}, uv = (t) => !t || typeof t != "object" ? [] : Array.isArray(t._pathValues) ? t._pathValues.map(ks) : typeof t._path == "string" && t._path && t._path !== "__grand_total__" ? t._path.split("|||").map(ks) : [], cR = (t, r, e) => {
+  const n = uv(t);
   if (e >= 0 && e < n.length) return n[e];
   const o = Array.isArray(r) ? r[e] : null;
   if (o && Object.prototype.hasOwnProperty.call(t || {}, o))
     return t[o];
   if (e === (Array.isArray(r) ? r.length - 1 : -1))
     return t && t._id !== void 0 && t._id !== null ? t._id : t && t._label;
-}, cR = (t, r, e, n) => {
+}, dR = (t, r, e, n) => {
   if (!t || typeof t != "object" || !Array.isArray(r) || e < 0)
     return null;
   let o = t;
@@ -17971,11 +17971,11 @@ const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", 
     const u = r[l];
     if (u && o.field && o.field !== u) return null;
     if (l === e) return a;
-    const c = o.field || u, d = uR(n, r, l), p = r[l + 1], b = vh(o);
+    const c = o.field || u, d = cR(n, r, l), p = r[l + 1], b = vh(o);
     if (b.length === 0) return null;
     const h = b.filter(
       /** @param {any} [candidate] @returns {any} */
-      (C) => C.kind === "branch" ? lR(C.branch, c, d) : C.kind === "value" ? ks(C.valueKey) === ks(d) : !1
+      (C) => C.kind === "branch" ? uR(C.branch, c, d) : C.kind === "value" ? ks(C.valueKey) === ks(d) : !1
     ), y = h.filter(
       /** @param {any} p0 @returns {any} */
       ({ child: C }) => !p || !C || C.field === p
@@ -17987,7 +17987,7 @@ const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", 
     a.push(R.segment), o = R.child;
   }
   return a;
-}, dR = (t, r, e = null) => {
+}, fR = (t, r, e = null) => {
   if (!t || typeof t != "object" || !r) return null;
   const n = [], o = (a, l, u) => {
     !a || typeof a != "object" || (a.field === r && n.push({
@@ -18001,7 +18001,7 @@ const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", 
     ));
   };
   return o(t, [], 0), n.length === 0 ? null : (n.sort((a, l) => a.score - l.score || a.path.length - l.path.length), n[0].path);
-}, fR = (t, r) => {
+}, pR = (t, r) => {
   const e = t && typeof t == "object" ? t.root : null;
   if (!e || typeof e != "object" || !r || typeof r != "object" || r._isOther) return null;
   const n = Array.isArray(r._pathFields) ? r._pathFields.filter(
@@ -18028,9 +18028,9 @@ const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", 
       if (P) return P;
     }
     return null;
-  }, p = cR(e, l, u, r) || c(e, 0, []) || dR(e, a, o);
+  }, p = dR(e, l, u, r) || c(e, 0, []) || fR(e, a, o);
   if (!p) return null;
-  const b = lv(r), h = u >= 0 && u < b.length ? b[u] : void 0, y = Object.prototype.hasOwnProperty.call(r, a) ? r[a] : h != null && h !== "" ? h : r._id !== void 0 && r._id !== null && r._id !== "" ? r._id : r._label;
+  const b = uv(r), h = u >= 0 && u < b.length ? b[u] : void 0, y = Object.prototype.hasOwnProperty.call(r, a) ? r[a] : h != null && h !== "" ? h : r._id !== void 0 && r._id !== null && r._id !== "" ? r._id : r._label;
   return y == null || y === "" ? { type: "node", path: p } : {
     type: "rowPath",
     nodePath: p,
@@ -18042,7 +18042,7 @@ const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", 
     pathFields: n,
     debug: r._reportDebug || null
   };
-}, pR = 5e3, hR = 2e4, gR = ({
+}, hR = 5e3, gR = 2e4, mR = ({
   scrollLeft: t,
   clientWidth: r,
   scrollWidth: e,
@@ -18054,7 +18054,7 @@ const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", 
     return null;
   const d = Math.max(0, Math.floor(c));
   if (d <= 0) return null;
-  const p = Math.max(48, Number.isFinite(Number(n)) ? Number(n) : 140), b = d - 1, h = a + l >= u - 1, y = Math.max(1, Math.ceil(l / p)), S = d >= pR, x = d >= hR, R = x ? 1 : S ? Math.max(1, Math.min(3, Math.ceil(y / 5))) : Math.max(2, Math.min(8, Math.ceil(y / 3))), C = h ? x ? Math.max(R, Math.min(8, y)) : S ? Math.max(R, Math.min(12, Math.ceil(y * 1.5))) : Math.max(R, Math.min(24, y * 2)) : R;
+  const p = Math.max(48, Number.isFinite(Number(n)) ? Number(n) : 140), b = d - 1, h = a + l >= u - 1, y = Math.max(1, Math.ceil(l / p)), S = d >= hR, x = d >= gR, R = x ? 1 : S ? Math.max(1, Math.min(3, Math.ceil(y / 5))) : Math.max(2, Math.min(8, Math.ceil(y / 3))), C = h ? x ? Math.max(R, Math.min(8, y)) : S ? Math.max(R, Math.min(12, Math.ceil(y * 1.5))) : Math.max(R, Math.min(24, y * 2)) : R;
   let _ = Math.max(
     0,
     Math.min(b, Math.floor(Math.max(0, a) / p))
@@ -18065,13 +18065,13 @@ const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", 
     atRightEdge: h,
     visibleColumnCount: y
   };
-}, gs = { start: 0, end: 0 }, mR = (t, r) => (t == null ? void 0 : t.start) === (r == null ? void 0 : r.start) && (t == null ? void 0 : t.end) === (r == null ? void 0 : r.end), Ay = (t) => {
+}, gs = { start: 0, end: 0 }, yR = (t, r) => (t == null ? void 0 : t.start) === (r == null ? void 0 : r.start) && (t == null ? void 0 : t.end) === (r == null ? void 0 : r.end), Ay = (t) => {
   if (!t || typeof t != "object") return gs;
   const r = Number(t.start), e = Number(t.end);
   if (!Number.isFinite(r) || !Number.isFinite(e)) return gs;
   const n = Math.max(0, Math.floor(r)), o = Math.max(n, Math.floor(e));
   return { start: n, end: o };
-}, yR = ({
+}, bR = ({
   serverSide: t,
   effectiveRowCount: r,
   responseColumns: e,
@@ -18101,7 +18101,7 @@ const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", 
         const nt = Ay(
           typeof ye == "function" ? ye(ze) : ye
         );
-        return mR(ze, nt) ? ze : (P.current = nt, nt);
+        return yR(ze, nt) ? ze : (P.current = nt, nt);
       }
     );
   }, []);
@@ -18115,7 +18115,7 @@ const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", 
       return null;
     const ye = e.find((ze) => ze && typeof ze == "object" && ze.id === "__col_schema" && ze.col_schema && typeof ze.col_schema == "object");
     return ye ? ye.col_schema : null;
-  }, [n, e]), le = g.useMemo(() => !t || !de ? { start: null, end: null } : dC(de.columns), [de, t]), ge = g.useCallback((ye) => {
+  }, [n, e]), le = g.useMemo(() => !t || !de ? { start: null, end: null } : fC(de.columns), [de, t]), ge = g.useCallback((ye) => {
     const ze = ye && typeof ye == "object" ? ye : { version: ye };
     if (Number.isFinite(Number(ze.reqStart)) && Number.isFinite(Number(ze.reqEnd))) {
       const Ce = Number(ze.reqStart), me = Number(ze.reqEnd);
@@ -18275,7 +18275,7 @@ const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", 
       me * 10
     );
     if (Ce < ut) return;
-    const _t = Number.isFinite(Number(ye && ye.centerColumnCount)) ? Math.max(0, Math.floor(Number(ye.centerColumnCount))) : 0, Zt = Number.isFinite(Number(we)) ? Math.max(0, Math.floor(Number(we))) : _t, He = gR({
+    const _t = Number.isFinite(Number(ye && ye.centerColumnCount)) ? Math.max(0, Math.floor(Number(ye.centerColumnCount))) : 0, Zt = Number.isFinite(Number(we)) ? Math.max(0, Math.floor(Number(we))) : _t, He = mR({
       scrollLeft: ze,
       clientWidth: nt,
       scrollWidth: be,
@@ -18371,10 +18371,10 @@ const bh = (t) => t != null && String(t).trim() !== "" && t !== "__col_schema", 
     visibleColRange: L
   };
 };
-function bR(t, r, e) {
+function vR(t, r, e) {
   return t ?? (!r || Array.isArray(r) || r.version !== 1 || r.table !== (e || null) || !r.state || typeof r.state != "object" || Array.isArray(r.state) ? null : r);
 }
-function vR(t, r, e) {
+function xR(t, r, e) {
   const n = g.useCallback(() => e === "local" ? window.localStorage : e === "session" ? window.sessionStorage : null, [e]), o = g.useCallback((l, u) => {
     if (!r) return u;
     const c = n();
@@ -18397,7 +18397,7 @@ function vR(t, r, e) {
   }, [t, r, n]);
   return { load: o, save: a };
 }
-function xR(t, r) {
+function SR(t, r) {
   if (!r) return !0;
   if (typeof r == "string")
     return String(t).toLowerCase().includes(r.toLowerCase());
@@ -18437,15 +18437,15 @@ function xR(t, r) {
     (n) => n
   );
 }
-function SR(t, r, e) {
+function wR(t, r, e) {
   return g.useMemo(() => e ? t || [] : !t || !t.length ? [] : t.filter(
     /** @param {any} [row] @returns {any} */
     (n) => Object.entries(r).every(
-      ([o, a]) => xR(n[o], a)
+      ([o, a]) => SR(n[o], a)
     )
   ), [t, r, e]);
 }
-function wR({
+function CR({
   initialChartDefinition: t,
   initialChartDefinitions: r,
   externalChartCanvasPanes: e,
@@ -18529,7 +18529,7 @@ function wR({
     setChartPaneDataById: Ce
   };
 }
-function CR({
+function RR({
   normalizedInitialDecimalPlaces: t,
   normalizedInitialDefaultValueFormat: r,
   normalizedInitialNumberGroupSeparator: e
@@ -18541,7 +18541,7 @@ function CR({
     (J) => {
       y(
         /** @param {any} [previous] @returns {any} */
-        (Q) => M0(
+        (Q) => E0(
           typeof J == "function" ? J(Q) : J
         )
       );
@@ -18550,7 +18550,7 @@ function CR({
   ), [x, R] = g.useState({}), C = g.useCallback((J) => {
     R(
       /** @param {any} [previous] @returns {any} */
-      (Q) => k0(
+      (Q) => M0(
         typeof J == "function" ? J(Q) : J
       )
     );
@@ -18592,7 +18592,7 @@ function CR({
     setZoomLevel: Y
   };
 }
-function RR() {
+function _R() {
   const [t, r] = g.useState(null), [e, n] = g.useState({}), [o, a] = g.useState(
     /** @type {import('../runtime/cellSelectionAnchor').CellSelectionAnchor | null} */
     null
@@ -18625,7 +18625,7 @@ function RR() {
     setRowDragStart: L
   };
 }
-function _R({
+function kR({
   loadPersistedState: t,
   clampSidebarWidth: r,
   externalFieldPanelSizes: e,
@@ -18659,7 +18659,7 @@ function _R({
     setSelectedCols: v
   };
 }
-function kR({
+function MR({
   hasExternalViewMode: t,
   normalizedInitialViewMode: r,
   normalizeViewModeValue: e,
@@ -18694,8 +18694,8 @@ function kR({
     setFrozenPivotConfig: P
   };
 }
-const MR = 1e5, ER = 1e4;
-function PR() {
+const ER = 1e5, PR = 1e4;
+function FR() {
   const [t, r] = g.useState(!1), [e, n] = g.useState(!1), [o, a] = g.useState(
     /** @type {import('./runtimeDomains').ExportJobProgress | number | null} */
     null
@@ -18709,8 +18709,8 @@ function PR() {
   }, []);
   const u = g.useRef(null), c = g.useRef(0), d = g.useRef(null), p = g.useRef(/* @__PURE__ */ new Set()), [b, h] = g.useState(null);
   return {
-    COPY_ROW_LIMIT: ER,
-    EXPORT_ROW_LIMIT: MR,
+    COPY_ROW_LIMIT: PR,
+    EXPORT_ROW_LIMIT: ER,
     activeExportRequestIdRef: d,
     cancelledExportRequestIdsRef: p,
     exportProgress: o,
@@ -18726,7 +18726,7 @@ function PR() {
     setPartModal: h
   };
 }
-function FR({
+function AR({
   comparisonCellOriginalValuesRef: t,
   editValueDisplayMode: r,
   optimisticCellValuesRef: e,
@@ -18769,7 +18769,7 @@ function FR({
     splitOptimisticCellKey: a
   };
 }
-function AR({
+function TR({
   comparisonCellCountsRef: t,
   comparisonCellEpoch: r,
   comparisonCellOriginalValuesRef: e,
@@ -18904,7 +18904,7 @@ function AR({
     updateRowEditSessions: x
   };
 }
-function TR({
+function IR({
   bumpComparisonCellEpoch: t,
   bumpEditedCellEpoch: r,
   comparisonCellCountsRef: e,
@@ -19011,7 +19011,7 @@ function TR({
     resolveTrackedCellEventIds: y
   };
 }
-function IR({
+function jR({
   editorOptionsLoadingRef: t,
   filterOptions: r,
   getKey: e,
@@ -19084,7 +19084,7 @@ function IR({
   }, [t, r, n, o, a, l, c, b]);
   return { getDirectVisibleChildRowIds: h, isEditableAggregationColumn: S, resolveAggregationConfigForColumnId: y, resolveEditorPresentation: x };
 }
-function jR({
+function DR({
   emitEditLifecycleEvent: t,
   isEditableAggregationColumn: r,
   resolveAggregationConfigForColumnId: e,
@@ -19206,7 +19206,7 @@ function jR({
           ...T.touched || {},
           [D]: !0
         }, N = T.originalValues ? T.originalValues[D] : void 0;
-        H0(k, N) ? delete I[D] : I[D] = k;
+        W0(k, N) ? delete I[D] : I[D] = k;
         const B = (F && F.editorConfig ? F.editorConfig : T.editableColumns && T.editableColumns[D] && T.editableColumns[D].editorConfig) || {}, A = {
           ...T.originalValues || {},
           ...I,
@@ -19267,7 +19267,7 @@ function jR({
     updateRowDraftValue: S
   };
 }
-function DR({
+function NR({
   chartLayoutRef: t,
   chartPanelFloating: r,
   chartPanelOpen: e,
@@ -19277,7 +19277,7 @@ function DR({
   sidebarOpen: l
 }) {
   const u = g.useCallback((c) => {
-    const d = t.current ? t.current.getBoundingClientRect().width : 0, { minWidth: p, maxWidth: b } = aC(d);
+    const d = t.current ? t.current.getBoundingClientRect().width : 0, { minWidth: p, maxWidth: b } = lC(d);
     return Math.max(p, Math.min(b, c));
   }, [t]);
   return g.useEffect(() => {
@@ -19308,7 +19308,7 @@ function DR({
     return d.observe(t.current), () => d.disconnect();
   }, [t, r, e, u, o, l]), { clampChartPanelWidth: u };
 }
-function NR({
+function LR({
   chartCanvasLayoutRef: t,
   chartCanvasPanes: r,
   chartCanvasResizeRef: e,
@@ -19408,7 +19408,7 @@ function NR({
     };
   }, [e, o, a, l]), { handleStartChartCanvasResize: c };
 }
-function LR({
+function zR({
   chartCanvasLayoutRef: t,
   chartCanvasPanes: r,
   chartCanvasVerticalResizeRef: e,
@@ -19420,7 +19420,7 @@ function LR({
       /** @param {any} [candidate] @returns {any} */
       (h) => h.id === a
     )) return;
-    const p = t.current.querySelector(`[data-docked-chart-pane="${a}"]`), b = p ? p.getBoundingClientRect().height : j0;
+    const p = t.current.querySelector(`[data-docked-chart-pane="${a}"]`), b = p ? p.getBoundingClientRect().height : D0;
     e.current = {
       startY: u.clientY,
       paneId: a,
@@ -19434,8 +19434,8 @@ function LR({
       const c = e.current;
       if (!c) return;
       const d = u.clientY - c.startY, p = c.position === "top" ? 1 : -1, b = Math.max(
-        iw,
-        Math.min(c.containerHeight - sw, c.startHeight + d * p)
+        sw,
+        Math.min(c.containerHeight - aw, c.startHeight + d * p)
       ), h = Math.max(180, Math.floor(b - xs));
       n(
         /** @param {any} [previousPanes] @returns {any} */
@@ -19452,7 +19452,7 @@ function LR({
     };
   }, [e, n]), { handleStartChartCanvasVerticalResize: o };
 }
-function zR({
+function OR({
   activeChartDefinitionId: t,
   currentChartDefinition: r,
   initialChartDefinition: e,
@@ -19511,7 +19511,7 @@ function zR({
     handleRenameChartDefinition: d
   };
 }
-function OR({ conditionalFormatting: t }) {
+function BR({ conditionalFormatting: t }) {
   return { getRuleBasedStyle: (n, o) => {
     if (typeof o != "number") return {};
     const a = t.filter(
@@ -19526,7 +19526,7 @@ function OR({ conditionalFormatting: t }) {
     return l;
   }, validateCell: (n, o) => o ? o.type === "regex" ? new RegExp(o.pattern).test(n) : o.type === "numeric" ? !isNaN(parseFloat(n)) : o.type === "required" ? n !== null && n !== "" && n !== void 0 : !0 : !0 };
 }
-function BR({
+function VR({
   bumpComparisonCellEpoch: t,
   bumpEditedCellEpoch: r,
   bumpOptimisticCellEpoch: e,
@@ -19633,8 +19633,8 @@ function BR({
   };
 }
 const Ty = 48;
-function VR({ dataVersion: t, id: r }) {
-  const e = r || "pivot-grid", n = g.useRef(lC(e)), o = g.useRef(uC(e)), a = g.useRef(Number(t) || 0), l = g.useRef(Number(t) || 0), u = g.useRef(0), c = g.useRef(0), d = g.useRef(null), p = g.useRef(!1), b = g.useRef({
+function $R({ dataVersion: t, id: r }) {
+  const e = r || "pivot-grid", n = g.useRef(uC(e)), o = g.useRef(cC(e)), a = g.useRef(Number(t) || 0), l = g.useRef(Number(t) || 0), u = g.useRef(0), c = g.useRef(0), d = g.useRef(null), p = g.useRef(!1), b = g.useRef({
     start: 0,
     end: Ty - 1,
     count: Ty
@@ -19707,7 +19707,7 @@ function VR({ dataVersion: t, id: r }) {
     visiblePatchRowPathsRef: $
   };
 }
-function $R({
+function HR({
   getDisplayRows: t,
   lastSelected: r,
   resolveDisplayRowIndex: e,
@@ -19772,7 +19772,7 @@ function $R({
   }, [t, r, e, o, l, u]);
   return { handleRowRangeSelect: c, handleRowSelect: d };
 }
-function HR() {
+function WR() {
   const t = g.useRef({}), r = g.useRef([]), e = g.useRef([]), n = g.useRef(/* @__PURE__ */ new Map()), o = g.useRef(null), a = g.useRef(null), [l, u] = g.useState({
     undoCount: 0,
     redoCount: 0,
@@ -20071,7 +20071,7 @@ function HR() {
     executeRedoTransaction: L
   };
 }
-function WR() {
+function qR() {
   const t = g.useRef({}), r = g.useRef(null), e = g.useRef(null), [n, o] = g.useState(null), [a, l] = g.useState(null), [u, c] = g.useState(null), [d, p] = g.useState(null), b = g.useCallback((A) => {
     t.current = A && typeof A == "object" ? A : {};
   }, []), h = g.useCallback((A, $) => {
@@ -20457,7 +20457,7 @@ function WR() {
     onHeaderKeyboardPin: B
   };
 }
-function qR(t) {
+function UR(t) {
   if (typeof t == "string") {
     const r = t.trim().toLowerCase();
     if (r === "client") return "client";
@@ -20466,7 +20466,7 @@ function qR(t) {
   }
   return "auto";
 }
-function UR(t) {
+function GR(t) {
   if (typeof t == "string") {
     const r = t.trim().toLowerCase();
     if (r === "duckdb-wasm" || r === "duckdb" || r === "wasm")
@@ -20478,8 +20478,8 @@ function UR(t) {
   }
   return "auto";
 }
-function uv(t = {}, r = {}) {
-  const e = r.performanceConfig || t.performanceConfig || {}, n = qR(e.executionMode);
+function cv(t = {}, r = {}) {
+  const e = r.performanceConfig || t.performanceConfig || {}, n = UR(e.executionMode);
   if (n === "client")
     return "client";
   if (n === "server" || t.serverSide === !0)
@@ -20498,7 +20498,7 @@ function uv(t = {}, r = {}) {
   return u ? "server" : "client";
 }
 function Qs(t, r, e = !0) {
-  const n = t || {}, o = UR(n.clientEngine), a = typeof n.dataUrl == "string" && n.dataUrl.trim().length > 0, l = Number.isFinite(Number(n.duckdbWasmThreshold)) ? Math.max(0, Number(n.duckdbWasmThreshold)) : 1e4;
+  const n = t || {}, o = GR(n.clientEngine), a = typeof n.dataUrl == "string" && n.dataUrl.trim().length > 0, l = Number.isFinite(Number(n.duckdbWasmThreshold)) ? Math.max(0, Number(n.duckdbWasmThreshold)) : 1e4;
   return o === "memory" ? "memory" : o === "duckdb-wasm" || a || e && r >= l ? "duckdb-wasm" : "memory";
 }
 function Co(t) {
@@ -20507,11 +20507,11 @@ function Co(t) {
 function Lr(t) {
   return t == null ? "NULL" : typeof t == "number" && Number.isFinite(t) ? String(t) : typeof t == "boolean" ? t ? "TRUE" : "FALSE" : `'${String(t).replace(/'/g, "''")}'`;
 }
-function GR(t) {
+function KR(t) {
   const r = typeof t == "string" ? t.trim().toLowerCase() : "";
   return r === "tree" || r === "report" || r === "table" ? r : "pivot";
 }
-function KR(t) {
+function YR(t) {
   const r = typeof t == "string" ? t.trim().toLowerCase() : "";
   return r === "outline" || r === "tabular" ? r : "hierarchy";
 }
@@ -20522,7 +20522,7 @@ function Iy(t) {
     typeof n == "string" && n.trim() && !r.has(n.trim()) && (r.add(n.trim()), e.push(n.trim()));
   return e;
 }
-function YR(t) {
+function XR(t) {
   if (!Array.isArray(t)) return [];
   const r = [];
   for (const e of t) {
@@ -20546,7 +20546,7 @@ function YR(t) {
   }
   return r;
 }
-function XR(t) {
+function JR(t) {
   if (!Array.isArray(t)) return [];
   const r = [];
   for (const e of t) {
@@ -20594,7 +20594,7 @@ function Qu(t) {
     caseSensitive: !!r.caseSensitive
   } : null;
 }
-function JR(t) {
+function QR(t) {
   if (!t || typeof t != "object") return [];
   const r = [];
   if (Array.isArray(t)) {
@@ -20636,7 +20636,7 @@ function JR(t) {
   }
   return r;
 }
-function QR(t, r) {
+function ZR(t, r) {
   if (!Array.isArray(t)) return [];
   const e = r && typeof r == "object" ? r : {}, n = e.fieldOptions && typeof e.fieldOptions == "object" ? e.fieldOptions : {}, o = e.columnOptions && typeof e.columnOptions == "object" ? e.columnOptions : {}, a = [];
   for (const l of t) {
@@ -20657,11 +20657,11 @@ function QR(t, r) {
   }
   return a;
 }
-function ZR(t) {
+function e_(t) {
   const r = (n) => n.some((o) => o == null || String(o) === ""), e = (n) => (n.startsWith("__COLLAPSED__|||") ? n.slice(16) : n).split("|||");
   return Array.isArray(t) ? t.some((n) => Array.isArray(n) ? r(n) : n !== "__ALL__" && n !== "*" && r(e(String(n)))) : t && typeof t == "object" ? Object.keys(t).some((n) => n !== "__ALL__" && n !== "*" && r(e(n))) : !1;
 }
-function e_(t) {
+function t_(t) {
   if (t === !0)
     return { expandedAll: !0, expandedPaths: [], collapsedPaths: [] };
   if (Array.isArray(t)) {
@@ -20699,7 +20699,7 @@ function e_(t) {
   }
   return { expandedAll: !1, expandedPaths: [], collapsedPaths: [] };
 }
-function t_(t) {
+function n_(t) {
   const r = Co(t.field);
   if (!t.rules || t.rules.length === 0)
     return `${Lr(t.defaultBucket)} AS ${Co(t.id)}`;
@@ -20730,7 +20730,7 @@ function t_(t) {
   }
   return `CASE ${e.join(" ")} ELSE ${Lr(t.defaultBucket)} END AS ${Co(t.id)}`;
 }
-function n_(t, r) {
+function r_(t, r) {
   const e = Co(t), n = r.type, o = r.value;
   if (n === "is_null" || n === "isnull" || n === "empty" || n === "blank")
     return `(${e} IS NULL OR CAST(${e} AS VARCHAR) = '')`;
@@ -20767,11 +20767,11 @@ function n_(t, r) {
 function jy(t, r) {
   const e = t.filter((o) => o.field !== r && o.clauses.length > 0);
   return e.length === 0 ? "" : `WHERE ${e.map((o) => {
-    const a = o.operator === "OR" ? " OR " : " AND ", l = o.clauses.map((u) => n_(o.field, u));
+    const a = o.operator === "OR" ? " OR " : " AND ", l = o.clauses.map((u) => r_(o.field, u));
     return l.length > 1 ? `(${l.join(a)})` : l[0];
   }).join(" AND ")}`;
 }
-function r_(t, r) {
+function o_(t, r) {
   if (t.agg === "formula") return null;
   const e = Co(t.field), n = Co(`${t.field}_${t.agg}`), o = t.agg.toLowerCase();
   if (o === "sum") return `SUM(TRY_CAST(${e} AS DOUBLE)) AS ${n}`;
@@ -20801,14 +20801,14 @@ class Bf {
       ...r && typeof r.state == "object" && r.state ? r.state : {},
       ...n,
       ...o
-    }, u = typeof n.table == "string" && n.table.trim() ? n.table.trim() : typeof l.table == "string" && l.table.trim() ? l.table.trim() : e, c = GR(l.viewMode ?? l.view_mode), d = KR(l.layout_mode ?? l.layoutMode), p = Iy(l.rowFields ?? l.row_fields ?? l.rows), b = Iy(l.colFields ?? l.col_fields ?? l.columns), h = YR(l.valConfigs ?? l.val_configs ?? l.values), y = XR(l.customDimensions ?? l.custom_dimensions), S = JR(l.filters), x = l.sortOptions && typeof l.sortOptions == "object" ? l.sortOptions : l.sort_options && typeof l.sort_options == "object" ? l.sort_options : {}, R = QR(l.sorting, x), { expandedAll: C, expandedPaths: _, collapsedPaths: k } = e_(l.expanded), F = ZR(l.expanded), L = l.measureAxis && typeof l.measureAxis == "object" ? l.measureAxis : {}, D = {
+    }, u = typeof n.table == "string" && n.table.trim() ? n.table.trim() : typeof l.table == "string" && l.table.trim() ? l.table.trim() : e, c = KR(l.viewMode ?? l.view_mode), d = YR(l.layout_mode ?? l.layoutMode), p = Iy(l.rowFields ?? l.row_fields ?? l.rows), b = Iy(l.colFields ?? l.col_fields ?? l.columns), h = XR(l.valConfigs ?? l.val_configs ?? l.values), y = JR(l.customDimensions ?? l.custom_dimensions), S = QR(l.filters), x = l.sortOptions && typeof l.sortOptions == "object" ? l.sortOptions : l.sort_options && typeof l.sort_options == "object" ? l.sort_options : {}, R = ZR(l.sorting, x), { expandedAll: C, expandedPaths: _, collapsedPaths: k } = t_(l.expanded), F = e_(l.expanded), L = l.measureAxis && typeof l.measureAxis == "object" ? l.measureAxis : {}, D = {
       placement: L.placement === "rows" ? "rows" : "columns",
       position: Number.isFinite(Number(L.position)) ? Number(L.position) : void 0,
       measureColId: typeof L.measureColId == "string" ? L.measureColId : "__measure_label__",
       valueColId: typeof L.valueColId == "string" ? L.valueColId : "__measure_value__",
       label: typeof L.label == "string" ? L.label : "Measure",
       valueLabel: typeof L.valueLabel == "string" ? L.valueLabel : "Value"
-    }, P = Number.isFinite(Number(n.start)) ? Math.max(0, Number(n.start)) : 0, E = Number.isFinite(Number(n.end)) ? Math.max(P, Number(n.end)) : Math.max(P + 99, 99), T = Number.isFinite(Number(n.col_start)) ? Math.max(0, Number(n.col_start)) : null, I = Number.isFinite(Number(n.col_end)) ? Math.max(0, Number(n.col_end)) : null, v = Co(u), j = y.map((re) => t_(re)), N = j.length > 0 ? `WITH __source AS (SELECT *, ${j.join(", ")} FROM ${v})` : `WITH __source AS (SELECT * FROM ${v})`, B = jy(S), A = `${N} SELECT * FROM __source ${B}`.trim(), $ = [...p, ...b], H = h.map((re) => r_(re)).filter((re) => !!re), z = [...$.map((re) => Co(re)), ...H.length > 0 ? H : ['COUNT(*) AS "__row_count"']], W = $.length > 0 ? `GROUP BY ${$.map((re) => Co(re)).join(", ")}` : "", q = `${N} SELECT ${z.join(", ")} FROM __source ${B} ${W}`.trim(), U = b.length > 0 ? `${N} SELECT DISTINCT ${b.map((re) => Co(re)).join(", ")} FROM __source ${B} ORDER BY ${b.map((re) => Co(re)).join(", ")}`.trim() : "", Y = H.length > 0 ? H : ['COUNT(*) AS "__row_count"'], J = `${N} SELECT ${Y.join(", ")} FROM __source ${B}`.trim(), Q = typeof n.field == "string" && n.field.trim() ? n.field.trim() : p[0] || "", te = Q ? jy(S, Q) : B, ve = Q ? `${N} SELECT DISTINCT ${Co(Q)} AS value FROM __source ${te} ORDER BY 1 LIMIT 500`.trim() : "", X = `${N} SELECT * FROM __source ${B} LIMIT 500`.trim(), Z = r;
+    }, P = Number.isFinite(Number(n.start)) ? Math.max(0, Number(n.start)) : 0, E = Number.isFinite(Number(n.end)) ? Math.max(P, Number(n.end)) : Math.max(P + 99, 99), T = Number.isFinite(Number(n.col_start)) ? Math.max(0, Number(n.col_start)) : null, I = Number.isFinite(Number(n.col_end)) ? Math.max(0, Number(n.col_end)) : null, v = Co(u), j = y.map((re) => n_(re)), N = j.length > 0 ? `WITH __source AS (SELECT *, ${j.join(", ")} FROM ${v})` : `WITH __source AS (SELECT * FROM ${v})`, B = jy(S), A = `${N} SELECT * FROM __source ${B}`.trim(), $ = [...p, ...b], H = h.map((re) => o_(re)).filter((re) => !!re), z = [...$.map((re) => Co(re)), ...H.length > 0 ? H : ['COUNT(*) AS "__row_count"']], W = $.length > 0 ? `GROUP BY ${$.map((re) => Co(re)).join(", ")}` : "", q = `${N} SELECT ${z.join(", ")} FROM __source ${B} ${W}`.trim(), U = b.length > 0 ? `${N} SELECT DISTINCT ${b.map((re) => Co(re)).join(", ")} FROM __source ${B} ORDER BY ${b.map((re) => Co(re)).join(", ")}`.trim() : "", Y = H.length > 0 ? H : ['COUNT(*) AS "__row_count"'], J = `${N} SELECT ${Y.join(", ")} FROM __source ${B}`.trim(), Q = typeof n.field == "string" && n.field.trim() ? n.field.trim() : p[0] || "", te = Q ? jy(S, Q) : B, ve = Q ? `${N} SELECT DISTINCT ${Co(Q)} AS value FROM __source ${te} ORDER BY 1 LIMIT 500`.trim() : "", X = `${N} SELECT * FROM __source ${B} LIMIT 500`.trim(), Z = r;
     return {
       kind: r.kind,
       table: u,
@@ -20870,8 +20870,8 @@ class Bf {
     };
   }
 }
-const o_ = "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm", i_ = 4500, Dy = 3e4;
-function s_(t) {
+const i_ = "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm", s_ = 4500, Dy = 3e4;
+function a_(t) {
   const r = [], e = /* @__PURE__ */ new Set();
   for (const n of t) {
     if (n == null) continue;
@@ -20894,7 +20894,7 @@ function Ny(t) {
   }
   return e;
 }
-function a_(t, r) {
+function l_(t, r) {
   const e = t[r.field], n = typeof e == "number" ? e : Number(e), o = e != null && e !== "" && Number.isFinite(n), a = e == null ? "" : String(e), l = a.toLowerCase();
   for (const u of r.rules) {
     const c = u.op, d = u.value, p = typeof d == "number" ? d : Number(d), b = d == null ? "" : String(d), h = b.toLowerCase();
@@ -20920,11 +20920,11 @@ function a_(t, r) {
   }
   return r.defaultBucket;
 }
-function cv(t, r) {
+function dv(t, r) {
   return !Array.isArray(t) || t.length === 0 || !Array.isArray(r) || r.length === 0 ? Array.isArray(t) ? t : [] : t.map((e) => {
     const n = { ...e };
     for (const o of r)
-      n[o.id] = a_(n, o);
+      n[o.id] = l_(n, o);
     return n;
   });
 }
@@ -21020,7 +21020,7 @@ function Lp(t, r, e) {
     })
   );
 }
-class l_ {
+class u_ {
   constructor(r = [], e = {}) {
     this.wasmReady = !1, this.wasmInitializing = null, this.wasmRetryAfter = 0, this.dbInstance = null, this.dbConn = null, this.worker = null, this.registeredTableSignature = "", this.preparedCache = null, this.cachedAvailableFields = null, this.rows = Array.isArray(r) ? r : [], this.config = { ...e }, this.telemetry = {
       activeMode: "client",
@@ -21090,7 +21090,7 @@ class l_ {
         const p = !!(c || this.config.duckdbBundleUrl || this.config.duckdbWasmCdnUrl || d.duckdb), b = typeof window < "u" && window.location && window.location.protocol === "file:", h = typeof navigator < "u" && navigator.onLine === !1;
         if (!p && (b || h))
           return !1;
-        const y = this.config.duckdbBundleUrl || this.config.duckdbWasmCdnUrl || o_, S = new Function("url", "return import(url)"), x = c ? await c() : d.duckdb || await S(y);
+        const y = this.config.duckdbBundleUrl || this.config.duckdbWasmCdnUrl || i_, S = new Function("url", "return import(url)"), x = c ? await c() : d.duckdb || await S(y);
         if (a || !x || typeof x.getJsDelivrBundles != "function" || typeof x.selectBundle != "function" || typeof x.AsyncDuckDB != "function" || typeof Worker > "u")
           return !1;
         const R = x.getJsDelivrBundles(), C = await x.selectBundle(R);
@@ -21125,7 +21125,7 @@ class l_ {
             e = null;
           }
           n && (URL.revokeObjectURL(n), n = null), c(!1);
-        }, i_);
+        }, s_);
       })
     ]);
     return this.wasmInitializing = u.finally(() => {
@@ -21144,7 +21144,7 @@ class l_ {
         await this.dbConn.query(`CREATE OR REPLACE TABLE ${e} AS SELECT * FROM ${c}`);
         const d = await this.dbConn.query(`SELECT * FROM ${e}`), p = (a = d == null ? void 0 : d.schema) == null ? void 0 : a.fields;
         if (Array.isArray(p) && p.length > 0) {
-          const b = s_(p.map((h) => h && h.name));
+          const b = a_(p.map((h) => h && h.name));
           b.length > 0 && (this.cachedAvailableFields = b);
         }
         return d && typeof d.toArray == "function" && (this.rows = d.toArray().map((b) => ({ ...b })), this.cachedAvailableFields === null && this.rows.length > 0 && (this.cachedAvailableFields = Ny(this.rows))), this.registeredTableSignature = o, !0;
@@ -21185,7 +21185,7 @@ class l_ {
     const e = typeof performance < "u" && typeof performance.now == "function" ? performance.now() : Date.now(), n = Qs(this.config, this.rows.length, this.wasmReady);
     let o = "memory";
     const a = typeof this.config.dataUrl == "string" ? this.config.dataUrl.trim() : "", l = !!(this.config.duckdbWasmInstance || this.config.duckdbLoader), u = !!(a || l || this.config.clientEngine === "duckdb-wasm");
-    if (n === "duckdb-wasm" || u_(this.config, this.rows.length))
+    if (n === "duckdb-wasm" || c_(this.config, this.rows.length))
       if (this.wasmReady) {
         if (this.dbConn && Qs(this.config, this.rows.length, !0) === "duckdb-wasm" && await this.ensureTableRegistered(r.table))
           try {
@@ -21208,7 +21208,7 @@ class l_ {
     if (x && x.rowsRef === this.rows && x.customDimsKey === d && x.filtersKey === p && x.colFieldsKey === b)
       h = x.allRows, y = x.filteredRows, S = x.colCombinations;
     else {
-      if (x && x.rowsRef === this.rows && x.customDimsKey === d ? h = x.allRows : h = cv(this.rows, r.customDimensions), x && x.rowsRef === this.rows && x.customDimsKey === d && x.filtersKey === p ? y = x.filteredRows : y = Lp(h, r.filters), x && x.rowsRef === this.rows && x.customDimsKey === d && x.filtersKey === p && x.colFieldsKey === b)
+      if (x && x.rowsRef === this.rows && x.customDimsKey === d ? h = x.allRows : h = dv(this.rows, r.customDimensions), x && x.rowsRef === this.rows && x.customDimsKey === d && x.filtersKey === p ? y = x.filteredRows : y = Lp(h, r.filters), x && x.rowsRef === this.rows && x.customDimsKey === d && x.filtersKey === p && x.colFieldsKey === b)
         S = x.colCombinations;
       else {
         const _ = /* @__PURE__ */ new Set();
@@ -21264,7 +21264,7 @@ class l_ {
     };
   }
 }
-function u_(t, r) {
+function c_(t, r) {
   if (t.clientEngine === "duckdb-wasm" || typeof t.dataUrl == "string" && t.dataUrl.trim().length > 0) return !0;
   const e = Number.isFinite(Number(t.duckdbWasmThreshold)) ? Math.max(0, Number(t.duckdbWasmThreshold)) : 1e4;
   return t.clientEngine !== "memory" && r >= e;
@@ -21278,16 +21278,16 @@ const ya = 1, xh = [
   "update",
   "transaction",
   "export"
-], c_ = {
+], d_ = {
   batch_update: "update",
   cell_updates: "update"
 }, gi = (t) => t && typeof t == "object" && !Array.isArray(t) ? t : {}, Zs = (t) => t == null ? void 0 : String(t) || void 0, Vf = (t) => {
   const r = Number(t);
   return Number.isInteger(r) && r >= 0 ? r : void 0;
-}, d_ = (t) => {
-  const r = String(t || "data").trim().toLowerCase(), e = c_[r] || r;
-  return xh.includes(e) ? e : "data";
 }, f_ = (t) => {
+  const r = String(t || "data").trim().toLowerCase(), e = d_[r] || r;
+  return xh.includes(e) ? e : "data";
+}, p_ = (t) => {
   const r = gi(t.payload);
   if (Object.keys(r).length > 0) return r;
   const e = /* @__PURE__ */ new Set([
@@ -21313,7 +21313,7 @@ const ya = 1, xh = [
   return Object.entries(t).reduce((n, [o, a]) => (e.has(o) || (n[o] = a), n), {});
 };
 function Pl(t, r = {}) {
-  const e = d_(t.kind), n = f_(t), o = gi(t.state), a = gi(n.stateOverride || n.state_override), l = { ...o, ...a }, u = Zs(l.layoutMode ?? l.layout_mode), c = Object.fromEntries(
+  const e = f_(t.kind), n = p_(t), o = gi(t.state), a = gi(n.stateOverride || n.state_override), l = { ...o, ...a }, u = Zs(l.layoutMode ?? l.layout_mode), c = Object.fromEntries(
     Object.entries(l).filter(([p]) => p !== "layoutMode" && p !== "layout_mode")
   );
   delete n.stateOverride, delete n.state_override, u && n.layoutMode === void 0 && n.layout_mode === void 0 && (e !== "export" || n.action !== "status" && n.action !== "cancel") && (n.layoutMode = u), r.viewMode && n.viewMode === void 0 && (n.viewMode = r.viewMode), r.detailMode && n.detailMode === void 0 && (n.detailMode = r.detailMode), r.treeConfig && n.treeConfig === void 0 && (n.treeConfig = r.treeConfig), r.detailConfig && n.detailConfig === void 0 && (n.detailConfig = r.detailConfig), r.profile && n.profile === void 0 && (n.profile = !0);
@@ -21335,16 +21335,16 @@ function Pl(t, r = {}) {
     payload: n
   };
 }
-const p_ = (t) => {
+const h_ = (t) => {
   const r = gi(t);
   return !("action" in r) || r.action === "start" ? !("jobId" in r) : (r.action === "status" || r.action === "cancel") && typeof r.jobId == "string" && r.jobId.length > 0;
-}, h_ = (t) => {
+}, g_ = (t) => {
   const r = gi(t), e = ["queued", "running", "cancelling", "cancelled", "completed", "failed", "interrupted"], n = /* @__PURE__ */ new Set(["jobId", "phase", "rowsWritten", "bytesWritten", "totalRows", "payloadRef"]), o = (a) => typeof a == "number" && Number.isInteger(a) && a >= 0;
   return typeof r.jobId == "string" && r.jobId.length > 0 && typeof r.phase == "string" && e.includes(r.phase) && o(r.rowsWritten) && o(r.bytesWritten) && (r.totalRows === null || o(r.totalRows)) && Object.keys(r).every((a) => n.has(a)) && (r.phase === "completed" ? r.payloadRef !== null && typeof r.payloadRef == "object" && !Array.isArray(r.payloadRef) && Object.keys(r.payloadRef).length > 0 : !("payloadRef" in r));
 };
-function g_(t) {
+function m_(t) {
   const r = gi(t);
-  return r.schemaVersion === ya && typeof r.requestId == "string" && xh.includes(String(r.kind)) && Object.prototype.toString.call(r.payload) === "[object Object]" && (r.kind !== "export" || p_(r.payload));
+  return r.schemaVersion === ya && typeof r.requestId == "string" && xh.includes(String(r.kind)) && Object.prototype.toString.call(r.payload) === "[object Object]" && (r.kind !== "export" || h_(r.payload));
 }
 function zy(t) {
   const r = gi(t), e = ["requestId", "table", "sessionId", "clientInstance"], n = ["stateEpoch", "windowSeq"], o = /* @__PURE__ */ new Set([
@@ -21360,7 +21360,7 @@ function zy(t) {
   return r.schemaVersion === ya && typeof r.status == "string" && r.status.length > 0 && typeof r.payload == "object" && r.payload !== null && !Array.isArray(r.payload) && typeof r.kind == "string" && xh.includes(r.kind) && Object.keys(r).every((a) => o.has(a)) && e.every((a) => !(a in r) || typeof r[a] == "string" && r[a].length > 0) && n.every((a) => {
     const l = r[a];
     return !(a in r) || typeof l == "number" && Number.isInteger(l) && l >= 0;
-  }) && (!("message" in r) || typeof r.message == "string") && (r.kind !== "export" || r.status !== "export_job" && !("jobId" in gi(r.payload) || "phase" in gi(r.payload)) || h_(r.payload)) && (!("profile" in r) || r.profile !== null && typeof r.profile == "object" && !Array.isArray(r.profile));
+  }) && (!("message" in r) || typeof r.message == "string") && (r.kind !== "export" || r.status !== "export_job" && !("jobId" in gi(r.payload) || "phase" in gi(r.payload)) || g_(r.payload)) && (!("profile" in r) || r.profile !== null && typeof r.profile == "object" && !Array.isArray(r.profile));
 }
 function $f() {
   return {
@@ -21376,7 +21376,7 @@ function $f() {
     lastValue: void 0
   };
 }
-function m_(t) {
+function y_(t) {
   const r = (t.agg || "").toLowerCase();
   return r === "array_agg" || r === "percentile" || r.startsWith("p");
 }
@@ -21529,17 +21529,17 @@ function By(t, r) {
   const e = t.join("|||");
   return r.expandedAll ? !r.collapsedPaths.some((n) => n.join("|||") === e) : r.expandedPaths.some((n) => n.join("|||") === e);
 }
-function y_(t, r) {
+function b_(t, r) {
   return t == null || typeof t == "number" && Number.isNaN(t) ? !0 : Array.isArray(r) ? r.some((e) => e != null && (e === t || String(e) === String(t))) : t === "";
 }
-function b_(t, r, e) {
+function v_(t, r, e) {
   if (r.length === 0 || t.length === 0) return [];
   const n = new Map(r.map((l, u) => [l, u])), o = /* @__PURE__ */ new Map();
   for (const l of t) {
     const u = [];
     for (const p of r) {
       const b = l[p];
-      y_(b, e) || u.push({ field: p, label: String(b), value: b });
+      b_(b, e) || u.push({ field: p, label: String(b), value: b });
     }
     if (u.length === 0) continue;
     let c = o;
@@ -21606,7 +21606,7 @@ function zr(t) {
   return t.id && t.id.trim() ? t.id.trim() : t.agg === "formula" ? `${t.field}_formula` : `${t.field}_${t.agg}`;
 }
 function ws(t, r, e, n) {
-  const o = {}, a = r.valConfigs.filter((h) => h.agg !== "formula"), l = a.map((h) => zr(h)), u = a.map((h) => m_(h)), c = r.valConfigs.filter((h) => h.agg === "formula" && h.formula);
+  const o = {}, a = r.valConfigs.filter((h) => h.agg !== "formula"), l = a.map((h) => zr(h)), u = a.map((h) => y_(h)), c = r.valConfigs.filter((h) => h.agg === "formula" && h.formula);
   if (r.colFields.length === 0) {
     const h = /* @__PURE__ */ new Map();
     for (let S = 0; S < a.length; S += 1)
@@ -21721,7 +21721,7 @@ function zp(t, r, e, n) {
   }
 }
 function jc(t, r, e) {
-  const n = t.colCombinations, o = !r.groupAllowUnbalanced, a = r.expandedAll ? null : new Set(r.expandedPaths.map((S) => S.join("|||"))), l = r.expandedAll ? new Set(r.collapsedPaths.map((S) => S.join("|||"))) : null, u = (S) => r.expandedAll ? !(l && l.has(S)) : !!(a && a.has(S)), c = o ? Vy(t.filteredRows, r.rowFields, 0, []) : b_(t.filteredRows, r.rowFields, r.unbalancedValues), d = (S, x = !1) => {
+  const n = t.colCombinations, o = !r.groupAllowUnbalanced, a = r.expandedAll ? null : new Set(r.expandedPaths.map((S) => S.join("|||"))), l = r.expandedAll ? new Set(r.collapsedPaths.map((S) => S.join("|||"))) : null, u = (S) => r.expandedAll ? !(l && l.has(S)) : !!(a && a.has(S)), c = o ? Vy(t.filteredRows, r.rowFields, 0, []) : v_(t.filteredRows, r.rowFields, r.unbalancedValues), d = (S, x = !1) => {
     var E, T;
     const R = ws(S.rows, r, n, e), C = o ? S.depth + 1 < r.rowFields.length && S.rows.length > 0 : S.children.length > 0, _ = r.layoutMode === "tabular", k = ((E = S.ancestorSegments) == null ? void 0 : E.map((I) => I.field)) ?? r.rowFields.slice(0, S.depth + 1), F = ((T = S.ancestorSegments) == null ? void 0 : T.map((I) => I.value)) ?? k.map((I) => {
       var v;
@@ -21791,7 +21791,7 @@ function jc(t, r, e) {
     _is_expanded: !1
   }, r.rowFields.length > 0 && (y[r.rowFields[0]] = "Grand Total")), zp(b, y, r, n), { rows: b, grandTotalRow: y };
 }
-function v_(t, r) {
+function x_(t, r) {
   if (t.sorting && t.sorting.length > 0)
     return t.sorting;
   const e = typeof r.sortBy == "string" && r.sortBy.trim() ? r.sortBy.trim() : typeof r.sort_by == "string" && r.sort_by.trim() ? r.sort_by.trim() : "";
@@ -21805,8 +21805,8 @@ function v_(t, r) {
     sortKeyField: typeof r.sortKeyField == "string" ? r.sortKeyField : void 0
   }];
 }
-function x_(t, r, e) {
-  const n = r.treeConfig || {}, o = v_(r, n), a = typeof n.sourceType == "string" ? n.sourceType.toLowerCase() : "", l = typeof n.mode == "string" ? n.mode.toLowerCase() : a || "adjacency", u = n.showGrandTotal === !0 || n.show_grand_total === !0 || r.showGrandTotal === !0;
+function S_(t, r, e) {
+  const n = r.treeConfig || {}, o = x_(r, n), a = typeof n.sourceType == "string" ? n.sourceType.toLowerCase() : "", l = typeof n.mode == "string" ? n.mode.toLowerCase() : a || "adjacency", u = n.showGrandTotal === !0 || n.show_grand_total === !0 || r.showGrandTotal === !0;
   if (l === "path" && Array.isArray(n.pathFields) && n.pathFields.length > 0) {
     const C = {
       ...r,
@@ -21986,7 +21986,7 @@ function x_(t, r, e) {
   }
   return zp(S, R, r, t.colCombinations), { rows: S, grandTotalRow: R };
 }
-function S_(t, r, e) {
+function w_(t, r, e) {
   const n = r.reportDef || {}, o = n.root && typeof n.root == "object" ? n.root : Array.isArray(n.levels) && n.levels[0] && typeof n.levels[0] == "object" ? n.levels[0] : n, a = typeof o.field == "string" && o.field.trim() ? o.field.trim() : r.rowFields[0] || "";
   if (!a)
     return jc(t, r, e);
@@ -22013,7 +22013,7 @@ function S_(t, r, e) {
   }
   return { rows: c, grandTotalRow: l.grandTotalRow };
 }
-function w_(t, r) {
+function C_(t, r) {
   const e = t.filteredRows.slice();
   return r.sorting.length > 0 && e.sort((o, a) => {
     for (const l of r.sorting) {
@@ -22031,7 +22031,7 @@ function w_(t, r) {
     _is_expanded: !1
   })), grandTotalRow: null };
 }
-function C_(t, r, e, n) {
+function R_(t, r, e, n) {
   if (e.measureAxis.placement !== "rows" || e.valConfigs.length === 0)
     return { rows: t, grandTotalRow: r };
   const o = e.measureAxis.measureColId || "__measure_label__", a = e.measureAxis.valueColId || "__measure_value__", l = (d) => e.valConfigs.map((p) => {
@@ -22058,7 +22058,7 @@ function C_(t, r, e, n) {
 function Op(t) {
   return t.startsWith("__RowTotal__") ? `Total ${t.replace("__RowTotal__", "").replace(/_/g, " ").replace(/\b\w/g, (e) => e.toUpperCase())}` : t.replace(/_/g, " ").replace(/\b\w/g, (r) => r.toUpperCase());
 }
-function R_(t, r, e) {
+function __(t, r, e) {
   if (t.viewMode === "table") {
     const p = e[0] || {}, b = Object.keys(p).filter((h) => !h.startsWith("_"));
     return {
@@ -22115,7 +22115,7 @@ function R_(t, r, e) {
     }
   };
 }
-function __(t, r) {
+function k_(t, r) {
   const e = {}, n = {};
   let o = null, a = null;
   for (const l of t)
@@ -22150,10 +22150,10 @@ class yr {
   static buildVisibleTree(r, e) {
     const n = {};
     let o;
-    return r.viewMode === "tree" ? o = x_(e, r, n) : r.viewMode === "report" ? o = S_(e, r, n) : r.viewMode === "table" ? o = w_(e, r) : o = jc(e, r, n), { ...o, formulaErrors: n };
+    return r.viewMode === "tree" ? o = S_(e, r, n) : r.viewMode === "report" ? o = w_(e, r, n) : r.viewMode === "table" ? o = C_(e, r) : o = jc(e, r, n), { ...o, formulaErrors: n };
   }
   static buildDataResponse(r, e, n, o = !1) {
-    const a = n ?? yr.buildVisibleTree(r, e), l = { ...a.formulaErrors }, u = C_(
+    const a = n ?? yr.buildVisibleTree(r, e), l = { ...a.formulaErrors }, u = R_(
       a.rows,
       a.grandTotalRow,
       r,
@@ -22171,11 +22171,11 @@ class yr {
     }
     const d = !!((r.includeGrandTotal || r.showGrandTotal || r.viewMode === "tree") && u.grandTotalRow), p = u.rows.length + (d ? 1 : 0), b = u.rows.slice(r.start, r.end + 1), h = o ? structuredClone(b) : b, y = o ? structuredClone(u.grandTotalRow) : u.grandTotalRow;
     d && y && (r.grandTotalPosition === "top" ? h.unshift(y) : h.push(y));
-    const { allColumnObjects: S, allColumnIds: x, centerColumns: R, colSchema: C } = R_(
+    const { allColumnObjects: S, allColumnIds: x, centerColumns: R, colSchema: C } = __(
       r,
       e.colCombinations,
       u.rows
-    ), _ = __(u.rows, R), F = {
+    ), _ = k_(u.rows, R), F = {
       data: [
         { _path: "__color_scale_stats__", _colorScaleStats: _ },
         ...h
@@ -22379,12 +22379,12 @@ class yr {
     return Di(r, e, n, o, a);
   }
   static buildExportResponse(r, e) {
-    const n = Al.prepare(r, e), o = k_(n.content);
+    const n = Al.prepare(r, e), o = M_(n.content);
     return Di(
       r,
       "export",
       "ok",
-      dv(n, o),
+      fv(n, o),
       {
         format: n.format,
         filename: n.filename,
@@ -22395,7 +22395,7 @@ class yr {
     );
   }
 }
-function dv(t, r) {
+function fv(t, r) {
   return {
     format: t.format,
     filename: t.filename,
@@ -22532,7 +22532,7 @@ class Al {
     };
   }
 }
-function fv(t) {
+function pv(t) {
   if (typeof Buffer < "u")
     return new Uint8Array(Buffer.from(t, "utf-8"));
   if (typeof TextEncoder < "u")
@@ -22556,8 +22556,8 @@ function Bp(t) {
   }
   return "";
 }
-function k_(t) {
-  return Bp(fv(t));
+function M_(t) {
+  return Bp(pv(t));
 }
 function $y(t) {
   return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -22566,11 +22566,11 @@ const da = "__GRAND_TOTAL__";
 function qf(t) {
   return `${t}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
-function M_(t) {
+function E_(t) {
   const r = t.map((e) => e == null ? ["null", null] : typeof e == "boolean" ? ["bool", e] : typeof e == "number" ? ["num", e] : ["str", String(e)]);
   return JSON.stringify(r);
 }
-function E_(t) {
+function P_(t) {
   return t.length === 0 ? da : t.map((r) => r == null ? "" : String(r)).join("|||");
 }
 function pi(t) {
@@ -22579,26 +22579,26 @@ function pi(t) {
   const r = Number(t);
   return Number.isFinite(r) ? r : null;
 }
-function P_() {
+function F_() {
   return { rowCount: 0, nnCount: 0, sum: 0, wsum: 0, weight: 0, min: null, max: null };
 }
 function Vp(t) {
   const r = (t || "sum").trim().toLowerCase();
   return r === "sum" || r === "count";
 }
-function F_(t) {
+function A_(t) {
   const r = (t.agg || "").trim().toLowerCase(), e = (t.format || "").trim().toLowerCase();
   return !!t.windowFn || e.includes("percent") || r === "formula";
 }
-function A_(t, r) {
+function T_(t, r) {
   const e = (r.agg || "sum").trim().toLowerCase();
   return e === "count" ? t.nnCount : e === "sum" ? t.nnCount > 0 ? t.sum : null : e === "avg" || e === "mean" ? t.nnCount > 0 ? t.sum / t.nnCount : null : e === "wavg" || e === "weighted_avg" || e === "weighted_mean" ? t.nnCount === 0 || t.weight === 0 ? null : t.wsum / t.weight : e === "min" ? t.min : e === "max" ? t.max : t.nnCount > 0 ? t.sum : null;
 }
-function T_(t, r) {
+function I_(t, r) {
   const e = r.id || `${r.field}_${r.agg || "sum"}`;
   return t ? `${t}_${e}` : e;
 }
-function I_(t, r) {
+function j_(t, r) {
   return r.length === 0 ? "" : r.map((e) => {
     const n = t[e];
     return n == null ? "" : String(n);
@@ -22606,7 +22606,7 @@ function I_(t, r) {
 }
 function Hy(t, r) {
   const e = r.rowFields || [], n = r.colFields || [], o = r.valConfigs || [], a = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Set(), u = /* @__PURE__ */ new Map(), c = (h, y) => {
-    const S = h.length === 0 ? da : M_(h);
+    const S = h.length === 0 ? da : E_(h);
     let x = a.get(S);
     return x || (x = { pathValues: h, depth: y, rowCount: 0, cells: /* @__PURE__ */ new Map() }, a.set(S, x)), x;
   };
@@ -22614,7 +22614,7 @@ function Hy(t, r) {
   for (let h = 0; h < t.length; h += 1) {
     const y = t[h];
     if (!y || typeof y != "object") continue;
-    const S = I_(y, n);
+    const S = j_(y, n);
     for (let x = 0; x <= e.length; x += 1) {
       const R = [];
       for (let _ = 0; _ < x; _ += 1)
@@ -22622,10 +22622,10 @@ function Hy(t, r) {
       const C = c(R, x);
       C.rowCount += 1;
       for (let _ = 0; _ < o.length; _ += 1) {
-        const k = o[_], F = T_(S, k);
+        const k = o[_], F = I_(S, k);
         l.add(F), u.set(F, k);
         let L = C.cells.get(F);
-        L || (L = P_(), C.cells.set(F, L)), L.rowCount += 1;
+        L || (L = F_(), C.cells.set(F, L)), L.rowCount += 1;
         const D = (k.agg || "sum").trim().toLowerCase();
         if (D === "count") {
           const P = k.field ? y[k.field] : 1;
@@ -22651,12 +22651,12 @@ function Hy(t, r) {
     const S = {};
     if (d.forEach((C) => {
       const _ = u.get(C), k = h.cells.get(C);
-      S[C] = _ && k ? A_(k, _) : null;
+      S[C] = _ && k ? T_(k, _) : null;
     }), y === da) {
       Object.assign(b, S);
       return;
     }
-    const x = E_(h.pathValues), R = h.pathValues[h.pathValues.length - 1];
+    const x = P_(h.pathValues), R = h.pathValues[h.pathValues.length - 1];
     p.set(y, {
       rowKey: y,
       displayPath: x,
@@ -22669,7 +22669,7 @@ function Hy(t, r) {
   }), { groups: p, grandTotal: b, colIds: d, measureByColId: u };
 }
 function Wy(t, r, e, n) {
-  const o = e ? F_(e) : !1, a = o ? "pp" : "abs";
+  const o = e ? A_(e) : !1, a = o ? "pp" : "abs";
   if (n) {
     if (e && Vp(e.agg)) {
       const c = r ?? 0, d = -c;
@@ -22687,7 +22687,7 @@ function Wy(t, r, e, n) {
   const l = t - r, u = r === 0 ? null : o ? l : l / Math.abs(r);
   return { baselineValue: r, delta: l, pctDelta: u, deltaUnit: a };
 }
-class j_ {
+class D_ {
   constructor(r = [], e) {
     this.serverEpochId = qf("client_epoch"), this.sourceRevision = 1, this.rows = r.map((n) => ({ ...n })), this.schemaVersion = this.computeSchemaVersion(this.rows), this.snapshots = /* @__PURE__ */ new Map(), this.subscriptions = /* @__PURE__ */ new Map(), this.onRowsReplaced = e;
   }
@@ -23030,7 +23030,7 @@ class j_ {
 }
 const qy = 25, Uy = 16 * 1024 * 1024;
 let Uf = null;
-function D_() {
+function N_() {
   return Uf || (Uf = import(
     /* webpackChunkName: "pivot-xlsx" */
     "./xlsx.mini.min-CAaJI6wp.js"
@@ -23040,10 +23040,10 @@ let Gf = null;
 function Gy() {
   return Gf || (Gf = import(
     /* webpackChunkName: "pivot-client-core" */
-    "./clientCoreRuntime-MKN8Tw92.js"
+    "./clientCoreRuntime-D0Nakhjt.js"
   )), Gf;
 }
-function N_(t) {
+function L_(t) {
   const {
     start: r,
     end: e,
@@ -23070,7 +23070,7 @@ function N_(t) {
     return;
   }
 }
-function L_(t, r) {
+function z_(t, r) {
   const e = /* @__PURE__ */ new WeakSet(), n = (o) => {
     if (r -= 32, typeof o == "string" && (r -= o.length * 2), r < 0) return !1;
     if (o == null) return !0;
@@ -23100,7 +23100,7 @@ class Dc {
     const { data: e = [], ...n } = r;
     this.config = { ...n };
     const o = Array.isArray(e) ? e : [];
-    this.executor = new l_(o, this.config), this.payloadStore = /* @__PURE__ */ new Map(), this.exportStore = /* @__PURE__ */ new Map(), this.exportJobStore = /* @__PURE__ */ new Map(), this.subscriptionEngine = new j_(o, (a) => {
+    this.executor = new u_(o, this.config), this.payloadStore = /* @__PURE__ */ new Map(), this.exportStore = /* @__PURE__ */ new Map(), this.exportJobStore = /* @__PURE__ */ new Map(), this.subscriptionEngine = new D_(o, (a) => {
       this.invalidateData(), this.executor.setData(a);
     });
   }
@@ -23167,7 +23167,7 @@ class Dc {
       const r = await this.config.xlsxLoader();
       return r && r.default ? r.default : r;
     }
-    return D_();
+    return N_();
   }
   async request(r, e = {}) {
     var l, u;
@@ -23220,7 +23220,7 @@ class Dc {
           this.loadXlsxWriter(),
           import(
             /* webpackChunkName: "pivot-xlsx" */
-            "./xlsxValues-DpDVYU2V.js"
+            "./xlsxValues-v1ZVTzUM.js"
           )
         ]), I = E(c.xlsxLargeNumbers);
         if (e.signal && e.signal.aborted)
@@ -23234,7 +23234,7 @@ class Dc {
         const B = P.write(N, { bookType: "xlsx", type: "array" }), A = B instanceof Uint8Array ? B : new Uint8Array(B);
         C = A, _ = A.byteLength, k = Bp(A);
       } else {
-        const P = fv(R.content);
+        const P = pv(R.content);
         C = R.content, _ = P.byteLength, k = Bp(P);
       }
       const F = `client_export_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -23271,7 +23271,7 @@ class Dc {
         });
       }
       const D = {
-        ...dv(R, k),
+        ...fv(R, k),
         payloadRef: L
       };
       return yr.buildEnvelope(h, "export", "ok", D, {
@@ -23314,7 +23314,7 @@ class Dc {
   }
   async readTree(r) {
     var o;
-    const e = typeof structuredClone == "function" ? N_(r) : void 0;
+    const e = typeof structuredClone == "function" ? L_(r) : void 0;
     if (e === void 0 || e.length * 2 >= Uy)
       return this.visibleTree = void 0, { tree: await this.prepareTree(r), retained: !1 };
     if (((o = this.visibleTree) == null ? void 0 : o.key) === e) {
@@ -23323,7 +23323,7 @@ class Dc {
     }
     const n = this.prepareTree(r).then((a) => {
       var u;
-      const l = a !== "unsupported" && L_(a, Uy - e.length * 2);
+      const l = a !== "unsupported" && z_(a, Uy - e.length * 2);
       return !l && ((u = this.visibleTree) == null ? void 0 : u.promise) === n && (this.visibleTree = void 0), { tree: a, retained: l };
     }, (a) => {
       var l;
@@ -23387,7 +23387,7 @@ class Dc {
         sort_dir: r.sortDir || "asc",
         filter_text: r.filterText || ""
       }
-    }, n = Bf.compile(e, this.config.tableName || "client_data"), o = cv(this.executor.getData(), n.customDimensions);
+    }, n = Bf.compile(e, this.config.tableName || "client_data"), o = dv(this.executor.getData(), n.customDimensions);
     return yr.executeDrillThroughQuery(o, n, r);
   }
   async fetchPayload(r, e) {
@@ -23402,24 +23402,24 @@ class Dc {
     return new Blob([a], { type: o.mimeType || "text/plain;charset=utf-8;" });
   }
 }
-const Ky = [], Yy = {}, z_ = { levels: [] }, Kf = (t) => {
+const Ky = [], Yy = {}, O_ = { levels: [] }, Kf = (t) => {
   const r = typeof t == "string" ? t.trim().toLowerCase() : "";
   return r === "outline" || r === "tabular" ? r : "hierarchy";
 }, Yf = !1;
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-C1FZi16U.js"
+  "./PivotCharts-ClNjbbKZ.js"
 ).then((t) => ({
   default: t.PivotChartModal
 })));
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-C1FZi16U.js"
+  "./PivotCharts-ClNjbbKZ.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 })));
-const O_ = (t) => !!(t && (t instanceof Dc || typeof t.setData == "function" && typeof t.request == "function"));
-function B_(t, r) {
+const B_ = (t) => !!(t && (t instanceof Dc || typeof t.setData == "function" && typeof t.request == "function"));
+function V_(t, r) {
   var I;
   const e = { props: t }, n = g.useRef({
     chartPanelOrientationAutoRef: { current: !0 },
@@ -23540,7 +23540,7 @@ function B_(t, r) {
     sortMode: "natural",
     interactionMode: "focus",
     serverScope: e.normalizedInitialChartServerWindow.scope
-  }), [e.chartDefaults, e.initialColFields, e.normalizedInitialChartServerWindow.scope]), e.initialChartDefinitions = g.useMemo(() => Tf(e.chartDefinitions, e.initialChartDefinition), [e.chartDefinitions, e.initialChartDefinition]), e.normalizedInitialFieldPanelSizes = g.useMemo(() => Vi(e.externalFieldPanelSizes && typeof e.externalFieldPanelSizes == "object" ? e.externalFieldPanelSizes : El), [e.externalFieldPanelSizes]), e.normalizedInitialDecimalPlaces = g.useMemo(() => fy(e.externalDecimalPlaces, 0), [e.externalDecimalPlaces]), e.normalizedInitialDefaultValueFormat = g.useMemo(() => jf(e.externalDefaultValueFormat), [e.externalDefaultValueFormat]), e.normalizedEditingConfig = g.useMemo(() => nv(e.externalEditingConfig), [e.externalEditingConfig]), e.normalizedInitialNumberGroupSeparator = g.useMemo(() => Zo(e.externalNumberGroupSeparator), [e.externalNumberGroupSeparator]), e.uiConfig = g.useMemo(() => {
+  }), [e.chartDefaults, e.initialColFields, e.normalizedInitialChartServerWindow.scope]), e.initialChartDefinitions = g.useMemo(() => Tf(e.chartDefinitions, e.initialChartDefinition), [e.chartDefinitions, e.initialChartDefinition]), e.normalizedInitialFieldPanelSizes = g.useMemo(() => Vi(e.externalFieldPanelSizes && typeof e.externalFieldPanelSizes == "object" ? e.externalFieldPanelSizes : El), [e.externalFieldPanelSizes]), e.normalizedInitialDecimalPlaces = g.useMemo(() => fy(e.externalDecimalPlaces, 0), [e.externalDecimalPlaces]), e.normalizedInitialDefaultValueFormat = g.useMemo(() => jf(e.externalDefaultValueFormat), [e.externalDefaultValueFormat]), e.normalizedEditingConfig = g.useMemo(() => rv(e.externalEditingConfig), [e.externalEditingConfig]), e.normalizedInitialNumberGroupSeparator = g.useMemo(() => Zo(e.externalNumberGroupSeparator), [e.externalNumberGroupSeparator]), e.uiConfig = g.useMemo(() => {
     const v = e.externalUiConfig && typeof e.externalUiConfig == "object" ? e.externalUiConfig : {};
     return {
       showToolbar: v.showToolbar !== !1,
@@ -23554,7 +23554,7 @@ function B_(t, r) {
     };
   }, [e.externalUiConfig]), e.localeText = g.useMemo(() => e.externalLocaleText && typeof e.externalLocaleText == "object" ? e.externalLocaleText : {}, [e.externalLocaleText]), e.getLocaleText = g.useCallback((v, j, N = {}) => {
     const B = Object.prototype.hasOwnProperty.call(e.localeText, v) ? e.localeText[v] : j;
-    return uS(B, N);
+    return cS(B, N);
   }, [e.localeText]), e.editingEnabled = Yf, e.editPanelEnabled = e.editingEnabled && e.uiConfig.showEditPanel, e.rowCheckboxMode = e.externalRowSelection === "single" ? "single" : e.externalRowSelection === "multiple" || e.externalRowSelection === !0 ? "multiple" : null, [e.selectedRowKeys, e.setSelectedRowKeys] = g.useState(() => /* @__PURE__ */ new Set()), e.toggleRowCheckbox = g.useCallback((v) => {
     e.setSelectedRowKeys((j) => {
       const N = new Set(e.rowCheckboxMode === "multiple" ? j : []);
@@ -23577,8 +23577,8 @@ function B_(t, r) {
       pageSize: N
     };
   }, [e.externalPagination, e.serverSide]);
-  const o = O_(r);
-  e.normalizedPerformanceConfig = g.useMemo(() => pC(e.externalPerformanceConfig), [e.externalPerformanceConfig]), e.executionMode = g.useMemo(() => uv(e.props, {
+  const o = B_(r);
+  e.normalizedPerformanceConfig = g.useMemo(() => hC(e.externalPerformanceConfig), [e.externalPerformanceConfig]), e.executionMode = g.useMemo(() => cv(e.props, {
     performanceConfig: e.normalizedPerformanceConfig
   }), [e.props, e.normalizedPerformanceConfig]), e.clientRuntimeActive = !!((e.executionMode === "client" || o && e.props.serverSide !== !0 && e.normalizedPerformanceConfig.executionMode !== "server") && !e.normalizedPerformanceConfig.legacyClientTable && (o || e.normalizedPerformanceConfig.executionMode === "client" || e.normalizedPerformanceConfig.executionMode === "auto" || e.normalizedPerformanceConfig.clientEngine || e.normalizedPerformanceConfig.dataUrl || e.props.serverSide === void 0)), e.clientRuntimeActive && (e.serverSide = !0), e.clientTransportRef = g.useRef(null);
   const a = g.useRef(!1);
@@ -23590,14 +23590,14 @@ function B_(t, r) {
     ...e.duckdbBundleUrl ? { duckdbBundleUrl: e.duckdbBundleUrl } : {},
     data: Array.isArray(e.inputData) ? e.inputData : [],
     tableName: e.tableName || "client_data"
-  }), a.current = !0)), [e.localRuntimeResponse, e.setLocalRuntimeResponse] = ov(), e.clientRuntimeActive && e.localRuntimeResponse && (e.runtimeResponse = e.localRuntimeResponse), e.hasExternalViewMode = bl(e.externalViewMode) !== null, e.hasExternalDetailMode = Wu(e.externalDetailMode) !== null, e.hasExternalTreeConfig = e.externalTreeConfig !== void 0, e.hasExternalDetailConfig = e.externalDetailConfig !== void 0, e.normalizedInitialViewMode = g.useMemo(() => bl(e.externalViewMode) || "pivot", [e.externalViewMode]), e.normalizedInitialDetailMode = g.useMemo(() => Wu(e.externalDetailMode) || "none", [e.externalDetailMode]), e.normalizedInitialTreeConfig = g.useMemo(() => Ef(e.externalTreeConfig), [e.externalTreeConfig]), e.normalizedInitialDetailConfig = g.useMemo(() => Pf(e.externalDetailConfig), [e.externalDetailConfig]), e.hasExternalReportDef = e.externalReportDef !== void 0, e.hasExternalSavedReports = e.externalSavedReports !== void 0, e.hasExternalActiveReportId = e.externalActiveReportId !== void 0, e.hasExternalCustomDimensions = e.props.customDimensions !== void 0, e.hasExternalMeasureAxis = e.props.measureAxis !== void 0, e.normalizedInitialReportDef = g.useMemo(() => gc(e.externalReportDef), [e.externalReportDef]), e.normalizedInitialSavedReports = g.useMemo(() => Ff(e.externalSavedReports), [e.externalSavedReports]), e.normalizedInitialActiveReportId = g.useMemo(() => Af(e.externalActiveReportId), [e.externalActiveReportId]), e.normalizedInitialCustomDimensions = g.useMemo(() => _s(e.externalCustomDimensions), [e.externalCustomDimensions]), e.normalizedInitialMeasureAxis = g.useMemo(() => hs(e.externalMeasureAxis), [e.externalMeasureAxis]), e.normalizedInitialValConfigs = g.useMemo(() => hi(e.initialValConfigs), [e.initialValConfigs]), e.fixedSparklineValueKeys = g.useMemo(() => e.normalizedInitialValConfigs.filter((v) => v && v.sparkline).map(yh).filter(Boolean), [e.normalizedInitialValConfigs]), g.useEffect(() => {
+  }), a.current = !0)), [e.localRuntimeResponse, e.setLocalRuntimeResponse] = iv(), e.clientRuntimeActive && e.localRuntimeResponse && (e.runtimeResponse = e.localRuntimeResponse), e.hasExternalViewMode = bl(e.externalViewMode) !== null, e.hasExternalDetailMode = Wu(e.externalDetailMode) !== null, e.hasExternalTreeConfig = e.externalTreeConfig !== void 0, e.hasExternalDetailConfig = e.externalDetailConfig !== void 0, e.normalizedInitialViewMode = g.useMemo(() => bl(e.externalViewMode) || "pivot", [e.externalViewMode]), e.normalizedInitialDetailMode = g.useMemo(() => Wu(e.externalDetailMode) || "none", [e.externalDetailMode]), e.normalizedInitialTreeConfig = g.useMemo(() => Ef(e.externalTreeConfig), [e.externalTreeConfig]), e.normalizedInitialDetailConfig = g.useMemo(() => Pf(e.externalDetailConfig), [e.externalDetailConfig]), e.hasExternalReportDef = e.externalReportDef !== void 0, e.hasExternalSavedReports = e.externalSavedReports !== void 0, e.hasExternalActiveReportId = e.externalActiveReportId !== void 0, e.hasExternalCustomDimensions = e.props.customDimensions !== void 0, e.hasExternalMeasureAxis = e.props.measureAxis !== void 0, e.normalizedInitialReportDef = g.useMemo(() => gc(e.externalReportDef), [e.externalReportDef]), e.normalizedInitialSavedReports = g.useMemo(() => Ff(e.externalSavedReports), [e.externalSavedReports]), e.normalizedInitialActiveReportId = g.useMemo(() => Af(e.externalActiveReportId), [e.externalActiveReportId]), e.normalizedInitialCustomDimensions = g.useMemo(() => _s(e.externalCustomDimensions), [e.externalCustomDimensions]), e.normalizedInitialMeasureAxis = g.useMemo(() => hs(e.externalMeasureAxis), [e.externalMeasureAxis]), e.normalizedInitialValConfigs = g.useMemo(() => hi(e.initialValConfigs), [e.initialValConfigs]), e.fixedSparklineValueKeys = g.useMemo(() => e.normalizedInitialValConfigs.filter((v) => v && v.sparkline).map(yh).filter(Boolean), [e.normalizedInitialValConfigs]), g.useEffect(() => {
     e.setProps && e.sortOptions && Object.keys(e.sortOptions).length > 0 && e.setProps({
       sortOptions: e.sortOptions
     });
   }, []), {
     load: e.loadPersistedState,
     save: e.savePersistedState
-  } = vR(e.id, e.persistence, e.persistence_type), e.viewState = g.useMemo(() => bR(
+  } = xR(e.id, e.persistence, e.persistence_type), e.viewState = g.useMemo(() => vR(
     e.viewState,
     e.loadPersistedState("savedView", null),
     e.tableName
@@ -23639,7 +23639,7 @@ function B_(t, r) {
       e.externalThemeOverrides && typeof e.externalThemeOverrides == "object" ? e.externalThemeOverrides : {}
     ));
   }, [e.externalThemeOverrides]), e.resolvedThemeOverrides = g.useMemo(
-    () => gS(e.themeName, e.themeOverrides),
+    () => mS(e.themeName, e.themeOverrides),
     [e.themeName, e.themeOverrides]
   ), e.theme = g.useMemo(() => {
     const v = e.resolvedThemeOverrides, j = {
@@ -23647,13 +23647,13 @@ function B_(t, r) {
       ...v
     }, N = {
       ...j,
-      ...pS(j, v)
+      ...hS(j, v)
     };
     return {
       ...N,
-      ...hS(N, v)
+      ...gS(N, v)
     };
-  }, [e.themeName, e.resolvedThemeOverrides]), e.themeCssVars = g.useMemo(() => Dl(e.theme), [e.theme]), e.styles = g.useMemo(() => u0(e.theme), [e.theme]), e.loadingCssVars = g.useMemo(() => xa(e.theme) ? {
+  }, [e.themeName, e.resolvedThemeOverrides]), e.themeCssVars = g.useMemo(() => Dl(e.theme), [e.theme]), e.styles = g.useMemo(() => c0(e.theme), [e.theme]), e.loadingCssVars = g.useMemo(() => xa(e.theme) ? {
     "--pivot-loading-header-gradient": "linear-gradient(90deg, rgba(148,163,184,0.10) 0%, rgba(148,163,184,0.18) 48%, rgba(148,163,184,0.10) 100%)",
     "--pivot-loading-cell-gradient": "linear-gradient(90deg, rgba(148,163,184,0.08) 0%, rgba(148,163,184,0.16) 45%, rgba(148,163,184,0.08) 100%)",
     "--pivot-loading-row-gradient": "linear-gradient(90deg, rgba(148,163,184,0.04) 0%, rgba(148,163,184,0.08) 50%, rgba(148,163,184,0.04) 100%)",
@@ -23685,7 +23685,7 @@ function B_(t, r) {
       const v = e.clientTransportRef.current && typeof e.clientTransportRef.current.getAvailableFields == "function" ? e.clientTransportRef.current.getAvailableFields() : null;
       if (Array.isArray(v) && v.length > 0) return v;
     }
-    return e.serverSide && e.responseColumns ? e.responseColumns.map((v) => v && typeof v == "object" ? v.id : v).filter(bh) : sv(e.data);
+    return e.serverSide && e.responseColumns ? e.responseColumns.map((v) => v && typeof v == "object" ? v.id : v).filter(bh) : av(e.data);
   }, [
     e.data,
     e.inputData,
@@ -23694,7 +23694,7 @@ function B_(t, r) {
     e.serverSide,
     e.clientRuntimeActive,
     e.availableFieldList
-  ]), e.availableFieldsWithCustomDimensions = g.useMemo(() => Iw(e.availableFields, e.customDimensions), [e.availableFields, e.customDimensions]), [e.sorting, e.setSorting] = g.useState(e.initialSorting), [e.expanded, e.setExpanded] = g.useState(e.initialExpanded), [e.columnPinning, e.setColumnPinning] = g.useState(() => e.loadPersistedState("columnPinning", e.initialColumnPinning)), [e.rowPinning, e.setRowPinning] = g.useState(() => e.loadPersistedState("rowPinning", e.initialRowPinning)), [e.grandTotalPinOverride, e.setGrandTotalPinOverride] = g.useState(() => {
+  ]), e.availableFieldsWithCustomDimensions = g.useMemo(() => jw(e.availableFields, e.customDimensions), [e.availableFields, e.customDimensions]), [e.sorting, e.setSorting] = g.useState(e.initialSorting), [e.expanded, e.setExpanded] = g.useState(e.initialExpanded), [e.columnPinning, e.setColumnPinning] = g.useState(() => e.loadPersistedState("columnPinning", e.initialColumnPinning)), [e.rowPinning, e.setRowPinning] = g.useState(() => e.loadPersistedState("rowPinning", e.initialRowPinning)), [e.grandTotalPinOverride, e.setGrandTotalPinOverride] = g.useState(() => {
     const v = e.loadPersistedState("grandTotalPinOverride", iy);
     if (v !== iy)
       return hy(v);
@@ -23714,11 +23714,11 @@ function B_(t, r) {
     setActiveReportId: e.setActiveReportId,
     frozenPivotConfig: e.frozenPivotConfig,
     setFrozenPivotConfig: e.setFrozenPivotConfig
-  } = kR({
+  } = MR({
     hasExternalViewMode: e.hasExternalViewMode,
     normalizedInitialViewMode: e.normalizedInitialViewMode,
     normalizeViewModeValue: bl,
-    normalizeLegacyPivotModeValue: Gw,
+    normalizeLegacyPivotModeValue: Kw,
     hasExternalReportDef: e.hasExternalReportDef,
     normalizedInitialReportDef: e.normalizedInitialReportDef,
     normalizeReportDefValue: gc,
@@ -23732,7 +23732,7 @@ function B_(t, r) {
   }), [e.reportEditorSelection, e.setReportEditorSelection] = g.useState(null), [e.detailMode, e.setDetailMode] = g.useState(() => e.hasExternalDetailMode ? e.normalizedInitialDetailMode : Wu(e.loadPersistedState("detailMode", "none")) || "none"), [e.treeConfig, e.setTreeConfig] = g.useState(() => e.hasExternalTreeConfig ? e.normalizedInitialTreeConfig : Ef(e.loadPersistedState("treeConfig", {}))), [e.detailConfig, e.setDetailConfig] = g.useState(() => e.hasExternalDetailConfig ? e.normalizedInitialDetailConfig : Pf(e.loadPersistedState("detailConfig", {}))), [e.columnVisibility, e.setColumnVisibility] = g.useState(() => e.loadPersistedState("columnVisibility", e.initialColumnVisibility)), [e.columnOrder, e.setColumnOrder] = g.useState(() => Array.isArray(e.externalColumnOrder) ? Cr(e.externalColumnOrder) : Cr(e.loadPersistedState("columnOrder", []))), [e.pivotLayoutOrder, e.setPivotLayoutOrder] = g.useState(() => Cr(e.loadPersistedState("pivotLayoutOrder", []))), [e.pivotPinnedLayoutIds, e.setPivotPinnedLayoutIds] = g.useState(() => e.loadPersistedState("pivotPinnedLayoutIds", {})), e.pivotLayoutOrderRef = g.useRef(e.pivotLayoutOrder), e.pivotLayoutOrderRef.current = e.pivotLayoutOrder, e.layoutRevisionRef = g.useRef(null), e.layoutAcknowledgedManifestRef = g.useRef(""), e.layoutScopeCacheKeyRef = g.useRef(null), e.latestLayoutSentManifestRef = g.useRef(null), [e.columnSizing, e.setColumnSizing] = g.useState(() => e.loadPersistedState("columnSizing", {})), e.externalColumnOrderKey = g.useMemo(() => JSON.stringify(Cr(e.externalColumnOrder)), [e.externalColumnOrder]), g.useEffect(() => {
     Array.isArray(e.externalColumnOrder) && e.setColumnOrder(Cr(JSON.parse(e.externalColumnOrderKey)));
   }, [e.externalColumnOrderKey]), [e.autoSizeIncludesHeaderNext, e.setAutoSizeIncludesHeaderNext] = g.useState(!1), [e.pivotColumnSorting, e.setPivotColumnSorting] = g.useState({}), [e.announcement, e.setAnnouncement] = g.useState("");
-  const d = wR({
+  const d = CR({
     initialChartDefinition: e.initialChartDefinition,
     initialChartDefinitions: e.initialChartDefinitions,
     externalChartCanvasPanes: e.externalChartCanvasPanes,
@@ -23852,7 +23852,7 @@ function B_(t, r) {
     e.persistence && e.savePersistedState("showReportConfigColumn", e.showReportConfigColumn !== !1);
   }, [e.persistence, e.savePersistedState, e.showReportConfigColumn]);
   const p = e.viewMode === "tree" ? !!(e.showGrandTotal ?? ((I = e.treeConfig) == null ? void 0 : I.showGrandTotal)) : e.showGrandTotal !== void 0 ? !!e.showGrandTotal : e.showColTotals;
-  e.effectiveGrandTotalPinState = g.useMemo(() => mC(p, e.grandTotalPosition, e.grandTotalPinOverride), [p, e.grandTotalPosition, e.grandTotalPinOverride]), e.serverSidePinsGrandTotal = e.serverSide && p && (e.effectiveGrandTotalPinState === "top" || e.effectiveGrandTotalPinState === "bottom"), [e.showRowNumbers, e.setShowRowNumbers] = g.useState(!1), {
+  e.effectiveGrandTotalPinState = g.useMemo(() => yC(p, e.grandTotalPosition, e.grandTotalPinOverride), [p, e.grandTotalPosition, e.grandTotalPinOverride]), e.serverSidePinsGrandTotal = e.serverSide && p && (e.effectiveGrandTotalPinState === "top" || e.effectiveGrandTotalPinState === "bottom"), [e.showRowNumbers, e.setShowRowNumbers] = g.useState(!1), {
     sidebarOpen: e.sidebarOpen,
     setSidebarOpen: e.setSidebarOpen,
     sidebarWidth: e.sidebarWidth,
@@ -23875,7 +23875,7 @@ function B_(t, r) {
     setColTypeFilter: e.setColTypeFilter,
     selectedCols: e.selectedCols,
     setSelectedCols: e.setSelectedCols
-  } = _R({
+  } = kR({
     loadPersistedState: e.loadPersistedState,
     clampSidebarWidth: dy,
     externalFieldPanelSizes: e.externalFieldPanelSizes,
@@ -23889,7 +23889,7 @@ function B_(t, r) {
     return window.addEventListener("keydown", v), () => window.removeEventListener("keydown", v);
   }, [e.normalizeTrackedEventIds]), e.handleConfigureReportLine = g.useCallback((v) => {
     e.setSidebarOpen(!0);
-    const j = fR(e.reportDefRef.current, v) || {
+    const j = pR(e.reportDefRef.current, v) || {
       type: "node",
       path: []
     };
@@ -23929,18 +23929,18 @@ function B_(t, r) {
     setHoveredRowPath: e.setHoveredRowPath,
     zoomLevel: e.zoomLevel,
     setZoomLevel: e.setZoomLevel
-  } = CR({
+  } = RR({
     normalizedInitialDecimalPlaces: e.normalizedInitialDecimalPlaces,
     normalizedInitialDefaultValueFormat: e.normalizedInitialDefaultValueFormat,
     normalizedInitialNumberGroupSeparator: e.normalizedInitialNumberGroupSeparator
-  }), e.effectiveFontFamily = e.theme.fontFamily || e.fontFamily, e.effectiveFontSize = e.theme.fontSize !== void 0 && e.theme.fontSize !== null ? wr(e.theme.fontSize, e.fontSize) : e.fontSize, { applyViewMode: e.applyViewMode, handleSetPivotMode: e.handleSetPivotMode } = Z1(e), g.useEffect(() => {
+  }), e.effectiveFontFamily = e.theme.fontFamily || e.fontFamily, e.effectiveFontSize = e.theme.fontSize !== void 0 && e.theme.fontSize !== null ? wr(e.theme.fontSize, e.fontSize) : e.fontSize, { applyViewMode: e.applyViewMode, handleSetPivotMode: e.handleSetPivotMode } = eR(e), g.useEffect(() => {
     const v = Wu(e.externalDetailMode);
     v && v !== e.lastDetailModePropRef.current && (e.lastDetailModePropRef.current = v, e.setDetailMode((j) => j === v ? j : v));
-  }, [e.externalDetailMode]), Ju(e.externalTreeConfig, e.normalizedInitialTreeConfig, e.lastTreeConfigPropRef, e.setTreeConfig, Yy), Ju(e.externalDetailConfig, e.normalizedInitialDetailConfig, e.lastDetailConfigPropRef, e.setDetailConfig, Yy), Ju(e.externalReportDef, e.normalizedInitialReportDef, e.lastReportDefPropRef, e.setReportDef, z_), Ju(e.externalSavedReports, e.normalizedInitialSavedReports, e.lastSavedReportsPropRef, e.setSavedReports, Ky), g.useEffect(() => {
+  }, [e.externalDetailMode]), Ju(e.externalTreeConfig, e.normalizedInitialTreeConfig, e.lastTreeConfigPropRef, e.setTreeConfig, Yy), Ju(e.externalDetailConfig, e.normalizedInitialDetailConfig, e.lastDetailConfigPropRef, e.setDetailConfig, Yy), Ju(e.externalReportDef, e.normalizedInitialReportDef, e.lastReportDefPropRef, e.setReportDef, O_), Ju(e.externalSavedReports, e.normalizedInitialSavedReports, e.lastSavedReportsPropRef, e.setSavedReports, Ky), g.useEffect(() => {
     e.externalActiveReportId !== void 0 && e.normalizedInitialActiveReportId !== e.lastActiveReportIdPropRef.current && (e.lastActiveReportIdPropRef.current = e.normalizedInitialActiveReportId, e.setActiveReportId((v) => v === e.normalizedInitialActiveReportId ? v : e.normalizedInitialActiveReportId));
   }, [e.externalActiveReportId, e.normalizedInitialActiveReportId]), g.useEffect(() => {
     if (e.viewMode !== "report") return;
-    const v = W0(e.reportDef);
+    const v = q0(e.reportDef);
     v.length > 0 && JSON.stringify(v) !== JSON.stringify(e.rowFields) && (e.setRowFields(v), e.setExpanded({}));
   }, [e.reportDef, e.rowFields, e.viewMode]), g.useEffect(() => {
     if (e.setPropsRef.current) {
@@ -23974,10 +23974,10 @@ function B_(t, r) {
     setIsRowSelecting: e.setIsRowSelecting,
     rowDragStart: e.rowDragStart,
     setRowDragStart: e.setRowDragStart
-  } = RR(), e.isSelectAllServerRef = g.useRef(!1);
-  const b = PR();
+  } = _R(), e.isSelectAllServerRef = g.useRef(!1);
+  const b = FR();
   for (const [v, j] of Object.entries(b)) e[v] = j;
-  e.transactionControls = HR(), {
+  e.transactionControls = WR(), {
     configure: e.configureTransactions,
     transactionHistoryState: e.transactionHistoryState,
     syncTransactionHistoryState: e.syncTransactionHistoryState,
@@ -24220,7 +24220,7 @@ function B_(t, r) {
       ...e.viewState.viewport
     });
   }, [e.viewState, e.initialChartDefinition, e.normalizedInitialValConfigs]);
-  const y = zR({
+  const y = OR({
     activeChartDefinitionId: e.activeChartDefinitionId,
     currentChartDefinition: e.currentChartDefinition,
     initialChartDefinition: e.initialChartDefinition,
@@ -24229,7 +24229,7 @@ function B_(t, r) {
     setManagedChartDefinitions: e.setManagedChartDefinitions
   });
   for (const [v, j] of Object.entries(y)) e[v] = j;
-  const S = DR({
+  const S = NR({
     chartLayoutRef: e.chartLayoutRef,
     chartPanelFloating: e.chartPanelFloating,
     chartPanelOpen: e.chartPanelOpen,
@@ -24239,7 +24239,7 @@ function B_(t, r) {
     sidebarOpen: e.sidebarOpen
   });
   for (const [v, j] of Object.entries(S)) e[v] = j;
-  const x = NR({
+  const x = LR({
     chartCanvasLayoutRef: e.chartCanvasLayoutRef,
     chartCanvasPanes: e.chartCanvasPanes,
     chartCanvasResizeRef: e.chartCanvasResizeRef,
@@ -24250,18 +24250,18 @@ function B_(t, r) {
     tableCanvasSize: e.tableCanvasSize
   });
   for (const [v, j] of Object.entries(x)) e[v] = j;
-  const R = LR({
+  const R = zR({
     chartCanvasLayoutRef: e.chartCanvasLayoutRef,
     chartCanvasPanes: e.chartCanvasPanes,
     chartCanvasVerticalResizeRef: e.chartCanvasVerticalResizeRef,
     setChartCanvasPanes: e.setChartCanvasPanes
   });
   for (const [v, j] of Object.entries(R)) e[v] = j;
-  const C = OR({
+  const C = BR({
     conditionalFormatting: e.conditionalFormatting
   });
   for (const [v, j] of Object.entries(C)) e[v] = j;
-  const _ = $R({
+  const _ = HR({
     getDisplayRows: e.getDisplayRows,
     lastSelected: e.lastSelected,
     resolveDisplayRowIndex: e.resolveDisplayRowIndex,
@@ -24272,7 +24272,7 @@ function B_(t, r) {
     tableRef: e.tableRef
   });
   for (const [v, j] of Object.entries(_)) e[v] = j;
-  e.isColExpanded = (v) => e.colExpanded[v] !== !1, e.fieldInteractionControls = WR(), {
+  e.isColExpanded = (v) => e.colExpanded[v] !== !1, e.fieldInteractionControls = qR(), {
     configure: e.configureFieldInteractions,
     dropLine: e.dropLine,
     dragOverHeaderId: e.dragOverHeaderId,
@@ -24289,7 +24289,7 @@ function B_(t, r) {
     onHeaderKeyboardMove: e.onHeaderKeyboardMove,
     onHeaderKeyboardPin: e.onHeaderKeyboardPin
   } = e.fieldInteractionControls;
-  const k = VR({
+  const k = $R({
     dataVersion: e.dataVersion,
     id: e.id
   });
@@ -24331,13 +24331,13 @@ function B_(t, r) {
       cleanData: e.data.filter((B, A) => A !== v),
       serverColorScaleStats: j
     };
-  }, [e.data]), e.customAwareData = g.useMemo(() => e.serverSide ? e.cleanData : Tw(e.cleanData, e.customDimensions), [e.cleanData, e.customDimensions, e.serverSide]), e.clientFilterOptionMap = g.useMemo(() => e.serverSide ? {} : iR(e.customAwareData, e.availableFieldsWithCustomDimensions), [e.availableFieldsWithCustomDimensions, e.customAwareData, e.serverSide]), e.serverFilterOptionContextKey = g.useMemo(() => e.serverSide ? JSON.stringify({
+  }, [e.data]), e.customAwareData = g.useMemo(() => e.serverSide ? e.cleanData : Iw(e.cleanData, e.customDimensions), [e.cleanData, e.customDimensions, e.serverSide]), e.clientFilterOptionMap = g.useMemo(() => e.serverSide ? {} : sR(e.customAwareData, e.availableFieldsWithCustomDimensions), [e.availableFieldsWithCustomDimensions, e.customAwareData, e.serverSide]), e.serverFilterOptionContextKey = g.useMemo(() => e.serverSide ? JSON.stringify({
     table: e.tableName || "",
     filters: e.filters || {},
     customDimensions: e.customDimensions || []
   }) : "", [e.customDimensions, e.filters, e.serverSide, e.tableName]), g.useEffect(() => {
     e.serverSide && (e.pendingServerFilterOptionsRef.current = null, e.setTransportFilterOptionsState({}), e.setTransportFilterOptionMetaState({}));
-  }, [e.serverFilterOptionContextKey, e.serverSide]), e.filteredData = SR(e.customAwareData, e.filters, e.serverSide), {
+  }, [e.serverFilterOptionContextKey, e.serverSide]), e.filteredData = wR(e.customAwareData, e.filters, e.serverSide), {
     cachedColSchema: e.cachedColSchema,
     colRequestEnd: e.colRequestEnd,
     colRequestStart: e.colRequestStart,
@@ -24362,7 +24362,7 @@ function B_(t, r) {
     syncPreciseVisibleColRange: e.syncPreciseVisibleColRange,
     totalCenterCols: e.totalCenterCols,
     visibleColRange: e.visibleColRange
-  } = yR({
+  } = bR({
     serverSide: e.serverSide,
     effectiveRowCount: e.serverSidePinsGrandTotal && e.rowCount ? Math.max(e.rowCount - 1, 0) : e.rowCount,
     responseColumns: e.responseColumns,
@@ -24379,10 +24379,10 @@ function B_(t, r) {
     latestDataVersionRef: e.latestDataVersionRef,
     requestUrgentColumnViewportRef: e.requestUrgentColumnViewportRef,
     coerceTransportNumber: gr,
-    mergeSparseColSchema: cC,
-    isSparseSchemaRangeLoaded: fC,
+    mergeSparseColSchema: dC,
+    isSparseSchemaRangeLoaded: pC,
     performanceConfig: e.normalizedPerformanceConfig
-  }), e.columnAdvisory = g.useMemo(() => hC({
+  }), e.columnAdvisory = g.useMemo(() => gC({
     serverSide: e.serverSide,
     totalCenterCols: e.totalCenterCols,
     colFields: e.colFields
@@ -24426,14 +24426,14 @@ function B_(t, r) {
   }, null), [e.colExpanded, e.colFields, e.columnOrder, e.pivotLayoutOrder, e.pivotPinnedLayoutIds, e.columnPinning, e.expanded, e.filters, e.grandTotalPinOverride, e.rowFields, e.rowPinning, e.showColTotals, e.showRowTotals, e.showSubtotals, e.layoutMode, e.sorting, e.valConfigs]), e.layoutHistorySnapshotRef = g.useRef(e.layoutHistorySnapshot), e.layoutHistorySnapshotKey = g.useMemo(() => JSON.stringify(e.layoutHistorySnapshot || {}), [e.layoutHistorySnapshot]), g.useEffect(() => {
     e.editorOptionsLoadingRef.current = e.editorOptionsLoadingState;
   }, [e.editorOptionsLoadingState]);
-  const F = FR({
+  const F = AR({
     comparisonCellOriginalValuesRef: e.comparisonCellOriginalValuesRef,
     editValueDisplayMode: e.editValueDisplayMode,
     optimisticCellValuesRef: e.optimisticCellValuesRef,
     tableDataRef: e.tableDataRef
   });
   for (const [v, j] of Object.entries(F)) e[v] = j;
-  const L = AR({
+  const L = TR({
     comparisonCellCountsRef: e.comparisonCellCountsRef,
     comparisonCellEpoch: e.comparisonCellEpoch,
     comparisonCellOriginalValuesRef: e.comparisonCellOriginalValuesRef,
@@ -24451,7 +24451,7 @@ function B_(t, r) {
     setRowEditSessions: e.setRowEditSessions
   });
   for (const [v, j] of Object.entries(L)) e[v] = j;
-  const D = TR({
+  const D = IR({
     bumpComparisonCellEpoch: e.bumpComparisonCellEpoch,
     bumpEditedCellEpoch: e.bumpEditedCellEpoch,
     comparisonCellCountsRef: e.comparisonCellCountsRef,
@@ -24464,13 +24464,13 @@ function B_(t, r) {
     syncComparisonValueState: e.syncComparisonValueState
   });
   for (const [v, j] of Object.entries(D)) e[v] = j;
-  const P = IR({
+  const P = jR({
     editorOptionsLoadingRef: e.editorOptionsLoadingRef,
     filterOptions: e.filterOptions,
-    getKey: p0,
+    getKey: h0,
     normalizedEditingConfig: e.normalizedEditingConfig,
     resolveCellEditOwnershipState: e.resolveCellEditOwnershipState,
-    resolveColumnEditSpec: M1,
+    resolveColumnEditSpec: E1,
     resolveEditorOptionsSource: gh,
     resolveVisibleDataRowId: e.resolveVisibleDataRowId,
     serverSide: e.serverSide,
@@ -24479,7 +24479,7 @@ function B_(t, r) {
     validationRules: e.validationRules
   });
   for (const [v, j] of Object.entries(P)) e[v] = j;
-  const E = jR({
+  const E = DR({
     emitEditLifecycleEvent: e.emitEditLifecycleEvent,
     isEditableAggregationColumn: e.isEditableAggregationColumn,
     resolveAggregationConfigForColumnId: e.resolveAggregationConfigForColumnId,
@@ -24491,7 +24491,7 @@ function B_(t, r) {
     updateRowEditSessions: e.updateRowEditSessions
   });
   for (const [v, j] of Object.entries(E)) e[v] = j;
-  const T = BR({
+  const T = VR({
     bumpComparisonCellEpoch: e.bumpComparisonCellEpoch,
     bumpEditedCellEpoch: e.bumpEditedCellEpoch,
     bumpOptimisticCellEpoch: e.bumpOptimisticCellEpoch,
@@ -24510,8 +24510,8 @@ function B_(t, r) {
   return Object.freeze(e);
 }
 const tl = (t) => Array.isArray(t) ? t : [], ea = (t) => t && typeof t == "object" && !Array.isArray(t) ? t : {}, nl = (t) => Object.freeze(t);
-function V_(t, r) {
-  const e = t.payloadTransport, n = B_(t, e), o = nl({
+function $_(t, r) {
+  const e = t.payloadTransport, n = V_(t, e), o = nl({
     componentId: typeof n.id == "string" ? n.id : null,
     tableName: typeof n.tableName == "string" ? n.tableName : null,
     serverSide: n.serverSide === !0,
@@ -24549,7 +24549,7 @@ function V_(t, r) {
     })
   });
 }
-function $_({
+function H_({
   detailMode: t,
   pivotProfilerRef: r,
   profilerComponentIdRef: e,
@@ -24633,7 +24633,7 @@ function $_({
     recordProfilerResponse: c
   };
 }
-function H_({
+function W_({
   clientInstanceRef: t,
   stateEpochRef: r,
   latestDataVersionRef: e,
@@ -24727,7 +24727,7 @@ function H_({
     runtimePayloadCommitIsCurrent: S
   };
 }
-function W_({
+function q_({
   clientInstanceRef: t,
   detailConfig: r,
   detailMode: e,
@@ -24785,7 +24785,7 @@ function W_({
     setPropsRef: h
   };
 }
-function q_({ getState: t }) {
+function U_({ getState: t }) {
   g.useEffect(() => {
     const {
       activeChartRequestRef: r,
@@ -24835,12 +24835,12 @@ function q_({ getState: t }) {
     }));
   }, [t]);
 }
-var bc = { exports: {} }, U_ = bc.exports, Xy;
-function G_() {
+var bc = { exports: {} }, G_ = bc.exports, Xy;
+function K_() {
   return Xy || (Xy = 1, (function(t, r) {
     (function(e, n) {
       n();
-    })(U_, function() {
+    })(G_, function() {
       function e(d, p) {
         return typeof p > "u" ? p = { autoBom: !1 } : typeof p != "object" && (console.warn("Deprecated: Expected third argument to be a object"), p = { autoBom: !p }), p.autoBom && /^\s*(?:text\/\S*|application\/xml|\S*\/\S*\+xml)\s*;.*charset\s*=\s*utf-8/i.test(d.type) ? new Blob(["\uFEFF", d], { type: d.type }) : d;
       }
@@ -24906,9 +24906,9 @@ function G_() {
     });
   })(bc)), bc.exports;
 }
-var pv = G_();
+var hv = K_();
 let Xf = null;
-function K_() {
+function Y_() {
   return Xf || (Xf = import(
     /* webpackChunkName: "pivot-xlsx" */
     "./xlsx.mini.min-CAaJI6wp.js"
@@ -24917,7 +24917,7 @@ function K_() {
     (t) => t.default || t
   );
 }
-const hv = /* @__PURE__ */ new Set(["__row_number__"]), Y_ = /* @__PURE__ */ new Set([
+const gv = /* @__PURE__ */ new Set(["__row_number__"]), X_ = /* @__PURE__ */ new Set([
   "fontWeight",
   "lineHeight",
   "opacity",
@@ -24927,18 +24927,18 @@ const hv = /* @__PURE__ */ new Set(["__row_number__"]), Y_ = /* @__PURE__ */ new
   textAlign: "center",
   verticalAlign: "middle",
   whiteSpace: "nowrap"
-}), X_ = Object.freeze({
+}), J_ = Object.freeze({
   verticalAlign: "middle",
   whiteSpace: "nowrap"
-}), J_ = {
+}), Q_ = {
   "&": "&amp;",
   "<": "&lt;",
   ">": "&gt;",
   '"': "&quot;",
   "'": "&#39;"
-}, Q_ = (t) => String(t || "").replace(/[A-Z]/g, (r) => `-${r.toLowerCase()}`);
+}, Z_ = (t) => String(t || "").replace(/[A-Z]/g, (r) => `-${r.toLowerCase()}`);
 function ui(t) {
-  return String(t ?? "").replace(/[&<>"']/g, (r) => J_[r]);
+  return String(t ?? "").replace(/[&<>"']/g, (r) => Q_[r]);
 }
 function $p(t) {
   const r = String(t ?? "");
@@ -24948,13 +24948,13 @@ function Jy(t) {
   const r = String(t ?? "");
   return /[",\r\n]/.test(r) ? `"${r.replace(/"/g, '""')}"` : r;
 }
-function Z_(t, r) {
-  return r == null || r === !1 || r === "" ? null : typeof r == "number" && Number.isFinite(r) && !Y_.has(t) ? `${r}px` : String(r);
+function ek(t, r) {
+  return r == null || r === !1 || r === "" ? null : typeof r == "number" && Number.isFinite(r) && !X_.has(t) ? `${r}px` : String(r);
 }
 function rl(t) {
   return !t || typeof t != "object" ? "" : Object.entries(t).map(([r, e]) => {
-    const n = Z_(r, e);
-    return n === null ? null : `${Q_(r)}:${n}`;
+    const n = ek(r, e);
+    return n === null ? null : `${Z_(r)}:${n}`;
   }).filter(Boolean).join(";");
 }
 function ec(t) {
@@ -25053,10 +25053,10 @@ function zl(t, r) {
 function Ol(t, r) {
   return Array.isArray(r.columns) ? r.columns : t && typeof t.getVisibleLeafColumns == "function" ? t.getVisibleLeafColumns().filter(
     /** @param {any} [column] @returns {any} */
-    (e) => e && !hv.has(e.id)
+    (e) => e && !gv.has(e.id)
   ) : [];
 }
-async function ek({
+async function tk({
   table: t = null,
   rows: r = null,
   columns: e = null,
@@ -25069,10 +25069,10 @@ async function ek({
   xlsxLargeNumbers: d = void 0
 } = {}) {
   const [p, { normalizeXlsxLargeNumbers: b, xlsxCellValue: h }] = await Promise.all([
-    K_(),
+    Y_(),
     import(
       /* webpackChunkName: "pivot-xlsx" */
-      "./xlsxValues-DpDVYU2V.js"
+      "./xlsxValues-v1ZVTzUM.js"
     )
   ]), y = b(d), S = Ol(t, { columns: Array.isArray(e) ? e : void 0 }), x = Array.isArray(r) ? r : zl(t, null), R = S.map(
     /** @param {any} [column] @param {any} [columnIndex] @returns {any} */
@@ -25124,9 +25124,9 @@ async function ek({
   const P = p.utils.book_new();
   p.utils.book_append_sheet(P, L, c);
   const E = p.write(P, { bookType: "xlsx", type: "array" }), T = new Blob([E], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), I = String(u || "pivot.xlsx"), v = /\.xlsx$/i.test(I) ? I : /\.xls$/i.test(I) ? I.replace(/\.xls$/i, ".xlsx") : `${I}.xlsx`;
-  return pv.saveAs(T, v || "pivot.xlsx"), { rows: x.length, columns: S.length };
+  return hv.saveAs(T, v || "pivot.xlsx"), { rows: x.length, columns: S.length };
 }
-function tk({
+function nk({
   table: t = null,
   rows: r = null,
   columns: e = null,
@@ -25151,7 +25151,7 @@ function tk({
     )
   ), b = [d, ...p].map((S) => S.join(",")).join(`\r
 `), h = new Blob([`\uFEFF${b}`], { type: "text/csv;charset=utf-8" }), y = String(l || "pivot.csv");
-  return pv.saveAs(h, /\.csv$/i.test(y) ? y : `${y}.csv`), { rows: c.length, columns: u.length };
+  return hv.saveAs(h, /\.csv$/i.test(y) ? y : `${y}.csv`), { rows: c.length, columns: u.length };
 }
 function Qy({
   table: t = null,
@@ -25212,7 +25212,7 @@ function Qy({
           F.headers.forEach(
             /** @param {any} [h] @returns {any} */
             (D) => {
-              if (!D.column || hv.has(D.column.id) || D.isPlaceholder) return;
+              if (!D.column || gv.has(D.column.id) || D.isPlaceholder) return;
               const P = D.colSpan || 1, E = D.rowSpan || 1, T = typeof o == "function" ? o(D.column, 0) : Ms(D.column), I = ec(D.column), v = {
                 ...Jf,
                 width: I ? `${I}px` : void 0,
@@ -25250,7 +25250,7 @@ function Qy({
           const E = typeof u == "function" ? u(_, D, k, P) : wh(_, D, k);
           F.push($p(E));
           const T = ec(D), I = {
-            ...X_,
+            ...J_,
             width: T ? `${T}px` : void 0,
             minWidth: T ? `${T}px` : void 0,
             ...typeof c == "function" ? c(_, D, E, k, P) : null
@@ -25281,13 +25281,13 @@ function Qy({
     columnCount: b.length
   };
 }
-function nk(t) {
+function rk(t) {
   if (!t || typeof DOMParser > "u") return "";
   const r = String(t).replace(/<!--[\s\S]*?-->|<(?:"[^"]*"|'[^']*'|[^'">])*>|[^<]+/g, (o) => o.startsWith("<") ? o : o.replace(/\r/g, "&#13;")), e = new DOMParser().parseFromString(r, "text/html"), n = e.querySelector("table");
   return n ? Array.from(n.querySelectorAll("tr")).map((o) => Array.from(o.querySelectorAll("th,td")).map((a) => $p(a.textContent || "")).join("	")).join(`
 `) : e.body && e.body.textContent || "";
 }
-function rk(t) {
+function ok(t) {
   const r = t && t.text !== void 0 && t.text !== null ? String(t.text) : "", e = t && t.html !== void 0 && t.html !== null ? String(t.html) : "";
   try {
     if (e && navigator.clipboard && typeof navigator.clipboard.write == "function" && typeof ClipboardItem < "u" && typeof Blob < "u") {
@@ -25311,9 +25311,9 @@ function rk(t) {
   }
   return Promise.reject(new Error("Clipboard API is unavailable."));
 }
-async function ok(t, r, e = null, n = {}) {
+async function ik(t, r, e = null, n = {}) {
   const o = zl(t, e), a = Ol(t, n);
-  return await ek({
+  return await tk({
     table: t,
     rows: o,
     columns: a,
@@ -25325,9 +25325,9 @@ async function ok(t, r, e = null, n = {}) {
     xlsxLargeNumbers: n.xlsxLargeNumbers
   }), { rows: o.length, columns: a.length, requestedRows: r || o.length };
 }
-async function ik(t, r, e = null, n = {}) {
+async function sk(t, r, e = null, n = {}) {
   const o = zl(t, e), a = Ol(t, n);
-  return tk({
+  return nk({
     table: t,
     rows: o,
     columns: a,
@@ -25337,7 +25337,7 @@ async function ik(t, r, e = null, n = {}) {
     filename: n.filename || "pivot.csv"
   }), { rows: o.length, columns: a.length, requestedRows: r || o.length };
 }
-function sk(t, r) {
+function ak(t, r) {
   if (!t || typeof t != "object") return null;
   const e = t.kind || "unknown", n = t.status || "unknown", o = t.requestId || t.request_id || r && (r.requestId || r.request_id);
   if (o != null)
@@ -25348,7 +25348,7 @@ function sk(t, r) {
   }
   return null;
 }
-function ak(t, r) {
+function lk(t, r) {
   if (!r) return !0;
   const e = t.current;
   if (e.has(r)) return !1;
@@ -25358,7 +25358,7 @@ function ak(t, r) {
   }
   return !0;
 }
-const lk = () => {
+const uk = () => {
   const t = new Error("Superseded viewport request.");
   return t.name = "AbortError", t;
 }, Qf = async (t) => {
@@ -25460,12 +25460,12 @@ class Hp {
     return n.blob();
   }
 }
-class uk {
+class ck {
   constructor(r) {
     this.transport = r, this.active = null, this.queued = null, this.flushScheduled = !1;
   }
   request(r, e = {}) {
-    return r.kind === "data" && (r.payload.intent === "viewport" || r.payload.intent === "structural") ? (this.active && this.active.abort(), this.queued && this.queued.reject(lk()), new Promise((o, a) => {
+    return r.kind === "data" && (r.payload.intent === "viewport" || r.payload.intent === "structural") ? (this.active && this.active.abort(), this.queued && this.queued.reject(uk()), new Promise((o, a) => {
       this.queued = { request: r, options: e, resolve: o, reject: a }, this.flushScheduled || (this.flushScheduled = !0, Promise.resolve().then(() => this.flush()));
     })) : this.transport.request(r, e);
   }
@@ -25492,14 +25492,14 @@ class uk {
     }
   }
 }
-const Zy = 250, ck = () => {
-}, dk = {
+const Zy = 250, dk = () => {
+}, fk = {
   /** @param {any} [reference] @param {any} [options] @returns {any} */
   fetchPayload: (t, r) => new Hp().fetchPayload(t, r),
   /** @param {any} [reference] @param {any} [options] @returns {any} */
   fetchExportPayload: (t, r) => new Hp().fetchExportPayload(t, r)
 };
-function fk({
+function pk({
   activeChartRequestRef: t,
   activeExportRequestIdRef: r,
   activeRuntimePayloadFetchRef: e,
@@ -25519,7 +25519,7 @@ function fk({
   pendingServerFilterOptionsRef: R,
   payloadTransport: C = (
     /** @type {import('./httpTransport').RuntimePayloadTransport} */
-    dk
+    fk
   ),
   pivotProfilerRef: _,
   profilerComponentIdRef: k,
@@ -25535,7 +25535,7 @@ function fk({
   setIsCopying: N,
   setIsExporting: B,
   setPartModal: A,
-  setRuntimeDataError: $ = ck,
+  setRuntimeDataError: $ = dk,
   setTransportChartDataState: H,
   setTransportDataState: V,
   setTransportFilterOptionMetaState: z,
@@ -25548,8 +25548,8 @@ function fk({
   g.useEffect(() => {
     var ve;
     if (!I || typeof I != "object") return;
-    const Q = I.payload && typeof I.payload == "object" ? I.payload : {}, te = sk(I, Q);
-    if (!(te && !ak(b, te))) {
+    const Q = I.payload && typeof I.payload == "object" ? I.payload : {}, te = ak(I, Q);
+    if (!(te && !lk(b, te))) {
       if (!te && I.kind === "data" && I.status === "error") {
         if (J.current.has(I)) return;
         J.current.add(I);
@@ -25619,7 +25619,7 @@ function fk({
           stateQueuedAt: Date.now()
         }, V(
           /** @param {any} [previousState] @returns {any} */
-          (Z) => Zw({
+          (Z) => eC({
             ...X,
             dataOffset: Q.dataOffset,
             dataVersion: Q.dataVersion,
@@ -25777,7 +25777,7 @@ function fk({
               if (Q.format === "html" || he && String(he).toLowerCase().includes("text/html") || /^\s*<!doctype html/i.test(je) || /^\s*<html[\s>]/i.test(je) || /^\s*<table[\s>]/i.test(je))
                 return c({
                   html: je,
-                  text: nk(je)
+                  text: rk(je)
                 }, null);
               const pe = je.split(`
 `).filter(
@@ -25872,7 +25872,7 @@ function fk({
     }
   }, [a, l, u, d, p, y, h, C, L, D, P, E, T, I, v, B, N, $, q, U]);
 }
-function pk({
+function hk({
   activeChartRequestRef: t,
   chartData: r,
   completedChartRequestSignaturesRef: e,
@@ -25933,7 +25933,7 @@ const hr = (t, r) => (...e) => {
   const n = t[r];
   return typeof n == "function" ? n(...e) : void 0;
 };
-function hk(t, r) {
+function gk(t, r) {
   var P;
   const e = t, n = t.configuration.tableName ?? e.tableName, o = t.configuration.viewMode ?? e.viewMode, a = t.configuration.detailMode ?? e.detailMode, l = t.refs.setProps.current ?? e.setProps, u = g.useRef(null), c = g.useRef(0), d = g.useRef(!!e.clientRuntimeActive);
   d.current = !!e.clientRuntimeActive, g.useEffect(() => {
@@ -26048,14 +26048,14 @@ function hk(t, r) {
       ...I,
       runtimeRequest: b.current(I.runtimeRequest)
     }) : T(E);
-  }, [S, r]), _ = $_({
+  }, [S, r]), _ = H_({
     detailMode: a,
     pivotProfilerRef: e.pivotProfilerRef,
     profilerComponentIdRef: e.profilerComponentIdRef,
     profilingEnabledRef: e.profilingEnabledRef,
     tableName: n,
     viewMode: o
-  }), k = W_({
+  }), k = q_({
     clientInstanceRef: e.clientInstanceRef,
     detailConfig: e.detailConfig,
     detailMode: a,
@@ -26094,9 +26094,9 @@ function hk(t, r) {
     host: ta({ publish: L })
   });
 }
-function gk(t, r, e, n) {
+function mk(t, r, e, n) {
   var u;
-  const o = t, a = o, l = H_({
+  const o = t, a = o, l = W_({
     clientInstanceRef: o.clientInstanceRef,
     stateEpochRef: o.stateEpochRef,
     latestDataVersionRef: o.latestDataVersionRef,
@@ -26112,7 +26112,7 @@ function gk(t, r, e, n) {
     pivotLayoutOrderRef: o.pivotLayoutOrderRef,
     latestLayoutSentManifestRef: o.latestLayoutSentManifestRef
   });
-  fk({
+  pk({
     payloadTransport: o.clientRuntimeActive && ((u = o.clientTransportRef) != null && u.current) ? o.clientTransportRef.current : n,
     activeChartRequestRef: a.activeChartRequestRef,
     activeExportRequestIdRef: a.activeExportRequestIdRef,
@@ -26153,7 +26153,7 @@ function gk(t, r, e, n) {
     showNotification: hr(a, "showNotification"),
     stateEpochRef: o.stateEpochRef,
     triggerExportDownload: e.delivery.download
-  }), pk({
+  }), hk({
     activeChartRequestRef: a.activeChartRequestRef,
     chartData: a.chartData,
     completedChartRequestSignaturesRef: o.completedChartRequestSignaturesRef,
@@ -26168,9 +26168,9 @@ function gk(t, r, e, n) {
     setChartPaneDataById: hr(a, "setChartPaneDataById")
   });
 }
-function mk(t, r) {
+function yk(t, r) {
   const e = r.port.emit;
-  q_({
+  U_({
     getState: () => {
       const n = t.chartRequest;
       return {
@@ -26193,7 +26193,7 @@ function mk(t, r) {
     }
   });
 }
-function yk(t, r) {
+function bk(t, r) {
   const { layoutMode: e, pivotMode: n, rowFields: o } = r, a = t.left ?? [], l = a.filter((c) => c !== "__row_number__" && c !== "__report_config__"), u = l.indexOf("hierarchy");
   if (n === "report" || e === "hierarchy" && o.length > 0)
     u < 0 && l.unshift("hierarchy"), n === "report" && r.showReportConfigColumn !== !1 && !r.immersiveMode && l.splice(l.indexOf("hierarchy"), 0, "__report_config__");
@@ -26203,7 +26203,7 @@ function yk(t, r) {
   }
   return r.showRowNumbers && l.unshift("__row_number__"), l.length === a.length && l.every((c, d) => c === a[d]) ? t : { ...t, left: l };
 }
-function bk(t, r) {
+function vk(t, r) {
   const e = /* @__PURE__ */ new Map();
   function n(c) {
     const d = e.get(c);
@@ -26237,12 +26237,12 @@ function bk(t, r) {
   }
   return { clear: a, dispose: o, toggle: u };
 }
-function vk(t) {
+function xk(t) {
   const r = g.useRef(t);
   r.current = t;
-  const e = g.useMemo(() => bk(
+  const e = g.useMemo(() => vk(
     (n) => r.current(n),
-    uw
+    cw
   ), []);
   return g.useEffect(() => e.dispose, [e]), e;
 }
@@ -26270,10 +26270,10 @@ function Ro(t, r) {
 function Uc(t) {
   return t instanceof Function;
 }
-function xk(t) {
+function Sk(t) {
   return Array.isArray(t) && t.every((r) => typeof r == "number");
 }
-function gv(t, r) {
+function mv(t, r) {
   const e = [], n = (o) => {
     o.forEach((a) => {
       e.push(a);
@@ -26317,7 +26317,7 @@ function Sn(t, r, e, n) {
     onChange: n
   };
 }
-function Sk(t, r, e, n) {
+function wk(t, r, e, n) {
   const o = () => {
     var l;
     return (l = a.getValue()) != null ? l : t.options.renderFallbackValue;
@@ -26340,7 +26340,7 @@ function Sk(t, r, e, n) {
     l.createCell == null || l.createCell(a, e, r, t);
   }, {}), a;
 }
-function wk(t, r, e, n) {
+function Ck(t, r, e, n) {
   var o, a;
   const u = {
     ...t._getDefaultColumnDef(),
@@ -26410,7 +26410,7 @@ function eb(t, r, e) {
     l.createHeader == null || l.createHeader(a, t);
   }), a;
 }
-const Ck = {
+const Rk = {
   createTable: (t) => {
     t.getHeaderGroups = xn(() => [t.getAllColumns(), t.getVisibleLeafColumns(), t.getState().columnPinning.left, t.getState().columnPinning.right], (r, e, n, o) => {
       var a, l;
@@ -26495,7 +26495,7 @@ function tc(t, r, e, n) {
   });
   return b((o = (a = c[0]) == null ? void 0 : a.headers) != null ? o : []), c;
 }
-const mv = (t, r, e, n, o, a, l) => {
+const yv = (t, r, e, n, o, a, l) => {
   let u = {
     id: r,
     index: n,
@@ -26523,7 +26523,7 @@ const mv = (t, r, e, n, o, a, l) => {
       return (d = u.getValue(c)) != null ? d : t.options.renderFallbackValue;
     },
     subRows: a ?? [],
-    getLeafRows: () => gv(u.subRows, (c) => c.subRows),
+    getLeafRows: () => mv(u.subRows, (c) => c.subRows),
     getParentRow: () => u.parentId ? t.getRow(u.parentId, !0) : void 0,
     getParentRows: () => {
       let c = [], d = u;
@@ -26534,7 +26534,7 @@ const mv = (t, r, e, n, o, a, l) => {
       }
       return c.reverse();
     },
-    getAllCells: xn(() => [t.getAllLeafColumns()], (c) => c.map((d) => Sk(t, u, d, d.id)), Sn(t.options, "debugRows")),
+    getAllCells: xn(() => [t.getAllLeafColumns()], (c) => c.map((d) => wk(t, u, d, d.id)), Sn(t.options, "debugRows")),
     _getAllCellsByColumnId: xn(() => [u.getAllCells()], (c) => c.reduce((d, p) => (d[p.column.id] = p, d), {}), Sn(t.options, "debugRows"))
   };
   for (let c = 0; c < t._features.length; c++) {
@@ -26542,48 +26542,48 @@ const mv = (t, r, e, n, o, a, l) => {
     d == null || d.createRow == null || d.createRow(u, t);
   }
   return u;
-}, Rk = {
+}, _k = {
   createColumn: (t, r) => {
     t._getFacetedRowModel = r.options.getFacetedRowModel && r.options.getFacetedRowModel(r, t.id), t.getFacetedRowModel = () => t._getFacetedRowModel ? t._getFacetedRowModel() : r.getPreFilteredRowModel(), t._getFacetedUniqueValues = r.options.getFacetedUniqueValues && r.options.getFacetedUniqueValues(r, t.id), t.getFacetedUniqueValues = () => t._getFacetedUniqueValues ? t._getFacetedUniqueValues() : /* @__PURE__ */ new Map(), t._getFacetedMinMaxValues = r.options.getFacetedMinMaxValues && r.options.getFacetedMinMaxValues(r, t.id), t.getFacetedMinMaxValues = () => {
       if (t._getFacetedMinMaxValues)
         return t._getFacetedMinMaxValues();
     };
   }
-}, yv = (t, r, e) => {
+}, bv = (t, r, e) => {
   var n, o;
   const a = e == null || (n = e.toString()) == null ? void 0 : n.toLowerCase();
   return !!(!((o = t.getValue(r)) == null || (o = o.toString()) == null || (o = o.toLowerCase()) == null) && o.includes(a));
 };
-yv.autoRemove = (t) => Uo(t);
-const bv = (t, r, e) => {
-  var n;
-  return !!(!((n = t.getValue(r)) == null || (n = n.toString()) == null) && n.includes(e));
-};
 bv.autoRemove = (t) => Uo(t);
 const vv = (t, r, e) => {
   var n;
-  return ((n = t.getValue(r)) == null || (n = n.toString()) == null ? void 0 : n.toLowerCase()) === (e == null ? void 0 : e.toLowerCase());
+  return !!(!((n = t.getValue(r)) == null || (n = n.toString()) == null) && n.includes(e));
 };
 vv.autoRemove = (t) => Uo(t);
 const xv = (t, r, e) => {
   var n;
-  return (n = t.getValue(r)) == null ? void 0 : n.includes(e);
+  return ((n = t.getValue(r)) == null || (n = n.toString()) == null ? void 0 : n.toLowerCase()) === (e == null ? void 0 : e.toLowerCase());
 };
 xv.autoRemove = (t) => Uo(t);
-const Sv = (t, r, e) => !e.some((n) => {
+const Sv = (t, r, e) => {
+  var n;
+  return (n = t.getValue(r)) == null ? void 0 : n.includes(e);
+};
+Sv.autoRemove = (t) => Uo(t);
+const wv = (t, r, e) => !e.some((n) => {
   var o;
   return !((o = t.getValue(r)) != null && o.includes(n));
 });
-Sv.autoRemove = (t) => Uo(t) || !(t != null && t.length);
-const wv = (t, r, e) => e.some((n) => {
+wv.autoRemove = (t) => Uo(t) || !(t != null && t.length);
+const Cv = (t, r, e) => e.some((n) => {
   var o;
   return (o = t.getValue(r)) == null ? void 0 : o.includes(n);
 });
-wv.autoRemove = (t) => Uo(t) || !(t != null && t.length);
-const Cv = (t, r, e) => t.getValue(r) === e;
-Cv.autoRemove = (t) => Uo(t);
-const Rv = (t, r, e) => t.getValue(r) == e;
+Cv.autoRemove = (t) => Uo(t) || !(t != null && t.length);
+const Rv = (t, r, e) => t.getValue(r) === e;
 Rv.autoRemove = (t) => Uo(t);
+const _v = (t, r, e) => t.getValue(r) == e;
+_v.autoRemove = (t) => Uo(t);
 const Ch = (t, r, e) => {
   let [n, o] = e;
   const a = t.getValue(r);
@@ -26599,20 +26599,20 @@ Ch.resolveFilterValue = (t) => {
 };
 Ch.autoRemove = (t) => Uo(t) || Uo(t[0]) && Uo(t[1]);
 const fi = {
-  includesString: yv,
-  includesStringSensitive: bv,
-  equalsString: vv,
-  arrIncludes: xv,
-  arrIncludesAll: Sv,
-  arrIncludesSome: wv,
-  equals: Cv,
-  weakEquals: Rv,
+  includesString: bv,
+  includesStringSensitive: vv,
+  equalsString: xv,
+  arrIncludes: Sv,
+  arrIncludesAll: wv,
+  arrIncludesSome: Cv,
+  equals: Rv,
+  weakEquals: _v,
   inNumberRange: Ch
 };
 function Uo(t) {
   return t == null || t === "";
 }
-const _k = {
+const kk = {
   getDefaultColumnDef: () => ({
     filterFn: "auto"
   }),
@@ -26690,54 +26690,54 @@ const _k = {
 function tb(t, r, e) {
   return (t && t.autoRemove ? t.autoRemove(r, e) : !1) || typeof r > "u" || typeof r == "string" && !r;
 }
-const kk = (t, r, e) => e.reduce((n, o) => {
+const Mk = (t, r, e) => e.reduce((n, o) => {
   const a = o.getValue(t);
   return n + (typeof a == "number" ? a : 0);
-}, 0), Mk = (t, r, e) => {
+}, 0), Ek = (t, r, e) => {
   let n;
   return e.forEach((o) => {
     const a = o.getValue(t);
     a != null && (n > a || n === void 0 && a >= a) && (n = a);
   }), n;
-}, Ek = (t, r, e) => {
+}, Pk = (t, r, e) => {
   let n;
   return e.forEach((o) => {
     const a = o.getValue(t);
     a != null && (n < a || n === void 0 && a >= a) && (n = a);
   }), n;
-}, Pk = (t, r, e) => {
+}, Fk = (t, r, e) => {
   let n, o;
   return e.forEach((a) => {
     const l = a.getValue(t);
     l != null && (n === void 0 ? l >= l && (n = o = l) : (n > l && (n = l), o < l && (o = l)));
   }), [n, o];
-}, Fk = (t, r) => {
+}, Ak = (t, r) => {
   let e = 0, n = 0;
   if (r.forEach((o) => {
     let a = o.getValue(t);
     a != null && (a = +a) >= a && (++e, n += a);
   }), e) return n / e;
-}, Ak = (t, r) => {
+}, Tk = (t, r) => {
   if (!r.length)
     return;
   const e = r.map((a) => a.getValue(t));
-  if (!xk(e))
+  if (!Sk(e))
     return;
   if (e.length === 1)
     return e[0];
   const n = Math.floor(e.length / 2), o = e.sort((a, l) => a - l);
   return e.length % 2 !== 0 ? o[n] : (o[n - 1] + o[n]) / 2;
-}, Tk = (t, r) => Array.from(new Set(r.map((e) => e.getValue(t))).values()), Ik = (t, r) => new Set(r.map((e) => e.getValue(t))).size, jk = (t, r) => r.length, ep = {
-  sum: kk,
-  min: Mk,
-  max: Ek,
-  extent: Pk,
-  mean: Fk,
-  median: Ak,
-  unique: Tk,
-  uniqueCount: Ik,
-  count: jk
-}, Dk = {
+}, Ik = (t, r) => Array.from(new Set(r.map((e) => e.getValue(t))).values()), jk = (t, r) => new Set(r.map((e) => e.getValue(t))).size, Dk = (t, r) => r.length, ep = {
+  sum: Mk,
+  min: Ek,
+  max: Pk,
+  extent: Fk,
+  mean: Ak,
+  median: Tk,
+  unique: Ik,
+  uniqueCount: jk,
+  count: Dk
+}, Nk = {
   getDefaultColumnDef: () => ({
     aggregatedCell: (t) => {
       var r, e;
@@ -26804,13 +26804,13 @@ const kk = (t, r, e) => e.reduce((n, o) => {
     };
   }
 };
-function Nk(t, r, e) {
+function Lk(t, r, e) {
   if (!(r != null && r.length) || !e)
     return t;
   const n = t.filter((a) => !r.includes(a.id));
   return e === "remove" ? n : [...r.map((a) => t.find((l) => l.id === a)).filter(Boolean), ...n];
 }
-const Lk = {
+const zk = {
   getInitialState: (t) => ({
     columnOrder: [],
     ...t
@@ -26844,13 +26844,13 @@ const Lk = {
         }
         a = [...a, ...u];
       }
-      return Nk(a, e, n);
+      return Lk(a, e, n);
     }, Sn(t.options, "debugTable"));
   }
 }, tp = () => ({
   left: [],
   right: []
-}), zk = {
+}), Ok = {
   getInitialState: (t) => ({
     columnPinning: tp(),
     ...t
@@ -26927,7 +26927,7 @@ const Lk = {
     }, Sn(t.options, "debugColumns"));
   }
 };
-function Ok(t) {
+function Bk(t) {
   return t || (typeof document < "u" ? document : null);
 }
 const nc = {
@@ -26941,7 +26941,7 @@ const nc = {
   deltaPercentage: null,
   isResizingColumn: !1,
   columnSizingStart: []
-}), Bk = {
+}), Vk = {
   getDefaultColumnDef: () => nc,
   getInitialState: (t) => ({
     columnSizing: {},
@@ -27021,7 +27021,7 @@ const nc = {
             deltaPercentage: null,
             columnSizingStart: []
           }));
-        }, y = Ok(e), S = {
+        }, y = Bk(e), S = {
           moveHandler: (C) => b(C.clientX),
           upHandler: (C) => {
             y == null || y.removeEventListener("mousemove", S.moveHandler), y == null || y.removeEventListener("mouseup", S.upHandler), h(C.clientX);
@@ -27032,7 +27032,7 @@ const nc = {
             var _;
             y == null || y.removeEventListener("touchmove", x.moveHandler), y == null || y.removeEventListener("touchend", x.upHandler), C.cancelable && (C.preventDefault(), C.stopPropagation()), h((_ = C.touches[0]) == null ? void 0 : _.clientX);
           }
-        }, R = Vk() ? {
+        }, R = $k() ? {
           passive: !1
         } : !1;
         rp(a) ? (y == null || y.addEventListener("touchmove", x.moveHandler, R), y == null || y.addEventListener("touchend", x.upHandler, R)) : (y == null || y.addEventListener("mousemove", S.moveHandler, R), y == null || y.addEventListener("mouseup", S.upHandler, R)), r.setColumnSizingInfo((C) => ({
@@ -27070,7 +27070,7 @@ const nc = {
   }
 };
 let rc = null;
-function Vk() {
+function $k() {
   if (typeof rc == "boolean") return rc;
   let t = !1;
   try {
@@ -27089,7 +27089,7 @@ function Vk() {
 function rp(t) {
   return t.type === "touchstart";
 }
-const $k = {
+const Hk = {
   getInitialState: (t) => ({
     columnVisibility: {},
     ...t
@@ -27137,14 +27137,14 @@ const $k = {
 function vl(t, r) {
   return r ? r === "center" ? t.getCenterVisibleLeafColumns() : r === "left" ? t.getLeftVisibleLeafColumns() : t.getRightVisibleLeafColumns() : t.getVisibleLeafColumns();
 }
-const Hk = {
+const Wk = {
   createTable: (t) => {
     t._getGlobalFacetedRowModel = t.options.getFacetedRowModel && t.options.getFacetedRowModel(t, "__global__"), t.getGlobalFacetedRowModel = () => t.options.manualFiltering || !t._getGlobalFacetedRowModel ? t.getPreFilteredRowModel() : t._getGlobalFacetedRowModel(), t._getGlobalFacetedUniqueValues = t.options.getFacetedUniqueValues && t.options.getFacetedUniqueValues(t, "__global__"), t.getGlobalFacetedUniqueValues = () => t._getGlobalFacetedUniqueValues ? t._getGlobalFacetedUniqueValues() : /* @__PURE__ */ new Map(), t._getGlobalFacetedMinMaxValues = t.options.getFacetedMinMaxValues && t.options.getFacetedMinMaxValues(t, "__global__"), t.getGlobalFacetedMinMaxValues = () => {
       if (t._getGlobalFacetedMinMaxValues)
         return t._getGlobalFacetedMinMaxValues();
     };
   }
-}, Wk = {
+}, qk = {
   getInitialState: (t) => ({
     globalFilter: void 0,
     ...t
@@ -27177,7 +27177,7 @@ const Hk = {
       t.setGlobalFilter(r ? void 0 : t.initialState.globalFilter);
     };
   }
-}, qk = {
+}, Uk = {
   getInitialState: (t) => ({
     expanded: {},
     ...t
@@ -27267,7 +27267,7 @@ const Hk = {
 }, Wp = 0, qp = 10, op = () => ({
   pageIndex: Wp,
   pageSize: qp
-}), Uk = {
+}), Gk = {
   getInitialState: (t) => ({
     ...t,
     pagination: {
@@ -27350,7 +27350,7 @@ const Hk = {
 }, ip = () => ({
   top: [],
   bottom: []
-}), Gk = {
+}), Kk = {
   getInitialState: (t) => ({
     rowPinning: ip(),
     ...t
@@ -27451,7 +27451,7 @@ const Hk = {
       return r.filter((a) => !o.has(a.id));
     }, Sn(t.options, "debugRows"));
   }
-}, Kk = {
+}, Yk = {
   getInitialState: (t) => ({
     rowSelection: {},
     ...t
@@ -27607,17 +27607,17 @@ function Gp(t, r, e) {
     }
   }), o ? "all" : a ? "some" : !1;
 }
-const Kp = /([0-9]+)/gm, Yk = (t, r, e) => _v(Yi(t.getValue(e)).toLowerCase(), Yi(r.getValue(e)).toLowerCase()), Xk = (t, r, e) => _v(Yi(t.getValue(e)), Yi(r.getValue(e))), Jk = (t, r, e) => _h(Yi(t.getValue(e)).toLowerCase(), Yi(r.getValue(e)).toLowerCase()), Qk = (t, r, e) => _h(Yi(t.getValue(e)), Yi(r.getValue(e))), Zk = (t, r, e) => {
+const Kp = /([0-9]+)/gm, Xk = (t, r, e) => kv(Yi(t.getValue(e)).toLowerCase(), Yi(r.getValue(e)).toLowerCase()), Jk = (t, r, e) => kv(Yi(t.getValue(e)), Yi(r.getValue(e))), Qk = (t, r, e) => _h(Yi(t.getValue(e)).toLowerCase(), Yi(r.getValue(e)).toLowerCase()), Zk = (t, r, e) => _h(Yi(t.getValue(e)), Yi(r.getValue(e))), eM = (t, r, e) => {
   const n = t.getValue(e), o = r.getValue(e);
   return n > o ? 1 : n < o ? -1 : 0;
-}, eM = (t, r, e) => _h(t.getValue(e), r.getValue(e));
+}, tM = (t, r, e) => _h(t.getValue(e), r.getValue(e));
 function _h(t, r) {
   return t === r ? 0 : t > r ? 1 : -1;
 }
 function Yi(t) {
   return typeof t == "number" ? isNaN(t) || t === 1 / 0 || t === -1 / 0 ? "" : String(t) : typeof t == "string" ? t : "";
 }
-function _v(t, r) {
+function kv(t, r) {
   const e = t.split(Kp).filter(Boolean), n = r.split(Kp).filter(Boolean);
   for (; e.length && n.length; ) {
     const o = e.shift(), a = n.shift(), l = parseInt(o, 10), u = parseInt(a, 10), c = [l, u].sort();
@@ -27638,13 +27638,13 @@ function _v(t, r) {
   return e.length - n.length;
 }
 const ol = {
-  alphanumeric: Yk,
-  alphanumericCaseSensitive: Xk,
-  text: Jk,
-  textCaseSensitive: Qk,
-  datetime: Zk,
-  basic: eM
-}, tM = {
+  alphanumeric: Xk,
+  alphanumericCaseSensitive: Jk,
+  text: Qk,
+  textCaseSensitive: Zk,
+  datetime: eM,
+  basic: tM
+}, nM = {
   getInitialState: (t) => ({
     sorting: [],
     ...t
@@ -27733,29 +27733,29 @@ const ol = {
       t.setSorting(r ? [] : (e = (n = t.initialState) == null ? void 0 : n.sorting) != null ? e : []);
     }, t.getPreSortedRowModel = () => t.getGroupedRowModel(), t.getSortedRowModel = () => (!t._getSortedRowModel && t.options.getSortedRowModel && (t._getSortedRowModel = t.options.getSortedRowModel(t)), t.options.manualSorting || !t._getSortedRowModel ? t.getPreSortedRowModel() : t._getSortedRowModel());
   }
-}, nM = [
-  Ck,
-  $k,
-  Lk,
-  zk,
+}, rM = [
   Rk,
-  _k,
   Hk,
-  //depends on ColumnFaceting
+  zk,
+  Ok,
+  _k,
+  kk,
   Wk,
-  //depends on ColumnFiltering
-  tM,
-  Dk,
-  //depends on RowSorting
+  //depends on ColumnFaceting
   qk,
+  //depends on ColumnFiltering
+  nM,
+  Nk,
+  //depends on RowSorting
   Uk,
   Gk,
   Kk,
-  Bk
+  Yk,
+  Vk
 ];
-function rM(t) {
+function oM(t) {
   var r, e;
-  const n = [...nM, ...(r = t._features) != null ? r : []];
+  const n = [...rM, ...(r = t._features) != null ? r : []];
   let o = {
     _features: n
   };
@@ -27835,7 +27835,7 @@ function rM(t) {
     getAllColumns: xn(() => [o._getColumnDefs()], (h) => {
       const y = function(S, x, R) {
         return R === void 0 && (R = 0), S.map((C) => {
-          const _ = wk(o, C, R, x), k = C;
+          const _ = Ck(o, C, R, x), k = C;
           return _.columns = k.columns ? y(k.columns, _, R + 1) : [], _;
         });
       };
@@ -27856,7 +27856,7 @@ function rM(t) {
   }
   return o;
 }
-function oM() {
+function iM() {
   return (t) => xn(() => [t.options.data], (r) => {
     const e = {
       rows: [],
@@ -27866,7 +27866,7 @@ function oM() {
       a === void 0 && (a = 0);
       const u = [];
       for (let d = 0; d < o.length; d++) {
-        const p = mv(t, t._getRowId(o[d], d, l), o[d], d, a, void 0, l == null ? void 0 : l.id);
+        const p = yv(t, t._getRowId(o[d], d, l), o[d], d, a, void 0, l == null ? void 0 : l.id);
         if (e.flatRows.push(p), e.rowsById[p.id] = p, u.push(p), t.options.getSubRows) {
           var c;
           p.originalSubRows = t.options.getSubRows(o[d], d), (c = p.originalSubRows) != null && c.length && (p.subRows = n(p.originalSubRows, a + 1, p));
@@ -27877,10 +27877,10 @@ function oM() {
     return e.rows = n(r), e;
   }, Sn(t.options, "debugTable", "getRowModel", () => t._autoResetPageIndex()));
 }
-function iM() {
-  return (t) => xn(() => [t.getState().expanded, t.getPreExpandedRowModel(), t.options.paginateExpandedRows], (r, e, n) => !e.rows.length || r !== !0 && !Object.keys(r ?? {}).length || !n ? e : kv(e), Sn(t.options, "debugTable"));
+function sM() {
+  return (t) => xn(() => [t.getState().expanded, t.getPreExpandedRowModel(), t.options.paginateExpandedRows], (r, e, n) => !e.rows.length || r !== !0 && !Object.keys(r ?? {}).length || !n ? e : Mv(e), Sn(t.options, "debugTable"));
 }
-function kv(t) {
+function Mv(t) {
   const r = [], e = (n) => {
     var o;
     r.push(n), (o = n.subRows) != null && o.length && n.getIsExpanded() && n.subRows.forEach(e);
@@ -27891,7 +27891,7 @@ function kv(t) {
     rowsById: t.rowsById
   };
 }
-function sM() {
+function aM() {
   return (t) => xn(() => [t.getState().grouping, t.getPreGroupedRowModel()], (r, e) => {
     if (!e.rows.length || !r.length)
       return e.rows.forEach((c) => {
@@ -27900,7 +27900,7 @@ function sM() {
     const n = r.filter((c) => t.getColumn(c)), o = [], a = {}, l = function(c, d, p) {
       if (d === void 0 && (d = 0), d >= n.length)
         return c.map((S) => (S.depth = d, o.push(S), a[S.id] = S, S.subRows && (S.subRows = l(S.subRows, d + 1, S.id)), S));
-      const b = n[d], h = aM(c, b);
+      const b = n[d], h = lM(c, b);
       return Array.from(h.entries()).map((S, x) => {
         let [R, C] = S, _ = `${b}:${R}`;
         _ = p ? `${p}>${_}` : _;
@@ -27908,7 +27908,7 @@ function sM() {
         k.forEach((D) => {
           D.parentId = _;
         });
-        const F = d ? gv(C, (D) => D.subRows) : C, L = mv(t, _, F[0].original, x, d, void 0, p);
+        const F = d ? mv(C, (D) => D.subRows) : C, L = yv(t, _, F[0].original, x, d, void 0, p);
         return Object.assign(L, {
           groupingColumnId: b,
           groupingValue: R,
@@ -27948,14 +27948,14 @@ function sM() {
     });
   }));
 }
-function aM(t, r) {
+function lM(t, r) {
   const e = /* @__PURE__ */ new Map();
   return t.reduce((n, o) => {
     const a = `${o.getGroupingValue(r)}`, l = n.get(a);
     return l ? l.push(o) : n.set(a, [o]), n;
   }, e);
 }
-function lM(t) {
+function uM(t) {
   return (r) => xn(() => [r.getState().pagination, r.getPrePaginationRowModel(), r.options.paginateExpandedRows ? void 0 : r.getState().expanded], (e, n) => {
     if (!n.rows.length)
       return n;
@@ -27975,7 +27975,7 @@ function lM(t) {
       rows: l,
       flatRows: u,
       rowsById: c
-    } : b = kv({
+    } : b = Mv({
       rows: l,
       flatRows: u,
       rowsById: c
@@ -27997,21 +27997,21 @@ function lM(t) {
    * @license MIT
    */
 function nb(t, r) {
-  return t ? uM(t) ? /* @__PURE__ */ g.createElement(t, r) : t : null;
-}
-function uM(t) {
-  return cM(t) || typeof t == "function" || dM(t);
+  return t ? cM(t) ? /* @__PURE__ */ g.createElement(t, r) : t : null;
 }
 function cM(t) {
+  return dM(t) || typeof t == "function" || fM(t);
+}
+function dM(t) {
   return typeof t == "function" && (() => {
     const r = Object.getPrototypeOf(t);
     return r.prototype && r.prototype.isReactComponent;
   })();
 }
-function dM(t) {
+function fM(t) {
   return typeof t == "object" && typeof t.$$typeof == "symbol" && ["react.memo", "react.forward_ref"].includes(t.$$typeof.description);
 }
-function fM(t) {
+function pM(t) {
   const r = {
     state: {},
     // Dummy state
@@ -28021,7 +28021,7 @@ function fM(t) {
     renderFallbackValue: null,
     ...t
   }, [e] = g.useState(() => ({
-    current: rM(r)
+    current: oM(r)
   })), [n, o] = g.useState(() => e.current.initialState);
   return e.current.setOptions((a) => ({
     ...a,
@@ -28037,10 +28037,10 @@ function fM(t) {
     }
   })), e.current;
 }
-function pM(t) {
+function hM(t) {
   return typeof t == "object" ? t.key : t;
 }
-function hM(t, r) {
+function gM(t, r) {
   const e = t.length;
   return new Proxy(t, {
     get(n, o, a) {
@@ -28085,7 +28085,7 @@ function rb(t, r) {
     throw new Error("Unexpected undefined");
   return t;
 }
-const ms = (t, r) => Math.abs(t - r) < 1.01, gM = (t, r, e) => {
+const ms = (t, r) => Math.abs(t - r) < 1.01, mM = (t, r, e) => {
   let n;
   return Object.assign(
     function(...o) {
@@ -28101,7 +28101,7 @@ const ms = (t, r) => Math.abs(t - r) < 1.01, gM = (t, r, e) => {
     }
   );
 };
-function mM({
+function yM({
   offset: t,
   isScrolling: r,
   elementMax: e,
@@ -28113,8 +28113,8 @@ function mM({
   var u;
   return r && a === null && t === o ? "spurious" : a !== null && Math.abs(t - a.target) < 1.5 ? "readBack" : a !== null && !a.smooth && e !== null && a.target > e + n + 0.5 && Math.abs(t - (e + n)) < 1.5 || a !== null && !a.smooth && ((u = a.lowMaxes) != null && u.some((c) => Math.abs(t - c) < 1.5)) ? "clampedReadBack" : l !== null && Math.abs(t - l) < 1.5 ? "clampedEcho" : "external";
 }
-const yM = (t) => t === "smooth" || t === "smoothFinishing";
-function bM({
+const bM = (t) => t === "smooth" || t === "smoothFinishing";
+function vM({
   kind: t,
   offset: r,
   command: e,
@@ -28132,14 +28132,14 @@ function bM({
   // keeps it reconciling (#1294). While a smooth scroll's animation may
   // still report, its events look like a user's, so it yields only once it
   // has landed.
-  !yM(e.phase) && !ms(r, e.lastTargetOffset) && !ms(r, n()) && // A compensation write's clamped echo (#1258) keeps the command. The
+  !bM(e.phase) && !ms(r, e.lastTargetOffset) && !ms(r, n()) && // A compensation write's clamped echo (#1258) keeps the command. The
   // order is deliberate, not tidiness: this clause stays after `target()`
   // (and `clampedReadBack` before it) because `target()` can rebuild the
   // measurements, so it must run for exactly the events it always did.
   t !== "clampedEcho";
 }
 const Yp = 40;
-function vM(t) {
+function xM(t) {
   const r = t[t.length - 1];
   if (r === void 0) return !1;
   let e = t.length - 2;
@@ -28152,7 +28152,7 @@ function vM(t) {
   const a = t[o], l = (r.offset - n.offset) / (r.t - n.t), u = (n.offset - a.offset) / (n.t - a.t);
   return l * u >= 0 && Math.abs(l) >= 2 * Math.abs(u) && Math.abs(l) - Math.abs(u) >= 0.8;
 }
-function xM(t) {
+function SM(t) {
   const r = t[t.length - 1];
   if (r === void 0) return !1;
   let e = t.length - 2;
@@ -28170,11 +28170,11 @@ const Nc = () => {
   return il = navigator.platform === "MacIntel" && t !== void 0 && t > 0;
 };
 let ap;
-const SM = () => ap !== void 0 ? ap : ap = Nc() && typeof CSS < "u" && typeof CSS.supports == "function" && CSS.supports("overflow-anchor: auto"), ra = {
+const wM = () => ap !== void 0 ? ap : ap = Nc() && typeof CSS < "u" && typeof CSS.supports == "function" && CSS.supports("overflow-anchor: auto"), ra = {
   capture: !0,
   passive: !0
 };
-class wM {
+class CM {
   constructor(r) {
     this.host = r, this._touch = null, this.inMotion = () => this._touch !== null && this._touch.phase !== "lateFling", this.dragging = () => {
       var e;
@@ -28240,7 +28240,7 @@ class wM {
 const ob = (t) => {
   const { clientWidth: r, clientHeight: e } = t;
   return { width: r, height: e };
-}, Mv = (t) => {
+}, Ev = (t) => {
   const r = /* @__PURE__ */ new Set();
   return {
     schedule: (e) => {
@@ -28253,12 +28253,12 @@ const ob = (t) => {
       r.forEach((e) => t.cancelAnimationFrame(e)), r.clear();
     }
   };
-}, CM = (t) => t, RM = (t) => {
+}, RM = (t) => t, _M = (t) => {
   const r = t.overscan * Math.max(t.lanes ?? 1, 1), e = Math.max(t.startIndex - r, 0), o = Math.min(t.endIndex + r, t.count - 1) - e + 1, a = new Array(o);
   for (let l = 0; l < o; l++)
     a[l] = e + l;
   return a;
-}, Ev = (t, r) => {
+}, Pv = (t, r) => {
   const e = t.scrollElement;
   if (!e)
     return;
@@ -28272,7 +28272,7 @@ const ob = (t) => {
   if (o(ob(e)), !n.ResizeObserver)
     return () => {
     };
-  const a = Mv(n), l = new n.ResizeObserver(() => {
+  const a = Ev(n), l = new n.ResizeObserver(() => {
     const u = () => {
       o(ob(e));
     };
@@ -28283,16 +28283,16 @@ const ob = (t) => {
   };
 }, ib = {
   passive: !0
-}, _M = typeof window > "u" ? !0 : "onscrollend" in window, kM = (t, r, e) => {
+}, kM = typeof window > "u" ? !0 : "onscrollend" in window, MM = (t, r, e) => {
   const n = t.scrollElement;
   if (!n)
     return;
   const o = t.targetWindow;
   if (!o)
     return;
-  const a = t.options.useScrollendEvent && _M;
+  const a = t.options.useScrollendEvent && kM;
   let l = 0;
-  const u = a ? null : gM(
+  const u = a ? null : mM(
     o,
     () => r(e(n), !1),
     t.options.isScrollingResetDelay
@@ -28302,10 +28302,10 @@ const ob = (t) => {
   return n.addEventListener("scroll", d, ib), a && n.addEventListener("scrollend", p, ib), () => {
     n.removeEventListener("scroll", d), a && n.removeEventListener("scrollend", p), u == null || u.cancel();
   };
-}, MM = (t, r) => kM(t, r, (e) => {
+}, EM = (t, r) => MM(t, r, (e) => {
   const { horizontal: n, isRtl: o } = t.options;
   return n ? e.scrollLeft * (o && -1 || 1) : e.scrollTop;
-}), EM = (t, r, e) => {
+}), PM = (t, r, e) => {
   if (e.options.useCachedMeasurements) {
     const n = e.indexFromElement(t), o = e.options.getItemKey(n);
     return e.itemSizeCache.get(o) ?? e.options.estimateSize(n);
@@ -28323,7 +28323,7 @@ const ob = (t) => {
       return a;
   }
   return t[e.options.horizontal ? "offsetWidth" : "offsetHeight"];
-}, PM = (t, {
+}, FM = (t, {
   adjustments: r = 0,
   behavior: e
 }, n) => {
@@ -28332,8 +28332,8 @@ const ob = (t) => {
     [n.options.horizontal ? "left" : "top"]: t + r,
     behavior: e
   });
-}, FM = PM, sb = (t, r) => t === "smooth" ? r ? "smoothLanded" : "smooth" : "instant", sl = (t) => (t == null ? void 0 : t.phase) === "smooth" || (t == null ? void 0 : t.phase) === "smoothLanded";
-function AM(t, r, e, n) {
+}, AM = FM, sb = (t, r) => t === "smooth" ? r ? "smoothLanded" : "smooth" : "instant", sl = (t) => (t == null ? void 0 : t.phase) === "smooth" || (t == null ? void 0 : t.phase) === "smoothLanded";
+function TM(t, r, e, n) {
   if (r === 0) return !1;
   const o = n(0), a = /* @__PURE__ */ new Set();
   let l = 0;
@@ -28350,9 +28350,9 @@ function AM(t, r, e, n) {
     if (a.has(n(c))) return !1;
   return !0;
 }
-class TM {
+class IM {
   constructor(r) {
-    this.unsubs = [], this.scrollElement = null, this.targetWindow = null, this.isScrolling = !1, this.scrollState = null, this.measurementsCache = [], this._singleLaneMeasurements = null, this.itemSizeCache = /* @__PURE__ */ new Map(), this.itemSizeCacheVersion = 0, this.laneAssignments = /* @__PURE__ */ new Map(), this.pendingMin = null, this.prevLanes = void 0, this.lanesChangedFlag = !1, this.lanesSettling = !1, this.pendingScrollAnchor = null, this.scrollRect = null, this.scrollOffset = null, this.scrollDirection = null, this._holdOffset = 0, this._reportedOverscroll = !1, this._iosGesture = new wM({
+    this.unsubs = [], this.scrollElement = null, this.targetWindow = null, this.isScrolling = !1, this.scrollState = null, this.measurementsCache = [], this._singleLaneMeasurements = null, this.itemSizeCache = /* @__PURE__ */ new Map(), this.itemSizeCacheVersion = 0, this.laneAssignments = /* @__PURE__ */ new Map(), this.pendingMin = null, this.prevLanes = void 0, this.lanesChangedFlag = !1, this.lanesSettling = !1, this.pendingScrollAnchor = null, this.scrollRect = null, this.scrollOffset = null, this.scrollDirection = null, this._holdOffset = 0, this._reportedOverscroll = !1, this._iosGesture = new CM({
       getWindow: () => this.targetWindow,
       now: () => this.now(),
       // The end of a fling can move less than a pixel per scroll event, so
@@ -28370,7 +28370,7 @@ class TM {
       },
       onTailClosed: () => {
         const e = this.scrollState;
-        (e == null ? void 0 : e.phase) === "queued" && xM(e.samples ?? []) && (this.scrollState = null), this._flushHoldIfReady(!0), this._writeAwaitingCommand();
+        (e == null ? void 0 : e.phase) === "queued" && SM(e.samples ?? []) && (this.scrollState = null), this._flushHoldIfReady(!0), this._writeAwaitingCommand();
       }
     }), this._lastElementOffset = null, this.pendingWrite = null, this._clampedAdjustment = null, this.elementsCache = /* @__PURE__ */ new Map(), this._resizeBatch = null, this.now = () => {
       var e, n, o;
@@ -28383,7 +28383,7 @@ class TM {
         const l = this.targetWindow;
         if (!l || !l.ResizeObserver)
           return null;
-        const u = n = Mv(l);
+        const u = n = Ev(l);
         return e = new l.ResizeObserver((c) => {
           const d = () => {
             const p = { sync: !1 };
@@ -28434,11 +28434,11 @@ class TM {
         scrollPaddingStart: 0,
         scrollPaddingEnd: 0,
         horizontal: !1,
-        getItemKey: CM,
-        rangeExtractor: RM,
+        getItemKey: RM,
+        rangeExtractor: _M,
         onChange: () => {
         },
-        measureElement: EM,
+        measureElement: PM,
         initialRect: { width: 0, height: 0 },
         scrollMargin: 0,
         gap: 0,
@@ -28463,13 +28463,13 @@ class TM {
       const a = this.options;
       let l = null, u = null, c = !1;
       if (a !== void 0 && a.enabled && o.enabled && o.anchorTo === "end" && this.scrollElement !== null) {
-        const p = a.count, b = o.count, h = this.getMeasurements(), y = ((n = this._singleLaneMeasurements) == null ? void 0 : n.items) ?? h, S = (k) => pM(y[k]), x = p > 0 ? S(0) : null, R = p > 0 ? S(p - 1) : null;
+        const p = a.count, b = o.count, h = this.getMeasurements(), y = ((n = this._singleLaneMeasurements) == null ? void 0 : n.items) ?? h, S = (k) => hM(y[k]), x = p > 0 ? S(0) : null, R = p > 0 ? S(p - 1) : null;
         if (b !== p || p > 0 && b > 0 && (o.getItemKey(0) !== x || o.getItemKey(b - 1) !== R)) {
           c = !0;
           const k = p > 0 ? this.getVirtualItemForOffset(this.getScrollOffset()) ?? h[0] : null;
           k && (l = [k.key, this.getScrollOffset() - k.start]);
           const F = o.followOnAppend === !0 ? "auto" : o.followOnAppend || null;
-          F && b > 0 && this.isAtEnd(a.scrollEndThreshold) && (p === 0 || o.getItemKey(b - 1) !== R) && (b > p || AM(
+          F && b > 0 && this.isAtEnd(a.scrollEndThreshold) && (p === 0 || o.getItemKey(b - 1) !== R) && (b > p || TM(
             p,
             b,
             S,
@@ -28547,7 +28547,7 @@ class TM {
             );
             if (S === "spurious") return;
             S === "readBack" ? a = this.pendingWrite.target : S === "clampedReadBack" && ((u = this.scrollState) == null ? void 0 : u.index) != null && // Not `elementMax`: an adapter can report the read-back at rest.
-            a < this.getMaxScrollOffset() - 1.5 ? this.scrollState.lastTargetOffset = a : bM({
+            a < this.getMaxScrollOffset() - 1.5 ? this.scrollState.lastTargetOffset = a : vM({
               kind: S,
               offset: a,
               command: this.scrollState,
@@ -28566,7 +28566,7 @@ class TM {
                     (k) => _ - k.t <= 200
                   ),
                   { t: _, offset: y }
-                ], (R !== null && this.scrollDirection !== R || vM(C.samples)) && (this.scrollState = null);
+                ], (R !== null && this.scrollDirection !== R || xM(C.samples)) && (this.scrollState = null);
               }
             this._iosGesture.onScroll({
               isScrolling: l,
@@ -28591,7 +28591,7 @@ class TM {
       ) || (this._followOffsetTarget(o.delta), this._scrollToOffset(this.getScrollOffset())) : (this._holdOffset += o.delta, this._followOffsetTarget(o.delta), this.notify(!1)) : this.scrollToEnd({ behavior: o.behavior })), this._flushHoldIfReady(!1), this._retryClampedAdjustment();
     }, this._classifyScrollEvent = (e, n, o) => {
       var a;
-      return mM({
+      return yM({
         offset: e,
         isScrolling: n,
         elementMax: o,
@@ -28695,7 +28695,7 @@ class TM {
             k[P * 2] = L, k[P * 2 + 1] = I, L += I + d;
           }
           this._singleLaneMeasurements = { flat: k, items: F };
-          const D = hM(F, k);
+          const D = gM(F, k);
           return this.measurementsCache = D, D;
         }
         const S = this.measurementsCache.slice(0, y), x = new Array(u).fill(
@@ -28746,7 +28746,7 @@ class TM {
         this.getScrollOffset(),
         this.options.lanes
       ],
-      (e, n, o, a) => e.length === 0 || n === 0 ? (this.range = null, null) : (this.range = jM(
+      (e, n, o, a) => e.length === 0 || n === 0 ? (this.range = null, null) : (this.range = DM(
         e,
         n,
         o,
@@ -28893,7 +28893,7 @@ class TM {
       const o = this.getMeasurements();
       if (o.length === 0)
         return;
-      const a = (n = this._singleLaneMeasurements) == null ? void 0 : n.flat, l = this.options.lanes === 1 && a != null, u = Pv(
+      const a = (n = this._singleLaneMeasurements) == null ? void 0 : n.flat, l = this.options.lanes === 1 && a != null, u = Fv(
         0,
         o.length - 1,
         l ? (c) => a[c * 2] : (c) => rb(o[c]).start,
@@ -29155,7 +29155,7 @@ class TM {
   _startScroll(r, e, n, o) {
     const a = this._iosGesture.tail();
     if (o === "absolute" && a !== null) {
-      if (a === "fling" && SM()) {
+      if (a === "fling" && wM()) {
         this._stopMomentum(() => {
           const l = this.scrollState;
           (l == null ? void 0 : l.phase) !== "queued" || // A finger came down: it owns the scroll until it lifts.
@@ -29190,7 +29190,7 @@ class TM {
     }, this._scrollToOffset(e, { behavior: n }), this.scheduleScrollReconcile();
   }
 }
-const Pv = (t, r, e, n) => {
+const Fv = (t, r, e, n) => {
   for (; t <= r; ) {
     const o = (t + r) / 2 | 0, a = e(o);
     if (a < n)
@@ -29202,7 +29202,7 @@ const Pv = (t, r, e, n) => {
   }
   return t > 0 ? t - 1 : 0;
 };
-function IM(t, r, e) {
+function jM(t, r, e) {
   let n = 0;
   for (; n <= r; ) {
     const o = (n + r) / 2 | 0, a = t[o * 2];
@@ -29215,12 +29215,12 @@ function IM(t, r, e) {
   }
   return n > 0 ? n - 1 : 0;
 }
-function jM(t, r, e, n, o) {
+function DM(t, r, e, n, o) {
   const a = t.length - 1;
   if (t.length <= n)
     return { startIndex: 0, endIndex: a };
   if (n === 1 && o !== null) {
-    const d = IM(
+    const d = jM(
       o,
       a,
       e
@@ -29231,7 +29231,7 @@ function jM(t, r, e, n, o) {
       p++;
     return { startIndex: d, endIndex: p };
   }
-  let u = Pv(0, a, (d) => t[d].start, e), c = u;
+  let u = Fv(0, a, (d) => t[d].start, e), c = u;
   if (n === 1)
     for (; c < a && t[c].end < e + r; )
       c++;
@@ -29251,7 +29251,7 @@ function jM(t, r, e, n, o) {
   return { startIndex: u, endIndex: c };
 }
 const lp = typeof document < "u" ? g.useLayoutEffect : g.useEffect;
-function DM({
+function NM({
   useFlushSync: t = !0,
   directDomUpdates: r = !1,
   directDomUpdatesMode: e = "transform",
@@ -29305,10 +29305,10 @@ function DM({
           isScrolling: h.isScrolling
         } : null);
       }
-      R && (t && y && !l.current ? i0.flushSync(o) : o()), (S = n.onChange) == null || S.call(n, h, y);
+      R && (t && y && !l.current ? s0.flushSync(o) : o()), (S = n.onChange) == null || S.call(n, h, y);
     }
   }, [b] = g.useState(() => {
-    const h = new TM(p), y = h.measureElement;
+    const h = new IM(p), y = h.measureElement;
     return h.measureElement = (S) => {
       l.current = !0;
       try {
@@ -29333,31 +29333,31 @@ function DM({
   }), b;
 }
 function kh(t) {
-  return DM({
-    observeElementRect: Ev,
-    observeElementOffset: MM,
-    scrollToFn: FM,
+  return NM({
+    observeElementRect: Pv,
+    observeElementOffset: EM,
+    scrollToFn: AM,
     ...t
   });
 }
-const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
+const LM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
   const e = typeof r == "string" && r.trim() ? r.trim() : "#FFFFFF";
   if (typeof t != "string" || !t.trim()) return e;
   const n = t.trim();
-  return NM.test(n) && !n.includes("gradient(") ? `linear-gradient(${n}, ${n}), ${e}` : n;
-}, LM = 60, zM = 61, OM = 110, BM = 111, Fv = (t) => t ? typeof t.getLeafColumns == "function" ? t.getLeafColumns() : Array.isArray(t.columns) && t.columns.length > 0 ? t.columns.flatMap(
+  return LM.test(n) && !n.includes("gradient(") ? `linear-gradient(${n}, ${n}), ${e}` : n;
+}, zM = 60, OM = 61, BM = 110, VM = 111, Av = (t) => t ? typeof t.getLeafColumns == "function" ? t.getLeafColumns() : Array.isArray(t.columns) && t.columns.length > 0 ? t.columns.flatMap(
   /** @param {any} [child] @returns {any} */
-  (r) => Fv(r)
-) : [t] : [], Mh = (t, r) => Fv(t).filter(
+  (r) => Av(r)
+) : [t] : [], Mh = (t, r) => Av(t).filter(
   /** @param {any} [leaf] @returns {any} */
   (e) => (e && typeof e.getIsPinned == "function" ? e.getIsPinned() : void 0) === r
 ), lb = (t, r) => {
   const e = Mh(t, r);
   return e.length === 0 ? null : r === "left" ? e[0] : e[e.length - 1];
-}, VM = (t, r) => {
+}, $M = (t, r) => {
   const e = Mh(t, r);
   return e.length === 0 ? null : r === "left" ? e[e.length - 1] : e[0];
-}, $M = (t, r, e) => {
+}, HM = (t, r, e) => {
   const n = g.useMemo(() => {
     const d = {};
     let p = 0;
@@ -29375,7 +29375,7 @@ const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
     const b = d && typeof d.getIsPinned == "function" ? d.getIsPinned() : void 0;
     return b === "left" || b === "right" ? b : (p === "left" || p === "right") && Mh(d, p).length > 0 ? p : !1;
   }, []), a = g.useCallback((d, p) => {
-    const b = VM(d, p);
+    const b = $M(d, p);
     if (!b) return !1;
     const h = p === "left" ? typeof b.getIsLastColumn == "function" ? b.getIsLastColumn("left") : void 0 : typeof b.getIsFirstColumn == "function" ? b.getIsFirstColumn("right") : void 0;
     return typeof h == "boolean" ? h : p === "left" ? r[r.length - 1] ? r[r.length - 1].id === b.id : !1 : e[0] ? e[0].id === b.id : !1;
@@ -29391,7 +29391,7 @@ const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
       position: "sticky",
       left: b === "left" ? `${y}px` : void 0,
       right: b === "right" ? `${y}px` : void 0,
-      zIndex: a(d, b) ? zM : LM,
+      zIndex: a(d, b) ? OM : zM,
       background: ab(p, t.surfaceBg || t.background || "#FFFFFF"),
       ...a(d, b) ? l(b) : {}
     };
@@ -29403,12 +29403,12 @@ const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
       position: "sticky",
       left: S === "left" ? `${C}px` : void 0,
       right: S === "right" ? `${C}px` : void 0,
-      zIndex: _ ? BM : OM,
+      zIndex: _ ? VM : BM,
       background: x
     };
     return _ && Object.assign(k, l(S)), k;
   }, [n, t, o, a, l]), getStickyStyle: u };
-}, HM = ({ blockSize: t = 100, maxBlocks: r = 500, rowOverlayRef: e = null } = {}) => {
+}, WM = ({ blockSize: t = 100, maxBlocks: r = 500, rowOverlayRef: e = null } = {}) => {
   const n = g.useRef(/* @__PURE__ */ new Map()), o = g.useRef(0), a = g.useRef({
     epoch: 0,
     startBlock: null,
@@ -29637,7 +29637,7 @@ const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
     blockSize: t,
     currentEpochRef: o
   };
-}, gl = (t, r, e, n) => n == null || r == null ? !0 : t <= e && r >= n, up = (t, r, e) => !t || e === null || e === void 0 || !(t.colEnd !== null && t.colEnd !== void 0) ? !0 : gl(t.colStart, t.colEnd, r, e), WM = (t, r, e = null) => {
+}, gl = (t, r, e, n) => n == null || r == null ? !0 : t <= e && r >= n, up = (t, r, e) => !t || e === null || e === void 0 || !(t.colEnd !== null && t.colEnd !== void 0) ? !0 : gl(t.colStart, t.colEnd, r, e), qM = (t, r, e = null) => {
   if (t == null || r === null || r === void 0)
     return {
       requestedColStart: t ?? null,
@@ -29663,13 +29663,13 @@ const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
       r = window.__PIVOT_DEBUG__ === !0;
     }
   r && console.log("[pivot-client]", ...t);
-}, qM = (t) => {
+}, UM = (t) => {
   const r = Number.isFinite(Number(t)) ? Number(t) : 0;
   return r >= 1e5 ? 4 : r >= 25e3 ? 5 : 6;
 }, ub = (t) => {
   const r = Number.isFinite(Number(t)) ? Number(t) : 0;
   return Math.max(8, Math.min(32, Math.ceil(Math.max(r, 1) / 2)));
-}, cb = 1500, UM = 5e3, db = 450, GM = 1, fb = 140, pb = 96, KM = ({
+}, cb = 1500, GM = 5e3, db = 450, KM = 1, fb = 140, pb = 96, YM = ({
   parentRef: t,
   serverSide: r,
   rowCount: e,
@@ -29732,7 +29732,7 @@ const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
     cacheVersion: Ge,
     blockStructureVersion: tt,
     getLoadedBlocks: vt
-  } = HM({ blockSize: d, maxBlocks: p, rowOverlayRef: Y }), Te = g.useRef(0), Ye = j || Te, je = g.useCallback(() => !!(E || I && I.current || v && v.current || T && Number.isFinite(Number(T.current)) && T.current !== k), [E, I, v, T, k]), he = g.useRef(null), ee = g.useRef(null), pe = g.useRef(
+  } = WM({ blockSize: d, maxBlocks: p, rowOverlayRef: Y }), Te = g.useRef(0), Ye = j || Te, je = g.useCallback(() => !!(E || I && I.current || v && v.current || T && Number.isFinite(Number(T.current)) && T.current !== k), [E, I, v, T, k]), he = g.useRef(null), ee = g.useRef(null), pe = g.useRef(
     typeof AbortController < "u" ? new AbortController() : null
   ), ae = g.useRef(!0), [Ie, qe] = g.useState(null);
   g.useEffect(() => {
@@ -29780,7 +29780,7 @@ const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
     count: ot,
     getScrollElement: () => t.current,
     estimateSize: S || (() => n),
-    overscan: r ? h != null && Number.isFinite(Number(h)) ? Math.max(0, Math.floor(Number(h))) : qM(ot) : 12
+    overscan: r ? h != null && Number.isFinite(Number(h)) ? Math.max(0, Math.floor(Number(h))) : UM(ot) : 12
   }), wt = ct.getVirtualItems();
   g.useLayoutEffect(() => {
     ct.measure();
@@ -30022,13 +30022,13 @@ const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
     let Je = Math.min(...rt), Mt = Math.max(...rt);
     const et = he.current;
     let Tt = Je * d, nn = (Mt + 1) * d - 1;
-    const Ut = et ? Date.now() - et.timestamp : Number.POSITIVE_INFINITY, Cn = et && Ut <= UM, {
+    const Ut = et ? Date.now() - et.timestamp : Number.POSITIVE_INFINITY, Cn = et && Ut <= GM, {
       requestedColStart: gn,
       requestedColEnd: Mn,
       visibleColumnCount: nr,
       requestedColumnCount: $n,
       prefetchColumnCount: Kn
-    } = WM($e, lt, y);
+    } = qM($e, lt, y);
     if (Cn && et.start === Tt && et.end === nn && gl(et.colStart, et.colEnd, $e, lt) && et.abortGeneration === P && et.stateEpoch === k)
       return $o("skip-duplicate-viewport", {
         firstRow: De,
@@ -30065,7 +30065,7 @@ const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
         abortGeneration: P
       }), !1;
     const tr = Zt.current, K = tr !== null && De < tr ? -1 : 1, ce = Number(e), xe = Number.isFinite(ce) && ce > 0 ? Math.max(0, Math.ceil(ce / d) - 1) : null;
-    for (let cn = 1; cn <= GM; cn += 1) {
+    for (let cn = 1; cn <= KM; cn += 1) {
       const Fn = K < 0 ? Je - cn : Mt + cn;
       if (Fn < 0 || xe !== null && Fn > xe || !kt(
         Fn,
@@ -30576,7 +30576,7 @@ const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
     return `${u}:${c}`;
   }).join(",");
   return (a !== o.current || r !== n.current) && (e.current = t, n.current = r, o.current = a), e.current;
-}, YM = ({
+}, XM = ({
   parentRef: t,
   table: r,
   estimateColumnWidth: e,
@@ -30648,7 +30648,7 @@ const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
       U({ ...Y, width: Math.max(0, te - L.current), height: ve });
     };
     D.current = J;
-    const Q = Ev(q, (te) => {
+    const Q = Pv(q, (te) => {
       Y = te, J();
     });
     return () => {
@@ -30770,7 +30770,7 @@ const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
     centerCols: k,
     preciseVisibleColRange: V
   };
-}, XM = ({
+}, JM = ({
   getValue: t,
   row: r,
   column: e,
@@ -30797,7 +30797,7 @@ const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
   editorOptionsLoading: P = !1,
   editorOptionsError: E = null
 }) => {
-  const T = t(), I = r && r.original && r.original._path || r.id, v = n1(), j = v && typeof v.resolveCurrentCellValue == "function" ? v.resolveCurrentCellValue(I, e.id, T) : T, N = v && typeof v.resolveCellDisplayValue == "function" ? v.resolveCellDisplayValue(I, e.id, o !== void 0 ? o : T) : void 0, B = N !== void 0 ? N : o !== void 0 ? o : T, A = !!(R && R.active), $ = !!(v && v.editValueDisplayMode === "original" && !A), H = hh(
+  const T = t(), I = r && r.original && r.original._path || r.id, v = r1(), j = v && typeof v.resolveCurrentCellValue == "function" ? v.resolveCurrentCellValue(I, e.id, T) : T, N = v && typeof v.resolveCellDisplayValue == "function" ? v.resolveCellDisplayValue(I, e.id, o !== void 0 ? o : T) : void 0, B = N !== void 0 ? N : o !== void 0 ? o : T, A = !!(R && R.active), $ = !!(v && v.editValueDisplayMode === "original" && !A), H = hh(
     Array.isArray(D) && D.length > 0 ? D : x && Array.isArray(x.options) ? x.options : []
   ), V = S === "row" || S === "hybrid", z = {
     ...x && typeof x == "object" ? x : {},
@@ -30839,7 +30839,7 @@ const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
       ...R && R.drafts || {},
       [e.id]: be
     } : null
-  }), he = () => P1(
+  }), he = () => F1(
     re,
     z,
     /** @param {any} [nextValue] @returns {any} */
@@ -31066,7 +31066,7 @@ const NM = /rgba\(|hsla\(|\btransparent\b/i, ab = (t, r) => {
     }
   );
 }, mb = 132, yb = 34;
-function JM({
+function QM({
   points: t = [],
   type: r = "line",
   theme: e,
@@ -31083,7 +31083,7 @@ function JM({
   compact: y = !1
 }) {
   const S = g.useMemo(
-    () => q1({
+    () => U1({
       points: t,
       type: r,
       width: mb,
@@ -31230,7 +31230,7 @@ function JM({
     }
   );
 }
-const QM = /* @__PURE__ */ new Set(["absolute", "abs", "absolute_value", "absolute-value"]), ZM = [
+const ZM = /* @__PURE__ */ new Set(["absolute", "abs", "absolute_value", "absolute-value"]), eE = [
   "absoluteSort",
   "sortType",
   "sortMode",
@@ -31238,13 +31238,13 @@ const QM = /* @__PURE__ */ new Set(["absolute", "abs", "absolute_value", "absolu
   "semanticType",
   "sortSemantic",
   "nulls"
-], eE = (t) => QM.has(String(t || "").trim().toLowerCase()), Tl = (t) => !t || typeof t != "object" ? !1 : t.absoluteSort === !0 || eE(t.sortType || t.sortMode), Eh = (t, r) => !Array.isArray(t) || !r ? null : t.find((e) => e && e.id === r) || null, bb = (t, r = null) => {
+], tE = (t) => ZM.has(String(t || "").trim().toLowerCase()), Tl = (t) => !t || typeof t != "object" ? !1 : t.absoluteSort === !0 || tE(t.sortType || t.sortMode), Eh = (t, r) => !Array.isArray(t) || !r ? null : t.find((e) => e && e.id === r) || null, bb = (t, r = null) => {
   if (!t || typeof t != "object" || !r || typeof r != "object") return t;
   const e = { ...t };
-  return ZM.forEach((n) => {
+  return eE.forEach((n) => {
     e[n] === void 0 && r[n] !== void 0 && (e[n] = r[n]);
   }), e;
-}, tE = (t, r = [], e = null) => {
+}, nE = (t, r = [], e = null) => {
   if (!Array.isArray(t)) return [];
   const n = /* @__PURE__ */ new Map();
   r instanceof Map ? r.forEach((a, l) => {
@@ -31264,7 +31264,7 @@ const QM = /* @__PURE__ */ new Set(["absolute", "abs", "absolute_value", "absolu
     ),
     Il(e, a.id)
   ))).filter(Boolean);
-}, nE = ({
+}, rE = ({
   sorting: t,
   columnId: r,
   desc: e,
@@ -31299,16 +31299,16 @@ const QM = /* @__PURE__ */ new Set(["absolute", "abs", "absolute_value", "absolu
     ...o,
     ...a
   };
-}, Av = (t, r, e) => Tl(Eh(t, e)) || Tl(Il(r, e)), Lc = (t) => t == null || t === "" || typeof t == "number" && Number.isNaN(t), Tv = (t, r, e, n) => {
+}, Tv = (t, r, e) => Tl(Eh(t, e)) || Tl(Il(r, e)), Lc = (t) => t == null || t === "" || typeof t == "number" && Number.isNaN(t), Iv = (t, r, e, n) => {
   if (!t || typeof t != "object" || t._isTotal || t._path === "__grand_total__") return;
   const o = typeof t._path == "string" && t._path !== "" ? t._path.split("|||") : [], l = (Array.isArray(t._pathFields) ? t._pathFields : []).indexOf(r), u = l >= 0 ? l : e;
   if (!(e > n && l < 0))
     return o[u];
-}, rE = (t, r, e, n, o = void 0) => {
+}, oE = (t, r, e, n, o = void 0) => {
   const a = o !== void 0 ? o : t && typeof t == "object" ? t[r] : void 0;
   if (n !== "tabular" || !Lc(a))
     return a;
-  const l = t && t.depth !== void 0 ? t.depth : 0, u = Tv(t, r, e, l);
+  const l = t && t.depth !== void 0 ? t.depth : 0, u = Iv(t, r, e, l);
   return Lc(u) ? a : u;
 }, dp = (t, r = "") => {
   if (!Array.isArray(t) || t.length === 0 || !t.some((l) => l && !l.columns && l.meta && l.meta.headerGroup)) return t;
@@ -31341,9 +31341,9 @@ const QM = /* @__PURE__ */ new Set(["absolute", "abs", "absolute_value", "absolu
     }), a = d;
   }
   return n;
-}, oE = 32, iE = () => {
+}, iE = 32, sE = () => {
 };
-function sE({
+function aE({
   sortOptions: t,
   sorting: r,
   serverSide: e,
@@ -31422,7 +31422,7 @@ function sE({
   unitSuffix: _t
 }) {
   return g.useMemo(() => {
-    const Zt = tt === "report" || a === "tree" ? "hierarchy" : o, He = (K) => Ew(K, d), un = Tv, zt = (K, ce, xe, _e = void 0) => rE(
+    const Zt = tt === "report" || a === "tree" ? "hierarchy" : o, He = (K) => Pw(K, d), un = Iv, zt = (K, ce, xe, _e = void 0) => oE(
       K,
       ce,
       xe,
@@ -31470,7 +31470,7 @@ function sE({
         return ce.groupFontWeight !== void 0 && ce.groupFontWeight !== null && !Array.isArray(ce.groupFontWeight) ? ce.groupFontWeight : 600;
       }
       return ce.leafFontWeight !== void 0 && ce.leafFontWeight !== null ? ce.leafFontWeight : 400;
-    }, Ze = (K) => K && K.agg === "formula" ? K.alias || K.id || K.field : K.alias || K.id || p0("", K.field, K.agg), ot = (K) => K && K.label ? String(K.label) : K && K.agg === "formula" ? String(K.field) : `${He(K.field)} (${h0(K.agg, K.weightField)})`, ct = (K, ce) => {
+    }, Ze = (K) => K && K.agg === "formula" ? K.alias || K.id || K.field : K.alias || K.id || h0("", K.field, K.agg), ot = (K) => K && K.label ? String(K.label) : K && K.agg === "formula" ? String(K.field) : `${He(K.field)} (${g0(K.agg, K.weightField)})`, ct = (K, ce) => {
       if (!ce || typeof K != "string") return !1;
       const xe = K.toLowerCase();
       if (ce.agg === "formula")
@@ -31579,7 +31579,7 @@ function sE({
       if (!Array.isArray(ce) || ce.length === 0) return null;
       const ft = el(ce, _e.metric), xt = Np(ce), on = Ii(xe, xe && xe.field ? xe.field : Qe);
       return /* @__PURE__ */ m.jsx(
-        JM,
+        QM,
         {
           points: ce,
           type: _e.type,
@@ -31640,7 +31640,7 @@ function sE({
     ), it = (K, ce, xe = !1) => {
       const _e = De(K, ce, xe);
       return !_e || !_e.editorConfig || _e.editorConfig.editable === !1 ? null : /* @__PURE__ */ m.jsx(
-        XM,
+        JM,
         {
           getValue: K.getValue,
           row: K.row,
@@ -31718,7 +31718,7 @@ function sE({
       return ce && ((xe = K == null ? void 0 : K.cellRenderers) == null ? void 0 : xe.get(String(Ze(ce))));
     }, Tt = (K, ce) => {
       const xe = ne(), _e = xe.treeIndent !== void 0 && xe.treeIndent !== null && Number.isFinite(Number(xe.treeIndent)) && Number(xe.treeIndent) >= 0, Qe = rt(K), Ke = Qe && Number(Qe.indent);
-      return _e ? ce * Number(xe.treeIndent) + (Number.isFinite(Ke) ? Math.max(0, Ke) : 0) : ce * oE + (Number.isFinite(Ke) ? Math.max(0, Ke) : 0);
+      return _e ? ce * Number(xe.treeIndent) + (Number.isFinite(Ke) ? Math.max(0, Ke) : 0) : ce * iE + (Number.isFinite(Ke) ? Math.max(0, Ke) : 0);
     }, nn = (K, ce, xe, _e, Qe = null, Ke = null, ft) => {
       const xt = ne(), on = Ke || (_e ? at(_e) : null), Nt = rt(Qe), hn = Nt && typeof Nt.numberFormat == "string" && Nt.numberFormat.trim() ? Nt.numberFormat.trim() : null, kn = _e !== void 0 && ge && ge[_e] !== void 0 ? ge[_e] : re, tn = _e !== void 0 && we && we[_e] !== void 0 ? we[_e] : le, jn = _e !== void 0 && Re && Object.prototype.hasOwnProperty.call(Re, _e) ? Re[_e] : hn || ce || de || null, cn = sh(jn), Fn = !!(on && on.displayVariant === "pill" || cn.isPill), Hn = on && on.valueScale !== void 0 ? on.valueScale : ut, Jn = on && on.unitSuffix !== void 0 ? on.unitSuffix : _t, Yn = {
         valueScale: Hn,
@@ -31797,7 +31797,7 @@ function sE({
         if (!Ke && ft) return -1;
         if (Ke && ft) return 0;
         const xt = K.getValue(xe), on = ce.getValue(xe), Nt = Il(t, xe), hn = Nt.naturalSort !== void 0 ? Nt.naturalSort : t.naturalSort !== !1, kn = Nt.caseSensitive !== void 0 ? Nt.caseSensitive : t.caseSensitive;
-        if (Av(r, t, xe)) {
+        if (Tv(r, t, xe)) {
           const cn = Number(xt), Fn = Number(on), Hn = Number.isFinite(cn), Jn = Number.isFinite(Fn);
           if (Hn && Jn) {
             const Yn = Math.abs(cn) - Math.abs(Fn);
@@ -31982,7 +31982,7 @@ function sE({
           "aria-expanded": xe,
           "data-row-transition-phase": Ke || void 0,
           onClick: (xt) => {
-            xt.stopPropagation(), iE(`Toggling expansion (${ce}) for`, K.id), K.toggleExpanded(!xe);
+            xt.stopPropagation(), sE(`Toggling expansion (${ce}) for`, K.id), K.toggleExpanded(!xe);
           },
           onMouseDown: (xt) => {
             xt.preventDefault(), xt.stopPropagation();
@@ -32053,7 +32053,7 @@ function sE({
           id: "hierarchy",
           /** @param {any} [row] @returns {any} */
           accessorFn: (ce) => ce._id,
-          header: K !== null ? K : tt === "report" ? Yw(vt) : a === "tree" ? se() : l.map(He).join(" > "),
+          header: K !== null ? K : tt === "report" ? Xw(vt) : a === "tree" ? se() : l.map(He).join(" > "),
           meta: K !== null ? { preserveHeaderLabel: !0 } : void 0,
           size: P.hierarchy,
           sortingFn: gn,
@@ -32811,7 +32811,7 @@ function ga(t) {
 function vc(t) {
   return !!t && t.id !== "__report_config__";
 }
-const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb = 12, Gc = 50, Ph = 12, aF = 320, lF = 760, Fh = ["#2563EB", "#F97316", "#0F766E", "#7C3AED", "#DC2626", "#0891B2"], jv = {
+const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), jv = 50, vb = 12, Gc = 50, Ph = 12, cF = 320, dF = 760, Fh = ["#2563EB", "#F97316", "#0F766E", "#7C3AED", "#DC2626", "#0891B2"], Dv = {
   default: ["#2563EB", "#F97316", "#0F766E", "#7C3AED", "#DC2626", "#0891B2"],
   pastel: ["#93C5FD", "#FDBA74", "#6EE7B7", "#C4B5FD", "#FCA5A5", "#67E8F9"],
   bold: ["#1D4ED8", "#EA580C", "#047857", "#7E22CE", "#B91C1C", "#0E7490"],
@@ -32821,7 +32821,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
   cool: ["#2563EB", "#0891B2", "#0D9488", "#059669", "#7C3AED", "#4F46E5"],
   mono: ["#1E293B", "#475569", "#64748B", "#94A3B8", "#CBD5E1", "#334155"],
   a11y: ["#0077BB", "#EE7733", "#009988", "#CC3311", "#33BBEE", "#EE3377"]
-}, uF = Object.keys(jv), cF = (t) => jv[t] || Fh, xb = /* @__PURE__ */ new Set(["bar", "line", "area"]), Sb = /* @__PURE__ */ new Set(["left", "right"]), zc = ["bar", "line", "area"], ei = (t, r) => {
+}, fF = Object.keys(Dv), pF = (t) => Dv[t] || Fh, xb = /* @__PURE__ */ new Set(["bar", "line", "area"]), Sb = /* @__PURE__ */ new Set(["left", "right"]), zc = ["bar", "line", "area"], ei = (t, r) => {
   const e = Number(t);
   return !Number.isFinite(e) || e < 1 ? r : Math.max(1, Math.floor(e));
 }, po = (t) => {
@@ -32835,13 +32835,13 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
   if (typeof t != "number" || !Number.isFinite(t)) return "";
   const r = Math.abs(t) >= 100 ? 0 : 2, n = t.toFixed(r).replace(/\.00$/, "").split(".");
   return n[0] = n[0].replace(/\B(?=(\d{3})+(?!\d))/g, ","), n.join(".");
-}, dF = [
+}, hF = [
   { value: "auto", label: "Auto" },
   { value: "number", label: "Number" },
   { value: "compact", label: "Compact" },
   { value: "percent", label: "Percent" },
   { value: "currency", label: "Currency" }
-], fF = (t, r) => {
+], gF = (t, r) => {
   if (typeof t != "number" || !Number.isFinite(t)) return "";
   if (!r || r === "auto") return al(t);
   if (r === "compact") {
@@ -32849,7 +32849,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     return e >= 1e9 ? (t / 1e9).toFixed(1).replace(/\.0$/, "") + "B" : e >= 1e6 ? (t / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : e >= 1e3 ? (t / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : al(t);
   }
   return r === "percent" ? al(t) + "%" : r === "currency" ? "$" + al(t) : al(t);
-}, pF = (t, r = 11) => Math.ceil(String(t || "").length * r * 0.62), hF = (t, r) => {
+}, mF = (t, r = 11) => Math.ceil(String(t || "").length * r * 0.62), yF = (t, r) => {
   const e = String(t || "");
   return e.length > r ? `${e.slice(0, r)}...` : e;
 }, Sa = (t) => {
@@ -32886,7 +32886,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
       return (u.length > 0 ? u : l).join(" > ") || Sa(a);
     })
   );
-}, Dv = (t) => {
+}, Nv = (t) => {
   const r = [];
   let e = t;
   for (; e; ) {
@@ -32895,7 +32895,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     o != null && String(o).trim() && String(o).trim() !== "..." ? a = String(o) : typeof n == "string" && n.trim() && n.trim() !== "..." ? a = n : typeof e.id == "string" && e.id.startsWith("group_") && (a = e.id.replace("group_", "").split("|||").pop() || null), a && r.unshift(a), e = e.parent || null;
   }
   return r;
-}, aE = (t, r = []) => Dv(t).slice(0, Math.max(0, r.length)).reduce(
+}, lE = (t, r = []) => Nv(t).slice(0, Math.max(0, r.length)).reduce(
   /** @param {any} [acc] @param {any} [value] @param {any} [index] @returns {any} */
   (o, a, l) => {
     const u = r[l];
@@ -32905,17 +32905,17 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
 ), Kc = (t = []) => (t || []).filter(
   /** @param {any} [column] @returns {any} */
   (r) => r && r.id && !Es.has(r.id)
-), Nv = (t, r = 0) => t && t.id ? Sa(t) : `Series ${r + 1}`, lE = (t = [], r = 3) => Kc(t).slice(0, Math.max(1, Math.floor(Number(r) || 1))).map(
+), Lv = (t, r = 0) => t && t.id ? Sa(t) : `Series ${r + 1}`, uE = (t = [], r = 3) => Kc(t).slice(0, Math.max(1, Math.floor(Number(r) || 1))).map(
   /** @param {any} [column] @param {any} [index] @returns {any} */
   (n, o) => ({
     id: `layer-${o + 1}`,
     type: zc[o % zc.length],
     columnId: n.id,
     axis: o === 0 ? "left" : o === 1 ? "right" : "left",
-    name: Nv(n, o),
+    name: Lv(n, o),
     hidden: !1
   })
-), gF = (t = []) => {
+), bF = (t = []) => {
   const r = wa(t);
   return t.map(
     /** @param {any} [column] @returns {any} */
@@ -32950,12 +32950,12 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     type: xb.has(o.type) ? o.type : xb.has(a.type) ? a.type : zc[e % zc.length],
     columnId: d ? d.id : c,
     axis: Sb.has(o.axis) ? o.axis : Sb.has(a.axis) ? a.axis : e === 1 ? "right" : "left",
-    name: typeof o.name == "string" && o.name.trim() ? o.name.trim() : typeof a.name == "string" && a.name.trim() ? a.name.trim() : Nv(d || u, e),
+    name: typeof o.name == "string" && o.name.trim() ? o.name.trim() : typeof a.name == "string" && a.name.trim() ? a.name.trim() : Lv(d || u, e),
     hidden: !!o.hidden,
     color: typeof o.color == "string" && o.color ? o.color : typeof a.color == "string" && a.color ? a.color : null,
     valueFormat: typeof o.valueFormat == "string" && o.valueFormat ? o.valueFormat : typeof a.valueFormat == "string" && a.valueFormat ? a.valueFormat : "auto"
   };
-}, uE = (t, r = [], e = []) => {
+}, cE = (t, r = [], e = []) => {
   const o = (Array.isArray(t) ? t : []).filter(
     /** @param {any} [layer] @returns {any} */
     (l) => l && typeof l == "object"
@@ -32963,7 +32963,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     /** @param {any} [layer] @param {any} [index] @returns {any} */
     (l, u) => wb(l, r, u, Array.isArray(e) ? e[u] : null)
   );
-  return o.length > 0 ? o : (Array.isArray(e) && e.length > 0 ? e : lE(r)).map(
+  return o.length > 0 ? o : (Array.isArray(e) && e.length > 0 ? e : uE(r)).map(
     /** @param {any} [layer] @param {any} [index] @returns {any} */
     (l, u) => wb(l, r, u, l)
   );
@@ -32991,7 +32991,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
 }, Rb = (t) => {
   const r = Oc(t);
   return r.length > 0 ? r[r.length - 1] : Sa(t);
-}, cE = (t = [], r) => {
+}, dE = (t = [], r) => {
   const e = t || [], n = Array.from(new Set(e.map(Rb)));
   let o = n;
   if (r === "auto")
@@ -33006,11 +33006,11 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     availableMeasures: n,
     activeMeasures: o
   };
-}, dE = (t) => {
+}, fE = (t) => {
   if (!t) return 0;
   const r = t.original && typeof t.original.depth == "number" ? t.original.depth : typeof t.depth == "number" ? t.depth : null;
   return r !== null ? r : typeof t.depth == "number" ? t.depth : 0;
-}, Xp = (t) => dE(t) + 1, Or = (t) => t ? t.original && t.original._path ? String(t.original._path) : t._path ? String(t._path) : String(t.id || "") : "", fE = (t, r = []) => {
+}, Xp = (t) => fE(t) + 1, Or = (t) => t ? t.original && t.original._path ? String(t.original._path) : t._path ? String(t._path) : String(t.id || "") : "", pE = (t, r = []) => {
   const e = t ? String(t).split("|||") : [];
   return r.reduce(
     /** @param {any} [acc] @param {any} [field] @param {any} [index] @returns {any} */
@@ -33028,15 +33028,15 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     rowPath: n,
     label: ho(t, r),
     pathValues: n ? n.split("|||") : [],
-    fieldValues: fE(n, e)
+    fieldValues: pE(n, e)
   };
 }, Ah = (t, r = []) => ({
   kind: "column",
   columnId: t && t.id ? t.id : null,
   label: wa([t])(t),
-  pathValues: Dv(t),
-  fieldValues: aE(t, r)
-}), Lv = (t, r) => !!t && !!r && r.indexOf(`${t}|||`) === 0, Ca = (t) => !!(t && (t.original && (t.original._isTotal || t.original.__isGrandTotal__ || t.original._path === "__grand_total__") || t._isTotal || t.__isGrandTotal__ || t._path === "__grand_total__")), Cs = (t, r) => {
+  pathValues: Nv(t),
+  fieldValues: lE(t, r)
+}), zv = (t, r) => !!t && !!r && r.indexOf(`${t}|||`) === 0, Ca = (t) => !!(t && (t.original && (t.original._isTotal || t.original.__isGrandTotal__ || t.original._path === "__grand_total__") || t._isTotal || t.__isGrandTotal__ || t._path === "__grand_total__")), Cs = (t, r) => {
   if (!t || !r) return null;
   if (typeof t.getValue == "function") {
     const n = t.getValue(r);
@@ -33086,7 +33086,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     /** @param {any} [row] @param {any} [index] @returns {any} */
     (l, u) => {
       const c = Or(l), d = e[u + 1], p = d ? Or(d) : "";
-      return !Lv(c, p);
+      return !zv(c, p);
     }
   );
   if (r === "all") return o;
@@ -33109,13 +33109,13 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     /** @param {any} [row] @returns {any} */
     (l) => a.has(Or(l))
   );
-}, pE = (t, r, e) => {
+}, hE = (t, r, e) => {
   const n = e || Fh, o = [r.primary, ...n.filter(
     /** @param {any} [color] @returns {any} */
     (a) => a !== r.primary
   )];
   return o[t % o.length];
-}, zv = (t, r, e) => {
+}, Ov = (t, r, e) => {
   const n = Object.keys(t || {});
   if (n.length === 0) return null;
   const o = {};
@@ -33171,7 +33171,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
       groupKey: l.slice(0, l.length - 1).join("|||") || c
     };
   }
-), hE = (t, r, e, n) => {
+), gE = (t, r, e, n) => {
   if (!Array.isArray(t) || t.length === 0) return [];
   const o = (r || []).filter(
     /** @param {any} [row] @returns {any} */
@@ -33187,7 +33187,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     if (p !== void 0)
       for (let h = p + 1; h < o.length; h += 1) {
         const y = o[h], S = Or(y);
-        if (!Lv(c, S)) break;
+        if (!zv(c, S)) break;
         if (Xp(y) === d + 1) {
           const x = po(e[S]);
           x !== null && b.push({
@@ -33211,7 +33211,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
       segments: b
     };
   });
-}, gE = (t, r, e, n) => {
+}, mE = (t, r, e, n) => {
   const o = Array.isArray(t) ? t.slice(0, n) : [];
   return o.length === 0 ? [] : o.reduce(
     /** @param {any} [groups] @param {any} [row] @param {any} [index] @returns {any} */
@@ -33229,7 +33229,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     },
     []
   );
-}, Ov = (t, r) => {
+}, Bv = (t, r) => {
   if (!r || !Array.isArray(t) || t.length === 0)
     return { nodes: [], maxDepth: 0 };
   const e = t.filter((l) => l && !Ca(l));
@@ -33344,7 +33344,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
       })
     )
   };
-}, Bv = (t) => {
+}, Vv = (t) => {
   if (!Array.isArray(t) || t.length === 0)
     return { nodes: [], links: [], maxDepth: 0 };
   const r = [], e = [];
@@ -33370,7 +33370,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
 }, oc = (t, r, e, n) => ({
   x: t + e * Math.cos(n),
   y: r + e * Math.sin(n)
-}), mF = (t, r, e, n, o, a) => {
+}), vF = (t, r, e, n, o, a) => {
   const l = Math.max(1e-4, Math.min(Math.PI * 2 - 1e-4, a - o)), u = o + l, c = l > Math.PI ? 1 : 0, d = oc(t, r, n, o), p = oc(t, r, n, u);
   if (e <= 0)
     return [
@@ -33387,7 +33387,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     `A ${e} ${e} 0 ${c} 0 ${h.x} ${h.y}`,
     "Z"
   ].join(" ");
-}, mE = (t, r, e, n, o, a = []) => {
+}, yE = (t, r, e, n, o, a = []) => {
   if (!Array.isArray(t) || t.length === 0) return a;
   const l = t.map((d) => Math.abs(Number(d.value) || 0)), u = l.reduce(
     /** @param {any} [sum] @param {any} [value] @returns {any} */
@@ -33403,9 +33403,9 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
       innerRadius: Math.max(0, (n - 1) * o),
       outerRadius: n * o
     };
-    a.push(S), Array.isArray(d.children) && d.children.length > 0 && mE(d.children, c, y, n + 1, o, a), c = y;
+    a.push(S), Array.isArray(d.children) && d.children.length > 0 && yE(d.children, c, y, n + 1, o, a), c = y;
   }), a;
-}, yF = (t, r, e, n) => {
+}, xF = (t, r, e, n) => {
   if (!Array.isArray(t) || t.length === 0) return { nodes: [], links: [] };
   const o = { top: 24, right: 20, bottom: 40, left: 20 }, a = 18, l = /* @__PURE__ */ new Map();
   t.forEach((C) => {
@@ -33468,7 +33468,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     }
   ).filter(Boolean);
   return { nodes: p, links: R };
-}, yE = ({
+}, bE = ({
   rowIndexes: t,
   colIndexes: r,
   visibleRows: e,
@@ -33549,7 +33549,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     series: x,
     note: R.length > 0 ? R.join(", ") : null
   };
-}, bE = ({
+}, vE = ({
   rowIndexes: t,
   colIndexes: r,
   visibleRows: e,
@@ -33616,7 +33616,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     note: S.length > 0 ? S.join(", ") : null
   };
 }, Jp = (t, r, e, n = {}) => {
-  const o = n.orientation || "auto", a = n.hierarchyLevel === void 0 ? "all" : n.hierarchyLevel, l = ei(n.maxRows, Gc), u = ei(n.maxColumns, Ph), c = Array.isArray(n.rowFields) ? n.rowFields : [], d = Array.isArray(n.colFields) ? n.colFields : [], p = n.sortMode || "natural", b = zv(t, r, e);
+  const o = n.orientation || "auto", a = n.hierarchyLevel === void 0 ? "all" : n.hierarchyLevel, l = ei(n.maxRows, Gc), u = ei(n.maxColumns, Ph), c = Array.isArray(n.rowFields) ? n.rowFields : [], d = Array.isArray(n.colFields) ? n.colFields : [], p = n.sortMode || "natural", b = Ov(t, r, e);
   if (!b)
     return {
       title: null,
@@ -33730,7 +33730,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     };
     return ba(V, p);
   }
-  const P = (L === "columns" ? bE : yE)({
+  const P = (L === "columns" ? vE : bE)({
     rowIndexes: F,
     colIndexes: y,
     visibleRows: r,
@@ -33764,7 +33764,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
       /** @param {any} [row] @returns {any} */
       (A) => po(Cs(A, B.id)) !== null
     )
-  ), I = T ? Ov(E, T) : { nodes: [], maxDepth: 0 }, v = Th(I.nodes, p), j = Bv(v), N = {
+  ), I = T ? Bv(E, T) : { nodes: [], maxDepth: 0 }, v = Th(I.nodes, p), j = Vv(v), N = {
     title: null,
     subtitle: null,
     categories: P.categories,
@@ -33784,7 +33784,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
   };
   return ba(N, p);
 }, ll = (t, r, e = {}) => {
-  const n = e.orientation || "rows", o = e.hierarchyLevel === void 0 ? "all" : e.hierarchyLevel, a = ei(e.maxRows, Iv), l = ei(e.maxColumns, vb), u = Array.isArray(e.rowFields) ? e.rowFields : [], c = Array.isArray(e.colFields) ? e.colFields : [], d = e.sortMode || "natural", p = (t || []).filter(
+  const n = e.orientation || "rows", o = e.hierarchyLevel === void 0 ? "all" : e.hierarchyLevel, a = ei(e.maxRows, jv), l = ei(e.maxColumns, vb), u = Array.isArray(e.rowFields) ? e.rowFields : [], c = Array.isArray(e.colFields) ? e.colFields : [], d = e.sortMode || "natural", p = (t || []).filter(
     /** @param {any} [row] @returns {any} */
     (H) => !Ca(H)
   ), b = p, h = Xc(p), y = Math.max(
@@ -33818,7 +33818,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
       /** @param {any} [row] @returns {any} */
       (V) => po(Cs(V, H.id)) !== null
     )
-  ), _ = cE(C, e.measureIds), k = _.columns.slice(0, l), F = wa(k), L = k.length > 0 ? Ov(b, k[0]) : { nodes: [], maxDepth: 0 }, D = Th(L.nodes, d), P = Bv(D);
+  ), _ = dE(C, e.measureIds), k = _.columns.slice(0, l), F = wa(k), L = k.length > 0 ? Bv(b, k[0]) : { nodes: [], maxDepth: 0 }, D = Th(L.nodes, d), P = Vv(D);
   if (k.length === 0)
     return {
       title: null,
@@ -33927,14 +33927,14 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
   ), x), A = (() => {
     if (!(v.length === 1 && j)) return [];
     if (o === "all") {
-      const H = gE(x, B, N, a);
+      const H = mE(x, B, N, a);
       return H.some(
         /** @param {any} [group] @returns {any} */
         (V) => Array.isArray(V.segments) && V.segments.length > 1
       ) ? H : [];
     }
     if (typeof o == "number" && o < y) {
-      const H = hE(x, b, N, a);
+      const H = gE(x, b, N, a);
       return H.some(
         /** @param {any} [group] @returns {any} */
         (V) => Array.isArray(V.segments) && V.segments.length > 1
@@ -33964,9 +33964,9 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     activeHierarchyLevel: o
   };
   return ba($, d);
-}, Vv = (t, r, e) => {
+}, $v = (t, r, e) => {
   const n = Kc(e);
-  return uE(t, n).map(
+  return cE(t, n).map(
     /** @param {any} [layer] @param {any} [index] @returns {any} */
     (o, a) => {
       const l = n.find(
@@ -33983,7 +33983,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
         (c) => c !== null
       ) ? {
         ...o,
-        color: pE(a, { primary: Fh[0] }),
+        color: hE(a, { primary: Fh[0] }),
         name: o.name || Sa(l),
         columnId: l.id,
         values: u
@@ -34008,7 +34008,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
   maxHierarchyLevel: e,
   activeHierarchyLevel: r
 }), ul = (t, r, e = {}) => {
-  const n = e.hierarchyLevel === void 0 ? "all" : e.hierarchyLevel, o = ei(e.maxRows, Iv), a = Array.isArray(e.rowFields) ? e.rowFields : [], l = e.sortMode || "natural", u = (t || []).filter(
+  const n = e.hierarchyLevel === void 0 ? "all" : e.hierarchyLevel, o = ei(e.maxRows, jv), a = Array.isArray(e.rowFields) ? e.rowFields : [], l = e.sortMode || "natural", u = (t || []).filter(
     /** @param {any} [row] @returns {any} */
     (x) => !Ca(x)
   ), c = Xc(u), d = Math.max(
@@ -34023,7 +34023,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
       d,
       c
     );
-  const h = Vv(e.layers, b, r);
+  const h = $v(e.layers, b, r);
   if (h.length === 0)
     return xl(
       "No visible numeric columns are available for the combo chart layers.",
@@ -34065,7 +34065,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
   };
   return ba(S, l);
 }, Qp = (t, r, e, n = {}) => {
-  const o = n.hierarchyLevel === void 0 ? "all" : n.hierarchyLevel, a = ei(n.maxRows, Gc), l = Array.isArray(n.rowFields) ? n.rowFields : [], u = n.sortMode || "natural", c = zv(t, r, e);
+  const o = n.hierarchyLevel === void 0 ? "all" : n.hierarchyLevel, a = ei(n.maxRows, Gc), l = Array.isArray(n.rowFields) ? n.rowFields : [], u = n.sortMode || "natural", c = Ov(t, r, e);
   if (!c)
     return xl(
       "Select a range of value cells to build a combo chart.",
@@ -34102,7 +34102,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
   ), C = Kc(e).filter(
     /** @param {any} [column] @returns {any} */
     (F) => R.has(F.id)
-  ), _ = Vv(n.layers, x, C);
+  ), _ = $v(n.layers, x, C);
   if (_.length === 0)
     return xl(
       "The selected range does not contain numeric columns that can be layered.",
@@ -34141,7 +34141,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     activeHierarchyLevel: o
   };
   return ba(k, u);
-}, bF = (t, r = null) => {
+}, SF = (t, r = null) => {
   const e = t.filter(
     /** @param {any} [point] @returns {any} */
     (a) => a && Number.isFinite(a.x) && Number.isFinite(a.y)
@@ -34155,7 +34155,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     o.push(`L ${a.x} ${r}`), o.push(`L ${n.x} ${r}`), o.push("Z");
   }
   return o.join(" ");
-}, vF = (t) => {
+}, wF = (t) => {
   const r = t.filter(
     /** @param {any} [point] @returns {any} */
     (n) => n && Number.isFinite(n.x) && Number.isFinite(n.y) && Number.isFinite(n.baseY)
@@ -34167,21 +34167,21 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
   for (let n = r.length - 1; n >= 0; n -= 1)
     e.push(`L ${r[n].x} ${r[n].baseY}`);
   return e.push("Z"), e.join(" ");
-}, vE = (t, r, e) => {
+}, xE = (t, r, e) => {
   const n = r - t;
   if (n === 0) return [t];
   const o = n / Math.max(e - 1, 1), a = Math.pow(10, Math.floor(Math.log10(o))), l = o / a, u = l <= 1.5 ? a : l <= 3 ? 2 * a : l <= 7 ? 5 * a : 10 * a, c = Math.floor(t / u) * u, d = Math.ceil(r / u) * u, p = [];
   for (let b = c; b <= d + u * 0.01; b += u)
     p.push(Math.round(b * 1e10) / 1e10);
   return p;
-}, xF = (t, r, e) => {
+}, CF = (t, r, e) => {
   const n = (t || []).filter(
     /** @param {any} [value] @returns {any} */
     (p) => typeof p == "number" && Number.isFinite(p)
   ), o = n.length > 0 ? Math.min(...n, 0) : 0, a = n.length > 0 ? Math.max(...n, 0) : 0, l = a - o || 1, u = (p) => {
     const b = (p - o) / l;
     return r - e.bottom - b * (r - e.top - e.bottom);
-  }, c = u(0), d = vE(o, a, 5);
+  }, c = u(0), d = xE(o, a, 5);
   return {
     minValue: o,
     maxValue: a,
@@ -34189,7 +34189,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
     baselineY: c,
     tickValues: d
   };
-}, xE = (t, r, e, n, o, a = []) => {
+}, SE = (t, r, e, n, o, a = []) => {
   if (!Array.isArray(t) || t.length === 0 || e <= 0 || o <= 0)
     return a;
   const l = t.map((d) => typeof d.value == "number" && Number.isFinite(d.value) ? Math.abs(d.value) : 0), u = l.reduce(
@@ -34206,10 +34206,10 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), Iv = 50, vb
       width: y,
       height: o
     };
-    a.push(S), Array.isArray(d.children) && d.children.length > 0 && xE(d.children, c, y, n + 1, o, a), c += y;
+    a.push(S), Array.isArray(d.children) && d.children.length > 0 && SE(d.children, c, y, n + 1, o, a), c += y;
   }), a;
-}, SE = (t) => Array.isArray(t && t.series) && t.series.length > 1, _b = (t) => Array.isArray(t && t.stackedGroups) && t.stackedGroups.length > 0 || SE(t);
-function wE({
+}, wE = (t) => Array.isArray(t && t.series) && t.series.length > 1, _b = (t) => Array.isArray(t && t.stackedGroups) && t.stackedGroups.length > 0 || wE(t);
+function CE({
   buildChartRequestBase: t,
   buildChartStateOverrideSnapshot: r,
   chartCanvasPanes: e,
@@ -34545,7 +34545,7 @@ function wE({
   };
 }
 const kb = 24, Mb = 22;
-function CE({
+function RE({
   autoSizeBounds: t,
   theme: r = {},
   wrapHeaders: e = !1,
@@ -34577,7 +34577,7 @@ function CE({
     });
     const $ = C.getColumn(E);
     if (!$ || $.columnDef && $.columnDef.meta && $.columnDef.meta.isSchemaPlaceholder) return;
-    const H = c || "'Inter', system-ui, sans-serif", V = typeof d == "number" ? `${d}px` : d || "14px", z = Hi(`${V} ${H}`, 7.5), W = r.headerFontSize || V, q = typeof W == "number" ? `${W}px` : W, U = Hi(`${r.headerFontWeight ?? 600} ${q} ${H}`, 7.5), Y = Array.isArray(_) && _.find((Ge) => S(E, Ge)) || null, J = n && n[E] !== void 0 ? n[E] : l, Q = Object.prototype.hasOwnProperty.call(o || {}, E) ? o[E] : Y && Y.format || u || null, te = a && a[E] !== void 0 ? a[E] : x, ve = Y && Y.valueScale !== void 0 && Y.valueScale !== null ? Y.valueScale : k, X = Y && Y.unitSuffix !== void 0 && Y.unitSuffix !== null ? Y.unitSuffix : F, Z = ve != null || X ? { valueScale: ve, unitSuffix: X } : void 0, re = T ? b($) : [], de = r0({
+    const H = c || "'Inter', system-ui, sans-serif", V = typeof d == "number" ? `${d}px` : d || "14px", z = Hi(`${V} ${H}`, 7.5), W = r.headerFontSize || V, q = typeof W == "number" ? `${W}px` : W, U = Hi(`${r.headerFontWeight ?? 600} ${q} ${H}`, 7.5), Y = Array.isArray(_) && _.find((Ge) => S(E, Ge)) || null, J = n && n[E] !== void 0 ? n[E] : l, Q = Object.prototype.hasOwnProperty.call(o || {}, E) ? o[E] : Y && Y.format || u || null, te = a && a[E] !== void 0 ? a[E] : x, ve = Y && Y.valueScale !== void 0 && Y.valueScale !== null ? Y.valueScale : k, X = Y && Y.unitSuffix !== void 0 && Y.unitSuffix !== null ? Y.unitSuffix : F, Z = ve != null || X ? { valueScale: ve, unitSuffix: X } : void 0, re = T ? b($) : [], de = o0({
       columnId: E,
       baseSize: $.columnDef && $.columnDef.size || t.minWidth,
       rows: A,
@@ -34654,7 +34654,7 @@ function CE({
     handleAutoSizeToolbarClick: P
   };
 }
-function RE({
+function _E({
   runtimeDataError: t,
   setRuntimeDataError: r,
   requestVisibleViewportRefresh: e,
@@ -34675,8 +34675,8 @@ function RE({
     runtimeDataError: t && !u() ? { ...t, retrying: !0 } : t
   };
 }
-const _E = 250;
-function kE({
+const kE = 250;
+function ME({
   activeFilterCol: t,
   dispatchServerSideRuntimeSetProps: r,
   filterOptionMeta: e,
@@ -34699,7 +34699,7 @@ function kE({
     );
   }, [c]), h = g.useCallback((x, R = {}) => {
     if (!a || !x) return !1;
-    const C = R && R.search !== void 0 && R.search !== null ? String(R.search) : "", _ = Number(R && R.offset), k = Number.isFinite(_) && _ > 0 ? Math.floor(_) : 0, F = _E, L = `${x}::${C}::${k}`, D = e && e[x] ? e[x] : null;
+    const C = R && R.search !== void 0 && R.search !== null ? String(R.search) : "", _ = Number(R && R.offset), k = Number.isFinite(_) && _ > 0 ? Math.floor(_) : 0, F = kE, L = `${x}::${C}::${k}`, D = e && e[x] ? e[x] : null;
     if (k === 0 && Object.prototype.hasOwnProperty.call(n || {}, x) && D && D.search === C && D.loading !== !0)
       return o.current = null, !1;
     if (o.current === L) return !1;
@@ -34753,7 +34753,7 @@ const fp = {
   yellowBlue: { low: [255, 220, 0], high: [30, 90, 200], darkLow: "#5a4700", darkHigh: "#0a2a6e" },
   orangePurp: { low: [255, 140, 0], high: [120, 50, 200], darkLow: "#5c3000", darkHigh: "#2a0060" }
 };
-function ME({
+function EE({
   colorPalette: t,
   colorScaleMode: r,
   colorScaleColumns: e = null,
@@ -34808,7 +34808,7 @@ function ME({
   }, [t, r, b, a, d]);
   return { COLOR_PALETTES: fp, clientColorScaleStats: p, colorScaleStats: b, getConditionalStyle: h };
 }
-function EE({
+function PE({
   comparisonCellCountsRef: t,
   comparisonCellEpoch: r,
   comparisonCellOriginalValuesRef: e,
@@ -34906,7 +34906,7 @@ function EE({
   }, [t, r, e, n.activeCount, o, k, F]);
   return { getStableDataRowId: k, rawTableData: F, tableData: L };
 }
-function PE(t, r, e, n, o) {
+function FE(t, r, e, n, o) {
   var l, u;
   const a = t[e];
   return {
@@ -34924,10 +34924,10 @@ function pp(t, r) {
 function hp(t, r) {
   return t.colId === void 0 ? t.colIndex : r.findIndex((e) => e.id === t.colId);
 }
-function FE(t, r, e, n, o) {
+function AE(t, r, e, n, o) {
   return JSON.stringify([t, r, e, n, o]);
 }
-function AE({
+function TE({
   buildSelectedClipboardPayload: t,
   copyRichToClipboard: r,
   copyCurrentTableToClipboard: e,
@@ -34964,7 +34964,7 @@ function AE({
   Object.is($.current, o) || ($.current = o, A.current = o ?? null);
   const H = g.useRef(!!p), V = g.useRef(p);
   Object.is(V.current, p) || (V.current = p, H.current = !!p);
-  const z = g.useCallback((te, ve) => PE(
+  const z = g.useCallback((te, ve) => FE(
     l(),
     ga(v),
     te,
@@ -35197,7 +35197,7 @@ function AE({
     selectRange: W
   };
 }
-function TE({
+function IE({
   dispatchBatchUpdateRequest: t,
   getDisplayRows: r,
   lastSelected: e,
@@ -35240,7 +35240,7 @@ function TE({
   }, [t, r, e, n]);
 }
 const Eb = /* @__PURE__ */ new Set(["__row_number__", "__report_config__"]);
-function IE({
+function jE({
   cachedColSchema: t,
   cellFormatRules: r,
   colorPalette: e,
@@ -35359,7 +35359,7 @@ function IE({
       return S(he) || (he.columnDef && typeof he.columnDef.header == "string" ? he.columnDef.header : he.id);
     const ae = x(he);
     if (ae.length <= 1) return ae[0] || S(he) || he.id;
-    const Ie = RS(ae[ae.length - 1] || "");
+    const Ie = _S(ae[ae.length - 1] || "");
     return [...ae.slice(0, -1), Ie].filter(Boolean).join(pe || " ");
   }, [S, x, L]), Q = g.useCallback((he) => he && he.original !== void 0 ? he.original : he, []), te = g.useCallback((he, ee, pe) => ee && ee._path !== void 0 && ee._path !== null && ee._path !== "" ? String(ee._path) : he && he.id !== void 0 && he.id !== null && he.id !== "" ? String(he.id) : ee && ee.id !== void 0 && ee.id !== null && ee.id !== "" ? String(ee.id) : ee && ee._id !== void 0 && ee._id !== null && ee._id !== "" ? String(ee._id) : String(pe), []), ve = g.useCallback((he, ee, pe, ae = void 0) => {
     if (ae !== void 0) return ae;
@@ -35631,7 +35631,7 @@ function IE({
       colorPalette: e,
       colorScaleStats: o ? { byCol: o.byCol || {}, table: o.table || null } : null
     };
-  }, [r, e, n, o, a, l, u, c, d, p, b, h, S, x, z, J, W, _, V, L, D, E, j, N, $]), vt = g.useCallback((he) => rk(he && typeof he == "object" && (he.html !== void 0 || he.text !== void 0) ? he : { text: he }), []), Te = g.useCallback((he, ee = "Copied!") => he ? vt(he).then(() => (ee && v(ee, "success"), !0)).catch(
+  }, [r, e, n, o, a, l, u, c, d, p, b, h, S, x, z, J, W, _, V, L, D, E, j, N, $]), vt = g.useCallback((he) => ok(he && typeof he == "object" && (he.html !== void 0 || he.text !== void 0) ? he : { text: he }), []), Te = g.useCallback((he, ee = "Copied!") => he ? vt(he).then(() => (ee && v(ee, "success"), !0)).catch(
     /** @param {any} [error] @returns {any} */
     (pe) => (console.warn("Copy to clipboard failed:", pe), v("Copy failed. Check browser clipboard permissions.", "error"), !1)
   ) : Promise.resolve(!1), [vt, v]), Ye = g.useCallback((he, ee = "Copied!") => !he || !he.text && !he.html ? Promise.resolve(!1) : vt(he).then(() => (ee && v(ee, "success"), !0)).catch(
@@ -35670,7 +35670,7 @@ function IE({
     triggerExportDownload: je
   };
 }
-function jE({
+function DE({
   colFields: t,
   columnPinning: r,
   columnVirtualizerRef: e,
@@ -35714,7 +35714,7 @@ function jE({
     d(F, (C === "asc" || C === "desc") && (R === "label" || R === "total") ? "success" : "info");
   }, [e, o, a, c, d, p]), getPinningState: b, getPivotColumnSortField: h, getPivotColumnSortState: y };
 }
-function DE({ autoSizeBounds: t, id: r, parentRef: e, table: n }) {
+function NE({ autoSizeBounds: t, id: r, parentRef: e, table: n }) {
   const o = g.useCallback(() => e && e.current ? e.current : typeof document > "u" ? null : (typeof r == "string" && r ? document.getElementById(r) : null) || document, [r, e]), a = g.useCallback((c) => {
     if (typeof document > "u" || typeof window > "u" || !c) return null;
     const d = o();
@@ -35787,8 +35787,8 @@ function DE({ autoSizeBounds: t, id: r, parentRef: e, table: n }) {
   }, [t.maxWidth, t.minWidth, a, n]);
   return { getRenderedCellWidthForColumn: l, getRenderedHeaderWidthForColumn: a, queueHeaderFitValidation: u };
 }
-const NE = /* @__PURE__ */ new Set(["hierarchy", "__row_number__", "__report_config__"]);
-function LE({
+const LE = /* @__PURE__ */ new Set(["hierarchy", "__row_number__", "__report_config__"]);
+function zE({
   getDisplayRows: t,
   maxAutoSizeSampleRows: r,
   normalizedInitialValConfigs: e,
@@ -35882,7 +35882,7 @@ function LE({
     ), j;
   }, [y, d]), x = g.useCallback((v) => h(v).filter(
     /** @param {any} [columnId] @returns {any} */
-    (j) => !NE.has(j)
+    (j) => !LE.has(j)
   ), [h]), R = g.useCallback((v) => {
     const j = S(x(v));
     if (j.length === 0) return "fixed:2";
@@ -35980,7 +35980,7 @@ Examples: fixed:2, currency:$, accounting:€, percent, compact`, R(v));
     if (B) {
       const $ = j.startsWith("__RowTotal__") ? "Total " : "";
       if (B.label) return `${$}${String(B.label)}`;
-      const H = B.agg === "formula" ? B.field || j : `${Bn(B.field)} (${h0(B.agg, B.weightField)})`;
+      const H = B.agg === "formula" ? B.field || j : `${Bn(B.field)} (${g0(B.agg, B.weightField)})`;
       return `${$}${H}`;
     }
     const A = v.columnDef || {};
@@ -36021,7 +36021,7 @@ Examples: fixed:2, currency:$, accounting:€, percent, compact`, R(v));
     selectionValueFormat: D
   };
 }
-function zE({
+function OE({
   activeChartDefinitionId: t,
   activeReportId: r,
   cellFormatRules: e,
@@ -36244,7 +36244,7 @@ function zE({
     Ce !== yt.current && (yt.current = Ce, at());
   }, [at, Ce]), { buildCurrentViewState: Vt, handleSaveView: at };
 }
-function OE({
+function BE({
   activeRowVirtualizerRef: t,
   columnVirtualizerRef: r,
   parentRef: e,
@@ -36313,13 +36313,13 @@ function Qc(t, r) {
   const c = l.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return u ? `${n ? "-" : ""}${c}.${u}` : `${n ? "-" : ""}${c}`;
 }
-function BE(t) {
+function VE(t) {
   return Object.fromEntries(Object.entries(t.aggData).flatMap(([r, e]) => {
     const n = sr(e);
     return n === null ? [] : [[r, n]];
   }));
 }
-const VE = /* @__PURE__ */ new Set([
+const $E = /* @__PURE__ */ new Set([
   "depth",
   "subRows",
   "_id",
@@ -36344,7 +36344,7 @@ const VE = /* @__PURE__ */ new Set([
   "__isSubtotal__",
   "__virtualIndex"
 ]), Pb = (t) => !!t && typeof t == "object" && !Array.isArray(t);
-function $E(t, r, e = !1) {
+function HE(t, r, e = !1) {
   const n = new Set(r), o = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map(), l = t.map((u) => {
     const { row: c } = u, d = !!(c._isTotal || c.__isGrandTotal__ || c.__isSubtotal__), p = d && !c.__isSubtotal__ && !c._isTabularSubtotal, b = p ? 0 : Math.max(0, Number(c.depth) || 0), h = p ? [] : Array.isArray(c._pathFields) ? c._pathFields.filter((x) => typeof x == "string") : r.slice(0, b + 1), y = Array.isArray(c._pivotPath) && c._pivotPath.length === h.length ? c._pivotPath : h.map((x) => c[x]), S = h.length ? y.map((x) => x == null ? null : String(x)) : [];
     return { entry: u, total: d, level: b, fields: h, parts: S };
@@ -36362,7 +36362,7 @@ function $E(t, r, e = !1) {
       total: c,
       expanded: y && (u.expanded ?? !!h._is_expanded),
       parent: C,
-      aggData: Object.fromEntries(Object.entries(h).filter(([F]) => !VE.has(F) && !n.has(F))),
+      aggData: Object.fromEntries(Object.entries(h).filter(([F]) => !$E.has(F) && !n.has(F))),
       ..._ ? { data: { ..._ } } : {},
       ...Pb(h._rowMeta) ? { meta: { ...h._rowMeta } } : {}
     });
@@ -36376,9 +36376,9 @@ function Fb(t, r, e) {
     e && n.__ALL__ === !0 || !e && n.__ALL__ !== !0 ? delete n[o] : Object.defineProperty(n, o, { value: e, enumerable: !0, configurable: !0, writable: !0 });
   return n;
 }
-function HE(t) {
+function WE(t) {
   var B;
-  const { options: r, entries: e, rowFields: n, groupAllowUnbalanced: o, scope: a } = t, l = g.useMemo(() => $E(e, n, o), [e, n, o]), [u, c] = g.useState([]), [d, p] = g.useState(0), b = (r == null ? void 0 : r.selectedRowIds) ?? u, h = g.useMemo(() => new Set(b), [b]), y = g.useRef({ source: t, nodes: l, selectedIds: b });
+  const { options: r, entries: e, rowFields: n, groupAllowUnbalanced: o, scope: a } = t, l = g.useMemo(() => HE(e, n, o), [e, n, o]), [u, c] = g.useState([]), [d, p] = g.useState(0), b = (r == null ? void 0 : r.selectedRowIds) ?? u, h = g.useMemo(() => new Set(b), [b]), y = g.useRef({ source: t, nodes: l, selectedIds: b });
   y.current = { source: t, nodes: l, selectedIds: b };
   const [S, x] = g.useState(), R = g.useRef({ scope: a, groups: /* @__PURE__ */ new Set() }), C = r == null ? void 0 : r.isGroupOpenByDefault, _ = (r == null ? void 0 : r.groupDefaultExpanded) ?? 0, { hierarchyInnerRenderer: k, headerRenderer: F, cellRenderers: L, getCellClass: D, getRowAttributes: P, getRowClass: E } = r ?? {}, T = g.useMemo(() => {
     if (!k && !F && !L && !D && !E && !P) return;
@@ -36390,7 +36390,7 @@ function HE(t) {
       cellRenderers: L,
       getCellClass: D && ((H, V, z) => {
         let W = A.get(H);
-        return W || (W = BE(H), A.set(H, W)), D({ node: H, colId: V, value: z, row: W });
+        return W || (W = VE(H), A.set(H, W)), D({ node: H, colId: V, value: z, row: W });
       }),
       getRowProps: (E || P) && ((H) => {
         const V = l.get(H);
@@ -36456,7 +36456,7 @@ function HE(t) {
           return;
         }
         x({ target: q, scope: U.navigationScope });
-        const Q = ((Y == null ? void 0 : Y.path) ?? (Array.isArray(q) ? q : T0(q) ?? q.split("|||"))).slice(0, -1);
+        const Q = ((Y == null ? void 0 : Y.path) ?? (Array.isArray(q) ? q : I0(q) ?? q.split("|||"))).slice(0, -1);
         if (U.groupAllowUnbalanced)
           for (; Q.length && Q[Q.length - 1] === null; ) Q.pop();
         Q.length && V(Q, !0);
@@ -36525,10 +36525,10 @@ function HE(t) {
       }
   }, [I, l, r == null ? void 0 : r.onRowGroupOpened, a]), { api: I.api, click: r != null && r.selectOnClick ? I.click : void 0, selected: h, renderRevision: d, presentation: T };
 }
-const WE = (t) => !t || typeof t != "object" ? null : t.state && typeof t.state == "object" ? t.state : t;
-function qE({ parentRef: t, viewState: r }) {
+const qE = (t) => !t || typeof t != "object" ? null : t.state && typeof t.state == "object" ? t.state : t;
+function UE({ parentRef: t, viewState: r }) {
   g.useEffect(() => {
-    const e = WE(r), n = e != null && e.scroll && typeof e.scroll == "object" ? e.scroll : null;
+    const e = qE(r), n = e != null && e.scroll && typeof e.scroll == "object" ? e.scroll : null;
     if (!n || !t.current) return;
     const o = Number.isFinite(n.top) ? Math.max(0, n.top) : null, a = Number.isFinite(n.left) ? Math.max(0, n.left) : null;
     if (o === null && a === null) return;
@@ -36555,7 +36555,7 @@ function qE({ parentRef: t, viewState: r }) {
   }, [t, r]);
 }
 const Li = /* @__PURE__ */ new Set(["cancelled", "completed", "failed", "interrupted"]);
-function UE(t) {
+function GE(t) {
   let r = t, e = null;
   const n = /* @__PURE__ */ new Set(), o = (C) => e === C && !C.disposed, a = (C) => {
     clearTimeout(C.pollTimer), C.pollTimer = null;
@@ -36681,7 +36681,7 @@ function UE(t) {
     }
   };
 }
-function GE({
+function KE({
   abortGenerationRef: t,
   activeExportRequestIdRef: r,
   buildExportStyleProfile: e,
@@ -36763,7 +36763,7 @@ function GE({
     setIsExporting: I,
     setPartModal: v
   };
-  d.current || (d.current = UE(W));
+  d.current || (d.current = GE(W));
   const q = d.current;
   q.configure(W);
   const U = (Z = "xlsx", re = {}) => {
@@ -36876,7 +36876,7 @@ function GE({
       I(!0), E(null), setTimeout(async () => {
         try {
           const re = h();
-          await (Z === "csv" ? ik : ok)(j, D, re.length > 0 ? re : null, {
+          await (Z === "csv" ? sk : ik)(j, D, re.length > 0 ? re : null, {
             filename: Z === "csv" ? "pivot.csv" : "pivot.xlsx",
             columns: S(),
             /** @param {any} [column] @returns {any} */
@@ -37150,7 +37150,7 @@ const Vc = class Vc {
     }
     if (r.type === "SNAPSHOT") {
       const h = Array.isArray(r.rows) ? r.rows : [], y = /* @__PURE__ */ new Set(), S = /* @__PURE__ */ new Set(), x = /* @__PURE__ */ new Map(), R = /* @__PURE__ */ new Set(), C = /* @__PURE__ */ new Set();
-      this.ambiguousDisplay = ow(h);
+      this.ambiguousDisplay = iw(h);
       const _ = (E) => {
         const T = String(E._path || E._id || E._canonicalPath || ""), I = String(E._canonicalPath || E._rowKey || T);
         if (!T && !I) return;
@@ -37312,7 +37312,7 @@ const Vc = class Vc {
 };
 Vc.MAX_STREAM_ROWS = 2e4;
 let Zp = Vc;
-function KE(t) {
+function YE(t) {
   const {
     streamingConfig: r,
     diffConfig: e,
@@ -37839,21 +37839,21 @@ const oa = "__ALL__", ia = (...t) => {
 };
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-C1FZi16U.js"
+  "./PivotCharts-ClNjbbKZ.js"
 ).then((t) => ({
   default: t.PivotChartModal
 })));
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-C1FZi16U.js"
+  "./PivotCharts-ClNjbbKZ.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 })));
-function YE(t, r, e) {
+function XE(t, r, e) {
   var Ie, qe, ye, ze, nt, be, Ce, me, ut, _t, Zt, He, un, zt, Pt, Jt, Xt, bn, Tn, Gt;
   const n = { ...t };
   g.useEffect(() => {
-    n.setColumnPinning((ne) => yk(ne, n));
+    n.setColumnPinning((ne) => bk(ne, n));
   }, [n.immersiveMode, n.layoutMode, n.pivotMode, n.rowFields, n.showReportConfigColumn, n.showRowNumbers]), n.columnSortMetadataRef = g.useRef(/* @__PURE__ */ new Map()), g.useEffect(() => {
     const ne = n.columnSortMetadataRef.current;
     (Array.isArray(n.sorting) ? n.sorting : []).forEach((ue) => {
@@ -37880,7 +37880,7 @@ function YE(t, r, e) {
         nulls: ct.nulls
       } : {},
       ...Ae || {}
-    }, At = nE({
+    }, At = rE({
       sorting: n.sorting,
       columnId: ne,
       desc: ue,
@@ -37905,7 +37905,7 @@ function YE(t, r, e) {
     const {
       left: At,
       right: qt
-    } = n.columnPinning, kt = PS(wt);
+    } = n.columnPinning, kt = FS(wt);
     if (!kt) {
       const en = Array.isArray(n.sorting) && n.sorting.some((Le) => Le && Le.id !== ue), De = Array.isArray(n.sorting) ? n.sorting.findIndex((Le) => Le && Le.id === ue) : -1, it = De >= 0 ? De + 1 : null, se = it ? `Update Priority ${it}` : "Add", $e = {
         sortType: "absolute",
@@ -38296,7 +38296,7 @@ function YE(t, r, e) {
     total: n.staticTotal,
     minMax: n.staticMinMax
   }), [n.filteredData, n.staticTotal, n.staticMinMax]);
-  const o = kE({
+  const o = ME({
     activeFilterCol: n.activeFilterCol,
     dispatchServerSideRuntimeSetProps: n.dispatchServerSideRuntimeSetProps,
     filterOptionMeta: n.filterOptionMeta,
@@ -38333,7 +38333,7 @@ function YE(t, r, e) {
       }), Me ? Ze : Ae;
     });
   }, [n.columns, n.serverSide]), n.parentRef = g.useRef(null), n.liveRowOverlayRef = g.useRef(null), n.expansionScrollRestoreRef = g.useRef(null), n.expansionScrollRestoreRafRef = g.useRef(null), n.subtreeExpandRef = g.useRef(null), n.pendingExpansionRef = g.useRef(null);
-  const a = OE({
+  const a = BE({
     activeRowVirtualizerRef: n.activeRowVirtualizerRef,
     columnVirtualizerRef: n.columnVirtualizerRef,
     parentRef: n.parentRef,
@@ -38341,11 +38341,11 @@ function YE(t, r, e) {
     pinnedDisplayMetaRef: n.pinnedDisplayMetaRef
   });
   for (const [ne, ue] of Object.entries(a)) n[ne] = ue;
-  qE({
+  UE({
     parentRef: n.parentRef,
     viewState: n.viewState
   });
-  const l = zE({
+  const l = OE({
     activeChartDefinitionId: n.activeChartDefinitionId,
     activeReportId: n.activeReportId,
     cellFormatRules: n.cellFormatRules,
@@ -38498,7 +38498,7 @@ function YE(t, r, e) {
     });
   }, [n.serverSide]), n.layoutRequestFields = g.useCallback((ne = !1, ue = !1) => {
     var Ze, ot;
-    const Ae = n.layoutScopeCacheKeyRef.current !== n.serverSideCacheKey, Me = tv(
+    const Ae = n.layoutScopeCacheKeyRef.current !== n.serverSideCacheKey, Me = nv(
       n.pivotLayoutOrder,
       n.layoutRevisionRef.current,
       n.layoutAcknowledgedManifestRef.current,
@@ -38534,7 +38534,7 @@ function YE(t, r, e) {
     requestUrgentColumnViewport: n.requestUrgentColumnViewport,
     requestVisibleViewportRefresh: n.requestVisibleViewportRefresh,
     refreshLoadedRows: n.refreshLoadedRows
-  } = KM({
+  } = YM({
     parentRef: n.parentRef,
     serverSide: n.serverSide,
     rowCount: n.effectiveRowCount,
@@ -38582,7 +38582,7 @@ function YE(t, r, e) {
       typeof n.requestVisibleViewportRefresh == "function" && n.requestVisibleViewportRefresh();
     }
   }), [n.patchRowsByKey, n.requestVisibleViewportRefresh]), h = !!(n.structuralInFlight || n.pendingExpansionRef && n.pendingExpansionRef.current || n.structuralPendingVersionRef && n.structuralPendingVersionRef.current);
-  n.liveSubscriptionStore = KE({
+  n.liveSubscriptionStore = YE({
     streamingConfig: n.streamingConfig,
     diffConfig: n.diffConfig,
     streamUpdates: n.streamUpdates,
@@ -38601,7 +38601,7 @@ function YE(t, r, e) {
       viewportEnd: ((be = (nt = n.latestViewportRef) == null ? void 0 : nt.current) == null ? void 0 : be.end) ?? 100
     },
     callbacks: b
-  }), n.liveRowOverlayRef.current = n.liveSubscriptionStore ? n.liveSubscriptionStore.overlayHeldRow : null, { retryRuntimeData: n.retryRuntimeData, runtimeDataError: n.runtimeDataError } = RE({
+  }), n.liveRowOverlayRef.current = n.liveSubscriptionStore ? n.liveSubscriptionStore.overlayHeldRow : null, { retryRuntimeData: n.retryRuntimeData, runtimeDataError: n.runtimeDataError } = _E({
     runtimeDataError: n.runtimeDataError,
     setRuntimeDataError: n.setRuntimeDataError,
     requestVisibleViewportRefresh: n.requestVisibleViewportRefresh,
@@ -38614,7 +38614,7 @@ function YE(t, r, e) {
     }, 0));
   }, [n.requestVisibleViewportRefresh, n.serverSide]), g.useEffect(() => () => {
     n.deferredViewportRefreshTimeoutRef.current !== null && clearTimeout(n.deferredViewportRefreshTimeoutRef.current);
-  }, []), n.themeRef = g.useRef(n.theme), n.themeRef.current = n.theme, n.dataBarsColumnsRef = g.useRef(n.dataBarsColumns), n.dataBarsColumnsRef.current = n.dataBarsColumns, n.pendingRowTransitionsRef = g.useRef(n.pendingRowTransitions), n.pendingRowTransitionsRef.current = n.pendingRowTransitions, n.columns = sE({
+  }, []), n.themeRef = g.useRef(n.theme), n.themeRef.current = n.theme, n.dataBarsColumnsRef = g.useRef(n.dataBarsColumns), n.dataBarsColumnsRef.current = n.dataBarsColumns, n.pendingRowTransitionsRef = g.useRef(n.pendingRowTransitions), n.pendingRowTransitionsRef.current = n.pendingRowTransitions, n.columns = aE({
     sortOptions: n.effectiveSortOptions,
     sorting: n.sorting,
     serverSide: n.serverSide,
@@ -38691,7 +38691,7 @@ function YE(t, r, e) {
     measureGroups: n.measureGroups,
     valueScale: n.valueScale,
     unitSuffix: n.unitSuffix
-  }), n.availableColumnOrderIds = g.useMemo(() => x1(n.columns), [n.columns]), n.effectiveColumnOrder = g.useMemo(() => {
+  }), n.availableColumnOrderIds = g.useMemo(() => S1(n.columns), [n.columns]), n.effectiveColumnOrder = g.useMemo(() => {
     var ne;
     return ua(
       n.serverSide && ((ne = n.cachedColSchema) != null && ne.layoutRevision) ? n.availableColumnOrderIds : n.columnOrder,
@@ -38702,7 +38702,7 @@ function YE(t, r, e) {
   }, [n.columnOrder, n.effectiveColumnOrder, n.serverSide]), g.useEffect(() => {
     !n.serverSide || n.columnOrder.length === 0 || !n.cachedColSchema || n.setPivotLayoutOrder((ne) => {
       var Ae, Me;
-      const ue = S1(ne, n.columnOrder, n.cachedColSchema);
+      const ue = w1(ne, n.columnOrder, n.cachedColSchema);
       return typeof window < "u" && window.__PIVOT_QUALIFY_KEYBOARD_MOVES__ === !0 && (window.__pivotLayoutStateTrace = window.__pivotLayoutStateTrace || [], window.__pivotLayoutStateTrace.push({
         at: performance.now(),
         phase: "reconcile",
@@ -38771,7 +38771,7 @@ function YE(t, r, e) {
       n.queueHeaderFitValidation(kt, $t);
     }));
   }, [y, n.autoSizeBounds.maxWidth, n.colFields, n.fontFamily, n.fontSize, n.getDisplayHeaderTextStackForColumn, n.getRenderedCellWidthForColumn, n.getRenderedHeaderWidthForColumn, n.queueHeaderFitValidation, n.rowFields, n.theme, (me = n.uiConfig) == null ? void 0 : me.wrapHeaders, n.valConfigs]);
-  const { toggle: R, clear: C } = vk(n.setPendingRowTransitions);
+  const { toggle: R, clear: C } = xk(n.setPendingRowTransitions);
   g.useEffect(() => {
     if (!n.serverSide || !n.structuralInFlight) return;
     const ne = n.structuralPendingVersionRef.current, ue = Number(n.dataVersion);
@@ -38792,7 +38792,7 @@ function YE(t, r, e) {
   const _ = va(
     n.liveSubscriptionStore.subscribeStatus,
     n.liveSubscriptionStore.getStatus
-  ), k = EE({
+  ), k = PE({
     comparisonCellCountsRef: n.comparisonCellCountsRef,
     comparisonCellEpoch: n.comparisonCellEpoch,
     comparisonCellOriginalValuesRef: n.comparisonCellOriginalValuesRef,
@@ -38814,7 +38814,7 @@ function YE(t, r, e) {
     liveChangedRevision: _ ? _.sourceRevision : 0
   });
   for (const [ne, ue] of Object.entries(k)) n[ne] = ue;
-  const F = ME({
+  const F = EE({
     colorPalette: n.colorPalette,
     colorScaleMode: n.colorScaleMode,
     colorScaleColumns: n.colorScaleColumns,
@@ -38927,7 +38927,7 @@ function YE(t, r, e) {
     (Array.isArray(n.sorting) ? n.sorting : []).forEach((Ze) => {
       Ze && Ze.id && Ae.set(Ze.id, { ...Ae.get(Ze.id) || {}, ...Ze });
     });
-    const Me = tE(ue, Ae, n.effectiveSortOptions);
+    const Me = nE(ue, Ae, n.effectiveSortOptions);
     n.setSorting(Me), !n.serverSide && n.setPropsRef.current && n.setPropsRef.current({
       sorting: Me,
       sortEvent: {
@@ -38937,7 +38937,7 @@ function YE(t, r, e) {
         timestamp: Date.now()
       }
     });
-  }, n.table = fM({
+  }, n.table = pM({
     data: n.tableData,
     columns: n.columns,
     state: n.tableState,
@@ -39002,10 +39002,10 @@ function YE(t, r, e) {
       ia("onColumnSizingChange"), n.setColumnSizing(ne);
     },
     getRowId: n.getRowId,
-    getCoreRowModel: oM(),
-    getExpandedRowModel: n.serverSide ? void 0 : iM(),
-    getGroupedRowModel: n.serverSide ? void 0 : sM(),
-    getPaginationRowModel: n.paginationConfig.enabled ? lM() : void 0,
+    getCoreRowModel: iM(),
+    getExpandedRowModel: n.serverSide ? void 0 : sM(),
+    getGroupedRowModel: n.serverSide ? void 0 : aM(),
+    getPaginationRowModel: n.paginationConfig.enabled ? uM() : void 0,
     onPaginationChange: n.paginationConfig.enabled ? n.setPaginationState : void 0,
     getSubRows: n.getSubRows,
     enableRowPinning: !0,
@@ -39037,7 +39037,7 @@ function YE(t, r, e) {
     rightCols: n.rightCols,
     centerCols: n.centerCols,
     preciseVisibleColRange: n.preciseVisibleColRange
-  } = YM({
+  } = XM({
     parentRef: n.parentRef,
     table: n.table,
     serverSide: n.serverSide,
@@ -39102,10 +39102,10 @@ function YE(t, r, e) {
   }, [n.serverSide, n.virtualCenterCols, n.preciseVisibleColRange.start, n.preciseVisibleColRange.end, n.visibleColRange, n.colRequestStart, n.colRequestEnd, n.needsColSchema, n.totalCenterCols, n.pendingColumnSkeletonCount, n.pendingHorizontalColumnCount, n.showColumnLoadingSkeletons, n.isHorizontalColumnRequestPending, n.isRequestPending, n.structuralInFlight, n.parentRef]), {
     getHeaderStickyStyle: n.getHeaderStickyStyle,
     getStickyStyle: n.getStickyStyle
-  } = $M(n.theme, n.leftCols, n.rightCols);
-  const B = LE({
+  } = HM(n.theme, n.leftCols, n.rightCols);
+  const B = zE({
     getDisplayRows: n.getDisplayRows,
-    maxAutoSizeSampleRows: lw,
+    maxAutoSizeSampleRows: uw,
     normalizedInitialValConfigs: n.normalizedInitialValConfigs,
     selectedCells: n.selectedCells,
     setColorScaleMode: n.setColorScaleMode,
@@ -39116,7 +39116,7 @@ function YE(t, r, e) {
     valConfigs: n.valConfigs
   });
   for (const [ne, ue] of Object.entries(B)) n[ne] = ue;
-  const A = DE({
+  const A = NE({
     autoSizeBounds: n.autoSizeBounds,
     id: n.id,
     parentRef: n.parentRef,
@@ -39143,7 +39143,7 @@ function YE(t, r, e) {
     return ne.map((ln) => {
       var Fe, rt, Je, Mt;
       const vn = ln.id, en = ln.columnDef && ln.columnDef.size || (typeof ln.getSize == "function" ? ln.getSize() : 100) || 100, De = Array.isArray(n.valConfigs) && typeof n.matchesSelectedColumnToValueConfig == "function" && n.valConfigs.find((et) => n.matchesSelectedColumnToValueConfig(vn, et)) || null, it = n.columnDecimalOverrides && n.columnDecimalOverrides[vn] !== void 0 ? n.columnDecimalOverrides[vn] : n.decimalPlaces, se = Object.prototype.hasOwnProperty.call(n.columnFormatOverrides || {}, vn) ? n.columnFormatOverrides[vn] : De && De.format || n.defaultValueFormat || null, $e = n.columnGroupSeparatorOverrides && n.columnGroupSeparatorOverrides[vn] !== void 0 ? n.columnGroupSeparatorOverrides[vn] : n.numberGroupSeparator, lt = De && De.valueScale !== void 0 && De.valueScale !== null ? De.valueScale : n.valueScale, pt = De && De.unitSuffix !== void 0 && De.unitSuffix !== null ? De.unitSuffix : n.unitSuffix, ht = lt != null || pt ? { valueScale: lt, unitSuffix: pt } : void 0, Le = typeof n.getDisplayHeaderTextStackForColumn == "function" ? n.getDisplayHeaderTextStackForColumn(ln) : typeof ((Fe = ln.columnDef) == null ? void 0 : Fe.header) == "string" ? [Bn(ln.columnDef.header)] : [];
-      return r0({
+      return o0({
         columnId: vn,
         baseSize: en,
         minSize: (rt = ln.columnDef) == null ? void 0 : rt.minSize,
@@ -39202,7 +39202,7 @@ function YE(t, r, e) {
     n.fontFamily,
     (zt = n.uiConfig) == null ? void 0 : zt.wrapHeaders,
     $
-  ]), Y = g.useMemo(() => U && dS({
+  ]), Y = g.useMemo(() => U && fS({
     columns: U,
     containerWidth: j,
     baseFontSize: V,
@@ -39224,11 +39224,11 @@ function YE(t, r, e) {
   const J = n.themeCssVars, Q = g.useMemo(() => {
     if (!y || !Y || !Number.isFinite(Y.fontSize) || !Y.compactTheme && Y.fontSize >= V)
       return null;
-    const ne = Y.fontSize < V ? `${Y.fontSize}px` : wr(H, n.fontSize), ue = V > 0 ? Y.fontSize / V : 1, Ae = Y.compactTheme || o0($, ue, Y.fontSize, z), Me = {
+    const ne = Y.fontSize < V ? `${Y.fontSize}px` : wr(H, n.fontSize), ue = V > 0 ? Y.fontSize / V : 1, Ae = Y.compactTheme || i0($, ue, Y.fontSize, z), Me = {
       ...$,
       ...Ae,
       fontSize: ne
-    }, Ze = u0(Me), ot = J && { ...J, ...Dl(Me) };
+    }, Ze = c0(Me), ot = J && { ...J, ...Dl(Me) };
     return {
       effectiveFontSize: ne,
       theme: Me,
@@ -39237,7 +39237,7 @@ function YE(t, r, e) {
     };
   }, [y, Y, V, H, $, z, n.fontSize, J]);
   Q && (n.effectiveFontSize = Q.effectiveFontSize, n.theme = Q.theme, n.themeRef && (n.themeRef.current = Q.theme), n.styles = Q.styles, Q.themeCssVars && (n.themeCssVars = Q.themeCssVars));
-  const te = CE({
+  const te = RE({
     autoSizeBounds: n.autoSizeBounds,
     theme: n.theme,
     wrapHeaders: (Pt = n.uiConfig) == null ? void 0 : Pt.wrapHeaders,
@@ -39261,7 +39261,7 @@ function YE(t, r, e) {
     valueScale: n.valueScale
   });
   for (const [ne, ue] of Object.entries(te)) n[ne] = ue;
-  const ve = IE({
+  const ve = jE({
     cachedColSchema: n.cachedColSchema,
     cellFormatRules: n.cellFormatRules,
     colorPalette: n.colorPalette,
@@ -39298,7 +39298,7 @@ function YE(t, r, e) {
     valueScale: n.valueScale
   });
   for (const [ne, ue] of Object.entries(ve)) n[ne] = ue;
-  const X = GE({
+  const X = KE({
     abortGenerationRef: n.abortGenerationRef,
     activeExportRequestIdRef: n.activeExportRequestIdRef,
     buildExportStyleProfile: n.buildExportStyleProfile,
@@ -39333,7 +39333,7 @@ function YE(t, r, e) {
     xlsxLargeNumbers: (Jt = n.props.export) == null ? void 0 : Jt.xlsxLargeNumbers
   });
   n.buildServerExportPayload = X.buildServerExportPayload, n.cancelActiveExportRequest = X.cancelActiveExportRequest, n.copyAllRecordsToClipboard = X.copyAllRecordsToClipboard, n.copyCurrentTableToClipboard = X.copyCurrentTableToClipboard, n.dispatchExportPart = X.dispatchExportPart, n.dispatchServerExportRequest = X.dispatchServerExportRequest, n.exportPivot = X.exportPivot, n.startExportJob = X.startExportJob, n.pollExportJob = X.pollExportJob, n.cancelExportJob = X.cancelExportJob, n.retryExportJob = X.retryExportJob, n.dismissExportJob = X.dismissExportJob, n.getServerExportStyleIds = X.getServerExportStyleIds;
-  const Z = jE({
+  const Z = DE({
     colFields: n.colFields,
     columnPinning: n.columnPinning,
     columnVirtualizerRef: n.columnVirtualizerRef,
@@ -39347,13 +39347,13 @@ function YE(t, r, e) {
     visibleColRange: n.visibleColRange
   });
   for (const [ne, ue] of Object.entries(Z)) n[ne] = ue;
-  const re = FE(
+  const re = AE(
     n.serverSide,
     n.tableName,
     n.serverSideCacheKey,
     n.expanded,
     [n.viewMode, n.detailMode, n.treeConfig, n.detailConfig, n.reportDef]
-  ), de = AE({
+  ), de = TE({
     selectionScopeKey: re,
     buildSelectedClipboardPayload: n.buildSelectedClipboardPayload,
     copyRichToClipboard: n.copyRichToClipboard,
@@ -39385,7 +39385,7 @@ function YE(t, r, e) {
     tableRef: n.tableRef
   });
   for (const [ne, ue] of Object.entries(de)) n[ne] = ue;
-  TE({
+  IE({
     dispatchBatchUpdateRequest: n.dispatchBatchUpdateRequest,
     getDisplayRows: n.getDisplayRows,
     lastSelected: n.lastSelected,
@@ -39415,7 +39415,7 @@ function YE(t, r, e) {
     return n.table.getCoreRowModel().rows.forEach((Me) => {
       const Ze = Me.getValue(n.activeFilterCol);
       Ze != null && ue.add(Ze);
-    }), Array.from(ue).sort(av);
+    }), Array.from(ue).sort(lv);
   }, [n.activeFilterCol, n.clientFilterOptionMap, n.filterOptions, n.serverSide, n.table]), {
     rows: n.rows
   } = n.table.getRowModel(), n.topRows = [], n.bottomRows = [], n.centerRows = n.rows;
@@ -39495,7 +39495,7 @@ function YE(t, r, e) {
     n.table.getCoreRowModel()
   ]), ge = (ne) => {
     n.expansionScrollRestoreRef.current = null, n.expansionScrollRestoreRafRef.current !== null && typeof cancelAnimationFrame == "function" && (cancelAnimationFrame(n.expansionScrollRestoreRafRef.current), n.expansionScrollRestoreRafRef.current = null), n.activeRowVirtualizer.scrollToIndex(ne, { align: "start" });
-  }, Re = HE({
+  }, Re = WE({
     options: e,
     entries: le,
     rowFields: n.rowFields,
@@ -39621,7 +39621,7 @@ function YE(t, r, e) {
       }
     }
   }, [n.dataVersion, n.serverSide, n.rowCount, n.rowHeight, n.parentRef, n.rowVirtualizer, n.structuralInFlight, n.isRequestPending, C]);
-  const ae = wE({
+  const ae = CE({
     buildChartRequestBase: n.buildChartRequestBase,
     buildChartStateOverrideSnapshot: n.buildChartStateOverrideSnapshot,
     chartCanvasPanes: n.chartCanvasPanes,
@@ -39684,8 +39684,8 @@ function YE(t, r, e) {
     n.cancelActiveExportRequest
   ]), Object.freeze(n);
 }
-const sc = 48, XE = { layoutMode: "hierarchy" }, JE = /* @__PURE__ */ new Set(["detailMode", "detailConfig", "columnPinning", "rowPinning", "grandTotalPinOverride", "columnVisibility", "columnOrder", "columnSizing"]), QE = /* @__PURE__ */ new Set(["viewMode", "detailMode", "treeConfig", "detailConfig", "reportDef", "customDimensions", "measureAxis", "rowFields", "colFields", "valConfigs", "showRowTotals", "showColTotals", "showSubtotals", "groupAllowUnbalanced", "unbalancedValues", "showGrandTotal", "layoutMode", "executionMode", "clientRuntimeActive", "clientEngine"]);
-function ZE({
+const sc = 48, JE = { layoutMode: "hierarchy" }, QE = /* @__PURE__ */ new Set(["detailMode", "detailConfig", "columnPinning", "rowPinning", "grandTotalPinOverride", "columnVisibility", "columnOrder", "columnSizing"]), ZE = /* @__PURE__ */ new Set(["viewMode", "detailMode", "treeConfig", "detailConfig", "reportDef", "customDimensions", "measureAxis", "rowFields", "colFields", "valConfigs", "showRowTotals", "showColTotals", "showSubtotals", "groupAllowUnbalanced", "unbalancedValues", "showGrandTotal", "layoutMode", "executionMode", "clientRuntimeActive", "clientEngine"]);
+function eP({
   actions: {
     beginExpansionRequest: t,
     beginStructuralTransaction: r,
@@ -39748,7 +39748,7 @@ function ZE({
   },
   initialState: vt
 }) {
-  const Te = { ...XE, ...vt }, Ye = g.useRef(Te), je = g.useRef(!1), he = g.useRef(Te), ee = g.useRef(J);
+  const Te = { ...JE, ...vt }, Ye = g.useRef(Te), je = g.useRef(!1), he = g.useRef(Te), ee = g.useRef(J);
   ee.current = J, g.useEffect(() => () => {
     ee.current && Number(b.current || 0) === 0 && (je.current = !1, Ye.current = he.current);
   }, []), g.useEffect(() => {
@@ -39798,7 +39798,7 @@ function ZE({
       (Gt) => Gt === "sorting"
     ), be = qe.length > 0 && qe.every(
       /** @param {any} [key] @returns {any} */
-      (Gt) => JE.has(Gt)
+      (Gt) => QE.has(Gt)
     ), Ce = JSON.stringify(te) !== JSON.stringify(Ye.current.serverSidePinsGrandTotal), me = e(pe);
     if (be && !Ce) {
       Ye.current = ae, _.current(pe);
@@ -39886,7 +39886,7 @@ function ZE({
       count: sc
     }, He = Math.max(sc, Math.max(1, Number.isFinite(Number(Zt.count)) ? Number(Zt.count) : 0)), un = 0, zt = He - 1, Pt = a(), Jt = J && (ye || qe.some(
       /** @param {any} [key] @returns {any} */
-      (Gt) => QE.has(Gt)
+      (Gt) => ZE.has(Gt)
     )), Xt = J && (Jt || Number(b.current || 0) === 0 && Pt.start === 0 && Pt.end === 0), bn = Xt ? null : Pt.start, Tn = Xt ? null : Pt.end;
     o({ version: _t.version, reqStart: un, reqEnd: zt, colStart: bn, colEnd: Tn }), _.current({
       ...pe,
@@ -39919,8 +39919,8 @@ function ZE({
   }, [t, r, n, e, k, c, F, L, D, P, E, T, I, v, j, N, B, A, d, p, $, H, re, V, Ye, b, h, y, z, o, S, x, R, W, a, q, U, Y, J, Q, te, C, l, _, ve, le, X, Z, ge, Re, we, de, Ge, tt]);
 }
 const ac = (t) => typeof t == "function" ? t : () => {
-}, sa = (t) => Array.isArray(t) ? t : [], eP = (t) => Number.isFinite(t) ? Number(t) : null, zi = (t) => Object.freeze(t);
-function tP(t, r, e) {
+}, sa = (t) => Array.isArray(t) ? t : [], tP = (t) => Number.isFinite(t) ? Number(t) : null, zi = (t) => Object.freeze(t);
+function nP(t, r, e) {
   const n = zi({
     ...t,
     applySelectionValueFormat: t.selection.applyValueFormat,
@@ -39928,8 +39928,8 @@ function tP(t, r, e) {
     cancelActiveExportRequest: t.export.cancel,
     emitRuntimeRequest: r.port.emit,
     recordProfilerQueuedRequest: r.profiling.recordQueued
-  }), o = YE(n, r, e);
-  return ZE({
+  }), o = XE(n, r, e);
+  return eP({
     actions: {
       beginExpansionRequest: o.beginExpansionRequest,
       beginStructuralTransaction: o.beginStructuralTransaction,
@@ -40040,7 +40040,7 @@ function tP(t, r, e) {
       left: sa(o.leftCols),
       center: sa(o.centerCols),
       right: sa(o.rightCols),
-      totalCenter: eP(o.totalCenterCols)
+      totalCenter: tP(o.totalCenterCols)
     }),
     virtualization: zi({
       parent: o.parentRef,
@@ -40101,13 +40101,13 @@ const mi = (t) => ({
 }), Sl = (t) => ({
   fontSize: "11px",
   color: t.textSec
-}), $v = () => ({ type: "between", value: "", value2: "" }), Ib = (t) => t && Array.isArray(t.conditions) ? t.conditions.map(
+}), Hv = () => ({ type: "between", value: "", value2: "" }), Ib = (t) => t && Array.isArray(t.conditions) ? t.conditions.map(
   /** @param {any} [condition] @returns {any} */
   (r) => ({ ...r })
-) : t && t.value && !t.conditions ? [{ type: "eq", value: t.value }] : [$v()], jb = (t) => {
+) : t && t.value && !t.conditions ? [{ type: "eq", value: t.value }] : [Hv()], jb = (t) => {
   const r = t.getFullYear(), e = String(t.getMonth() + 1).padStart(2, "0"), n = String(t.getDate()).padStart(2, "0");
   return `${r}-${e}-${n}`;
-}, nP = ({ currentFilter: t, theme: r, applyRef: e }) => {
+}, rP = ({ currentFilter: t, theme: r, applyRef: e }) => {
   const n = t && t.conditions, [o, a] = g.useState(n && t.operator || "AND"), [l, u] = g.useState(() => Ib(t));
   g.useEffect(() => {
     const h = t && t.conditions;
@@ -40133,7 +40133,7 @@ const mi = (t) => ({
   }, d = () => {
     u(
       /** @param {any} [previousConditions] @returns {any} */
-      (h) => [...h, $v()]
+      (h) => [...h, Hv()]
     );
   }, p = (h) => {
     u(
@@ -40199,7 +40199,7 @@ const mi = (t) => ({
   if (!r) return { empty: !0, value: null };
   const e = Number(r);
   return Number.isFinite(e) ? { empty: !1, value: e } : null;
-}, rP = ({ currentFilter: t, theme: r, applyRef: e, onSubmit: n }) => {
+}, oP = ({ currentFilter: t, theme: r, applyRef: e, onSubmit: n }) => {
   const o = Db(t), [a, l] = g.useState(o.min), [u, c] = g.useState(o.max), [d, p] = g.useState(null);
   g.useEffect(() => {
     const h = Db(t);
@@ -40223,7 +40223,7 @@ const mi = (t) => ({
     ] }),
     d && /* @__PURE__ */ m.jsx("div", { role: "alert", style: { fontSize: "11px", color: r.danger || "#dc2626" }, children: d })
   ] });
-}, Lb = 250, gp = (t) => String(t || "").split(/[\r\n\t,;]+/).map((r) => r.trim()).filter(Boolean), oP = ({ options: t = [], optionMeta: r = null, onSearchOptions: e, onLoadMoreOptions: n, currentFilter: o, applyRef: a, onSubmit: l, theme: u }) => {
+}, Lb = 250, gp = (t) => String(t || "").split(/[\r\n\t,;]+/).map((r) => r.trim()).filter(Boolean), iP = ({ options: t = [], optionMeta: r = null, onSearchOptions: e, onLoadMoreOptions: n, currentFilter: o, applyRef: a, onSubmit: l, theme: u }) => {
   const [c, d] = g.useState(""), [p, b] = g.useState(/* @__PURE__ */ new Set()), [h, y] = g.useState(""), S = typeof e == "function";
   g.useEffect(() => {
     if (o && o.conditions && o.conditions[0] && o.conditions[0].type === "in") {
@@ -40358,11 +40358,11 @@ const mi = (t) => ({
       )
     ] })
   ] });
-}, Hv = () => ({ type: "contains", value: "", caseSensitive: !1 }), mp = (t) => (Array.isArray(t) ? t.join(`
+}, Wv = () => ({ type: "contains", value: "", caseSensitive: !1 }), mp = (t) => (Array.isArray(t) ? t.join(`
 `) : String(t || "")).split(/[\r\n\t,;]+/).map(
   /** @param {any} [item] @returns {any} */
   (e) => e.trim()
-).filter(Boolean), zb = (t) => t && Array.isArray(t.conditions) ? t.conditions.map((r) => ({ ...r })) : [Hv()], iP = ({ column: t, onFilter: r, currentFilter: e, options: n = [], optionMeta: o = null, onSearchOptions: a, onLoadMoreOptions: l, theme: u, onClose: c }) => {
+).filter(Boolean), zb = (t) => t && Array.isArray(t.conditions) ? t.conditions.map((r) => ({ ...r })) : [Wv()], sP = ({ column: t, onFilter: r, currentFilter: e, options: n = [], optionMeta: o = null, onSearchOptions: a, onLoadMoreOptions: l, theme: u, onClose: c }) => {
   const d = u || { primary: "#4F46E5", border: "#e2e8f0", headerBg: "#f8fafc", text: "#0f172a", textSec: "#64748b", background: "#fff" }, p = t.getLeafColumns ? t.getLeafColumns().length === 1 : !t.columns, b = p ? t.getLeafColumns ? t.getLeafColumns()[0] : t : null, h = String(b && b.id || t && t.id || "").toLowerCase(), y = typeof t.header == "string" && t.header || t.columnDef && typeof t.columnDef.header == "string" && t.columnDef.header || b && b.columnDef && typeof b.columnDef.header == "string" && b.columnDef.header || b && b.id || t && t.id || "", S = b && b.columnDef && b.columnDef.meta && b.columnDef.meta.type === "date" || h.includes("date") || h.includes("time"), x = b && b.columnDef && b.columnDef.meta && b.columnDef.meta.type === "number" || h.includes("sales") || h.includes("cost") || h.includes("amount") || h.includes("price"), [R, C] = g.useState("condition"), _ = g.useRef(!1), k = g.useRef(null), F = (V) => {
     _.current = !0, C(V);
   };
@@ -40386,7 +40386,7 @@ const mi = (t) => ({
   }, v = () => {
     T(
       /** @param {any} [previousConditions] @returns {any} */
-      (V) => [...V, Hv()]
+      (V) => [...V, Wv()]
     );
   }, j = (V) => {
     T(
@@ -40476,7 +40476,7 @@ const mi = (t) => ({
     ] }),
     /* @__PURE__ */ m.jsxs("div", { role: "tabpanel", style: { overflowY: "auto", display: "flex", flexDirection: "column", gap: "8px", minHeight: 0, flex: 1 }, children: [
       R === "values" && /* @__PURE__ */ m.jsx(
-        oP,
+        iP,
         {
           options: n,
           optionMeta: o,
@@ -40488,8 +40488,8 @@ const mi = (t) => ({
           theme: d
         }
       ),
-      R === "date" && /* @__PURE__ */ m.jsx(nP, { currentFilter: e, theme: d, applyRef: k }),
-      R === "numeric" && /* @__PURE__ */ m.jsx(rP, { currentFilter: e, theme: d, applyRef: k, onSubmit: B }),
+      R === "date" && /* @__PURE__ */ m.jsx(rP, { currentFilter: e, theme: d, applyRef: k }),
+      R === "numeric" && /* @__PURE__ */ m.jsx(oP, { currentFilter: e, theme: d, applyRef: k, onSubmit: B }),
       R === "condition" && /* @__PURE__ */ m.jsxs(m.Fragment, { children: [
         E.length > 1 ? /* @__PURE__ */ m.jsxs("div", { role: "group", "aria-label": "Combine conditions", style: { display: "flex", justifyContent: "flex-end", gap: "4px" }, children: [
           /* @__PURE__ */ m.jsx("button", { type: "button", "aria-pressed": D === "AND", onClick: () => P("AND"), style: Ur(d, "toggle", D === "AND"), children: "AND" }),
@@ -40582,7 +40582,7 @@ const mi = (t) => ({
       ] })
     ] })
   ] });
-}, Ob = 320, yp = 12, sP = ({ column: t, anchorEl: r, onClose: e, onFilter: n, currentFilter: o, options: a = [], optionMeta: l = null, onSearchOptions: u, onLoadMoreOptions: c, theme: d }) => {
+}, Ob = 320, yp = 12, aP = ({ column: t, anchorEl: r, onClose: e, onFilter: n, currentFilter: o, options: a = [], optionMeta: l = null, onSearchOptions: u, onLoadMoreOptions: c, theme: d }) => {
   const p = d || { background: "#fff", surfaceBg: "#fff", border: "#ccc", text: "#333" }, [b, h] = g.useState(null), y = g.useRef(null), S = typeof Element < "u" && t instanceof Element ? t : null, x = r || S, R = S || t && (t.id || t.header) || null;
   return rh({
     open: !!b,
@@ -40599,7 +40599,7 @@ const mi = (t) => ({
       return;
     }
     const _ = () => {
-      const F = C.getBoundingClientRect(), L = typeof C.closest == "function" ? C.closest('[role="columnheader"]') : null, D = L && typeof L.getBoundingClientRect == "function" ? L.getBoundingClientRect() : null, P = D ? { top: D.top, bottom: D.bottom, left: F.left } : F, E = y.current, T = E0(P, {
+      const F = C.getBoundingClientRect(), L = typeof C.closest == "function" ? C.closest('[role="columnheader"]') : null, D = L && typeof L.getBoundingClientRect == "function" ? L.getBoundingClientRect() : null, P = D ? { top: D.top, bottom: D.bottom, left: F.left } : F, E = y.current, T = P0(P, {
         width: E && E.offsetWidth || Math.min(Ob, window.innerWidth - yp * 2),
         // scrollHeight is the content's natural height even while maxHeight clips it.
         contentHeight: E ? E.scrollHeight : void 0,
@@ -40618,7 +40618,7 @@ const mi = (t) => ({
     return window.addEventListener("resize", _), window.addEventListener("scroll", _, !0), () => {
       k !== null && window.cancelAnimationFrame && window.cancelAnimationFrame(k), window.removeEventListener("resize", _), window.removeEventListener("scroll", _, !0);
     };
-  }, [r, S, R]), b ? /* @__PURE__ */ m.jsx(d0, { theme: p, anchorEl: x, zIndex: 10002, children: /* @__PURE__ */ m.jsx(
+  }, [r, S, R]), b ? /* @__PURE__ */ m.jsx(f0, { theme: p, anchorEl: x, zIndex: 10002, children: /* @__PURE__ */ m.jsx(
     "div",
     {
       ref: y,
@@ -40650,7 +40650,7 @@ const mi = (t) => ({
       },
       onClick: (C) => C.stopPropagation(),
       children: /* @__PURE__ */ m.jsx(
-        iP,
+        sP,
         {
           column: t,
           onFilter: n,
@@ -40665,7 +40665,7 @@ const mi = (t) => ({
       )
     }
   ) }) : null;
-}, Wv = /* @__PURE__ */ new Set([
+}, qv = /* @__PURE__ */ new Set([
   "background",
   "backgroundColor",
   "color",
@@ -40681,8 +40681,8 @@ const mi = (t) => ({
   "textDecoration",
   "textTransform",
   "letterSpacing"
-]), qv = /* @__PURE__ */ new Set([
-  ...Wv,
+]), Uv = /* @__PURE__ */ new Set([
+  ...qv,
   "bg",
   "fill",
   "foreground",
@@ -40701,7 +40701,7 @@ function bp(t) {
   if (typeof t == "string") return t.trim() ? { background: t.trim() } : {};
   if (typeof t != "object" || Array.isArray(t)) return {};
   const r = t.style && typeof t.style == "object" && !Array.isArray(t.style) ? t.style : null, e = r ? { ...t, ...r } : t, n = {};
-  Wv.forEach((l) => {
+  qv.forEach((l) => {
     e[l] !== void 0 && e[l] !== null && e[l] !== "" && (n[l] = e[l]);
   });
   const o = e.background || e.backgroundColor || e.bg || e.fill || e.headerBg || e.headerBackground || e.headerBackgroundColor || e.headerColor;
@@ -40709,8 +40709,8 @@ function bp(t) {
   const a = e.color || e.textColor || e.foreground || e.fg || e.headerText || e.headerTextColor;
   return a != null && a !== "" && (n.color = a), n;
 }
-function aP(t) {
-  return !!t && typeof t == "object" && !Array.isArray(t) && Object.keys(t).some((r) => qv.has(r));
+function lP(t) {
+  return !!t && typeof t == "object" && !Array.isArray(t) && Object.keys(t).some((r) => Uv.has(r));
 }
 function Oi(t, r) {
   if (r == null) return;
@@ -40720,7 +40720,7 @@ function Oi(t, r) {
   const n = Bn(e);
   n && (t.add(n), t.add(String(n).toLowerCase()));
 }
-function lP(t, r) {
+function uP(t, r) {
   if (!t || typeof t != "object") return !1;
   if (t.all || t.default || t.column === "*" || t.id === "*" || t.field === "*") return !0;
   const e = [
@@ -40738,7 +40738,7 @@ function lP(t, r) {
   const n = e.filter((o) => o != null && String(o).trim()).map((o) => String(o).trim());
   return n.length === 0 ? !0 : n.some((o) => r.has(o) || r.has(o.toLowerCase()) || r.has(Bn(o)) || r.has(String(Bn(o)).toLowerCase()));
 }
-function uP(t, r, e) {
+function cP(t, r, e) {
   if (!t || typeof t != "object" || t.level !== void 0 && t.level !== null && Number(t.level) !== Number(r)) return !1;
   if (t.kind || t.type) {
     const n = String(t.kind || t.type).trim().toLowerCase();
@@ -40746,7 +40746,7 @@ function uP(t, r, e) {
   }
   return !0;
 }
-const cP = {
+const dP = {
   color: "var(--pivot-danger-color, #b42318)",
   fontSize: "11px",
   fontWeight: 600,
@@ -40767,7 +40767,7 @@ class Vb extends Xe.Component {
     r.resetKey !== this.props.resetKey && this.state.hasError && this.setState({ hasError: !1 });
   }
   render() {
-    return this.state.hasError ? /* @__PURE__ */ m.jsx("span", { "data-pivot-cell-error": "true", role: "status", "aria-label": "Cell render failed", style: cP, children: "Cell error" }) : this.props.children;
+    return this.state.hasError ? /* @__PURE__ */ m.jsx("span", { "data-pivot-cell-error": "true", role: "status", "aria-label": "Cell render failed", style: dP, children: "Cell error" }) : this.props.children;
   }
 }
 function $b({ render: t }) {
@@ -40802,7 +40802,7 @@ function Hb(t) {
   const r = sr(t);
   return r === null ? String(t) : r.toLocaleString("en-US", { maximumFractionDigits: 4 });
 }
-function dP(t, r) {
+function fP(t, r) {
   if (!t || t.length < 2) return null;
   const e = 168, n = 30;
   let o = t[0], a = t[0];
@@ -40834,9 +40834,9 @@ function dP(t, r) {
     }
   );
 }
-const fP = () => typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pP = () => typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let Bi = null;
-const pP = Xe.memo(({
+const hP = Xe.memo(({
   store: t,
   rowKey: r,
   colId: e,
@@ -40870,7 +40870,7 @@ const pP = Xe.memo(({
   }, [D, P]);
   const E = t.getStatus(), T = E.diffDisplayMode;
   if (g.useEffect(() => {
-    if (!y || a || y.tickSeq <= _.current || (_.current = y.tickSeq, !E.flashEnabled || !y.tickDir || fP())) return;
+    if (!y || a || y.tickSeq <= _.current || (_.current = y.tickSeq, !E.flashEnabled || !y.tickDir || pP())) return;
     const J = R.current, Q = C.current;
     if (!J || typeof J.animate != "function") return;
     const te = y.tickDir === "up", ve = te ? u ? "rgba(16, 185, 129, 0.34)" : "rgba(16, 185, 129, 0.24)" : u ? "rgba(244, 63, 94, 0.34)" : "rgba(239, 68, 68, 0.22)", X = Math.max(150, E.flashDurationMs || 550);
@@ -41091,7 +41091,7 @@ const pP = Xe.memo(({
             y.sparklineHistory.length,
             " ticks)"
           ] }),
-          dP(y.sparklineHistory, u)
+          fP(y.sparklineHistory, u)
         ] }),
         E.showPnlExplain && y.varianceDrivers.length > 0 && /* @__PURE__ */ m.jsxs("div", { style: { marginTop: "6px", paddingTop: "5px", borderTop: `1px solid ${W}` }, children: [
           /* @__PURE__ */ m.jsx("div", { style: { fontSize: "10px", fontWeight: 700, color: U, marginBottom: "3px", textTransform: "uppercase", letterSpacing: "0.04em" }, children: "Top Drivers (PnL Explain)" }),
@@ -41150,7 +41150,7 @@ const pP = Xe.memo(({
       ]
     }
   );
-}), hP = /* @__PURE__ */ new Set([
+}), gP = /* @__PURE__ */ new Set([
   "default",
   "defaultStyle",
   "all",
@@ -41169,7 +41169,7 @@ const pP = Xe.memo(({
     r += 1, e = e.subHeaders[0];
   return r;
 };
-function gP({
+function mP({
   // renderCell dependencies
   serverSide: t,
   selectedCells: r,
@@ -41388,11 +41388,11 @@ function gP({
           const Ct = Qe.getContext();
           return d && typeof Xr == "function" ? Xr(Ct) : nb(Xr, Ct);
         } }) }), un && un.getStatus().active && !Tt && Fe.id !== "__row_number__" && Fe.id !== "__row_checkbox__") {
-          const Ct = String(rw(Zn) || Le.id || "");
+          const Ct = String(ow(Zn) || Le.id || "");
           if (Ct) {
             const Ot = String(Zn._path || Zn._id || Le.id || "").replace(/\|\|\|/g, " › "), Be = typeof ((Gr = Fe.columnDef) == null ? void 0 : Gr.header) == "string" && Fe.columnDef.header.trim() ? Fe.columnDef.header.trim() : Bn(Fe.id);
             St = /* @__PURE__ */ m.jsx(
-              pP,
+              hP,
               {
                 store: un,
                 rowKey: Ct,
@@ -41410,10 +41410,10 @@ function gP({
         }
       }
     }
-    const Bt = ce, sn = !nn && !Tt && Fe.id !== "__row_number__" && Fe.id !== "__row_checkbox__" ? ((Br = (jr = Fe.columnDef) == null ? void 0 : jr.meta) == null ? void 0 : Br.measureField) || Fe.id : void 0, _n = !!(ee && (ee.has(Fe.id) || sn && ee.has(sn)) || (jo = (to = Fe.columnDef) == null ? void 0 : to.meta) != null && jo.dataBars), En = !nn && !Tt && _n && typeof Bt == "number" && !Number.isNaN(Bt) && !(Le.original && Le.original._isTotal), Un = M0(ae || o.dataBarStyle);
+    const Bt = ce, sn = !nn && !Tt && Fe.id !== "__row_number__" && Fe.id !== "__row_checkbox__" ? ((Br = (jr = Fe.columnDef) == null ? void 0 : jr.meta) == null ? void 0 : Br.measureField) || Fe.id : void 0, _n = !!(ee && (ee.has(Fe.id) || sn && ee.has(sn)) || (jo = (to = Fe.columnDef) == null ? void 0 : to.meta) != null && jo.dataBars), En = !nn && !Tt && _n && typeof Bt == "number" && !Number.isNaN(Bt) && !(Le.original && Le.original._isTotal), Un = E0(ae || o.dataBarStyle);
     let An = null;
     if (En) {
-      const Zn = Ie && Ie.byCol && Ie.byCol[Fe.id], Kr = pe && (pe[Fe.id] ?? (sn ? pe[sn] : void 0)), no = zS(Kr, Zn);
+      const Zn = Ie && Ie.byCol && Ie.byCol[Fe.id], Kr = pe && (pe[Fe.id] ?? (sn ? pe[sn] : void 0)), no = OS(Kr, Zn);
       if (no !== null) {
         const Yr = Math.min(1, Math.abs(Bt) / no), Xr = Bt < 0, Ct = o.dataBarOpacity !== void 0 && o.dataBarOpacity !== null ? Number(o.dataBarOpacity) : null, Ot = o.dataBarPositive || (l(o) ? "rgba(100,180,255,0.22)" : "rgba(37,99,235,0.13)"), Be = o.dataBarNegative || (l(o) ? "rgba(255,100,100,0.18)" : "rgba(220,38,38,0.12)"), Lt = Xr ? o.dataBarNegative && Number.isFinite(Ct) && cr(Be, Ct, Be) || Be : o.dataBarPositive && Number.isFinite(Ct) && cr(Ot, Ct, Ot) || Ot, Nn = Xr ? o.dataBarNegative ? cr(Be, 0.55, Be) || Be : l(o) ? "rgba(255,100,100,0.5)" : "rgba(220,38,38,0.35)" : o.dataBarPositive ? cr(Ot, 0.65, Ot) || Ot : l(o) ? "rgba(100,180,255,0.6)" : "rgba(37,99,235,0.45)";
         Un === "underbar" ? An = /* @__PURE__ */ m.jsx(
@@ -41690,8 +41690,8 @@ function gP({
     return se.rules = ht.filter(
       /** @param {any} [rule] @returns {any} */
       (Le) => Le && typeof Le == "object"
-    ), aP(be) && $e(be), pt || Object.entries(be).forEach(([Le, Fe]) => {
-      hP.has(Le) || qv.has(Le) || lt(Le, Fe);
+    ), lP(be) && $e(be), pt || Object.entries(be).forEach(([Le, Fe]) => {
+      gP.has(Le) || Uv.has(Le) || lt(Le, Fe);
     }), se;
   }, [be]), en = g.useCallback((se, $e, lt) => {
     const pt = {}, ht = (rt) => {
@@ -41707,7 +41707,7 @@ function gP({
     ), vn.rules.forEach(
       /** @param {any} [rule] @returns {any} */
       (rt) => {
-        lP(rt, Fe) && uP(rt, $e, lt) && ht(rt);
+        uP(rt, Fe) && cP(rt, $e, lt) && ht(rt);
       }
     ), Le.meta && Le.meta.headerStyle && ht(Le.meta.headerStyle), Le.headerStyle && ht(Le.headerStyle), pt;
   }, [vn]), De = g.useMemo(() => {
@@ -41733,7 +41733,7 @@ function gP({
     return null;
   }, [Re, we, D, ut, L, P, E, T]), it = g.useCallback((se, $e, lt = "center", pt = null, ht = !1, Le = null) => {
     var Yr, Xr, Ct, Ot;
-    const Fe = `${lt}:${se.id}`, rt = se.column.columns && se.column.columns.length > 0, Je = Wb(se), Mt = !!(se.isPlaceholder && Je > 1 && !rt), et = !!(se.isPlaceholder && !Mt), Tt = !!(se.column.columnDef && se.column.columnDef.meta && se.column.columnDef.meta.reportConfigGutter), nn = se.column.id === "hierarchy", Ut = nn ? Array.isArray(L) && L.length ? L[0] : null : se.column.id, Cn = !rt && !nn && !Tt && se.column.id !== "__row_number__", gn = typeof se.column.columnDef.header == "string" ? se.column.columnDef.header : "", Mn = se.column.parent && typeof ((Yr = se.column.parent.columnDef) == null ? void 0 : Yr.header) == "string" ? se.column.parent.columnDef.header : "", nr = rt && (gn === "Grand Total" || gn.startsWith("Grand Total")), $n = Cn && (Mn === "Grand Total" || Mn.startsWith("Grand Total")), tr = en(se, $e, nn ? "hierarchy" : nr || $n ? "total" : rt ? "group" : Cn ? "measure" : "leaf"), K = !et && se.column.getIsSorted(), ce = se.column.getSortIndex(), xe = Eh(v, se.column.id), _e = Tl(xe) || Av(v, j, se.column.id), Qe = !rt && !et && K && Number.isFinite(Number(ce)) && Number(ce) >= 0, Ke = Array.isArray(v) && v.length > 1, ft = Qe && Ke, xt = se.column.getIsResizing(), on = W.current === se.column.id, Nt = U.current === se.column.id, hn = xt || on || Nt, kn = se.column.getIsPinned();
+    const Fe = `${lt}:${se.id}`, rt = se.column.columns && se.column.columns.length > 0, Je = Wb(se), Mt = !!(se.isPlaceholder && Je > 1 && !rt), et = !!(se.isPlaceholder && !Mt), Tt = !!(se.column.columnDef && se.column.columnDef.meta && se.column.columnDef.meta.reportConfigGutter), nn = se.column.id === "hierarchy", Ut = nn ? Array.isArray(L) && L.length ? L[0] : null : se.column.id, Cn = !rt && !nn && !Tt && se.column.id !== "__row_number__", gn = typeof se.column.columnDef.header == "string" ? se.column.columnDef.header : "", Mn = se.column.parent && typeof ((Yr = se.column.parent.columnDef) == null ? void 0 : Yr.header) == "string" ? se.column.parent.columnDef.header : "", nr = rt && (gn === "Grand Total" || gn.startsWith("Grand Total")), $n = Cn && (Mn === "Grand Total" || Mn.startsWith("Grand Total")), tr = en(se, $e, nn ? "hierarchy" : nr || $n ? "total" : rt ? "group" : Cn ? "measure" : "leaf"), K = !et && se.column.getIsSorted(), ce = se.column.getSortIndex(), xe = Eh(v, se.column.id), _e = Tl(xe) || Tv(v, j, se.column.id), Qe = !rt && !et && K && Number.isFinite(Number(ce)) && Number(ce) >= 0, Ke = Array.isArray(v) && v.length > 1, ft = Qe && Ke, xt = se.column.getIsResizing(), on = W.current === se.column.id, Nt = U.current === se.column.id, hn = xt || on || Nt, kn = se.column.getIsPinned();
     let tn = yt.current.get(se.column.id);
     tn || (tn = se.column.getLeafColumns ? se.column.getLeafColumns() : [se.column], yt.current.set(se.column.id, tn));
     const jn = lt === "left" ? $t : lt === "right" ? Vt : at, cn = tn.filter(
@@ -42091,7 +42091,7 @@ function gP({
             jr
           ] }),
           !rt && !et && Re === Ut && De === Fe && /* @__PURE__ */ m.jsx(
-            sP,
+            aP,
             {
               column: nn ? { id: Ut, header: gn } : se.column,
               anchorEl: we,
@@ -42259,18 +42259,18 @@ function gP({
   ]);
   return { renderCell: qt, renderVirtualColumnCell: kt, renderHeaderCell: it };
 }
-const mP = Xe.lazy(() => import(
+const yP = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-C1FZi16U.js"
+  "./PivotCharts-ClNjbbKZ.js"
 ).then((t) => ({
   default: t.PivotChartModal
-}))), yP = Xe.lazy(() => import(
+}))), bP = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-C1FZi16U.js"
+  "./PivotCharts-ClNjbbKZ.js"
 ).then((t) => ({
   default: t.PivotChartPanel
-}))), Uv = () => /* @__PURE__ */ m.jsx(Hc, { variant: "chart" }), bP = (t) => /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: /* @__PURE__ */ m.jsx(Uv, {}), children: /* @__PURE__ */ m.jsx(mP, { ...t }) }), qb = (t) => /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: /* @__PURE__ */ m.jsx(Uv, {}), children: /* @__PURE__ */ m.jsx(yP, { ...t }) });
-function vP({
+}))), Gv = () => /* @__PURE__ */ m.jsx(Hc, { variant: "chart" }), vP = (t) => /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: /* @__PURE__ */ m.jsx(Gv, {}), children: /* @__PURE__ */ m.jsx(yP, { ...t }) }), qb = (t) => /* @__PURE__ */ m.jsx(Xe.Suspense, { fallback: /* @__PURE__ */ m.jsx(Gv, {}), children: /* @__PURE__ */ m.jsx(bP, { ...t }) });
+function xP({
   activateChartCategory: t,
   chartCanvasLayoutRef: r,
   chartCanvasPaneModels: e,
@@ -42323,7 +42323,7 @@ function vP({
       }
     );
   }, [n, y]);
-  const F = g.useMemo(() => bC(n), [n]), L = F.floating, D = F.dockedByPosition, P = g.useCallback((v, j, N) => {
+  const F = g.useMemo(() => vC(n), [n]), L = F.floating, D = F.dockedByPosition, P = g.useCallback((v, j, N) => {
     const B = {
       open: !0,
       onClose: () => u(v.id),
@@ -42336,7 +42336,7 @@ function vP({
       chartLayers: v.chartLayers,
       /** @param {any} [value] @returns {any} */
       onChartLayersChange: (A) => C(v.id, { chartLayers: A }),
-      availableColumns: K0(l[v.id], _),
+      availableColumns: Y0(l[v.id], _),
       barLayout: v.barLayout,
       /** @param {any} [value] @returns {any} */
       onBarLayoutChange: (A) => C(v.id, { barLayout: A }),
@@ -42412,7 +42412,7 @@ function vP({
   ), onSettingsWidthBudgetChange: (
     /** @param {any} [nextWidthHint] @returns {any} */
     ((N) => k(v.id, j === "left" || j === "right" ? N : null))
-  ) }), [k, P, C]), T = (v) => o && a === v ? /* @__PURE__ */ m.jsx(bP, { chartState: o, onClose: () => S(null), theme: R, position: a, onPositionChange: x }) : null, I = g.useCallback((v) => /* @__PURE__ */ m.jsx(qb, { ...P(v, !0) }, v.id), [P]);
+  ) }), [k, P, C]), T = (v) => o && a === v ? /* @__PURE__ */ m.jsx(vP, { chartState: o, onClose: () => S(null), theme: R, position: a, onPositionChange: x }) : null, I = g.useCallback((v) => /* @__PURE__ */ m.jsx(qb, { ...P(v, !0) }, v.id), [P]);
   return {
     chartWorkspacePanes: F,
     dockedChartCanvasPanesByPosition: D,
@@ -42423,11 +42423,11 @@ function vP({
     renderFloatingChartCanvasPane: I
   };
 }
-const xP = (t) => {
+const SP = (t) => {
   const r = String(t || ""), e = r.lastIndexOf(":");
   return e >= 0 ? r.slice(e + 1) : "";
 };
-function SP({
+function wP({
   chartCanvasPanes: t,
   clearAllComparisonValueState: r,
   clearAllEditedCellMarkers: e,
@@ -42477,7 +42477,7 @@ function SP({
     const de = /* @__PURE__ */ new Map();
     for (const [le, ge] of Object.entries(j || {})) {
       if (!Number.isFinite(Number(ge)) || ge === null || ge === "") continue;
-      const Re = xP(le);
+      const Re = SP(le);
       if (!Re) continue;
       const we = P(Re);
       if (de.set(JSON.stringify(we), we), de.size > 1) return null;
@@ -42569,16 +42569,16 @@ function SP({
     onRedo: S
   }), [b, h, y, S, x, R, C, D, r, e, n, u.activeCount, p, j, N, H, U, c, W, J.pending, J.redoCount, J.undoCount, d]), statusAccessoryModel: Z };
 }
-const wP = Object.freeze({
+const CP = Object.freeze({
   activeRowCount: 0,
   savingRowCount: 0,
   dirtyRowCount: 0,
   dirtyFieldCount: 0,
   invalidRowCount: 0,
   invalidFieldCount: 0
-}), CP = Object.freeze([]), ci = () => {
+}), RP = Object.freeze([]), ci = () => {
 };
-function RP(t) {
+function _P(t) {
   const r = { ...t };
   g.useEffect(() => {
     r.chartPanelBarLayout !== "stacked" || (r.chartPanelType === "area" ? r.activeChartPanelModel && Array.isArray(r.activeChartPanelModel.series) && r.activeChartPanelModel.series.length > 1 : _b(r.activeChartPanelModel)) || r.setChartPanelBarLayout("grouped");
@@ -42636,7 +42636,7 @@ function RP(t) {
     });
   }, [r.selectedCells, r.chartDisplayRows, r.effectiveTopRows, r.effectiveCenterRows, r.effectiveBottomRows, r.visibleLeafColumns, r.chartPanelType, r.chartPanelLayers, r.chartPanelBarLayout, r.chartPanelAxisMode, r.chartPanelOrientation, r.chartPanelHierarchyLevel, r.rowFields.length, r.chartPanelRowLimit, r.chartPanelColumnLimit, r.rowFields, r.colFields, r.chartPanelSortMode, r.showNotification]), r.onCreateSelectionChart = g.useCallback(() => {
     r.openSelectionChart();
-  }, [r.openSelectionChart]), r.virtualRows = r.activeRowVirtualizer.getVirtualItems(), r.activeColumnSkeletonCount = Math.max(r.pendingColumnSkeletonCount, r.pendingHorizontalColumnCount), r.showColumnLoadingSkeletons = r.serverSide && (r.structuralInFlight && r.pendingColumnSkeletonCount > 0 || r.isHorizontalColumnRequestPending && r.pendingHorizontalColumnCount > 0), r.columnSkeletonWidth = r.defaultColumnWidths.schemaFallback, r.stickyHeaderHeight = lS(r.table.getHeaderGroups().length, r.headerHeight || r.rowHeight, r.showFloatingFilters), r.immersiveExitPosition = r.externalImmersiveExitPosition || r.theme && r.theme.immersiveExitPosition || "top-right", r.bodyRowsTopOffset = r.stickyHeaderHeight + r.effectiveTopRows.length * r.rowHeight, g.useEffect(() => {
+  }, [r.openSelectionChart]), r.virtualRows = r.activeRowVirtualizer.getVirtualItems(), r.activeColumnSkeletonCount = Math.max(r.pendingColumnSkeletonCount, r.pendingHorizontalColumnCount), r.showColumnLoadingSkeletons = r.serverSide && (r.structuralInFlight && r.pendingColumnSkeletonCount > 0 || r.isHorizontalColumnRequestPending && r.pendingHorizontalColumnCount > 0), r.columnSkeletonWidth = r.defaultColumnWidths.schemaFallback, r.stickyHeaderHeight = uS(r.table.getHeaderGroups().length, r.headerHeight || r.rowHeight, r.showFloatingFilters), r.immersiveExitPosition = r.externalImmersiveExitPosition || r.theme && r.theme.immersiveExitPosition || "top-right", r.bodyRowsTopOffset = r.stickyHeaderHeight + r.effectiveTopRows.length * r.rowHeight, g.useEffect(() => {
     if (!r.serverSide || r.virtualRows.length === 0) return;
     const o = r.virtualRows[0].index, a = r.virtualRows[r.virtualRows.length - 1].index;
     r.latestViewportRef.current = {
@@ -42749,7 +42749,7 @@ function RP(t) {
         Object.prototype.hasOwnProperty.call(p, b) && (delete p[b], d = !0);
       }), d ? p : c;
     }));
-  }, [r.chartCanvasPanes, r.chartPanelColumnLimit, r.chartPanelLayers, r.chartPanelLocked, r.chartPanelLockedRequest, r.chartPanelRowLimit, r.chartPanelServerScope, r.chartPanelSource, r.chartPanelType, r.liveChartStateFingerprint]), r.treeHasDefaultExpansion = g.useMemo(() => r.viewMode === "tree" && Uw(r.treeConfig), [r.treeConfig, r.viewMode]), r.visibleLeafColIndexMap = g.useMemo(
+  }, [r.chartCanvasPanes, r.chartPanelColumnLimit, r.chartPanelLayers, r.chartPanelLocked, r.chartPanelLockedRequest, r.chartPanelRowLimit, r.chartPanelServerScope, r.chartPanelSource, r.chartPanelType, r.liveChartStateFingerprint]), r.treeHasDefaultExpansion = g.useMemo(() => r.viewMode === "tree" && Gw(r.treeConfig), [r.treeConfig, r.viewMode]), r.visibleLeafColIndexMap = g.useMemo(
     () => new Map(r.visibleLeafColumns.map((o, a) => [o.id, a])),
     [r.visibleLeafColumns]
   ), r.configureFieldInteractions({
@@ -42779,8 +42779,8 @@ function RP(t) {
     effectiveColumnOrder: r.effectiveColumnOrder,
     columnOrder: r.columnOrder,
     mergeColumnOrderWithIds: ua,
-    moveColumnIdInOrder: w1,
-    moveColumnIdByDelta: C1,
+    moveColumnIdInOrder: C1,
+    moveColumnIdByDelta: R1,
     areStringArraysEqual: Ic,
     setColumnOrderWithHistory: r.setColumnOrderWithHistory,
     formatDisplayLabel: Bn,
@@ -42790,7 +42790,7 @@ function RP(t) {
     renderCell: r.renderCell,
     renderVirtualColumnCell: r.renderVirtualColumnCell,
     renderHeaderCell: r.renderHeaderCell
-  } = gP({
+  } = mP({
     // renderCell dependencies
     serverSide: r.serverSide,
     selectedCells: r.selectedCells,
@@ -42888,8 +42888,8 @@ function RP(t) {
     r.setFilters({});
   }, [r.setFilters]), r.handleRefreshStatusViewport = g.useCallback(() => {
     !r.serverSide || typeof r.requestVisibleViewportRefresh != "function" || r.requestVisibleViewportRefresh();
-  }, [r.requestVisibleViewportRefresh, r.serverSide]), r.rowEditStatusSummary = wP, r.editPanelCells = CP, r.collectTrackedEventIdsForCells = ci, r.collectAllTrackedEventIds = ci, r.handleRevertCell = ci, r.handleConfirmPropagation = ci, r.handleCancelPropagation = ci, r.handlePropagationMethodChange = ci, r.handleReapplyPropagation = ci, r.handleRevertSelected = ci, r.handleRevertAll = ci;
-  const e = SP({
+  }, [r.requestVisibleViewportRefresh, r.serverSide]), r.rowEditStatusSummary = CP, r.editPanelCells = RP, r.collectTrackedEventIdsForCells = ci, r.collectAllTrackedEventIds = ci, r.handleRevertCell = ci, r.handleConfirmPropagation = ci, r.handleCancelPropagation = ci, r.handlePropagationMethodChange = ci, r.handleReapplyPropagation = ci, r.handleRevertSelected = ci, r.handleRevertAll = ci;
+  const e = wP({
     chartCanvasPanes: r.chartCanvasPanes,
     clearAllComparisonValueState: r.clearAllComparisonValueState,
     clearAllEditedCellMarkers: r.clearAllEditedCellMarkers,
@@ -42934,7 +42934,7 @@ function RP(t) {
     viewMode: r.viewMode
   });
   r.statusAccessoryModel = e.statusAccessoryModel, r.statusAccessoryActions = e.statusAccessoryActions;
-  const n = vP({
+  const n = xP({
     activateChartCategory: r.activateChartCategory,
     chartCanvasLayoutRef: r.chartCanvasLayoutRef,
     chartCanvasPaneModels: r.chartCanvasPaneModels,
@@ -42957,9 +42957,9 @@ function RP(t) {
   });
   return r.handleChartCanvasPaneWidthHintChange = n.handleChartCanvasPaneWidthHintChange, r.chartWorkspacePanes = n.chartWorkspacePanes, r.floatingChartCanvasPanes = n.floatingChartCanvasPanes, r.dockedChartCanvasPanesByPosition = n.dockedChartCanvasPanesByPosition, r.renderChartCanvasPane = n.renderChartCanvasPane, r.renderChartWorkspaceModal = n.renderChartWorkspaceModal, r.renderFloatingChartCanvasPane = n.renderFloatingChartCanvasPane, Object.freeze(r);
 }
-const _P = (t) => Object.freeze(t);
-function kP(t) {
-  return _P({
+const kP = (t) => Object.freeze(t);
+function MP(t) {
+  return kP({
     COPY_ROW_LIMIT: t.COPY_ROW_LIMIT,
     runtimeDataError: t.runtimeDataError,
     retryRuntimeData: t.retryRuntimeData,
@@ -43234,22 +43234,22 @@ function kP(t) {
   });
 }
 const vp = (t) => typeof t == "function" ? t : () => {
-}, MP = (t) => Array.isArray(t) ? t : [], dl = (t) => Object.freeze(t);
-function EP(t) {
+}, EP = (t) => Array.isArray(t) ? t : [], dl = (t) => Object.freeze(t);
+function PP(t) {
   const r = dl({
     ...t,
     parentRef: t.virtualization.parent,
     table: t.table.instance,
     renderCell: t.table.renderCell,
     renderHeaderCell: t.table.renderHeaderCell
-  }), e = RP(r), n = kP(e);
+  }), e = _P(r), n = MP(e);
   return dl({
     presentation: n,
     toolbar: n,
     sidebar: n,
     canvas: n,
     charts: dl({
-      panes: MP(e.chartCanvasPanes),
+      panes: EP(e.chartCanvasPanes),
       renderPane: vp(e.renderChartCanvasPane),
       renderWorkspaceModal: vp(e.renderChartWorkspaceModal)
     }),
@@ -43275,7 +43275,7 @@ function EP(t) {
     })
   });
 }
-function PP(t) {
+function FP(t) {
   return Object.freeze({
     presentation: t.workspace.presentation,
     controls: Object.freeze({
@@ -43285,13 +43285,13 @@ function PP(t) {
     canvas: t.workspace.canvas
   });
 }
-function FP({ apiRef: t, rowEvents: r, analysis: e, ...n }) {
-  const { payloadTransport: o } = n, a = V_(n), l = hk(a, e), u = Q1(a, l), c = tP(u, l, r);
+function AP({ apiRef: t, rowEvents: r, analysis: e, ...n }) {
+  const { payloadTransport: o } = n, a = $_(n), l = gk(a, e), u = Z1(a, l), c = nP(u, l, r);
   g.useImperativeHandle(t, () => c.rowApi, [c.rowApi]);
-  const d = EP(c);
-  gk(a, l, c, o), mk(d, l);
-  const p = Object.freeze({ core: a, transport: l, commands: u, viewport: c, workspace: d }), b = PP(p);
-  return /* @__PURE__ */ m.jsx(g1, { workspace: b });
+  const d = PP(c);
+  mk(a, l, c, o), yk(d, l);
+  const p = Object.freeze({ core: a, transport: l, commands: u, viewport: c, workspace: d }), b = FP(p);
+  return /* @__PURE__ */ m.jsx(m1, { workspace: b });
 }
 const Ub = 256, Gb = 64, Kb = 1e4;
 class Yb {
@@ -43352,7 +43352,7 @@ function Qb(t, r, e = !1) {
     viewMode: "pivot"
   };
 }
-const dc = (t, r) => r === null ? { field: t, type: "is_not_null" } : { field: t, type: "eq", value: r, caseSensitive: !0 }, xp = (t) => t === "__grand_total__" ? [] : T0(t) ?? t.split("|||");
+const dc = (t, r) => r === null ? { field: t, type: "is_not_null" } : { field: t, type: "eq", value: r, caseSensitive: !0 }, xp = (t) => t === "__grand_total__" ? [] : I0(t) ?? t.split("|||");
 function Zb(t, r) {
   const e = t.rowFields ?? [];
   if (r.length > e.length) throw new Error("The aggregate path exceeds the row hierarchy.");
@@ -43362,7 +43362,7 @@ function Zb(t, r) {
     return n !== null ? { field: a, type: "eq", value: n, caseSensitive: !0 } : t.groupAllowUnbalanced ? (l = t.unbalancedValues) != null && l.length ? { field: a, type: "in", values: [null, ...t.unbalancedValues], caseSensitive: !0 } : { field: a, type: "empty" } : { field: a, type: "is_null" };
   });
 }
-class AP {
+class TP {
   constructor(r) {
     this.transport = r, this.locationSequence = 0;
   }
@@ -43545,7 +43545,7 @@ class AP {
     return { t: h, v: S };
   }
 }
-const TP = /* @__PURE__ */ new Set([
+const IP = /* @__PURE__ */ new Set([
   "rowFields",
   "colFields",
   "valConfigs",
@@ -43574,9 +43574,9 @@ const TP = /* @__PURE__ */ new Set([
   "reportDef",
   "savedReports",
   "activeReportId"
-]), IP = (t) => Object.fromEntries(
-  Object.entries(t).filter(([r]) => TP.has(r))
-), jP = (t, r) => ({
+]), jP = (t) => Object.fromEntries(
+  Object.entries(t).filter(([r]) => IP.has(r))
+), DP = (t, r) => ({
   schemaVersion: 1,
   kind: t.kind,
   status: "error",
@@ -43589,7 +43589,7 @@ const TP = /* @__PURE__ */ new Set([
   message: r instanceof Error ? r.message : "Runtime request failed."
 }), Sp = (t, r) => {
   typeof window > "u" || window.__PIVOT_DEBUG__ !== !0 || console.info(`[serverside-pivot] ${t}`, r);
-}, DP = Xe.forwardRef(function({
+}, NP = Xe.forwardRef(function({
   transport: r,
   onStateChange: e,
   onCellClicked: n,
@@ -43625,7 +43625,7 @@ const TP = /* @__PURE__ */ new Set([
       }
       return we;
     }), cellRenderers: le };
-  }, [P]), N = { ...E, valConfigs: v, timeField: k, asOf: F, datasetParameters: L, includeSourceRows: D }, [B, A] = g.useState(() => N), [$, H] = ov(), V = g.useRef(null), z = uv(B, {
+  }, [P]), N = { ...E, valConfigs: v, timeField: k, asOf: F, datasetParameters: L, includeSourceRows: D }, [B, A] = g.useState(() => N), [$, H] = iv(), V = g.useRef(null), z = cv(B, {
     hasExternalServerTransport: !!r,
     performanceConfig: B.performanceConfig
   }), W = r instanceof Dc || !!(r && typeof r.setData == "function"), q = !r || !W && z === "client", U = g.useRef(!1);
@@ -43643,7 +43643,7 @@ const TP = /* @__PURE__ */ new Set([
   })), g.useEffect(() => () => {
     V.current && V.current.dispose();
   }, []);
-  const J = q && V.current ? V.current : r, Q = Xe.useMemo(() => new AP(J), [J]);
+  const J = q && V.current ? V.current : r, Q = Xe.useMemo(() => new TP(J), [J]);
   g.useEffect(() => {
     if (Array.isArray(B.data) && typeof J.setData == "function") {
       const le = J;
@@ -43674,7 +43674,7 @@ const TP = /* @__PURE__ */ new Set([
   }), []);
   const re = g.useCallback((le) => {
     var we, Ge, tt, vt;
-    const ge = g_(le) ? le : Pl(
+    const ge = m_(le) ? le : Pl(
       le && typeof le == "object" ? le : {},
       { tableName: B.table }
     );
@@ -43705,17 +43705,17 @@ const TP = /* @__PURE__ */ new Set([
         requestId: ge.requestId,
         kind: ge.kind,
         message: Te instanceof Error ? Te.message : String(Te)
-      }), H(jP(ge, Te)));
+      }), H(DP(ge, Te)));
     }).finally(() => {
       X.current.delete(Re);
     });
   }, [B.table]), de = g.useCallback((le) => {
     A((Re) => ({ ...Re, ...le }));
-    const ge = IP(le);
+    const ge = jP(le);
     e && Object.keys(ge).length > 0 && e(ge), le.runtimeRequest && re(le.runtimeRequest);
   }, [re, e]);
   return /* @__PURE__ */ m.jsx(
-    FP,
+    AP,
     {
       ...B,
       runtimeResponse: $ ?? B.runtimeResponse,
@@ -43746,7 +43746,7 @@ const TP = /* @__PURE__ */ new Set([
       } : void 0
     }
   );
-}), NP = [100, 250, 500, 1e3], LP = [
+}), LP = [100, 250, 500, 1e3], zP = [
   { id: "value", label: "Val", title: "Show live value" },
   { id: "delta", label: "Δ", title: "Show absolute variance vs baseline/tick" },
   { id: "pctDelta", label: "%Δ", title: "Show percentage / pp variance" },
@@ -43761,20 +43761,20 @@ const TP = /* @__PURE__ */ new Set([
   strokeLinecap: "round",
   strokeLinejoin: "round",
   "aria-hidden": !0
-}, zP = () => /* @__PURE__ */ m.jsx("svg", { ...yi, children: /* @__PURE__ */ m.jsx("path", { d: "M9 5v14M15 5v14", strokeWidth: 2.6 }) }), OP = () => /* @__PURE__ */ m.jsx("svg", { ...yi, children: /* @__PURE__ */ m.jsx("path", { d: "M8 5.5v13l10.5-6.5z", fill: "currentColor", strokeWidth: 1.5 }) }), BP = () => /* @__PURE__ */ m.jsxs("svg", { ...yi, children: [
+}, OP = () => /* @__PURE__ */ m.jsx("svg", { ...yi, children: /* @__PURE__ */ m.jsx("path", { d: "M9 5v14M15 5v14", strokeWidth: 2.6 }) }), BP = () => /* @__PURE__ */ m.jsx("svg", { ...yi, children: /* @__PURE__ */ m.jsx("path", { d: "M8 5.5v13l10.5-6.5z", fill: "currentColor", strokeWidth: 1.5 }) }), VP = () => /* @__PURE__ */ m.jsxs("svg", { ...yi, children: [
   /* @__PURE__ */ m.jsx("path", { d: "M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10" }),
   /* @__PURE__ */ m.jsx("path", { d: "M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3 10.4l3.4-.9-.9-3.4M21 13.6l-3.4.9.9 3.4M5.5 17.9l.9-3.4-3.4-.9M18.5 6.1l-.9 3.4 3.4.9" })
-] }), VP = () => /* @__PURE__ */ m.jsxs("svg", { ...yi, children: [
+] }), $P = () => /* @__PURE__ */ m.jsxs("svg", { ...yi, children: [
   /* @__PURE__ */ m.jsx("rect", { x: "5", y: "11", width: "14", height: "10", rx: "2" }),
   /* @__PURE__ */ m.jsx("path", { d: "M8 11V7a4 4 0 0 1 8 0v4" })
-] }), $P = () => /* @__PURE__ */ m.jsx("svg", { ...yi, children: /* @__PURE__ */ m.jsx("path", { d: "M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" }) }), HP = () => /* @__PURE__ */ m.jsxs("svg", { ...yi, children: [
+] }), HP = () => /* @__PURE__ */ m.jsx("svg", { ...yi, children: /* @__PURE__ */ m.jsx("path", { d: "M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" }) }), WP = () => /* @__PURE__ */ m.jsxs("svg", { ...yi, children: [
   /* @__PURE__ */ m.jsx("path", { d: "M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" }),
   /* @__PURE__ */ m.jsx("circle", { cx: "12", cy: "13.5", r: "3.5" })
-] }), WP = () => /* @__PURE__ */ m.jsx("svg", { ...yi, children: /* @__PURE__ */ m.jsx("path", { d: "M4 5h16l-6 7.5V19l-4-2v-4.5z" }) }), qP = () => /* @__PURE__ */ m.jsx("svg", { ...yi, children: /* @__PURE__ */ m.jsx("path", { d: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" }) }), UP = () => /* @__PURE__ */ m.jsxs("svg", { ...yi, children: [
+] }), qP = () => /* @__PURE__ */ m.jsx("svg", { ...yi, children: /* @__PURE__ */ m.jsx("path", { d: "M4 5h16l-6 7.5V19l-4-2v-4.5z" }) }), UP = () => /* @__PURE__ */ m.jsx("svg", { ...yi, children: /* @__PURE__ */ m.jsx("path", { d: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" }) }), GP = () => /* @__PURE__ */ m.jsxs("svg", { ...yi, children: [
   /* @__PURE__ */ m.jsx("circle", { cx: "12", cy: "12", r: "9" }),
   /* @__PURE__ */ m.jsx("path", { d: "M12 7v5l3 2" })
 ] });
-function GP(t) {
+function KP(t) {
   const [r, e] = Xe.useState(null), [n, o] = Xe.useState(!1), a = Xe.useRef(0), l = Xe.useRef(!1);
   l.current = n;
   const u = Xe.useRef(t), c = Xe.useCallback(() => {
@@ -43791,12 +43791,12 @@ function GP(t) {
 const Ho = (t, r, e) => {
   const n = t ? t[r] : void 0;
   return typeof n == "string" && n ? n : e;
-}, KP = Xe.memo(({ store: t, theme: r }) => {
+}, YP = Xe.memo(({ store: t, theme: r }) => {
   const e = va(
     t ? t.subscribeStatus : () => () => {
     },
     t ? t.getStatus : () => null
-  ), n = e ? e.baselines.filter((V) => V.kind !== "freeze_snapshot") : [], o = e ? e.frozenSnapshotId ? String(e.frozenRevision ?? e.sourceRevision).length : e.paused ? e.bufferedUpdates > 0 ? String(e.bufferedUpdates).length : 0 : e.sourceRevision > 0 ? String(e.sourceRevision).length : 0 : 0, [a, l] = GP(e ? [e.paused, !!e.frozenSnapshotId, e.connectionStatus, n.length, e.activeBaselineId, e.sortLock, !!e.lastError, o].join("|") : "");
+  ), n = e ? e.baselines.filter((V) => V.kind !== "freeze_snapshot") : [], o = e ? e.frozenSnapshotId ? String(e.frozenRevision ?? e.sourceRevision).length : e.paused ? e.bufferedUpdates > 0 ? String(e.bufferedUpdates).length : 0 : e.sourceRevision > 0 ? String(e.sourceRevision).length : 0 : 0, [a, l] = KP(e ? [e.paused, !!e.frozenSnapshotId, e.connectionStatus, n.length, e.activeBaselineId, e.sortLock, !!e.lastError, o].join("|") : "");
   if (!t || !e || !e.active) return null;
   const u = !!(r && r.isDark), c = Ho(r, "primary", "#4F46E5"), d = Ho(r, "border", u ? "rgba(255,255,255,0.10)" : "#e0e0e0"), p = Ho(r, "text", u ? "#F8FAFC" : "#212121"), b = Ho(r, "textSec", u ? "#CBD5E1" : "#757575"), h = Ho(r, "headerSubtleBg", Ho(r, "headerBg", u ? "#171A21" : "#f0f0f0")), y = u ? Ho(r, "surfaceInset", Ho(r, "background", "#11161E")) : Ho(r, "background", "#ffffff"), S = Ho(r, "select", cr(c, 0.14, "rgba(79,70,229,0.12)")), x = u ? Ho(r, "sortedHeaderText", c) : c, R = (e.capabilityTier === "exact_cdc" || e.capabilityTier === "tier_1_exact_cdc") && e.supportsExactRowDeltas, C = !!e.subscriptionId && e.connectionStatus !== "error" && e.connectionStatus !== "auth_revoked", _ = !!e.frozenSnapshotId, k = {
     live: { dot: "#10B981", fg: u ? "#34D399" : "#047857" },
@@ -43935,7 +43935,7 @@ const Ho = (t, r, e) => {
             title: e.lastError || "Reconnect live subscription",
             style: { ...v(!1), border: `1px solid ${d}`, background: y, color: p, height: `${la + 6}px`, padding: "0 10px" },
             children: [
-              /* @__PURE__ */ m.jsx(qP, {}),
+              /* @__PURE__ */ m.jsx(UP, {}),
               B("Reconnect")
             ]
           }
@@ -43954,7 +43954,7 @@ const Ho = (t, r, e) => {
               title: _ ? "Unfreeze the snapshot to pause live updates" : C ? e.paused ? "Resume live updates and apply queued ticks" : "Pause live updates (incoming ticks are queued)" : "Stream disconnected",
               style: v(e.paused, !C || _),
               children: [
-                e.paused ? /* @__PURE__ */ m.jsx(OP, {}) : /* @__PURE__ */ m.jsx(zP, {}),
+                e.paused ? /* @__PURE__ */ m.jsx(BP, {}) : /* @__PURE__ */ m.jsx(OP, {}),
                 B(e.paused ? "Resume" : "Pause")
               ]
             }
@@ -43972,13 +43972,13 @@ const Ho = (t, r, e) => {
               title: C ? _ ? "Release the snapshot and return to the live stream" : "Freeze the grid on an immutable snapshot for consistent scrolling & export" : "Stream disconnected",
               style: v(_, !C),
               children: [
-                /* @__PURE__ */ m.jsx(BP, {}),
+                /* @__PURE__ */ m.jsx(VP, {}),
                 B(_ ? "Unfreeze" : "Freeze")
               ]
             }
           ),
           N,
-          !l && /* @__PURE__ */ m.jsx("span", { "aria-hidden": "true", style: { display: "inline-flex", color: b, opacity: 0.7, paddingLeft: "4px" }, children: /* @__PURE__ */ m.jsx(UP, {}) }),
+          !l && /* @__PURE__ */ m.jsx("span", { "aria-hidden": "true", style: { display: "inline-flex", color: b, opacity: 0.7, paddingLeft: "4px" }, children: /* @__PURE__ */ m.jsx(GP, {}) }),
           /* @__PURE__ */ m.jsx(
             Io,
             {
@@ -43987,7 +43987,7 @@ const Ho = (t, r, e) => {
               size: "sm",
               value: String(e.cadenceMs),
               onChange: (V) => t.setCadenceMs(Number(V.target.value) || 250),
-              options: NP.map((V) => ({ value: String(V), label: V >= 1e3 ? `${V / 1e3}s` : `${V}ms` })),
+              options: LP.map((V) => ({ value: String(V), label: V >= 1e3 ? `${V / 1e3}s` : `${V}ms` })),
               style: j(!1)
             }
           ),
@@ -44004,7 +44004,7 @@ const Ho = (t, r, e) => {
               title: e.sortLock === "in_place" ? "Order locked: rows stay in place while numbers tick (click for live rank)" : "Live rank: rows re-sort as values change (click to lock the order)",
               style: v(e.sortLock === "in_place"),
               children: [
-                e.sortLock === "in_place" ? /* @__PURE__ */ m.jsx(VP, {}) : /* @__PURE__ */ m.jsx($P, {}),
+                e.sortLock === "in_place" ? /* @__PURE__ */ m.jsx($P, {}) : /* @__PURE__ */ m.jsx(HP, {}),
                 B(e.sortLock === "in_place" ? "Order locked" : "Live rank")
               ]
             }
@@ -44025,7 +44025,7 @@ const Ho = (t, r, e) => {
               title: "Capture an immutable baseline (T₀) to compare live changes against",
               style: v(!1),
               children: [
-                /* @__PURE__ */ m.jsx(HP, {}),
+                /* @__PURE__ */ m.jsx(WP, {}),
                 B("Baseline")
               ]
             }
@@ -44054,7 +44054,7 @@ const Ho = (t, r, e) => {
               "aria-label": "Diff display mode",
               "data-diff-display-mode": e.diffDisplayMode,
               style: { display: "inline-flex", alignItems: "center", gap: "2px", flexShrink: 0 },
-              children: LP.map((V) => {
+              children: zP.map((V) => {
                 const z = e.diffDisplayMode === V.id;
                 return /* @__PURE__ */ m.jsx(
                   "button",
@@ -44085,7 +44085,7 @@ const Ho = (t, r, e) => {
               title: "Show only rows that differ from the active baseline",
               style: v(e.changedOnly),
               children: [
-                /* @__PURE__ */ m.jsx(WP, {}),
+                /* @__PURE__ */ m.jsx(qP, {}),
                 B("Changed only")
               ]
             }
@@ -44094,10 +44094,10 @@ const Ho = (t, r, e) => {
       ]
     }
   );
-}), YP = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}), XP = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  LiveStreamDiffBar: KP
-}, Symbol.toStringTag, { value: "Module" })), XP = [
+  LiveStreamDiffBar: YP
+}, Symbol.toStringTag, { value: "Module" })), JP = [
   { id: "value", label: "Val" },
   { id: "delta", label: "Δ" },
   { id: "pctDelta", label: "%Δ" },
@@ -44114,7 +44114,7 @@ function xc(t) {
   const e = r > 0 ? "+" : "", n = Math.abs(r);
   return n >= 1e9 ? `${e}${(r / 1e9).toFixed(2)}B` : n >= 1e6 ? `${e}${(r / 1e6).toFixed(2)}M` : n >= 1e3 ? `${e}${r.toLocaleString("en-US", { maximumFractionDigits: 2 })}` : `${e}${r.toLocaleString("en-US", { maximumFractionDigits: 4 })}`;
 }
-function JP(t, r) {
+function QP(t, r) {
   if (t === null || !Number.isFinite(t)) return "—";
   const e = t > 0 ? "+" : "";
   return r === "pp" ? `${e}${(t * 100).toFixed(2)} pp` : `${e}${(t * 100).toFixed(2)}%`;
@@ -44125,7 +44125,7 @@ function Bc(t) {
   const r = sr(t);
   return r === null ? String(t) : r.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
-function QP(t, r, e, n) {
+function ZP(t, r, e, n) {
   if (!t || t.length < 2)
     return /* @__PURE__ */ m.jsx(
       "div",
@@ -44220,7 +44220,7 @@ function QP(t, r, e, n) {
     )
   ] });
 }
-const ZP = Xe.memo(({
+const eF = Xe.memo(({
   store: t,
   theme: r,
   width: e = 336
@@ -44391,7 +44391,7 @@ const ZP = Xe.memo(({
                       /* @__PURE__ */ m.jsxs("span", { style: { fontSize: "12px", fontWeight: 700, color: k }, children: [
                         xc(u == null ? void 0 : u.baselineDelta),
                         " (",
-                        JP(C ?? null, (u == null ? void 0 : u.deltaUnit) || "abs"),
+                        QP(C ?? null, (u == null ? void 0 : u.deltaUnit) || "abs"),
                         ")"
                       ] })
                     ]
@@ -44408,7 +44408,7 @@ const ZP = Xe.memo(({
                 " / 30 ticks"
               ] })
             ] }),
-            QP((u == null ? void 0 : u.sparklineHistory) || [], c, d, S)
+            ZP((u == null ? void 0 : u.sparklineHistory) || [], c, d, S)
           ] }),
           /* @__PURE__ */ m.jsxs("div", { children: [
             /* @__PURE__ */ m.jsx("div", { style: { fontSize: "10.5px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: S, marginBottom: "6px" }, children: "Top Drivers (PnL Explain)" }),
@@ -44436,7 +44436,7 @@ const ZP = Xe.memo(({
             }) }) : /* @__PURE__ */ m.jsx("div", { style: { fontSize: "11px", color: S, padding: "8px 10px", borderRadius: "7px", background: h, border: `1px solid ${d}` }, children: "Leaf node or no child variance drivers recorded yet for this cell." })
           ] }),
           /* @__PURE__ */ m.jsxs("div", { style: { marginTop: "auto", paddingTop: "8px", borderTop: `1px solid ${d}`, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px" }, children: [
-            /* @__PURE__ */ m.jsx("div", { style: { display: "inline-flex", borderRadius: "6px", border: `1px solid ${d}`, overflow: "hidden" }, children: XP.map((E) => {
+            /* @__PURE__ */ m.jsx("div", { style: { display: "inline-flex", borderRadius: "6px", border: `1px solid ${d}`, overflow: "hidden" }, children: JP.map((E) => {
               const T = n.diffDisplayMode === E.id;
               return /* @__PURE__ */ m.jsx(
                 "button",
@@ -44487,26 +44487,24 @@ const ZP = Xe.memo(({
       ]
     }
   );
-}), eF = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}), tF = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  LiveExplainSidePanel: ZP
-}, Symbol.toStringTag, { value: "Module" }));
-window.__PIVOT_DEBUG__ = !0;
-const cs = /* @__PURE__ */ new WeakMap(), tF = (t, r, e) => {
+  LiveExplainSidePanel: eF
+}, Symbol.toStringTag, { value: "Module" })), e0 = "streamlit:", nF = import.meta.url, rF = (t) => t.startsWith(e0) ? nF.split("/_stcore/")[0] + t.slice(e0.length) : t, cs = /* @__PURE__ */ new WeakMap(), oF = (t, r, e) => {
   const n = JSON.stringify([r.runtimeEndpoint, r.transportHeaders || {}]);
   return e && e.transportKey === n ? e : {
-    root: (e == null ? void 0 : e.root) || iS.createRoot(t),
-    transport: new uk(new Hp({
-      endpoint: r.runtimeEndpoint,
+    root: (e == null ? void 0 : e.root) || sS.createRoot(t),
+    transport: new ck(new Hp({
+      endpoint: rF(r.runtimeEndpoint),
       headers: r.transportHeaders
     })),
     transportKey: n
   };
-}, SF = (t) => {
-  const { parentElement: r, data: e, setStateValue: n } = t, o = tF(r, e, cs.get(r));
+}, RF = (t) => {
+  const { parentElement: r, data: e, setStateValue: n } = t, o = oF(r, e, cs.get(r));
   cs.has(r) ? cs.get(r) !== o && cs.set(r, o) : cs.set(r, o);
   const a = e.configuration;
-  return o.root.render(g.createElement(DP, {
+  return o.root.render(g.createElement(NP, {
     ...a,
     transport: o.transport,
     onStateChange: e.viewStateEnabled ? (l) => n("view_state", l) : void 0
@@ -44516,90 +44514,90 @@ const cs = /* @__PURE__ */ new WeakMap(), tF = (t, r, e) => {
   };
 };
 export {
-  q1 as $,
+  U1 as $,
   Jp as A,
   _b as B,
-  aF as C,
+  cF as C,
   xs as D,
-  i0 as E,
-  uF as F,
-  jv as G,
-  R0 as H,
+  s0 as E,
+  fF as F,
+  Dv as G,
+  _0 as H,
   Dt as I,
   Rs as J,
   _f as K,
   _l as L,
   Gc as M,
-  uE as N,
-  gF as O,
+  cE as N,
+  bF as O,
   Mc as P,
-  lE as Q,
+  uE as Q,
   wb as R,
   Sa as S,
   Io as T,
   zc as U,
-  dF as V,
+  hF as V,
   ei as W,
-  Iv as X,
+  jv as X,
   vb as Y,
   rh as Z,
-  d0 as _,
-  cF as a,
-  r1 as a0,
-  oF as a1,
+  f0 as _,
+  pF as a,
+  o1 as a0,
+  aF as a1,
   jp as a2,
-  iF as a3,
+  lF as a3,
   Bn as a4,
-  iP as a5,
+  sP as a5,
   kh as a6,
   Rp as a7,
-  FS as a8,
-  x0 as a9,
-  oR as aa,
-  iv as ab,
-  Tw as ac,
-  Fw as ad,
+  AS as a8,
+  S0 as a9,
+  iR as aa,
+  sv as ab,
+  Iw as ac,
+  Aw as ad,
   _s as ae,
-  N0 as af,
-  L0 as ag,
-  c0 as ah,
-  w0 as ai,
-  Ew as aj,
+  L0 as af,
+  z0 as ag,
+  d0 as ah,
+  C0 as ai,
+  Pw as aj,
   hs as ak,
   ch as al,
-  sF as am,
-  wS as an,
-  sP as ao,
-  xw as ap,
-  PS as aq,
+  uF as am,
+  CS as an,
+  aP as ao,
+  Sw as ap,
+  FS as aq,
   yc as ar,
-  rF as as,
-  NS as at,
-  h0 as au,
-  SF as av,
-  lF as b,
-  SE as c,
-  pE as d,
-  pF as e,
-  mE as f,
+  sF as as,
+  LS as at,
+  g0 as au,
+  RF as av,
+  dF as b,
+  wE as c,
+  hE as d,
+  mF as e,
+  yE as f,
   uh as g,
-  mF as h,
+  vF as h,
   Ra as i,
   m as j,
-  yF as k,
-  xE as l,
-  xF as m,
-  vE as n,
-  vF as o,
+  xF as k,
+  SE as l,
+  CF as m,
+  xE as n,
+  wF as o,
   oc as p,
-  bF as q,
-  T0 as r,
+  SF as q,
+  I0 as r,
   al as s,
-  hF as t,
-  fF as u,
+  yF as t,
+  gF as u,
   Ph as v,
   Kc as w,
-  zv as x,
+  Ov as x,
   Es as y,
   Qp as z
 };

@@ -12,6 +12,8 @@ import pyarrow as pa
 import ibis
 from pivot_engine.types.pivot_spec import PivotSpec
 from pivot_engine.cdc.models import Change
+from pivot_engine.core.connection import exclusive, lookup, read
+from pivot_engine.core.literals import exact_decimals
 from pivot_engine.streaming.exact_state import (
     CDCJobSnapshot,
     CDCStateBudgetExceeded,
@@ -582,7 +584,7 @@ class IncrementalMaterializedViewManager:
         self.view_data = {}  # Cache for view data
 
     def _view_expression(self, view_info: Dict[str, Any]):
-        base_table = self.database.table(view_info['source_table'])
+        base_table = lookup(self.database, view_info['source_table'])
         filtered_table = base_table
         filters = view_info.get('filters') or []
         if filters:
@@ -600,8 +602,9 @@ class IncrementalMaterializedViewManager:
     async def _refresh_view(self, view_name: str) -> None:
         view_info = self.views[view_name]
         expression = self._view_expression(view_info)
-        self.database.create_table(view_name, expression, overwrite=True)
-        table = expression.to_pyarrow()
+        with exclusive(self.database), exact_decimals():
+            self.database.create_table(view_name, expression, overwrite=True)
+        table = read(expression)
         self.view_data[view_name] = table.to_pylist()
         view_info['freshness'] = 'fresh'
         view_info['last_updated'] = time.time()
@@ -717,8 +720,7 @@ class IncrementalMaterializedViewManager:
         if view_name in self.views:
             try:
                 # Query the view using Ibis
-                ibis_table_expr = self.database.table(view_name)
-                query_result = ibis_table_expr.to_pyarrow()
+                query_result = read(lookup(self.database, view_name))
                 
                 if query_result is not None:
                     self.view_data[view_name] = query_result.to_pylist()

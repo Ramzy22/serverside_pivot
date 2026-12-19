@@ -1,6 +1,6 @@
 {
   "name": "serverside_pivot",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Enterprise-grade analytical pivot table & virtualized data grid for React. Dual-engine: zero-network in-browser analytics (DuckDB-WASM & in-memory) and scalable server-side pushdown. Built with TanStack Table v8, ECharts 6, and 2D virtualization.",
   "main": "./dist/react/index.mjs",
   "types": "./dist/react/react.d.ts",
@@ -24,7 +24,7 @@
     "start": "webpack-dev-server --config ./webpack.serve.config.js --open",
     "build:js": "webpack --mode production",
     "build:react": "vite build --config vite.react.config.mjs && tsc --project tsconfig.react.build.json",
-    "build:streamlit": "npm --prefix streamlit_pivot/frontend ci && npm --prefix streamlit_pivot/frontend run build",
+    "build:streamlit": "npm --prefix streamlit_serverside_pivot/frontend ci && npm --prefix streamlit_serverside_pivot/frontend run build",
     "build:py": "python scripts/build_py_strict.py",
     "build": "npm run typecheck && npm run build:js && npm run build:react && npm run build:streamlit && npm run build:py",
     "prepack": "npm run build:react",

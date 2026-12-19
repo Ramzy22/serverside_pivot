@@ -22,12 +22,12 @@ REQUIRED_MEMBERS = frozenset(
         "pivot_engine/scalable_pivot_controller.py",
         "pivot_engine/runtime/runtime-contract.schema.json",
         "pivot_engine/runtime/runtime-response.schema.json",
-        "streamlit_pivot/__init__.py",
-        "streamlit_pivot/frontend/build/pivot-workspace-manifest.json",
+        "streamlit_serverside_pivot/__init__.py",
+        "streamlit_serverside_pivot/frontend/build/pivot-workspace-manifest.json",
     }
 )
 FORBIDDEN_SEGMENTS = ("/build/", "/node_modules/", "/__pycache__/")
-ALLOWED_BUILD_PREFIXES = ("streamlit_pivot/frontend/build/",)
+ALLOWED_BUILD_PREFIXES = ("streamlit_serverside_pivot/frontend/build/",)
 REQUIRED_DEPENDENCIES = frozenset(
     {
         "duckdb",
@@ -76,7 +76,7 @@ def _contains_forbidden_generated_path(name: str) -> bool:
 
 
 def _streamlit_asset_violations(archive: zipfile.ZipFile, names: set[str]) -> list[str]:
-    manifest_name = "streamlit_pivot/frontend/build/pivot-workspace-manifest.json"
+    manifest_name = "streamlit_serverside_pivot/frontend/build/pivot-workspace-manifest.json"
     if manifest_name not in names:
         return []
     try:
@@ -87,7 +87,7 @@ def _streamlit_asset_violations(archive: zipfile.ZipFile, names: set[str]) -> li
     entry_file = entry.get("file") if isinstance(entry, dict) else None
     if not isinstance(entry_file, str) or not entry_file or Path(entry_file).is_absolute():
         return ["Streamlit workspace manifest has no valid src/index.tsx entry."]
-    prefix = "streamlit_pivot/frontend/build/"
+    prefix = "streamlit_serverside_pivot/frontend/build/"
     normalized_entry_file = entry_file.replace("\\", "/")
     entry_name = f"{prefix}{normalized_entry_file}"
     if entry_name not in names:

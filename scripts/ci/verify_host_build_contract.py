@@ -45,7 +45,7 @@ def verify_host_build(package_dir: Path) -> list[str]:
         if not (react_dir / name).is_file()
     ]
     errors.extend(
-        _streamlit_errors(package_dir / "streamlit_pivot" / "frontend" / "build")
+        _streamlit_errors(package_dir / "streamlit_serverside_pivot" / "frontend" / "build")
     )
     return errors
 

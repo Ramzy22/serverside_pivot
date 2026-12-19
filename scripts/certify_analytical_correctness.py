@@ -38,6 +38,7 @@ SUITES = {
         "tests/core/test_measure_contract.py::test_emitted_fixed_point_measures_keep_low_digits",
     ),
     "viewport_cache": (
+        "tests/core/test_concurrent_reads.py",
         "tests/core/test_analytical_contract.py::test_analytical_values_survive_viewport_cache_expansion_and_record_order",
         "tests/core/test_pagination.py::test_pages_concatenate_to_the_unpaged_tree",
         "tests/core/test_pagination.py::test_snapshot_mode_binds_the_snapshot_not_the_revision",
@@ -59,6 +60,9 @@ SUITES = {
     ),
 }
 ORACLE_SUITE = (
+    # Timings require a dedicated benchmark host. Keep the correctness
+    # gate strict about every selected test, including unexpected skips.
+    "-m", "not performance",
     "tests/core/test_oracle_database.py",
     "tests/core/test_measure_contract.py::test_oracle_measure_contract",
     "tests/core/test_measure_contract.py::test_oracle_fixed_point_measures_keep_low_digits",

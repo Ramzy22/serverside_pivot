@@ -3,8 +3,7 @@ include serverside_pivot/*.js
 include serverside_pivot/*.txt
 include serverside_pivot/package-info.json
 include package.json
-include streamlit_pivot/pyproject.toml
-recursive-include streamlit_pivot/frontend/build *
+recursive-include streamlit_serverside_pivot/frontend/build *
 include pivot_engine/pivot_engine/runtime/runtime-contract.schema.json
 include pivot_engine/pivot_engine/runtime/runtime-response.schema.json
 
@@ -15,6 +14,6 @@ prune build
 prune node_modules
 prune serverside_pivot/build
 prune serverside_pivot/node_modules
-prune streamlit_pivot/frontend/node_modules
+prune streamlit_serverside_pivot/frontend/node_modules
 global-exclude __pycache__
 global-exclude *.py[cod]
