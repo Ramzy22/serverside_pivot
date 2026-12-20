@@ -120,8 +120,7 @@ def test_decimal_membership_is_exact(op, expected):
     from decimal import Decimal
 
     from pivot_engine.core.exec import execute
-    from pivot_engine.core.ir import MeasureFilter, MeasureRef, PivotQuery
-    from pivot_engine.core.physical.long_form import number
+    from pivot_engine.core.ir import MeasureRef, PivotQuery
 
     con = ibis.duckdb.connect()
     con.create_table("d", pa.table({
