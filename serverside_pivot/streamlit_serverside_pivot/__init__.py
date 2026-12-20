@@ -97,7 +97,7 @@ def _get_component() -> Any:
                 manager.register_from_manifest(
                     ComponentManifest(
                         name="serverside-pivot",
-                        version="0.4.1",
+                        version="0.4.2",
                         components=[
                             ComponentConfig(
                                 name="pivot_workspace",
@@ -257,6 +257,12 @@ def pivot_routes() -> list[Any]:
     return create_routes()
 
 
+def _registered_presenter(context: Any, key: str) -> Any:
+    state = context.session_state._state
+    metadata = state._get_widget_metadata(state._get_widget_id(key))
+    return None if metadata is None else metadata.presenter
+
+
 def st_serverside_pivot(
     adapter: Any,
     table: str,
@@ -301,22 +307,27 @@ def st_serverside_pivot(
     if context is None:
         raise RuntimeError("st_serverside_pivot must be called from a running Streamlit app.")
     with view_grant(context.session_id, adapter=adapter, table=table, key=key) as grant:
-        result = pivot_workspace(
-            table,
-            runtime_endpoint=RUNTIME_ENDPOINT,
-            transport_headers={GRANT_HEADER: grant.token},
-            key=key,
-            row_fields=row_fields,
-            col_fields=col_fields,
-            val_configs=val_configs,
-            view_state=view_state,
-            on_view_state_change=on_view_state_change,
-            **configuration,
-        )
-        state = context.session_state._state
-        metadata = state._get_widget_metadata(state._get_widget_id(key))
-        grant.presenter = weakref.ref(metadata.presenter)
-        return result
+        before = _registered_presenter(context, key)
+        try:
+            return pivot_workspace(
+                table,
+                runtime_endpoint=RUNTIME_ENDPOINT,
+                transport_headers={GRANT_HEADER: grant.token},
+                key=key,
+                row_fields=row_fields,
+                col_fields=col_fields,
+                val_configs=val_configs,
+                view_state=view_state,
+                on_view_state_change=on_view_state_change,
+                **configuration,
+            )
+        finally:
+            # Streamlit can raise a pending rerun after registering the
+            # component, and the pivot then stays on screen. A registration
+            # that this call did not make may belong to another widget.
+            presenter = _registered_presenter(context, key)
+            if presenter is not None and presenter is not before:
+                grant.presenter = weakref.ref(presenter)
 
 
 __all__ = ["pivot_routes", "pivot_workspace", "st_serverside_pivot"]

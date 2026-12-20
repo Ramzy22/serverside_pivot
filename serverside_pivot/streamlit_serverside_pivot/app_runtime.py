@@ -34,7 +34,10 @@ from pivot_engine.runtime import (
 )
 
 ROUTE_PREFIX = "/serverside-pivot"
-GRANT_HEADER = "X-Serverside-Pivot-Grant"
+# The header Streamlit's own uploads use. Hosting proxies may drop names they do
+# not know: Community Cloud forwards this one but not Authorization, and a token
+# in the URL would end up in access logs.
+GRANT_HEADER = "X-Xsrftoken"
 # The ``streamlit:`` scheme is resolved by the frontend against the address
 # this Streamlit server is reached at, including any proxy or base path.
 RUNTIME_ENDPOINT = f"streamlit:{ROUTE_PREFIX}/v1/runtime"

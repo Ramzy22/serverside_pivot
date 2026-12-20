@@ -67,10 +67,10 @@ def _grant(adapter, *, session_id="session-a", table="sales", key="pivot"):
         return grant
 
 
-def _post(client, token, *, kind="data", table="sales", payload=None):
+def _post(client, token, *, kind="data", table="sales", payload=None, headers=None):
     return client.post(
         f"{app_runtime.ROUTE_PREFIX}/v1/runtime",
-        headers={app_runtime.GRANT_HEADER: token} if token else {},
+        headers=headers or ({app_runtime.GRANT_HEADER: token} if token else {}),
         json={
             "schemaVersion": 1, "kind": kind, "requestId": "1", "table": table,
             "state": {
@@ -310,6 +310,85 @@ pivot_workspace("sales")
     assert not app.exception
     assert app.session_state["demo"] == {"view_state": {"viewMode": "table"}}
     assert pickle.dumps(app.session_state["demo"])
+
+
+@pytest.fixture
+def mounted_app(monkeypatch):
+    """An app showing one pivot, whose mount a test can interrupt."""
+    import streamlit_serverside_pivot as host
+    from streamlit.testing.v1 import AppTest
+
+    app_runtime.pivot_routes()
+    monkeypatch.setattr(host, "_component", None)
+    adapter = _adapter()
+    monkeypatch.setattr(host, "test_adapter", adapter, raising=False)
+    monkeypatch.setattr(host, "test_state", None, raising=False)
+    app = AppTest.from_string("""
+import streamlit_serverside_pivot as host
+from streamlit.runtime.scriptrunner import get_script_run_ctx
+host._component = None  # some versions give each AppTest run a new registry
+host.test_state = get_script_run_ctx().session_state._state
+host.st_serverside_pivot(host.test_adapter, "sales", key="demo")
+""").run(timeout=15)
+    assert not app.exception
+    (grant,) = app_runtime._views.values()
+
+    def registered():
+        state = host.test_state
+        return state._get_widget_metadata(state._get_widget_id("demo")).presenter
+
+    assert grant.presenter() is registered()
+    return SimpleNamespace(app=app, host=host, grant=grant, registered=registered)
+
+
+def test_a_rerun_that_interrupts_a_registered_pivot_keeps_its_grant_current(mounted_app, monkeypatch):
+    """Streamlit raises reruns while sending the component, after registering it."""
+    mount = mounted_app.host.pivot_workspace
+    earlier = mounted_app.registered()
+
+    def interrupted(*args, **options):
+        mount(*args, **options)
+        raise RuntimeError("interrupted")
+
+    monkeypatch.setattr(mounted_app.host, "pivot_workspace", interrupted)
+    mounted_app.app.run(timeout=15)
+
+    assert mounted_app.registered() is not earlier
+    assert mounted_app.grant.presenter() is mounted_app.registered()
+
+
+def test_a_pivot_that_never_registers_does_not_adopt_the_widget_holding_its_key(mounted_app, monkeypatch):
+    earlier = mounted_app.registered()
+
+    def failing(*args, **options):
+        raise RuntimeError("failed before registration")
+
+    # As after another component took the key: the registration is not the grant's.
+    mounted_app.grant.presenter = None
+    monkeypatch.setattr(mounted_app.host, "pivot_workspace", failing)
+    mounted_app.app.run(timeout=15)
+
+    assert mounted_app.registered() is earlier
+    assert mounted_app.grant.presenter is None
+
+
+def test_a_pivot_loads_through_community_cloud(mounted_app, client, connected, monkeypatch):
+    """Its proxy drops the request headers it does not know, even Authorization."""
+    forwarded = {"accept", "content-type", "if-none-match", "x-xsrftoken"}
+    sent = {}
+    mount = mounted_app.host._mount_workspace
+
+    def record(options):
+        sent.update(options["data"]["transportHeaders"])
+        return mount(options)
+
+    monkeypatch.setattr(mounted_app.host, "_mount_workspace", record)
+    assert not mounted_app.app.run(timeout=15).exception
+    connected.add(mounted_app.grant.session_id)
+
+    received = {name: value for name, value in sent.items() if name.lower() in forwarded}
+
+    assert _post(client, None, headers=received).status_code == 200
 
 
 def test_a_view_keeps_its_grant_while_it_renders_for_the_first_time(client, shown):
