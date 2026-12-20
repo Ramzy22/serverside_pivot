@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `st_serverside_pivot` now loads its data on Streamlit Community Cloud. The proxy there dropped the request header that carried the pivot's access grant, so every data request failed. The grant now travels in `X-Xsrftoken`, the header Streamlit's own file uploads use.
 - A hosted Streamlit pivot no longer loses access when a rerun interrupts its rendering and the next run is slow to reach it.
 
 ## [0.4.1] - 2026-12-20

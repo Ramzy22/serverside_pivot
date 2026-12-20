@@ -67,10 +67,10 @@ def _grant(adapter, *, session_id="session-a", table="sales", key="pivot"):
         return grant
 
 
-def _post(client, token, *, kind="data", table="sales", payload=None):
+def _post(client, token, *, kind="data", table="sales", payload=None, headers=None):
     return client.post(
         f"{app_runtime.ROUTE_PREFIX}/v1/runtime",
-        headers={app_runtime.GRANT_HEADER: token} if token else {},
+        headers=headers or ({app_runtime.GRANT_HEADER: token} if token else {}),
         json={
             "schemaVersion": 1, "kind": kind, "requestId": "1", "table": table,
             "state": {
@@ -370,6 +370,25 @@ def test_a_pivot_that_never_registers_does_not_adopt_the_widget_holding_its_key(
 
     assert mounted_app.registered() is earlier
     assert mounted_app.grant.presenter is None
+
+
+def test_a_pivot_loads_through_community_cloud(mounted_app, client, connected, monkeypatch):
+    """Its proxy drops the request headers it does not know, even Authorization."""
+    forwarded = {"accept", "content-type", "if-none-match", "x-xsrftoken"}
+    sent = {}
+    mount = mounted_app.host._mount_workspace
+
+    def record(options):
+        sent.update(options["data"]["transportHeaders"])
+        return mount(options)
+
+    monkeypatch.setattr(mounted_app.host, "_mount_workspace", record)
+    assert not mounted_app.app.run(timeout=15).exception
+    connected.add(mounted_app.grant.session_id)
+
+    received = {name: value for name, value in sent.items() if name.lower() in forwarded}
+
+    assert _post(client, None, headers=received).status_code == 200
 
 
 def test_a_view_keeps_its_grant_while_it_renders_for_the_first_time(client, shown):
