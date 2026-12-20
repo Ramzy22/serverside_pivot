@@ -6,6 +6,7 @@ import ibis
 from pivot_engine.streaming.streaming_processor import IncrementalMaterializedViewManager
 from pivot_engine.cdc.database_change_detector import TableSnapshot, PollingCDCProvider, PushCDCProvider, CDCProvider
 from pivot_engine.cdc.models import Change
+from pivot_engine.core.connection import exclusive
 
 
 class CDCProcessingError(RuntimeError):
@@ -60,8 +61,9 @@ class PivotCDCManager:
         ])
         
         try:
-            if changes_table_name not in self.database.list_tables():
-                self.database.create_table(changes_table_name, schema)
+            with exclusive(self.database):
+                if changes_table_name not in self.database.list_tables():
+                    self.database.create_table(changes_table_name, schema)
         except Exception as e:  # nosec B110
             # Some backends might raise if table exists or permission issues
             pass

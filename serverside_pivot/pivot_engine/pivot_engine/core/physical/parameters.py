@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from typing import Any, Dict, Sequence
 
@@ -33,12 +34,13 @@ class BoundStatement:
 
     def to_pyarrow(self, execution: Any = None) -> Any:
         from ..authority.verifier import verify_scoped
+        from ..connection import prepare
 
         if self.kind != "drop":
             verify_scoped(self.expr)
         backend = self.expr._find_backend() if self.target is None else self.target
         if self.target is None:
-            backend._run_pre_execute_hooks(self.expr)
+            prepare(backend, self.expr)
         cursor = backend.con.cursor()
         try:
             if execution is not None:
@@ -47,10 +49,11 @@ class BoundStatement:
                     raise InterruptedError("Local level statement cancelled")
             if self.arrow_input is not None:
                 cursor.register("__pivot_input", self.arrow_input)
-            res = cursor.execute(self.sql, self.params or None)
-            if hasattr(res, "to_arrow_table"):
-                return res.to_arrow_table()
-            return res.fetch_arrow_table()
+            with execution.duckdb_statement() if execution is not None else nullcontext():
+                res = cursor.execute(self.sql, self.params or None)
+                if hasattr(res, "to_arrow_table"):
+                    return res.to_arrow_table()
+                return res.fetch_arrow_table()
         finally:
             if execution is not None:
                 execution.release_lease()

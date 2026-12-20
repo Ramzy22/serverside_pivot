@@ -7,6 +7,7 @@ from contextlib import nullcontext
 import decimal, json, math, re
 from typing import Any, Callable, Dict, List, Optional
 from ..core.authority.scope import run_in_executor_scoped
+from ..core.connection import exclusive
 
 
 class DatabaseMutationExecutor:
@@ -402,6 +403,10 @@ class DatabaseMutationExecutor:
 
     def execute_parameterized_fetchone(self, sql: str, params: List[Any]) -> Any:
         self._ensure_mutations_supported()
+        with exclusive(self.controller.con):  # the result is pending on the connection until fetched
+            return self._fetchone(sql, params)
+
+    def _fetchone(self, sql: str, params: List[Any]) -> Any:
         adapted_sql = self._adapt_sql_placeholders(sql)
         con = self.controller.con
         if hasattr(con, "con"):
@@ -419,6 +424,10 @@ class DatabaseMutationExecutor:
 
     def execute_parameterized_fetchall(self, sql: str, params: List[Any]) -> List[Any]:
         self._ensure_mutations_supported()
+        with exclusive(self.controller.con):
+            return self._fetchall(sql, params)
+
+    def _fetchall(self, sql: str, params: List[Any]) -> List[Any]:
         adapted_sql = self._adapt_sql_placeholders(sql)
         con = self.controller.con
         if hasattr(con, "con"):
@@ -439,6 +448,10 @@ class DatabaseMutationExecutor:
 
     def execute_parameterized_mutation(self, sql: str, params: List[Any]) -> None:
         self._ensure_mutations_supported()
+        with exclusive(self.controller.con):
+            self._mutate(sql, params)
+
+    def _mutate(self, sql: str, params: List[Any]) -> None:
         adapted_sql = self._adapt_sql_placeholders(sql)
         con = self.controller.con
         if hasattr(con, "con") and hasattr(con.con, "execute"):

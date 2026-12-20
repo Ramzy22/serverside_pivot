@@ -459,6 +459,41 @@ def test_oracle_level_timings(ledger, record_property):
         store.backend.disconnect()
 
 
+def test_restricted_leaf_partials_on_live_oracle(ledger, monkeypatch):
+    """Switch parents without changing the SQL or losing NULL children and totals."""
+    from pivot_engine.core.physical import oracle_parameters
+
+    backend, name, records = ledger
+    base = replace(
+        BASE, dataset=name, rows=("Region", "Channel", "Buyer"),
+        measures=tuple(m for m in BASE.measures if m.agg in {"sum", "count"}), window=Window(1, 40),
+    )
+    compile_statement = oracle_parameters.compile_statement
+    statements = []
+
+    def capture(expr):
+        sql, params = compile_statement(expr)
+        statements.append((sql, params.copy()))
+        return sql, params
+
+    shapes = []
+    for region in ("EMEA", "APAC"):
+        query = replace(base, expanded=frozenset({(region,), (region, None), (region, "Direct")}))
+        statements.clear()
+        with monkeypatch.context() as patch:
+            patch.setattr(oracle_parameters, "compile_statement", capture)
+            frame = execute(query, backend.con.table, strategy="restricted_leaf_partials", grand_total=True)
+        assert any(region in params.values() for _, params in statements)
+        assert all(region not in sql for sql, _ in statements)
+        shapes.append([sql for sql, _ in statements])
+        whole = oracle_rows(replace(query, window=Window()), records)
+        assert [(row["path"], row["values"]) for row in frame.records()] == whole[1:41]
+        assert frame.total == len(whole)
+        reference = execute(query, backend.con.table, strategy="union_all", grand_total=True)
+        assert frame.grand_total_record() == reference.grand_total_record()
+    assert shapes[0] == shapes[1]
+
+
 def test_bound_pivot_query_runs_on_an_oracle_statement_lease(ledger):
     backend, name, records = ledger
     assert backend.cancellation_status()["available"]

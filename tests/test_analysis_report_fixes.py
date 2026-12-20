@@ -217,10 +217,11 @@ def test_observability_metrics_noops_without_instrumentator(monkeypatch):
 
 
 def test_parameterized_fetchall_has_single_column_mapping_implementation():
-    source = inspect.getsource(ScalablePivotController)
+    from pivot_engine.editing.mutation_executor import DatabaseMutationExecutor
 
-    assert source.count("def _execute_parameterized_fetchall") == 1
-    assert "description = getattr(result, \"description\", None) or []" in source
+    mapping = "description = getattr(result, \"description\", None) or []"
+    assert mapping not in inspect.getsource(ScalablePivotController)
+    assert inspect.getsource(DatabaseMutationExecutor).count(mapping) == 1
 
 
 def test_integer_proportional_aggregate_edit_uses_one_set_based_update():

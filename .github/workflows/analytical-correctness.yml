@@ -1,6 +1,25 @@
 name: Analytical correctness
 
 on:
+  pull_request:
+    paths:
+      - "serverside_pivot/pivot_engine/**"
+      - "serverside_pivot/pyproject.toml"
+      - "tests/core/**"
+      - "tests/oracle/**"
+      - "tests/oracle_db/**"
+      - "scripts/certify_analytical_correctness.py"
+      - ".github/workflows/analytical-correctness.yml"
+  push:
+    branches: [master]
+    paths:
+      - "serverside_pivot/pivot_engine/**"
+      - "serverside_pivot/pyproject.toml"
+      - "tests/core/**"
+      - "tests/oracle/**"
+      - "tests/oracle_db/**"
+      - "scripts/certify_analytical_correctness.py"
+      - ".github/workflows/analytical-correctness.yml"
   workflow_dispatch:
     inputs:
       profile:
@@ -46,7 +65,7 @@ jobs:
           npm ci --prefix serverside_pivot
       - name: Verify the analytical contract
         env:
-          ANALYTICAL_PROFILE: ${{ inputs.profile }}
+          ANALYTICAL_PROFILE: ${{ inputs.profile || 'smoke' }}
           PIVOT_TEST_ORACLE_URI: oracle://PIVOT_TEST:PivotLocalTest42@127.0.0.1:${{ job.services.oracle.ports[1521] }}/FREEPDB1
         run: python scripts/certify_analytical_correctness.py --oracle --profile "$ANALYTICAL_PROFILE" --output-dir "${RUNNER_TEMP}/analytical-correctness"
       - name: Upload correctness evidence

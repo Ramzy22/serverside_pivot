@@ -36,6 +36,7 @@ except ImportError:  # Python 3.10
 import ibis
 import pyarrow as pa
 
+from ..core.connection import lookup
 from ..resource_governor import (
     ResourceExhaustedError,
     ResourceGovernor,
@@ -672,8 +673,8 @@ class SnapshotProvider:
             planning_lock = getattr(self._controller, "planning_lock", None)
             if planning_lock is not None:
                 with planning_lock:
-                    return con.table(descriptor.physical_table_name), descriptor
-            return con.table(descriptor.physical_table_name), descriptor
+                    return lookup(con, descriptor.physical_table_name), descriptor
+            return lookup(con, descriptor.physical_table_name), descriptor
 
         if descriptor.strategy == SnapshotStrategy.NATIVE_TIME_TRAVEL:
             planning_lock = getattr(self._controller, "planning_lock", None)

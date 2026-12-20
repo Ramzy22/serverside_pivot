@@ -111,7 +111,7 @@ def test_react_package_exports_themes_and_typescript_interfaces():
 
 def test_streamlit_mounts_the_shared_react_entry_not_a_second_workspace():
     source = (
-        PACKAGE_DIR / "streamlit_pivot" / "frontend" / "src" / "index.tsx"
+        PACKAGE_DIR / "streamlit_serverside_pivot" / "frontend" / "src" / "index.tsx"
     ).read_text(encoding="utf-8")
 
     assert "from '@pivot/react'" in source
@@ -124,7 +124,7 @@ def test_streamlit_state_output_is_opt_in_and_resize_stays_outside_the_rerun_cha
         PACKAGE_DIR / "src" / "lib" / "components" / "PivotWorkspace.tsx"
     ).read_text(encoding="utf-8")
     streamlit_source = (
-        PACKAGE_DIR / "streamlit_pivot" / "frontend" / "src" / "index.tsx"
+        PACKAGE_DIR / "streamlit_serverside_pivot" / "frontend" / "src" / "index.tsx"
     ).read_text(encoding="utf-8")
 
     assert "DURABLE_HOST_STATE_KEYS" in workspace_source
@@ -136,9 +136,9 @@ def test_streamlit_state_output_is_opt_in_and_resize_stays_outside_the_rerun_cha
 
 def test_streamlit_build_emits_a_manifest_for_the_exact_hashed_entry():
     source = (
-        PACKAGE_DIR / "streamlit_pivot" / "frontend" / "vite.config.ts"
+        PACKAGE_DIR / "streamlit_serverside_pivot" / "frontend" / "vite.config.ts"
     ).read_text(encoding="utf-8")
-    host_source = (PACKAGE_DIR / "streamlit_pivot" / "__init__.py").read_text(encoding="utf-8")
+    host_source = (PACKAGE_DIR / "streamlit_serverside_pivot" / "__init__.py").read_text(encoding="utf-8")
 
     assert "manifest: 'pivot-workspace-manifest.json'" in source
     assert 'manifest.get("src/index.tsx")' in host_source

@@ -9,9 +9,17 @@ import {
     type PivotWorkspaceProps,
 } from '@pivot/react';
 
-// Keep host-neutral transport traces visible when this V2 component runs in
-// Streamlit's iframe. They are intentionally opt-in in the shared workspace.
-(window as Window & { __PIVOT_DEBUG__?: boolean }).__PIVOT_DEBUG__ = true;
+// Streamlit serves this module from `<server base>/_stcore/...`, so its own URL
+// is the one reliable source for the base: the page URL varies with multipage
+// apps, and hosting proxies such as Community Cloud add a path prefix.
+const STREAMLIT_SCHEME = 'streamlit:';
+const moduleUrl: string = import.meta.url;
+
+const resolveEndpoint = (endpoint: string): string => (
+    endpoint.startsWith(STREAMLIT_SCHEME)
+        ? moduleUrl.split('/_stcore/')[0] + endpoint.slice(STREAMLIT_SCHEME.length)
+        : endpoint
+);
 
 interface StreamlitPivotState extends FrontendState {
     view_state: Record<string, unknown>;
@@ -45,7 +53,7 @@ const transportFor = (
     return {
         root,
         transport: new LatestViewportScheduler(new HttpPivotTransport({
-            endpoint: data.runtimeEndpoint,
+            endpoint: resolveEndpoint(data.runtimeEndpoint),
             headers: data.transportHeaders,
         })),
         transportKey,

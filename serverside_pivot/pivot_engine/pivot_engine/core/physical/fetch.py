@@ -10,8 +10,8 @@ SQLite's parser has a fixed stack: a core tree nests enough derived tables
 (``FROM (SELECT ...)``) to overflow it ("parser stack overflow").  On SQLite
 the derived tables are hoisted into top-level CTEs (sqlglot's
 ``eliminate_subqueries``, same meaning) before the statement runs, and the
-result is converted exactly as Ibis converts it.  Every other backend uses
-Ibis's ``to_pyarrow`` unchanged.
+result is converted exactly as Ibis converts it.  DuckDB reads on its own cursor
+(``core.connection``).  Every other backend uses Ibis's ``to_pyarrow`` unchanged.
 """
 
 from __future__ import annotations
@@ -20,6 +20,8 @@ from inspect import signature
 from typing import Any, Optional, Tuple
 
 import pyarrow as pa
+
+from ..connection import read
 
 __all__ = ["to_pyarrow"]
 
@@ -42,6 +44,8 @@ def to_pyarrow(expr: Any, backend: Optional[Any] = None) -> Any:
     if name == "oracle":
         backend._run_pre_execute_hooks(expr.as_table())
         return oracle_to_pyarrow(expr, backend.con)
+    if name == "duckdb" and backend is _backend(expr):
+        return read(expr)
     return backend.to_pyarrow(expr)
 
 

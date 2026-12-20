@@ -6,6 +6,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-20
+
+### Upgrade notes
+
+- **Breaking:** the Streamlit module is now `streamlit_serverside_pivot`. Change `from streamlit_pivot import ...` to `from streamlit_serverside_pivot import ...`. The old name belongs to Streamlit's own `streamlit-pivot` package, and installing both broke each of them. If you use that package too, run `pip install --force-reinstall --no-deps streamlit-pivot` after upgrading.
+- The `streamlit` extra now requires Streamlit 1.57 or later and installs FastAPI.
+
+### Added
+
+- Added `st_serverside_pivot(adapter=..., table=..., key=...)`, which the documentation described but no release contained. Start the app through `st.App("dashboard.py", routes=pivot_routes())` and it needs no separate API server.
+- Added `payload_url_prefix` to `register_runtime_http_transport` for hosts whose public path differs from the registered route.
+- Added a Streamlit demo in `examples/streamlit_app`.
+
+### Fixed
+
+- Loading a DuckDB table while another request looked one up could freeze the whole process. Edits that ran beside other edits or lookups could be lost, and could leave every later request failing with "Current transaction is aborted". Loads and edit transactions now take turns on the controller's connection, and reads and lookups use their own cursors. Code that calls `controller.con` directly from several threads still needs its own cursor (`controller.con.con.cursor()`).
+- DuckDB cancellation and timeouts now survive the gap between cursor checkout and statement startup. The backend drains pending interrupts before returning a cursor to the pool.
+- The DuckDB cursor pool and the managed Oracle session pool now follow `PIVOT_MAX_CONCURRENT_QUERIES` (or `ResourceLimits.max_queries`). Both stopped at 10, so raising the query limit had no effect on running statements.
+- Filters on negative decimals with more than 28 digits keep every digit. With sqlglot 29 the value was rounded, so the filter could return the wrong rows or fail.
+- DuckDB Arrow reloads now replace a table in one transaction. Concurrent readers see the previous table until commit, and a failed replacement leaves it intact.
+- Concurrent first reads of DuckDB tables no longer fail. Readers can build the first level for different filters in parallel and share a build for the same filter. A reader already holding the table lock builds its own copy to avoid a deadlock. Invalidation discards stale builds and waits for active readers of cached levels.
+- The DuckDB level cache accounts for a second column allocation above 16,384 rows with the default vector size. This reduces undercounting for larger filtered aggregates.
+- DuckDB batch exports can read temporary tables and see writes made by their own transaction. Raw SQL reads with `return_arrow=False` return rows before releasing the connection.
+- The analytical workflow runs live Oracle smoke checks on relevant pull requests and pushes to master. It excludes opt-in timing tests and still fails on unexpected skips.
+- The hosted Streamlit pivot releases access when another widget takes its key. A failed session lookup no longer interrupts cleanup for other views.
+- Streamlit pivots support strict session-state serialization for both keyed and unkeyed mounts.
+- Installing the package no longer makes Streamlit abandon its scan for installed components, which could leave other components unregistered.
+- The Streamlit component no longer turns on debug tracing in every browser. Set `localStorage["pivot-debug"] = "1"` to enable runtime traces.
+- The PyPI Dash quickstart passes the required `pivot_id`.
+
 ## [0.4.0] - 2026-12-18
 
 ### Added

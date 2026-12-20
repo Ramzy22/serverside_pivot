@@ -18,6 +18,7 @@ from ibis.expr.operations import DatabaseTable
 from ..authority.verifier import verify_scoped
 from ..frame import DEPTH, ORD
 from ..ir import CASE_FOLDING_OPS, STRING_OPS, PivotQuery, PredicateGroup, Window
+from ..literals import exact_decimals
 from ..logical import Level
 from ..logical import plan as logical_plan
 from . import union_all as ua
@@ -37,6 +38,12 @@ def duck_type(t: Any) -> str:
 
 def _duck_type(t: Any) -> str:
     return duck_type(t)
+
+
+def number(v: Any) -> str:
+    """``v`` as a DuckDB literal, with every digit of a Decimal."""
+    with exact_decimals():
+        return str(sg.exp.convert(v).sql(dialect="duckdb"))
 
 
 def direct_filter_sql(predicates: Sequence[Any], schema: Any, params: Dict[str, Any]) -> Optional[str]:

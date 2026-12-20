@@ -1,4 +1,4 @@
-import { j as e, I as st, T as tt, C as rr, a as Gr, c as on, b as $r, n as Ht, e as $t, t as pe, l as an, d as Ce, f as ln, h as Pr, k as cn, p as cr, m as Ir, o as Hr, q as fr, s as Fr, u as Wt, M as Yr, v as Or, w as Wr, x as dn, y as un, z as xn, A as pn, B as Ur, D as Kr, E as fn, F as hn, G as gn, V as bn, H as yn, J as hr, K as vn, L as mn, N as jn, O as kn, P as Vr, Q as wn, R as Sn, S as Mn, U as _r, W as Cn, X as An, Y as $n } from "./index-eo7nM8p5.js";
+import { j as e, I as st, T as tt, C as rr, a as Gr, c as on, b as $r, n as Ht, e as $t, t as pe, l as an, d as Ce, f as ln, h as Pr, k as cn, p as cr, m as Ir, o as Hr, q as fr, s as Fr, u as Wt, M as Yr, v as Or, w as Wr, x as dn, y as un, z as xn, A as pn, B as Ur, D as Kr, E as fn, F as hn, G as gn, V as bn, H as yn, J as hr, K as vn, L as mn, N as jn, O as kn, P as Vr, Q as wn, R as Sn, S as Mn, U as _r, W as Cn, X as An, Y as $n } from "./index-BOzeVge-.js";
 import { a as v, R as pt } from "./charts-DthW1Q8W.js";
 function Wn(t, n, i) {
   const h = Math.min(n.width, Math.max(0, i.width - 16)), m = Math.max(0, i.height - 8 - t.bottom - 6), C = Math.max(0, t.top - 6 - 8), S = n.height > m && C > m, D = S ? C : m, $ = Math.min(n.height, D);
@@ -450,10 +450,10 @@ const Lr = [
 `)}`], { type: "text/csv;charset=utf-8" }), `${n}.csv`);
 }, ts = /* @__PURE__ */ new Set(["bar3d", "line3d", "scatter3d", "range", "boxplot", "nightingale"]), rs = /* @__PURE__ */ new Set(["bar3d", "line3d", "scatter3d"]), ns = pt.lazy(() => import(
   /* webpackChunkName: "pivot-echarts-2d" */
-  "./ECharts2dRenderer-38n87_q6.js"
+  "./ECharts2dRenderer-dih3yFVJ.js"
 )), ss = pt.lazy(() => import(
   /* webpackChunkName: "pivot-echarts-3d" */
-  "./ECharts3dRenderer-CXlnMHTn.js"
+  "./ECharts3dRenderer-DxpoNf33.js"
 )), er = ({ chartType: t, echartsRef: n, option: i }) => {
   const a = rs.has(t) ? ss : ns;
   return /* @__PURE__ */ e.jsx(pt.Suspense, { fallback: /* @__PURE__ */ e.jsx("div", { "aria-label": "Loading chart", style: { width: "100%", height: "100%" } }), children: /* @__PURE__ */ e.jsx(a, { echartsRef: n, option: i }) });

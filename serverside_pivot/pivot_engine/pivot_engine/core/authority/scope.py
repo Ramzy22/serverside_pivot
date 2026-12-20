@@ -225,6 +225,16 @@ class _ConnectionGuard:
         self._check_sql(query)
         return self._raw_raw_sql(query, *args, **kwargs)
 
+    def cover(self, view: Any) -> None:
+        """Hold another cursor of the same database to this connection's raw-SQL rule."""
+        native = view.raw_sql
+
+        def raw_sql(query: Any, *args: Any, **kwargs: Any) -> Any:
+            self._check_sql(query)
+            return native(query, *args, **kwargs)
+
+        object.__setattr__(view, "raw_sql", raw_sql)
+
 
 def install_scope_guard(con: Any) -> Optional[_ConnectionGuard]:
     """Install (idempotently) the scope guard on an Ibis backend connection."""

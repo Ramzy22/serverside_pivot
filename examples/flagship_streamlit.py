@@ -19,7 +19,7 @@ _PACKAGE_ROOT = _ROOT / "serverside_pivot"
 if str(_PACKAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(_PACKAGE_ROOT))
 
-from streamlit_pivot import pivot_workspace
+from streamlit_serverside_pivot import pivot_workspace
 
 from examples.flagship_demo_data import DEMO_ROW_COUNT, workspace_config
 
@@ -86,7 +86,7 @@ st.markdown('<div class="flagship-note"><strong>Why this host</strong> · Stream
 
 with st.expander("How this integration is wired"):
     st.code(
-        """from streamlit_pivot import pivot_workspace
+        """from streamlit_serverside_pivot import pivot_workspace
 
 pivot_workspace(
     "revenue_operations",

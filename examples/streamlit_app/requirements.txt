@@ -1,0 +1,1 @@
+serverside-pivot[streamlit]>=0.4.1

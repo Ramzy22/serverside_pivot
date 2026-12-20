@@ -41,6 +41,7 @@ from pivot_engine.backends.duckdb_backend import (
 )
 from pivot_engine.resource_governor import ResourceLimits
 from ..core.authority.scope import run_in_executor_scoped
+from ..core.connection import exclusive, lookup, prepare, read, read_batches
 from ..core.exec import compiled_sql
 from pivot_engine.backends.execution import (
     CancellationUnavailableError,
@@ -197,6 +198,7 @@ class IbisBackend:
         query_timeout_seconds: Optional[float] = None,
         memory_limit: Optional[str] = None,
         resource_limits: Optional[ResourceLimits] = None,
+        max_connections: Optional[int] = None,
         allow_remote_ddl: Optional[bool] = None,
         allow_remote_mutations: Optional[bool] = None,
         read_only: Optional[bool] = None,
@@ -261,6 +263,9 @@ class IbisBackend:
             if allow_soft_timeout is not None
             else os.environ.get("PIVOT_ALLOW_SOFT_QUERY_TIMEOUT", "0").strip().lower() in {"1", "true", "yes"}
         )
+        # Every admitted query can hold a cursor or session at once. Exports and
+        # downloads borrow too, so a low query limit does not shrink the pool.
+        pool_size = max_connections or max(10, self.resource_limits.max_queries)
         self._duckdb_pool: Optional[ConnectionPool] = None
         self._oracle_pool = oracle_pool if backend_name == "oracle" and oracle_cancellation else None
         self._owns_oracle_pool = False
@@ -277,7 +282,7 @@ class IbisBackend:
 
                 self._oracle_pool = oracledb.create_pool(
                     user=credentials["user"], password=credentials["password"], dsn=raw_connection.dsn,
-                    min=0, max=10, increment=1,
+                    min=0, max=pool_size, increment=1,
                 )
                 self._owns_oracle_pool = True
         self._execution_metrics = {
@@ -291,7 +296,7 @@ class IbisBackend:
         if self._uses_duckdb_cursor_leases():
             self._duckdb_pool = ConnectionPool(
                 lambda: self.con.con.cursor(),
-                max_size=10,
+                max_size=pool_size,
             )
         self.capabilities: BackendCapabilities = resolve_backend_capabilities(
             self.con,
@@ -356,17 +361,16 @@ class IbisBackend:
                     ibis_expr = query['ibis_expr']
                     # Prefer to_pyarrow() for zero-copy efficiency
                     if return_arrow and hasattr(ibis_expr, 'to_pyarrow'):
-                        result = ibis_expr.to_pyarrow()
+                        result = read(ibis_expr)
                     else:
-                        result = ibis_expr.execute()
+                        result = read(ibis_expr, "execute")
                 elif 'sql' in query:
-                    sql = query['sql']
-                    result = self.con.raw_sql(sql)
+                    result = self._raw_result(query['sql'], return_arrow)
                 else:
                     raise ValueError("Query dict must contain either 'ibis_expr' or 'sql'")
             # Handle raw SQL string
             elif isinstance(query, str):
-                result = self.con.raw_sql(query)
+                result = self._raw_result(query, return_arrow)
             else:
                  raise ValueError(f"Invalid query type: {type(query)}")
 
@@ -403,6 +407,16 @@ class IbisBackend:
             print(f"Error executing query:\nQuery: {query}\nError: {e}")
             raise
 
+    def _raw_result(self, sql: str, return_arrow: bool) -> Any:
+        """Run SQL on the native connection; an Arrow result is fetched before anyone else may use it."""
+        with exclusive(self.con):
+            result = self.con.raw_sql(sql)
+            if (return_arrow or self._duckdb_pool is not None) and getattr(result, "description", None) is not None:
+                fetch = getattr(result, "to_arrow_table", None) or getattr(result, "fetch_arrow_table", None)
+                if callable(fetch):
+                    return fetch()
+            return result
+
     def _record_lease_disposition(
         self,
         execution: DatabaseExecution,
@@ -437,7 +451,7 @@ class IbisBackend:
         try:
             ibis_expr = query.get("ibis_expr") if isinstance(query, dict) else None
             if ibis_expr is not None:
-                self.con._run_pre_execute_hooks(ibis_expr)
+                prepare(self.con, ibis_expr)
                 expression = ibis_expr.as_table()
                 sql = compiled_sql(self.con, expression)  # SQL tier of the compile cache
                 # In-memory tables live on the Ibis connection, not on pooled
@@ -458,11 +472,12 @@ class IbisBackend:
                 lease.register(name, data)
                 registered.append(name)
             stmt_kind = query.get("kind") if isinstance(query, dict) else None
-            cursor_res = lease.execute(sql, params) if params else lease.execute(sql)
-            if stmt_kind in {"create", "drop"}:
-                raw_table = pa.table({})
-            else:
-                raw_table = _fetch_arrow_table(cursor_res)
+            with execution.duckdb_statement():
+                cursor_res = lease.execute(sql, params) if params else lease.execute(sql)
+                if stmt_kind in {"create", "drop"}:
+                    raw_table = pa.table({})
+                else:
+                    raw_table = _fetch_arrow_table(cursor_res)
             if execution.cancellation_requested:
                 raise QueryCancelledError()
 
@@ -858,6 +873,15 @@ class IbisBackend:
 
         if isinstance(query, dict) and "ibis_expr" in query:
             expression = query["ibis_expr"]
+            if self._duckdb_pool is not None and hasattr(expression, "_find_backend"):
+                with read_batches(self.con, expression, int(max_batch_rows)) as reader:
+                    for raw_batch in reader:
+                        yield from iter_bounded_record_batches(
+                            raw_batch,
+                            max_batch_bytes=max_batch_bytes,
+                            max_batch_rows=max_batch_rows,
+                        )
+                return
             to_batches = getattr(expression, "to_pyarrow_batches", None)
             if callable(to_batches):
                 for raw_batch in to_batches(limit=None, chunk_size=int(max_batch_rows)):
@@ -951,9 +975,11 @@ class IbisBackend:
 
         # In Ibis, register the table as a temporary table
         if temporary:
-            self.con.create_table(name, arrow_table, temp=True)
+            with exclusive(self.con):
+                self.con.create_table(name, arrow_table, temp=True)
         else:
-            self.con.create_table(name, arrow_table)
+            with exclusive(self.con):
+                self.con.create_table(name, arrow_table)
 
     def create_index(self, table_name: str, columns: List[str], index_name: Optional[str] = None):
         """
@@ -983,9 +1009,10 @@ class IbisBackend:
             # Execute raw SQL
             # Note: Ibis backends might vary in how they expose raw execution
             if hasattr(self.con, 'raw_sql'):
-                self.con.raw_sql(sql)
+                with exclusive(self.con):
+                    self.con.raw_sql(sql)
             elif hasattr(self.con, 'execute'):
-                 self.con.execute(sql)
+                self.con.execute(sql)
             else:
                 print(f"Warning: Backend {type(self.con)} does not support raw SQL for indexing.")
                 
@@ -1002,8 +1029,7 @@ class IbisBackend:
             raise ValueError("Backend not connected")
         
         try:
-            table = self.con.table(table_name)
-            schema = table.schema()
+            schema = lookup(self.con, table_name).schema()
             return {name: str(dtype) for name, dtype in schema.items()}
         except Exception as e:
             print(f"Error getting schema for {table_name}: {e}")
@@ -1054,13 +1080,15 @@ class IbisBackend:
         Backends that cannot execute transaction-control SQL must fail explicitly
         instead of silently yielding without BEGIN/COMMIT/ROLLBACK protection.
         """
-        self._execute_transaction_sql("BEGIN TRANSACTION")
-        try:
-            yield
-            self._execute_transaction_sql("COMMIT")
-        except Exception:
-            self._execute_transaction_sql("ROLLBACK")
-            raise
+        # The connection has one transaction: it belongs to this thread until it ends.
+        with exclusive(self.con):
+            self._execute_transaction_sql("BEGIN TRANSACTION")
+            try:
+                yield
+                self._execute_transaction_sql("COMMIT")
+            except BaseException:
+                self._execute_transaction_sql("ROLLBACK")
+                raise
 
     def close(self):
         """Close database connection"""

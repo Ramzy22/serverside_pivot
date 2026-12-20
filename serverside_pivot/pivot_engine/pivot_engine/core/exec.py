@@ -66,7 +66,9 @@ def materialize(expr: Any) -> Any:
         return result
     check_capabilities(expr)
     runner = _RUNNER.get()
-    with refusing_untranslatable(expr):
+    from .literals import exact_decimals
+
+    with refusing_untranslatable(expr), exact_decimals():
         if runner is not None:
             return runner(expr)
         from .physical.fetch import to_pyarrow
@@ -195,14 +197,18 @@ def compiled_sql(backend: Any, expr: Any) -> str:
     """``backend.compile(expr)``, memoized on the expression's structure."""
     from ibis.expr.operations import InMemoryTable
 
+    from .literals import exact_decimals
+
     op = expr.op()
     if op.find(InMemoryTable):
         # Request-owned Arrow buffers must never escape into the entry-counted compile tier.
-        return str(backend.compile(expr))
+        with exact_decimals():
+            return str(backend.compile(expr))
     key = key_for("plan", "", f"sql:{backend.name}:{hash(op)}")
     sql = _cached(key, op)
     if sql is None:
-        sql = str(backend.compile(expr))
+        with exact_decimals():
+            sql = str(backend.compile(expr))
         _remember(key, op, sql)
     return str(sql)
 

@@ -18,16 +18,30 @@ from __future__ import annotations
 
 import math
 import struct
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import date, datetime
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal, localcontext
-from typing import Any, Dict, Mapping, Optional, Sequence, Tuple, TypeVar, Union
+from typing import Any, Dict, Iterator, Mapping, Optional, Sequence, Tuple, TypeVar, Union
 
 from .ir import DetailQuery, DistinctQuery, IRValidationError, PivotQuery, Predicate, PredicateGroup
 
-__all__ = ["fit_literals", "parse_float"]
+__all__ = ["exact_decimals", "fit_literals", "parse_float"]
 
 Q = TypeVar("Q", PivotQuery, DetailQuery, DistinctQuery)
+
+
+@contextmanager
+def exact_decimals() -> Iterator[None]:
+    """Keep every digit of a Decimal while its statement is compiled.
+
+    sqlglot 29 writes a negative number as ``-`` and ``abs(value)``, and ``abs`` rounds to the caller's
+    decimal context: 28 digits by default, where ``DECIMAL(38, s)`` holds 38. The rounded literal selects
+    the wrong records, or overflows the column type.
+    """
+    with localcontext() as ctx:
+        ctx.prec = 1000  # beyond any column type; an exact operation costs only the digits it has
+        yield
 
 
 @dataclass(frozen=True)

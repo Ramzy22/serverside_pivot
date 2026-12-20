@@ -118,18 +118,18 @@ def _cell_fallback(m: Any, q: PivotQuery, defaults: Dict[Any, Any], idx: int, no
     it the node has no label and no per-member value (REQ-DIM-003)."""
     if m.agg not in {'formula', 'member'}:
         empty = REGISTRY.get(m.agg).empty
-        return 'NULL' if empty is None else str(sg.exp.convert(empty).sql(dialect='duckdb'))
+        return 'NULL' if empty is None else lf.number(empty)
     fallback = 'NULL'
     default = defaults.get((None, m.alias))
     if default is not None:
-        fallback = str(sg.exp.convert(default).sql(dialect='duckdb'))
+        fallback = lf.number(default)
     axis = q.unpivot
     above_label = (axis is not None and level is not None and axis.label in q.rows
                    and q.rows.index(axis.label) >= level)
     if axis is not None and axis.label in (*q.rows, *q.columns) and not above_label:
         key = (f'$sm{idx}_{q.columns.index(axis.label)}' if axis.label in q.columns
                else f'{node_alias}.{lf.quote(axis.label)}')
-        cases = [f'WHEN {key} = {literal(str(label))} THEN {sg.exp.convert(v).sql(dialect="duckdb")}'
+        cases = [f'WHEN {key} = {literal(str(label))} THEN {lf.number(v)}'
                  for (label, alias), v in defaults.items() if alias == m.alias and v is not None]
         if cases:
             fallback = 'CASE ' + ' '.join(cases) + ' ELSE NULL END'
@@ -440,8 +440,7 @@ def sql(
                                             for i, k in enumerate(dims))]
         siblings = 'PARTITION BY ' + ', '.join(partition)
 
-        def number(v: Any) -> str:
-            return str(sg.exp.convert(v).sql(dialect='duckdb'))
+        number = lf.number
 
         for d in q.derived:
             v = f'o.{quote(d.of)}'
@@ -484,7 +483,7 @@ def sql(
 
     if q.result_filters:
         checks = ' AND '.join(
-            f'{quote(p.field)} {"<>" if p.op == "!=" else p.op} {sg.exp.convert(p.value).sql(dialect="duckdb")}'
+            f'{quote(p.field)} {"<>" if p.op == "!=" else p.op} {lf.number(p.value)}'
             for p in q.result_filters
         )
         ctes.append(

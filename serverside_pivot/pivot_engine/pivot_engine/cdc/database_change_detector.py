@@ -17,6 +17,7 @@ from abc import ABC, abstractmethod
 from typing import Dict, Any, AsyncGenerator, Optional, List, Union
 from dataclasses import dataclass
 from pivot_engine.cdc.models import Change
+from pivot_engine.core.connection import lookup, read
 
 
 @dataclass
@@ -178,9 +179,9 @@ class PollingCDCProvider(CDCProvider):
         that need low-overhead CDC for large tables should use PushCDCProvider or
         a database-native change stream instead.
         """
-        ibis_table = self.backend.table(table_name)
+        ibis_table = lookup(self.backend, table_name)
 
-        snapshot_table = ibis_table.to_pyarrow()
+        snapshot_table = read(ibis_table)
         row_count = snapshot_table.num_rows
         sample_data = snapshot_table.slice(0, 5).to_pylist()
         checksum = self._table_checksum(snapshot_table)
@@ -249,7 +250,7 @@ class PollingCDCProvider(CDCProvider):
     async def _detect_inserts(self, table_name: str, old_snapshot: TableSnapshot, new_snapshot: TableSnapshot) -> List[Change]:
         """Detect INSERT operations"""
         changes = []
-        ibis_table = self.backend.table(table_name)
+        ibis_table = lookup(self.backend, table_name)
         
         # Try to fetch actual inserted rows using incremental keys
         new_rows = []
@@ -257,7 +258,7 @@ class PollingCDCProvider(CDCProvider):
         if old_snapshot.max_id is not None and new_snapshot.max_id is not None:
             if new_snapshot.max_id > old_snapshot.max_id:
                 try:
-                    new_rows_table = ibis_table.filter(ibis_table['id'] > old_snapshot.max_id).to_pyarrow()
+                    new_rows_table = read(ibis_table.filter(ibis_table['id'] > old_snapshot.max_id))
                     new_rows = new_rows_table.to_pylist()
                 except Exception as e:
                     print(f"Error fetching incremental inserts by ID: {e}")
@@ -265,7 +266,7 @@ class PollingCDCProvider(CDCProvider):
         elif old_snapshot.max_updated_at is not None and new_snapshot.max_updated_at is not None:
             if new_snapshot.max_updated_at > old_snapshot.max_updated_at:
                 try:
-                    new_rows_table = ibis_table.filter(ibis_table['updated_at'] > old_snapshot.max_updated_at).to_pyarrow()
+                    new_rows_table = read(ibis_table.filter(ibis_table['updated_at'] > old_snapshot.max_updated_at))
                     new_rows = new_rows_table.to_pylist()
                 except Exception as e:
                     print(f"Error fetching incremental inserts by updated_at: {e}")

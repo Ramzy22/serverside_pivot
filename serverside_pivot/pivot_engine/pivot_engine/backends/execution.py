@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-import threading
 import asyncio
 import os
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Any, Literal, Optional
 
 
@@ -76,6 +78,7 @@ class DatabaseExecution:
         self._cancel_invoked = False
         self._cancel_succeeded = False
         self._cancel_error: Optional[BaseException] = None
+        self._duckdb_done: threading.Event | None = None
 
     @property
     def reason(self) -> Optional[CancellationReason]:
@@ -124,6 +127,27 @@ class DatabaseExecution:
             self._invoke_native_cancel(*cancellation)
         return True
 
+    @contextmanager
+    def duckdb_statement(self) -> Iterator[None]:
+        """Cover native startup through fetch, excluding lease cleanup.
+
+        DuckDB can clear a pre-start interrupt when execute begins. Keep
+        delivering the same request until this statement leaves the driver.
+        """
+        done = threading.Event()
+        with self._lock:
+            if self._reason == "query_timeout":
+                raise QueryTimeoutError()
+            if self._reason is not None:
+                raise QueryCancelledError()
+            self._duckdb_done = done
+        try:
+            yield
+        finally:
+            with self._lock:
+                done.set()
+            self._cancel_complete.wait()
+
     def release_lease(self) -> None:
         """Revoke cancellation and drain any selected callback before pool handoff."""
         with self._lock:
@@ -147,6 +171,7 @@ class DatabaseExecution:
             self._reason is None
             or self._lease is None
             or self._cancel_invoked
+            or (self._duckdb_done is not None and self._duckdb_done.is_set())
         ):
             return None
         self._cancel_invoked = True
@@ -157,6 +182,7 @@ class DatabaseExecution:
         return self._lease, cancel
 
     def _invoke_native_cancel(self, _lease: Any, cancel: Any) -> None:
+        retrying = False
         try:
             if not callable(cancel):
                 with self._lock:
@@ -164,12 +190,34 @@ class DatabaseExecution:
                 return
             try:
                 cancel()
+                with self._lock:
+                    # A retry worker may finish before Thread.start returns.
+                    # Publish the outcome before it can acknowledge cleanup.
+                    self._cancel_succeeded = True
+                    done = self._duckdb_done
+                if done is not None and not done.is_set():
+                    # Never block the cancelling event loop on a native query.
+                    threading.Thread(
+                        target=self._retry_duckdb_interrupt, args=(done, cancel),
+                        name="duckdb-interrupt", daemon=True,
+                    ).start()
+                    retrying = True
             except BaseException as exc:  # The worker owns safe lease retirement.
                 with self._lock:
                     self._cancel_error = exc
-            else:
-                with self._lock:
-                    self._cancel_succeeded = True
+                    self._cancel_succeeded = False
+        finally:
+            if not retrying:
+                self._cancel_complete.set()
+
+    def _retry_duckdb_interrupt(self, done: threading.Event, interrupt: Any) -> None:
+        try:
+            while not done.wait(0.01):
+                interrupt()
+        except BaseException as exc:
+            with self._lock:
+                self._cancel_error = exc
+                self._cancel_succeeded = False
         finally:
             self._cancel_complete.set()
 

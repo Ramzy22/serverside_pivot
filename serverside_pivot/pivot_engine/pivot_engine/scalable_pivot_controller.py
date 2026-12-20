@@ -7,6 +7,7 @@ through ``transport.core_bridge``; the controller exposes the stable
 ``run_pivot*`` / export / drill-through façades over it.
 """
 from collections.abc import Sequence
+from contextlib import nullcontext
 from typing import Optional, Any, Dict, List, Mapping, Tuple, Union, Callable, Generator
 import asyncio
 import copy
@@ -27,6 +28,7 @@ from .cache_coordinator import CacheCoordinator
 from .cdc.cdc_manager import PivotCDCManager
 from .core.authority.scope import run_in_executor_scoped
 from .core.cache import CacheKey, CacheManager, key_for
+from .core.connection import exclusive, read
 from .core.physical.oracle_parameters import OracleCteMode, OracleDatasetParameters, registered_cte_modes
 from .editing.mutation_executor import DatabaseMutationExecutor
 from .execution_locks import TableExecutionLockRegistry
@@ -92,6 +94,7 @@ class ScalablePivotController:
             "bind_values": bind_values,
             "oracle_cancellation": oracle_cancellation,
             "oracle_restrict_leaf_partials": oracle_restrict_leaf_partials,
+            "max_connections": max(10, self.resource_limits.max_queries),
         }
         try:
             self.backend: Any = IbisBackend(connection_uri=backend_uri, **self._ibis_options)
@@ -100,7 +103,7 @@ class ScalablePivotController:
             if not is_default_memory and not allow_memory_fallback:
                 raise
             logging.getLogger(__name__).warning("Could not connect to database backend via Ibis: %s", e)
-            self.backend = IbisBackend(connection_uri="duckdb://:memory:")
+            self.backend = IbisBackend(connection_uri="duckdb://:memory:", **self._ibis_options)
         self.con: Any = self.backend.con
         self.catalog = IbisTableCatalog(self.con, registered_only=registered_only)
         self.backend_capabilities: BackendCapabilities = (
@@ -462,7 +465,12 @@ class ScalablePivotController:
         if hasattr(self.backend, "load_arrow_table"):
             self.backend.load_arrow_table(table_name, arrow_table)
         elif hasattr(self.con, "create_table"):
-            self.con.create_table(table_name, arrow_table, overwrite=True)
+            # DuckDB cursors can observe the gap between Ibis's DROP and RENAME
+            # even though the native connection has a single writer. Commit the
+            # whole replacement before releasing ownership and invalidating.
+            transaction = self.backend.transaction() if self._uses_duckdb_ibis() else nullcontext()
+            with exclusive(self.con), transaction:
+                self.con.create_table(table_name, arrow_table, overwrite=True)
         else:
             quoted_table_name = quote_ident(table_name)
             self.con.execute(f"DROP TABLE IF EXISTS {quoted_table_name}")
@@ -750,7 +758,7 @@ class ScalablePivotController:
                 filtered = filtered.filter(filtered[column].isin(list(value)))
             else:
                 filtered = filtered.filter(filtered[column] == value)
-        return int(filtered.count().execute())
+        return int(read(filtered.count(), "execute"))
 
     def _fetch_matching_rows_sync(
         self,
@@ -767,7 +775,7 @@ class ScalablePivotController:
                 filtered = filtered.filter(filtered[column].isin(list(value)))
             else:
                 filtered = filtered.filter(filtered[column] == value)
-        result = filtered.execute()
+        result = read(filtered, "execute")
         records = result.to_dict("records")
         if not table_columns:
             return records
@@ -908,35 +916,7 @@ class ScalablePivotController:
         return self._mutation_executor().execute_parameterized_fetchone(sql, params)
 
     def _execute_parameterized_fetchall(self, sql: str, params: List[Any]) -> List[Any]:
-        con = self.con
-        adapted_sql = self._mutation_executor()._adapt_sql_placeholders(sql)
-        self._mutation_executor()._ensure_mutations_supported()
-        if hasattr(con, "con"):
-            result = con.con.execute(adapted_sql, [*params])
-        elif hasattr(con, "execute"):
-            result = con.execute(adapted_sql, [*params])
-        else:
-            raise NotImplementedError("Backend does not support parameterized SQL queries")
-
-        if hasattr(result, "fetchall"):
-            rows = result.fetchall()
-        elif isinstance(result, list):
-            rows = result
-        else:
-            rows = []
-
-        description = getattr(result, "description", None) or []
-        columns = [column[0] for column in description] if description else []
-        if columns and rows and not isinstance(rows[0], dict):
-            return [
-                {
-                    columns[index]: row[index]
-                    for index in range(min(len(columns), len(row)))
-                }
-                for row in rows
-                if isinstance(row, (list, tuple))
-            ]
-        return rows
+        return self._mutation_executor().execute_parameterized_fetchall(sql, params)
 
     def _fetch_aggregate_edit_summary_sync(
         self,
@@ -1075,26 +1055,7 @@ class ScalablePivotController:
         )
 
     def _execute_parameterized_mutation(self, sql: str, params: List[Any]) -> None:
-        self._mutation_executor()._ensure_mutations_supported()
-        sql = self._mutation_executor()._adapt_sql_placeholders(sql)
-        con = self.con
-        if hasattr(con, "con") and hasattr(con.con, "execute"):
-            con.con.execute(sql, [*params])
-        elif hasattr(con, "execute"):
-            con.execute(sql, [*params])
-        elif hasattr(con, "raw_sql"):
-            # Ibis raw_sql does not accept positional parameters; try to reach the
-            # underlying native connection before falling back (which would drop params).
-            underlying = getattr(con, "_con", None) or getattr(con, "con", None)
-            if underlying is not None and hasattr(underlying, "execute"):
-                underlying.execute(sql, [*params])
-            else:
-                raise NotImplementedError(
-                    "raw_sql backend does not support parameterized queries; "
-                    "use a backend that exposes .execute() or .con.execute()"
-                )
-        else:
-            raise NotImplementedError("Backend does not support parameterized SQL updates")
+        self._mutation_executor().execute_parameterized_mutation(sql, params)
 
     async def update_records(self, table_name: str, operations: List[Dict[str, Any]]) -> int:
         """Apply multiple row updates in one mutation transaction."""

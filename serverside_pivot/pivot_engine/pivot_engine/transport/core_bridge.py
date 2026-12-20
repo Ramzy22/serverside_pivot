@@ -1269,15 +1269,21 @@ async def run_core_read(controller: Any, table: Any, read: Callable[[Callable[[s
 def core_locked_call(controller: Any, table: Any, fn: Callable[[], Any]) -> Any:
     """Run a core read under the controller's execution lock for ``table``.
 
-    The core shares the controller's backend connection, which is not safe for
-    concurrent use: core reads queue on the same per-table lock as every other
-    read of that table.
+    Local DuckDB can release the lock for a private filtered aggregate or
+    a page with pinned inputs. Planning, writes and remote operations
+    retain their existing serialization.
     """
     from ..core.authority.scope import current_scope
+    from ..core.physical.level_tables import controller_read
     from ..core.physical.oracle_parameters import dataset_binds, oracle_cte_modes
 
     lock_for = getattr(controller, "_execution_lock_for_table", None)
-    with lock_for(table) if lock_for is not None else nullcontext():
+    lock = lock_for(table) if lock_for is not None else None
+    # Only the outermost acquisition can be fully released for another
+    # builder to publish. With a nested or unknown lock, build locally.
+    owns_lock = getattr(lock, "_is_owned", None)
+    releasable = lock if callable(owns_lock) and not owns_lock() else None
+    with lock if lock is not None else nullcontext():
         # A read can bypass the result cache or wait on this lock past the deadline.
         refresh = getattr(controller, "refresh_oracle_dataset", None)
         if callable(refresh):
@@ -1287,7 +1293,10 @@ def core_locked_call(controller: Any, table: Any, fn: Callable[[], Any]) -> Any:
         params_for = getattr(catalog, "parameters_for", None)
         grant = current_scope().grant_for(table)
         values = getattr(grant, "dataset_parameters", None)
-        with (oracle_cte_modes(modes_for(table) if modes_for is not None else {}),
+        local = getattr(controller, "con", None)
+        page_lock = (controller_read(local, table, releasable)
+                     if lock is not None and getattr(local, "name", None) == "duckdb" else nullcontext())
+        with (page_lock, oracle_cte_modes(modes_for(table) if modes_for is not None else {}),
               dataset_binds(params_for(table) if params_for is not None else None, values)):
             return fn()
 

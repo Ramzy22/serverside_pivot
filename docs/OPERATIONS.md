@@ -4,8 +4,11 @@
 
 The packaged DuckDB backend (direct and Ibis-backed) owns one physical cursor
 per statement. Cancelling a browser request, superseding a request, or
-reaching a deadline interrupts that exact cursor; the request is not reported
-as cancelled until the worker has health-checked or discarded its lease.
+reaching a deadline interrupts that exact cursor. DuckDB can clear an interrupt
+during statement startup, so the backend retries the interrupt every 10 ms
+while the driver is executing or fetching. Retries stop before cursor cleanup
+and count as one cancellation request. The worker health-checks or discards
+the lease before reporting cancellation.
 
 Set `QUERY_TIMEOUT` to a positive number of seconds to apply a database
 statement deadline to new `DuckDBBackend` and `IbisBackend` instances. This is
@@ -209,7 +212,10 @@ trusted account claim or size the system budget for its intended workload.
 
 Admission requires both worker and local-account capacity. Defaults are 256 MiB
 per account, 64 MiB for `system`, with account query/export/download slot caps
-of 4/1/2 and system caps of 2/1/1. Override with `PIVOT_TENANT_MAX_BYTES`,
+of 4/1/2 and system caps of 2/1/1. A worker admits 10 queries at once; raise it
+with `PIVOT_MAX_CONCURRENT_QUERIES`. The DuckDB cursor pool and the managed Oracle
+session pool grow to the same number and never go below 10, so check the Oracle
+user's session limit before raising it. Override the account values with `PIVOT_TENANT_MAX_BYTES`,
 `PIVOT_SYSTEM_MAX_BYTES`, `PIVOT_TENANT_MAX_CONCURRENT_QUERIES`,
 `PIVOT_TENANT_MAX_CONCURRENT_EXPORTS`,
 `PIVOT_TENANT_MAX_CONCURRENT_DOWNLOADS`, and the corresponding

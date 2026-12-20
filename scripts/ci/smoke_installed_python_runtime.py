@@ -15,7 +15,7 @@ from pivot_engine.runtime import (
 )
 from pivot_engine.runtime.distributed import DistributedRuntimeSettings, RedisRuntimeState
 from pivot_engine.runtime.payload_store import RedisPayloadBackend, RuntimePayloadStore
-from streamlit_pivot import _component_script
+from streamlit_serverside_pivot import _component_script
 
 
 class _InstalledRuntimeService:

@@ -214,7 +214,7 @@ npm install serverside_pivot
 | :--- | :--- | :--- |
 | **Core Analytical Engine** | `pip install serverside-pivot` | `from pivot_engine import create_tanstack_adapter, PivotRuntimeService` |
 | **Plotly Dash** | `pip install "serverside-pivot[dash]"` | `from serverside_pivot import DashTanstackPivot` |
-| **Streamlit** | `pip install "serverside-pivot[streamlit]"` | `from streamlit_pivot import st_serverside_pivot` |
+| **Streamlit** | `pip install "serverside-pivot[streamlit]"` | `from streamlit_serverside_pivot import st_serverside_pivot` |
 | **Standalone React** | `npm install serverside_pivot` | `import { PivotWorkspace } from 'serverside_pivot/react'` |
 
 ---
@@ -363,24 +363,59 @@ export function EnterpriseAnalytics() {
 
 ### 5. Streamlit (Zero-Rerun V2 Component)
 
-Pivoting, scrolling, and expanding tree nodes happen without triggering Streamlit's full Python script rerun:
+Pivoting, scrolling, and expanding tree nodes happen without triggering Streamlit's full Python script rerun. Create two files. `app.py` adds the pivot's API to the Streamlit server, so there is no second server to run:
 
 ```python
+# app.py
 import streamlit as st
-from streamlit_pivot import pivot_workspace
+from streamlit_serverside_pivot import pivot_routes
+
+app = st.App("dashboard.py", routes=pivot_routes())
+```
+
+```python
+# dashboard.py
+import pandas as pd
+import streamlit as st
+from pivot_engine import create_tanstack_adapter
+from streamlit_serverside_pivot import st_serverside_pivot
 
 st.set_page_config(layout="wide")
-st.title("Billion-Row Transaction Intelligence")
 
-pivot_workspace(
-    table="multi_billion_transactions",
-    runtime_endpoint="http://127.0.0.1:8765/v1/runtime",
-    row_fields=["market", "sector"],
+
+@st.cache_resource
+def get_adapter():
+    adapter = create_tanstack_adapter(backend_uri=":memory:")
+    adapter.load_data(pd.DataFrame({
+        "region": ["North America", "North America", "Europe", "Europe"],
+        "country": ["USA", "Canada", "Germany", "France"],
+        "year": ["2024", "2025", "2024", "2025"],
+        "revenue": [150000, 90000, 130000, 110000],
+    }), "sales")
+    return adapter
+
+
+st_serverside_pivot(
+    adapter=get_adapter(),
+    table="sales",
+    row_fields=["region", "country"],
     col_fields=["year"],
-    val_configs=[{"field": "volume", "agg": "sum"}],
-    height=650,
+    val_configs=[{"field": "revenue", "agg": "sum", "label": "Revenue"}],
+    key="sales-pivot",
 )
 ```
+
+```bash
+streamlit run app.py
+```
+
+Requires Streamlit 1.57 or later. `st.App` is marked experimental by Streamlit. Each browser session can read and export only the tables its script rendered, and only while it is connected. Everyone who can open the page sees the whole table. To show users different rows, give them different tables or databases. Adapters created with `":memory:"` all share one database, so name them apart, for example `":memory:team_a"`.
+
+When a completed run removes a pivot, the server revokes its access after two cleanup checks (about 5–10 seconds), even if another widget reuses its key. Replacing the pivot's table or adapter revokes the previous grant immediately.
+
+With `runner.enforceSerializableSessionState = true`, the pivot exposes a plain dictionary snapshot in session state. Use `on_view_state_change` to receive updates. Streamlit still checks serialization for every other widget.
+
+If you already run the [V1 runtime API](#4-standalone-react-direct-http-transport) elsewhere, point `pivot_workspace(table=..., runtime_endpoint="https://...")` at it instead.
 
 ---
 

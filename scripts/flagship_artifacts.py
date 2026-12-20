@@ -219,7 +219,7 @@ def _wheel_assets(wheel: Path) -> dict[str, dict[str, str]]:
         for name in archive.namelist():
             if name.startswith("serverside_pivot/") and name.endswith((".js", ".css")):
                 result["dash"][f"/_dash-component-suites/{name}"] = _digest(archive.read(name))
-            if name.startswith("streamlit_pivot/frontend/build/") and name.endswith((".js", ".css")):
+            if name.startswith("streamlit_serverside_pivot/frontend/build/") and name.endswith((".js", ".css")):
                 result["streamlit"][f"/{name}"] = _digest(archive.read(name))
     if not result["dash"] or not result["streamlit"]:
         raise RuntimeError("Wheel omits Dash or Streamlit production assets")
@@ -228,9 +228,9 @@ def _wheel_assets(wheel: Path) -> dict[str, dict[str, str]]:
 
 def _installed_module_paths(python: Path, cwd: Path) -> dict[str, str]:
     probe = (
-        "import json,serverside_pivot,streamlit_pivot,pivot_engine;"
+        "import json,serverside_pivot,streamlit_serverside_pivot,pivot_engine;"
         "print(json.dumps({'dash':serverside_pivot.__file__,"
-        "'streamlit':streamlit_pivot.__file__,'engine':pivot_engine.__file__}))"
+        "'streamlit':streamlit_serverside_pivot.__file__,'engine':pivot_engine.__file__}))"
     )
     isolated_env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
     return json.loads(_run([str(python), "-I", "-c", probe], cwd, env=isolated_env))
@@ -274,7 +274,7 @@ def _build_from_snapshot(commit: str, snapshot: Path, output: Path, *, build_whe
     _run([npm, "install", "--ignore-scripts", "--legacy-peer-deps", "--no-audit", "--no-fund"], package)
     _run([npm, "run", "build:js"], package)
     _run([npm, "run", "build:react"], package)
-    frontend = package / "streamlit_pivot" / "frontend"
+    frontend = package / "streamlit_serverside_pivot" / "frontend"
     _run([npm, "install", "--ignore-scripts", "--legacy-peer-deps", "--no-audit", "--no-fund"], frontend)
     _run([npm, "run", "build"], frontend)
 

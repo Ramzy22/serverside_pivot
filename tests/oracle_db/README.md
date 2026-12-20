@@ -39,6 +39,19 @@ The shared measure suite covers every registered aggregation and derived measure
 
 The pinned image uses Oracle 23.26.4 (26ai). The runner uses four pytest workers at most, with a separate committed table per worker. The command also runs the Oracle 19c SQL compilation checks. The analytical certification workflow provisions Oracle Free and includes these tests in its evidence.
 
+The [analytical workflow](../../.github/workflows/analytical-correctness.yml)
+runs the smoke profile for relevant pull requests and pushes to master. Manual
+runs can also select the larger release profile. Both profiles exclude the
+[opt-in benchmarks](../../docs/BENCHMARK.md#oracle-level-cache) and require
+every selected test to run without skips.
+
+The live suite covers cancellation on separate leases (#4) and switches
+regions in a partially expanded hierarchy using identical SQL with different
+bind values (#5). It checks restricted leaf aggregation against reference
+rows and totals, including a NULL parent (#6). These checks establish result
+correctness on Oracle Free. Measuring cursor reuse and In-Memory performance on
+Oracle 19c still requires a representative deployment and execution plans.
+
 The test command returns pytest's exit code. Connection, SQL, capability, and parity errors fail the live suite. Ordinary repository test runs skip these cases unless `PIVOT_TEST_ORACLE_URI` is set.
 
 The database stays running for repeated tests. To release this simulation's database, network, and volumes, run

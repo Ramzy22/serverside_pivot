@@ -494,7 +494,8 @@ class DuckDBBackend:
 
             sql = query.get("sql")
             params = query.get("params", [])
-            result = _fetch_arrow_table(lease.execute(sql, params))
+            with execution.duckdb_statement():
+                result = _fetch_arrow_table(lease.execute(sql, params))
             if execution.cancellation_requested:
                 raise QueryCancelledError()
             return result
