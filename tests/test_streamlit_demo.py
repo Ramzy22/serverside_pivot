@@ -9,9 +9,8 @@ from starlette.testclient import TestClient
 
 _ROOT = Path(__file__).resolve().parents[1]
 _DEMO = _ROOT / "examples" / "streamlit_app"
-for path in (_ROOT / "serverside_pivot", _DEMO):
-    if str(path) not in sys.path:
-        sys.path.insert(0, str(path))
+if str(_ROOT / "serverside_pivot") not in sys.path:
+    sys.path.insert(0, str(_ROOT / "serverside_pivot"))
 
 pytest.importorskip("streamlit", minversion="1.57")
 
@@ -23,6 +22,8 @@ from streamlit_serverside_pivot import app_runtime  # noqa: E402
 @pytest.fixture
 def answer(monkeypatch):
     """Open the page on a question and return the rows its pivot loads."""
+    # As Streamlit does, but only for this test: other tests import another ``app``.
+    monkeypatch.syspath_prepend(str(_DEMO))
     client = TestClient(Starlette(routes=app_runtime.pivot_routes()))
     monkeypatch.setattr(app_runtime, "_is_connected", lambda session: True)
     monkeypatch.setattr(app_runtime, "_start_sweeper", lambda: None)
