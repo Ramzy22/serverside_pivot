@@ -1,37 +1,34 @@
-"""One million New York taxi trips in a pivot that Streamlit serves itself."""
-
-from pathlib import Path
+"""Three analytics workspaces over a million rows each, served by Streamlit itself."""
 
 import duckdb
 import streamlit as st
-from questions import QUESTIONS
+from showcases import MACROS, SHOWCASES
 
 from pivot_engine import create_tanstack_adapter
 from streamlit_serverside_pivot import st_serverside_pivot
 
-DATA = Path(__file__).with_name("nyc_taxi.parquet")
 REPOSITORY = "https://github.com/Ramzy22/serverside_pivot"
 
 
-@st.cache_resource(show_spinner="Loading one million taxi trips…")
-def get_adapter():
-    trips = duckdb.sql(f"""
-        SELECT *, 1 AS trips, miles * 60 / minutes AS mph,
-            -- Only card tips are recorded, so the tip rate ignores other trips.
-            CASE payment WHEN 'Card' THEN tip / fare END AS tip_rate,
-            CASE payment WHEN 'Card' THEN fare ELSE 0 END AS card_fare
-        FROM '{DATA.as_posix()}'
-    """).to_arrow_table()
+@st.cache_resource(show_spinner="Simulating a million rows…")
+def load(name):
+    """Return the view's adapter, its number of rows and its figures per period."""
+    view = SHOWCASES[name]
+    database = duckdb.connect()
+    database.execute(MACROS)
+    rows = database.execute(view["sql"]).to_arrow_table()
     adapter = create_tanstack_adapter(backend_uri=":memory:")
-    adapter.load_data(trips, "trips")
-    return adapter
+    adapter.load_data(rows, view["table"])
+    figures = ", ".join(sql for _, sql, _, _ in view["metrics"])
+    history = database.execute(f"SELECT {figures} FROM rows GROUP BY {view['period']} ORDER BY {view['period']}")
+    return adapter, rows.num_rows, list(zip(*history.fetchall()))
 
 
-st.set_page_config(page_title="serverside-pivot demo", page_icon="🚕", layout="wide")
-st.html("<style>.stMainBlockContainer { padding-top: 3.5rem; padding-bottom: 2rem; }</style>")
+st.set_page_config(page_title="serverside-pivot for Streamlit", page_icon=":material/pivot_table_chart:", layout="wide")
+st.html("<style>.stMainBlockContainer { max-width: 1680px; padding-top: 3.5rem; padding-bottom: 3rem; }</style>")
 
 title, links = st.columns([3, 2], vertical_alignment="bottom")
-title.title("Ask a million taxi rides", anchor=False)
+title.title("Pivot a million rows in Streamlit", anchor=False)
 links.markdown(
     f":material/code: [GitHub]({REPOSITORY}) &emsp; :material/package_2: "
     "[PyPI](https://pypi.org/project/serverside-pivot/) &emsp; "
@@ -39,30 +36,30 @@ links.markdown(
     text_alignment="right",
 )
 
-st.markdown(
-    "**serverside-pivot** puts a full pivot table in a Streamlit app. All the rows stay on the server, "
-    "and your browser only receives the cells on screen: a few kilobytes per view."
+# A row that wraps, so a narrow window never hides a view.
+header = st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center")
+name = header.segmented_control(
+    "View", list(SHOWCASES), default=next(iter(SHOWCASES)), required=True, label_visibility="collapsed",
+    format_func=lambda name: f"{SHOWCASES[name]['icon']} {name}", key="view",
 )
+view = SHOWCASES[name]
+adapter, row_count, history = load(name)
 
-name = st.pills(
-    "Pick a question", list(QUESTIONS), default=next(iter(QUESTIONS)),
-    required=True, label_visibility="collapsed", key="question",
+header.markdown(
+    f"{view['about']} All {row_count:,} rows stay on the server: your browser only receives the cells on screen.",
+    width="content",
 )
-question = QUESTIONS[name]
-st.markdown(question["hint"])
+for column, (label, _, style, scale), values in zip(st.columns(4), view["metrics"], history):
+    change = values[-1] - values[-2]
+    size = f"{abs(change) * 100:.1f} pts" if "%" in style else style.format(abs(change) * scale)
+    column.metric(
+        label, style.format(values[-1] * scale), f"{'-' if change < 0 else '+'}{size} vs last {view['period']}",
+        delta_color="inverse" if label == "Leavers" else "normal", border=True,
+    )
 
-st_serverside_pivot(
-    get_adapter(),
-    "trips",
-    key=f"taxi-{question['slug']}",
-    defaultTheme="dark" if st.context.theme.type == "dark" else "light",
-    **question["pivot"],
-)
+st_serverside_pivot(adapter, view["table"], key=f"showcase-{view['table']}", **view["pivot"])
 
-st.caption(
-    "A random sample of one million yellow cab trips from September 2026. "
-    "Source: [NYC Taxi & Limousine Commission](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page)."
-)
+st.caption("Open a group with its arrow, drag a field from **Fields**, or sort by a column. All figures are simulated.")
 
 st.subheader("Add it to your app", anchor=False)
 st.code('pip install "serverside-pivot[streamlit]"', language="bash")
@@ -84,13 +81,13 @@ from streamlit_serverside_pivot import st_serverside_pivot
 @st.cache_resource
 def get_adapter():
     adapter = create_tanstack_adapter(backend_uri=":memory:")
-    adapter.load_data(pd.read_csv("trips.csv"), "trips")
+    adapter.load_data(pd.read_csv("sales.csv"), "sales")
     return adapter
 
 st_serverside_pivot(
-    get_adapter(), "trips", key="trips",
-    row_fields=["pickup_borough", "pickup_zone"],
-    col_fields=["weekday"],
-    val_configs=[{"field": "total", "agg": "avg"}],
+    get_adapter(), "sales", key="sales",
+    row_fields=["region", "product"],
+    col_fields=["quarter"],
+    val_configs=[{"field": "revenue", "agg": "sum"}],
 )
 """)
