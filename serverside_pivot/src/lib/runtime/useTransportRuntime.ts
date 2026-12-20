@@ -433,6 +433,7 @@ export function useTransportResponseRuntime(
         profilingEnabledRef: runtime.profilingEnabledRef,
         reconcileOptimisticCellValuesWithPayload: responseCallback(response, 'reconcileOptimisticCellValuesWithPayload'),
         recordProfilerResponse: transport.profiling.recordResponse,
+        replayRequest: viewport.delivery.replay,
         requestVersionRef: runtime.requestVersionRef,
         resolvePendingRequest: responseCallback(response, 'resolvePendingRequest'),
         runtimePayloadCommitIsCurrent: commit.runtimePayloadCommitIsCurrent,

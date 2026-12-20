@@ -8,6 +8,8 @@ import { HttpPivotTransport } from './httpTransport';
 const FILTER_OPTION_PAGE_SIZE = 250;
 /** @returns {any} */
 const ignoreDataError = () => {};
+/** @param {any} [_version] @returns {boolean} */
+const nothingToReplay = _version => false;
 // Dash uses its callback graph for envelopes and same-origin HTTP for retained
 // data. Direct hosts always provide their configured transport below.
 /** @type {Record<string, any>} */
@@ -47,6 +49,7 @@ export function useRuntimeResponseLifecycle({
   profilingEnabledRef,
   reconcileOptimisticCellValuesWithPayload,
   recordProfilerResponse,
+  replayRequest = nothingToReplay,
   requestVersionRef,
   resolvePendingRequest,
   runtimePayloadCommitIsCurrent,
@@ -67,6 +70,11 @@ export function useRuntimeResponseLifecycle({
 }) {
   /** @type {any} */
   const handledUnkeyedDataErrorsRef = useRef(new WeakSet());
+  /** @returns {void} */
+  const requestAgain = () => {
+    const version = coerceTransportNumber(runtimeResponse.windowSeq ?? runtimeResponse.window_seq, null);
+    if (!replayRequest(version)) scheduleSilentViewportRefresh();
+  };
   useEffect(() => {
     if (!runtimeResponse || typeof runtimeResponse !== 'object') return;
     /** @type {any} */
@@ -84,7 +92,7 @@ export function useRuntimeResponseLifecycle({
     if (runtimeResponse.kind === 'data' && runtimeResponse.status === 'layout_required') {
       resolvePendingRequest(runtimeResponse);
       layoutAcknowledgedManifestRef.current = '__layout_retry__';
-      scheduleSilentViewportRefresh();
+      requestAgain();
       return;
     }
     if ((runtimeResponse.kind === 'data' || runtimeResponse.kind === 'update' || runtimeResponse.kind === 'transaction') && runtimeResponse.status === 'data') {
@@ -545,7 +553,7 @@ export function useRuntimeResponseLifecycle({
           ? previous : { retrying: false, failedRequest });
       }
       if (runtimeResponse.status === 'stale') {
-        scheduleSilentViewportRefresh();
+        requestAgain();
       }
     }
     if (runtimeResponse.status === 'stale' || runtimeResponse.status === 'error') {
@@ -559,5 +567,5 @@ export function useRuntimeResponseLifecycle({
         status: runtimeResponse.status
       });
     }
-  }, [clearPendingTransactionHistoryRequest, clientInstanceRef, commitRuntimeDataPayload, emitEditLifecycleEvent, finalizeTransactionHistoryResponse, hydrateVisibleEditOverlay, layoutAcknowledgedManifestRef, payloadTransport, reconcileOptimisticCellValuesWithPayload, recordProfilerResponse, requestVersionRef, resolvePendingRequest, runtimePayloadCommitIsCurrent, runtimeResponse, scheduleSilentViewportRefresh, setIsExporting, setIsCopying, setRuntimeDataError, showNotification, stateEpochRef]);
+  }, [clearPendingTransactionHistoryRequest, clientInstanceRef, commitRuntimeDataPayload, emitEditLifecycleEvent, finalizeTransactionHistoryResponse, hydrateVisibleEditOverlay, layoutAcknowledgedManifestRef, payloadTransport, reconcileOptimisticCellValuesWithPayload, recordProfilerResponse, replayRequest, requestVersionRef, resolvePendingRequest, runtimePayloadCommitIsCurrent, runtimeResponse, scheduleSilentViewportRefresh, setIsExporting, setIsCopying, setRuntimeDataError, showNotification, stateEpochRef]);
 }

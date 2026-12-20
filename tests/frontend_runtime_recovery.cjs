@@ -171,6 +171,65 @@ test('unknown worker layout token retries with the saved manifest without showin
     assert.deepEqual(run.resolved, ['viewport:s:tab-a:7']);
 });
 
+test('an unanswered structural request is replayed instead of waiting on a viewport refresh', () => {
+    for (const status of ['layout_required', 'stale']) {
+        const run = lifecycle(), replayed = [];
+        run.render({...failure, status, payload: {}}, {replayRequest: version => replayed.push(version) > 0});
+        assert.deepEqual(replayed, [7]);
+        assert.equal(run.refreshes, 0, 'viewport refreshes are held back until the structural request is answered');
+        run.cleanup();
+    }
+});
+
+test('a replayed expansion keeps its rows, carries the layout, and is sent only once', () => {
+    const scheduler = hooks();
+    const load = loadSource(scheduler.api);
+    const {useRuntimeStructuralSync} = load('runtime/useRuntimeStructuralSync.js');
+    const ref = current => ({current});
+    const sent = [], pending = [], requestVersionRef = ref(6), pendingExpansionRef = ref(null);
+    const state = {serverSide: true, serverSideBlockSize: 48, tableName: 'trips', rowFields: ['borough'], expanded: {}};
+    const replay = expanded => scheduler.render(() => useRuntimeStructuralSync({
+        actions: {
+            beginExpansionRequest: () => ({version: ++requestVersionRef.current, stateEpoch: 3, abortGeneration: 2}),
+            beginStructuralTransaction: () => ({version: ++requestVersionRef.current, stateEpoch: 3, abortGeneration: 2}),
+            buildRuntimeRequestStateOverride: () => null,
+            buildLayoutRequestFields: force => ({layoutRevision: 'known', layoutManifest: force ? ['p:a'] : undefined}),
+            markRequestPending: value => pending.push(value),
+            resolveStableRequestedColumnWindow: () => ({start: 0, end: 5}),
+            setPendingColumnSkeletonCount: noop,
+        },
+        refs: {
+            abortGenerationRef: ref(2), clientInstanceRef: ref('tab-a'), expansionScrollRestoreRafRef: ref(null),
+            expansionScrollRestoreRef: ref(null), latestDataVersionRef: ref(6), latestRequestedViewportRef: ref(null),
+            latestViewportRef: ref(null), needsColSchemaRef: ref(false), parentRef: ref(null), pendingExpansionRef,
+            requestVersionRef, sessionIdRef: ref('s'), setPropsRef: ref(value => sent.push(value.runtimeRequest.payload)),
+            structuralPendingVersionRef: ref(null),
+        },
+        state: {...state, expanded}, initialState: {...state, layoutMode: undefined},
+    }));
+    replay({});
+    sent.length = 0;
+    pendingExpansionRef.current = {anchorBlock: 1};
+    const replayRequest = replay({Bronx: true});
+    const [first] = sent;
+    assert.equal(first.intent, 'expansion');
+    assert.equal(first.layoutManifest, undefined);
+
+    assert.equal(replayRequest(first.version - 1), false, 'the answer to an older request replays nothing');
+    assert.equal(replayRequest(first.version), true);
+    const second = sent[1];
+    assert.deepEqual([second.intent, second.start, second.end], ['expansion', first.start, first.end]);
+    assert.deepEqual(second.layoutManifest, ['p:a']);
+    assert.equal(second.version, first.version + 1);
+    assert.equal(second.window_seq, second.version);
+    assert.equal(pendingExpansionRef.current.expectedVersion, second.version);
+    assert.equal(pending.at(-1).version, second.version);
+
+    assert.equal(replayRequest(second.version), false, 'a server that keeps refusing is not asked forever');
+    assert.equal(sent.length, 2);
+    scheduler.cleanup();
+});
+
 test('a self-consistent response for the previous column order cannot commit', () => {
     const run = lifecycle();
     const oldRevision = 'a'.repeat(64);

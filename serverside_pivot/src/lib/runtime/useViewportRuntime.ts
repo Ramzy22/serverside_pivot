@@ -34,7 +34,7 @@ export function useViewportRuntime(
         recordProfilerQueuedRequest: transport.profiling.recordQueued,
     });
     const composed = useViewportRuntimeStage(stageInput, transport, rowEvents);
-    useRuntimeStructuralSync({
+    const replayRequest = useRuntimeStructuralSync({
         actions: {
             beginExpansionRequest: composed.beginExpansionRequest,
             beginStructuralTransaction: composed.beginStructuralTransaction,
@@ -55,8 +55,10 @@ export function useViewportRuntime(
             needsColSchemaRef: composed.needsColSchemaRef,
             parentRef: composed.parentRef,
             pendingExpansionRef: composed.pendingExpansionRef,
+            requestVersionRef: composed.requestVersionRef,
             sessionIdRef: composed.sessionIdRef,
             setPropsRef: composed.setPropsRef,
+            structuralPendingVersionRef: composed.structuralPendingVersionRef,
         },
         state: {
             colFields: composed.colFields,
@@ -168,11 +170,12 @@ export function useViewportRuntime(
             }),
         }),
         // The response lifecycle cannot receive the viewport's mutable stage
-        // object. Export/copy are the only two event-time browser effects it
-        // needs, so expose them as a narrow typed port instead.
+        // object. Export, copy and replaying a structural request are the only
+        // event-time effects it needs, so expose them as a narrow typed port.
         delivery: freeze({
             copy: command(composed.copyRichToClipboard),
             download: command(composed.triggerExportDownload),
+            replay: command(replayRequest),
         }),
     });
 }

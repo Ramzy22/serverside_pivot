@@ -426,7 +426,8 @@ export function useCommandRuntimeStage(input, transportDomain) {
       // A newly sent manifest makes the previous revision/manifest pair
       // provisional. If the user returns to the old order before the server
       // acknowledges this request, that old order must still be sent.
-      if (layoutFields.layoutManifest !== undefined) {
+      // A manifest sent again after `layout_required` may return its known revision.
+      if (layoutFields.layoutManifest !== undefined && stage.layoutAcknowledgedManifestRef.current !== '__layout_retry__') {
         stage.layoutAcknowledgedManifestRef.current = '__layout_pending__';
       }
     }
