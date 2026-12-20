@@ -312,6 +312,66 @@ pivot_workspace("sales")
     assert pickle.dumps(app.session_state["demo"])
 
 
+@pytest.fixture
+def mounted_app(monkeypatch):
+    """An app showing one pivot, whose mount a test can interrupt."""
+    import streamlit_serverside_pivot as host
+    from streamlit.testing.v1 import AppTest
+
+    app_runtime.pivot_routes()
+    monkeypatch.setattr(host, "_component", None)
+    adapter = _adapter()
+    monkeypatch.setattr(host, "test_adapter", adapter, raising=False)
+    monkeypatch.setattr(host, "test_state", None, raising=False)
+    app = AppTest.from_string("""
+import streamlit_serverside_pivot as host
+from streamlit.runtime.scriptrunner import get_script_run_ctx
+host._component = None  # some versions give each AppTest run a new registry
+host.test_state = get_script_run_ctx().session_state._state
+host.st_serverside_pivot(host.test_adapter, "sales", key="demo")
+""").run(timeout=15)
+    assert not app.exception
+    (grant,) = app_runtime._views.values()
+
+    def registered():
+        state = host.test_state
+        return state._get_widget_metadata(state._get_widget_id("demo")).presenter
+
+    assert grant.presenter() is registered()
+    return SimpleNamespace(app=app, host=host, grant=grant, registered=registered)
+
+
+def test_a_rerun_that_interrupts_a_registered_pivot_keeps_its_grant_current(mounted_app, monkeypatch):
+    """Streamlit raises reruns while sending the component, after registering it."""
+    mount = mounted_app.host.pivot_workspace
+    earlier = mounted_app.registered()
+
+    def interrupted(*args, **options):
+        mount(*args, **options)
+        raise RuntimeError("interrupted")
+
+    monkeypatch.setattr(mounted_app.host, "pivot_workspace", interrupted)
+    mounted_app.app.run(timeout=15)
+
+    assert mounted_app.registered() is not earlier
+    assert mounted_app.grant.presenter() is mounted_app.registered()
+
+
+def test_a_pivot_that_never_registers_does_not_adopt_the_widget_holding_its_key(mounted_app, monkeypatch):
+    earlier = mounted_app.registered()
+
+    def failing(*args, **options):
+        raise RuntimeError("failed before registration")
+
+    # As after another component took the key: the registration is not the grant's.
+    mounted_app.grant.presenter = None
+    monkeypatch.setattr(mounted_app.host, "pivot_workspace", failing)
+    mounted_app.app.run(timeout=15)
+
+    assert mounted_app.registered() is earlier
+    assert mounted_app.grant.presenter is None
+
+
 def test_a_view_keeps_its_grant_while_it_renders_for_the_first_time(client, shown):
     shown.clear()
     with app_runtime.view_grant("session-a", adapter=_adapter(), table="sales", key="pivot") as grant:

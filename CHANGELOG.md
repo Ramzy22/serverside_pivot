@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- A hosted Streamlit pivot no longer loses access when a rerun interrupts its rendering and the next run is slow to reach it.
+
 ## [0.4.1] - 2026-12-20
 
 ### Upgrade notes

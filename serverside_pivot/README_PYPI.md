@@ -141,7 +141,7 @@ streamlit run app.py
 
 Requires Streamlit 1.57 or later. `st.App` is marked experimental by Streamlit. Each browser session can read and export only the tables its script rendered, and only while it is connected. Everyone who can open the page sees the whole table. To show users different rows, give them different tables or databases. Adapters created with `":memory:"` all share one database, so name them apart, for example `":memory:team_a"`.
 
-When a completed run removes a pivot, the server revokes its access after two cleanup checks (about 5–10 seconds), even if another widget reuses its key. Replacing the pivot's table or adapter revokes the previous grant immediately.
+When a completed run removes a pivot, the server revokes its access after two cleanup checks (about 5–10 seconds), even if another widget reuses its key. Replacing the pivot's table or adapter revokes the previous grant immediately. A run that ends in an error or `st.stop()` does not count as completed, so call `st.session_state.clear()` when logging a user out.
 
 With `runner.enforceSerializableSessionState = true`, the pivot exposes a plain dictionary snapshot in session state. Use `on_view_state_change` to receive updates. Streamlit still checks serialization for every other widget.
 
