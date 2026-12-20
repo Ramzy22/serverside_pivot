@@ -1532,7 +1532,14 @@ export const buildChartColumnsFromSchema = (colSchema) => (
 export const resolveChartModelColumns = (chartDataEntry, fallbackColumns = []) => {
     /** @type {any} */
     const responseColumns = normalizeChartResponseColumns(chartDataEntry && chartDataEntry.columns);
-    return responseColumns.length > 0 ? responseColumns : serializeChartColumns(fallbackColumns);
+    /** @type {any} */
+    const gridColumns = serializeChartColumns(fallbackColumns);
+    if (responseColumns.length === 0) return gridColumns;
+    // The server names a column after its id. The grid also knows its measure
+    // and pivot value, which label the chart and tell the measures apart.
+    /** @type {any} */
+    const gridById = new Map(gridColumns.map(/** @param {any} [column] @returns {any} */ (column) => [column.id, column]));
+    return responseColumns.map(/** @param {any} [column] @returns {any} */ (column) => gridById.get(column.id) || column);
 };
 
 /** @param {any} [chartDataEntry] @param {any} [fallbackColumns] @returns {any} */

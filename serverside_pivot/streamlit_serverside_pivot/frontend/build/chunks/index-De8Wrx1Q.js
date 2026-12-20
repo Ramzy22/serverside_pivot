@@ -10272,7 +10272,7 @@ function Hc({ variant: t = "panel", height: r = void 0, width: e = void 0, style
 }
 const nw = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-sidebar" */
-  "./SidebarPanel-CQrFvYd4.js"
+  "./SidebarPanel-DqxTB3g9.js"
 ).then((t) => ({ default: t.SidebarPanel })));
 function rw({ toolbar: t }) {
   const {
@@ -11136,8 +11136,16 @@ const bl = 50, kc = 10, Gi = 320, kl = 520, xs = 220, Rs = 280, Mc = 960, _f = 2
     headerVal: r && r.headerVal !== void 0 ? r.headerVal : r && r.id ? r.id : null
   })
 ).filter(Boolean) : [], ls = (t, r = []) => {
-  const e = K0(t && t.columns);
-  return e.length > 0 ? e : G0(r);
+  const e = K0(t && t.columns), n = G0(r);
+  if (e.length === 0) return n;
+  const o = new Map(n.map(
+    /** @param {any} [column] @returns {any} */
+    (a) => [a.id, a]
+  ));
+  return e.map(
+    /** @param {any} [column] @returns {any} */
+    (a) => o.get(a.id) || a
+  );
 }, Y0 = (t, r = []) => {
   const e = K0(t && t.columns), n = Jw(t && t.colSchema), o = G0(r);
   if (n.length === 0)
@@ -12386,7 +12394,7 @@ function $C({
 }
 const HC = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-detail-inline" */
-  "./InlineDetailPanel-DdTHA3UG.js"
+  "./InlineDetailPanel-dprD-oh2.js"
 )), WC = (t) => t.totalBg || t.select || t.background, Of = (t, r, e) => {
   const n = [], o = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Set(), l = (u) => {
     if (!u) return 1;
@@ -13950,13 +13958,13 @@ function KC({ error: t, onRetry: r, theme: e }) {
 }
 const YC = Xe.lazy(() => Promise.resolve().then(() => JP).then((t) => ({ default: t.LiveStreamDiffBar }))), XC = Xe.lazy(() => Promise.resolve().then(() => nF).then((t) => ({ default: t.LiveExplainSidePanel }))), JC = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-detail-drawer" */
-  "./DetailDrawer-BXQSKeS5.js"
+  "./DetailDrawer-CsbR6pz6.js"
 )), QC = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-detail-sidepanel" */
-  "./DetailSidePanel-BpqLOVAY.js"
+  "./DetailSidePanel-D3gGrsCN.js"
 )), ZC = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-edit-panel" */
-  "./EditSidePanel-wjNukwyD.js"
+  "./EditSidePanel-CSwQPq4U.js"
 ));
 function e1({ canvas: t, compact: r = !1 }) {
   const {
@@ -14319,17 +14327,17 @@ const jp = (t, r = 4) => {
 };
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CSfbu5dN.js"
+  "./PivotCharts-Bz3Bb_1k.js"
 ).then((t) => ({ default: t.PivotChartModal })));
 const i1 = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CSfbu5dN.js"
+  "./PivotCharts-Bz3Bb_1k.js"
 ).then((t) => ({ default: t.PivotChartPanel }))), s1 = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-context-menu" */
-  "./ContextMenu-KibUHhuk.js"
+  "./ContextMenu-6ox4aTBz.js"
 )), a1 = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-sparkline-detail" */
-  "./SparklineDetailGraph-DUrIKF9Q.js"
+  "./SparklineDetailGraph-B7Vf8Q9l.js"
 ).then((t) => ({ default: t.SparklineDetailGraph }))), l1 = () => /* @__PURE__ */ y.jsx(Hc, { variant: "chart" }), u1 = (t) => /* @__PURE__ */ y.jsx(Xe.Suspense, { fallback: /* @__PURE__ */ y.jsx(l1, {}), children: /* @__PURE__ */ y.jsx(i1, { ...t }) }), c1 = 720;
 function d1({ zoomLevel: t, showToolbar: r, sidebarEnabled: e, sidebarOpen: n, controls: o, canvas: a, fontFamily: l, fontSize: u, children: c }) {
   var P, E;
@@ -17320,13 +17328,13 @@ function X1({
 const J1 = 48;
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CSfbu5dN.js"
+  "./PivotCharts-Bz3Bb_1k.js"
 ).then((t) => ({
   default: t.PivotChartModal
 })));
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CSfbu5dN.js"
+  "./PivotCharts-Bz3Bb_1k.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 })));
@@ -23040,7 +23048,7 @@ let Gf = null;
 function Gy() {
   return Gf || (Gf = import(
     /* webpackChunkName: "pivot-client-core" */
-    "./clientCoreRuntime-uAKQYLxj.js"
+    "./clientCoreRuntime-DvAf3wkj.js"
   )), Gf;
 }
 function L_(t) {
@@ -23220,7 +23228,7 @@ class Dc {
           this.loadXlsxWriter(),
           import(
             /* webpackChunkName: "pivot-xlsx" */
-            "./xlsxValues-Xp6SgbwZ.js"
+            "./xlsxValues-CczOQOMU.js"
           )
         ]), V = E(c.xlsxLargeNumbers);
         if (e.signal && e.signal.aborted)
@@ -23408,13 +23416,13 @@ const Ky = [], Yy = {}, O_ = { levels: [] }, Kf = (t) => {
 }, Yf = !1;
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CSfbu5dN.js"
+  "./PivotCharts-Bz3Bb_1k.js"
 ).then((t) => ({
   default: t.PivotChartModal
 })));
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CSfbu5dN.js"
+  "./PivotCharts-Bz3Bb_1k.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 })));
@@ -25072,7 +25080,7 @@ async function tk({
     Y_(),
     import(
       /* webpackChunkName: "pivot-xlsx" */
-      "./xlsxValues-Xp6SgbwZ.js"
+      "./xlsxValues-CczOQOMU.js"
     )
   ]), b = v(d), S = Bl(t, { columns: Array.isArray(e) ? e : void 0 }), x = Array.isArray(r) ? r : Ol(t, null), R = S.map(
     /** @param {any} [column] @param {any} [columnIndex] @returns {any} */
@@ -32816,7 +32824,7 @@ function ga(t) {
 function vc(t) {
   return !!t && t.id !== "__report_config__";
 }
-const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), jv = 50, vb = 12, Gc = 50, Ph = 12, dF = 320, fF = 760, Fh = ["#2563EB", "#F97316", "#0F766E", "#7C3AED", "#DC2626", "#0891B2"], Dv = {
+const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), jv = 50, vb = 12, Gc = 50, Ph = 12, dF = 320, fF = 760, pF = 320, Fh = ["#2563EB", "#F97316", "#0F766E", "#7C3AED", "#DC2626", "#0891B2"], Dv = {
   default: ["#2563EB", "#F97316", "#0F766E", "#7C3AED", "#DC2626", "#0891B2"],
   pastel: ["#93C5FD", "#FDBA74", "#6EE7B7", "#C4B5FD", "#FCA5A5", "#67E8F9"],
   bold: ["#1D4ED8", "#EA580C", "#047857", "#7E22CE", "#B91C1C", "#0E7490"],
@@ -32826,7 +32834,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), jv = 50, vb
   cool: ["#2563EB", "#0891B2", "#0D9488", "#059669", "#7C3AED", "#4F46E5"],
   mono: ["#1E293B", "#475569", "#64748B", "#94A3B8", "#CBD5E1", "#334155"],
   a11y: ["#0077BB", "#EE7733", "#009988", "#CC3311", "#33BBEE", "#EE3377"]
-}, pF = Object.keys(Dv), hF = (t) => Dv[t] || Fh, xb = /* @__PURE__ */ new Set(["bar", "line", "area"]), Sb = /* @__PURE__ */ new Set(["left", "right"]), zc = ["bar", "line", "area"], ei = (t, r) => {
+}, hF = Object.keys(Dv), gF = (t) => Dv[t] || Fh, xb = /* @__PURE__ */ new Set(["bar", "line", "area"]), Sb = /* @__PURE__ */ new Set(["left", "right"]), zc = ["bar", "line", "area"], ei = (t, r) => {
   const e = Number(t);
   return !Number.isFinite(e) || e < 1 ? r : Math.max(1, Math.floor(e));
 }, po = (t) => {
@@ -32840,13 +32848,13 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), jv = 50, vb
   if (typeof t != "number" || !Number.isFinite(t)) return "";
   const r = Math.abs(t) >= 100 ? 0 : 2, n = t.toFixed(r).replace(/\.00$/, "").split(".");
   return n[0] = n[0].replace(/\B(?=(\d{3})+(?!\d))/g, ","), n.join(".");
-}, gF = [
+}, mF = [
   { value: "auto", label: "Auto" },
   { value: "number", label: "Number" },
   { value: "compact", label: "Compact" },
   { value: "percent", label: "Percent" },
   { value: "currency", label: "Currency" }
-], mF = (t, r) => {
+], yF = (t, r) => {
   if (typeof t != "number" || !Number.isFinite(t)) return "";
   if (!r || r === "auto") return al(t);
   if (r === "compact") {
@@ -32854,7 +32862,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), jv = 50, vb
     return e >= 1e9 ? (t / 1e9).toFixed(1).replace(/\.0$/, "") + "B" : e >= 1e6 ? (t / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : e >= 1e3 ? (t / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : al(t);
   }
   return r === "percent" ? al(t) + "%" : r === "currency" ? "$" + al(t) : al(t);
-}, yF = (t, r = 11) => Math.ceil(String(t || "").length * r * 0.62), bF = (t, r) => {
+}, bF = (t, r = 11) => Math.ceil(String(t || "").length * r * 0.62), vF = (t, r) => {
   const e = String(t || "");
   return e.length > r ? `${e.slice(0, r)}...` : e;
 }, Sa = (t) => {
@@ -32920,7 +32928,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), jv = 50, vb
     name: Lv(n, o),
     hidden: !1
   })
-), vF = (t = []) => {
+), xF = (t = []) => {
   const r = wa(t);
   return t.map(
     /** @param {any} [column] @returns {any} */
@@ -33375,7 +33383,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), jv = 50, vb
 }, ic = (t, r, e, n) => ({
   x: t + e * Math.cos(n),
   y: r + e * Math.sin(n)
-}), xF = (t, r, e, n, o, a) => {
+}), SF = (t, r, e, n, o, a) => {
   const l = Math.max(1e-4, Math.min(Math.PI * 2 - 1e-4, a - o)), u = o + l, c = l > Math.PI ? 1 : 0, d = ic(t, r, n, o), p = ic(t, r, n, u);
   if (e <= 0)
     return [
@@ -33410,7 +33418,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), jv = 50, vb
     };
     a.push(S), Array.isArray(d.children) && d.children.length > 0 && bE(d.children, c, b, n + 1, o, a), c = b;
   }), a;
-}, SF = (t, r, e, n) => {
+}, wF = (t, r, e, n) => {
   if (!Array.isArray(t) || t.length === 0) return { nodes: [], links: [] };
   const o = { top: 24, right: 20, bottom: 40, left: 20 }, a = 18, l = /* @__PURE__ */ new Map();
   t.forEach((C) => {
@@ -34146,7 +34154,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), jv = 50, vb
     activeHierarchyLevel: o
   };
   return ba(k, u);
-}, wF = (t, r = null) => {
+}, CF = (t, r = null) => {
   const e = t.filter(
     /** @param {any} [point] @returns {any} */
     (a) => a && Number.isFinite(a.x) && Number.isFinite(a.y)
@@ -34160,7 +34168,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), jv = 50, vb
     o.push(`L ${a.x} ${r}`), o.push(`L ${n.x} ${r}`), o.push("Z");
   }
   return o.join(" ");
-}, CF = (t) => {
+}, RF = (t) => {
   const r = t.filter(
     /** @param {any} [point] @returns {any} */
     (n) => n && Number.isFinite(n.x) && Number.isFinite(n.y) && Number.isFinite(n.baseY)
@@ -34179,7 +34187,7 @@ const Es = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), jv = 50, vb
   for (let v = c; v <= d + u * 0.01; v += u)
     p.push(Math.round(v * 1e10) / 1e10);
   return p;
-}, RF = (t, r, e) => {
+}, _F = (t, r, e) => {
   const n = (t || []).filter(
     /** @param {any} [value] @returns {any} */
     (p) => typeof p == "number" && Number.isFinite(p)
@@ -37844,13 +37852,13 @@ const oa = "__ALL__", ia = (...t) => {
 };
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CSfbu5dN.js"
+  "./PivotCharts-Bz3Bb_1k.js"
 ).then((t) => ({
   default: t.PivotChartModal
 })));
 Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CSfbu5dN.js"
+  "./PivotCharts-Bz3Bb_1k.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 })));
@@ -42285,12 +42293,12 @@ function yP({
 }
 const bP = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CSfbu5dN.js"
+  "./PivotCharts-Bz3Bb_1k.js"
 ).then((t) => ({
   default: t.PivotChartModal
 }))), vP = Xe.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-CSfbu5dN.js"
+  "./PivotCharts-Bz3Bb_1k.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 }))), Gv = () => /* @__PURE__ */ y.jsx(Hc, { variant: "chart" }), xP = (t) => /* @__PURE__ */ y.jsx(Xe.Suspense, { fallback: /* @__PURE__ */ y.jsx(Gv, {}), children: /* @__PURE__ */ y.jsx(bP, { ...t }) }), qb = (t) => /* @__PURE__ */ y.jsx(Xe.Suspense, { fallback: /* @__PURE__ */ y.jsx(Gv, {}), children: /* @__PURE__ */ y.jsx(vP, { ...t }) });
@@ -42320,7 +42328,7 @@ function SP({
       /** @param {any} [previousHints] @returns {any} */
       (D) => {
         const O = Object.prototype.hasOwnProperty.call(D, g) ? D[g] : void 0;
-        if (!Number.isFinite(Number(I))) {
+        if (I === null || !Number.isFinite(Number(I))) {
           if (O === void 0) return D;
           const { [g]: B, ...L } = D;
           return L;
@@ -44524,7 +44532,7 @@ const tF = Xe.memo(({
     })),
     transportKey: n
   };
-}, _F = (t) => {
+}, kF = (t) => {
   const { parentElement: r, data: e, setStateValue: n } = t, o = iF(r, e, cs.get(r));
   cs.has(r) ? cs.get(r) !== o && cs.set(r, o) : cs.set(r, o);
   const a = e.configuration;
@@ -44538,90 +44546,91 @@ const tF = Xe.memo(({
   };
 };
 export {
-  U1 as $,
-  Jp as A,
-  _b as B,
+  f0 as $,
+  Qp as A,
+  Jp as B,
   dF as C,
-  xs as D,
-  s0 as E,
-  pF as F,
-  Dv as G,
-  _0 as H,
+  _b as D,
+  xs as E,
+  s0 as F,
+  hF as G,
+  Dv as H,
   Dt as I,
-  Rs as J,
-  _f as K,
-  kl as L,
-  Gc as M,
-  dE as N,
-  vF as O,
-  Mc as P,
-  cE as Q,
-  wb as R,
-  Sa as S,
+  _0 as J,
+  Rs as K,
+  _f as L,
+  pF as M,
+  kl as N,
+  dE as O,
+  xF as P,
+  Mc as Q,
+  cE as R,
+  wb as S,
   Io as T,
-  zc as U,
-  gF as V,
-  ei as W,
-  jv as X,
-  vb as Y,
-  rh as Z,
-  f0 as _,
-  hF as a,
-  o1 as a0,
-  lF as a1,
-  jp as a2,
-  uF as a3,
-  Bn as a4,
-  aP as a5,
-  kh as a6,
-  Rp as a7,
-  AS as a8,
-  S0 as a9,
-  iR as aa,
-  sv as ab,
-  Iw as ac,
-  Aw as ad,
-  _s as ae,
-  L0 as af,
-  z0 as ag,
-  d0 as ah,
-  C0 as ai,
-  Pw as aj,
-  hs as ak,
-  ch as al,
-  cF as am,
-  CS as an,
-  lP as ao,
-  Sw as ap,
-  FS as aq,
-  yc as ar,
-  aF as as,
-  LS as at,
-  g0 as au,
-  _F as av,
+  Sa as U,
+  mF as V,
+  zc as W,
+  ei as X,
+  jv as Y,
+  vb as Z,
+  rh as _,
+  gF as a,
+  U1 as a0,
+  o1 as a1,
+  lF as a2,
+  jp as a3,
+  uF as a4,
+  Bn as a5,
+  aP as a6,
+  kh as a7,
+  Rp as a8,
+  AS as a9,
+  S0 as aa,
+  iR as ab,
+  sv as ac,
+  Iw as ad,
+  Aw as ae,
+  _s as af,
+  L0 as ag,
+  z0 as ah,
+  d0 as ai,
+  C0 as aj,
+  Pw as ak,
+  hs as al,
+  ch as am,
+  cF as an,
+  CS as ao,
+  lP as ap,
+  Sw as aq,
+  FS as ar,
+  yc as as,
+  aF as at,
+  LS as au,
+  g0 as av,
+  kF as aw,
   fF as b,
   CE as c,
   gE as d,
-  yF as e,
+  bF as e,
   bE as f,
   uh as g,
-  xF as h,
+  SF as h,
   Ra as i,
   y as j,
-  SF as k,
+  wF as k,
   wE as l,
-  RF as m,
+  _F as m,
   SE as n,
-  CF as o,
+  RF as o,
   ic as p,
-  wF as q,
+  CF as q,
   I0 as r,
   al as s,
-  bF as t,
-  mF as u,
-  Ph as v,
-  Kc as w,
-  Ov as x,
-  Es as y,
-  Qp as z
+  vF as t,
+  yF as u,
+  Gc as v,
+  Ph as w,
+  Kc as x,
+  Ov as y,
+  Es as z
 };

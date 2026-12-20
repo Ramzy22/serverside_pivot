@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Opening a group no longer leaves it empty under "Loading breakdown" when the server has no record of the column layout, as happens after five idle minutes or on a page whose first rows came from the cache. The pivot now sends the same request again with its layout.
+- A docked chart now draws every pivot column, with the grid's column names. It could draw only the first one and label it with the column's id.
+- A docked chart now takes the width set by `tableCanvasSize` and the pane's `size`. It always stayed at its 320-pixel minimum.
+- A chart narrower than 760 pixels now fills its pane with labels at their normal size. It was drawn at 760 pixels and scaled down.
+
+### Changed
+
+- The hosted Streamlit demo now shows revenue, trading and people workspaces instead of taxi trips.
+
 ## [0.4.2] - 2026-12-20
 
 ### Fixed

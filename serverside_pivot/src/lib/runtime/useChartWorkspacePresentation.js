@@ -61,7 +61,7 @@ export function useChartWorkspacePresentation({
     setChartCanvasPaneWidthHints(/** @param {any} [previousHints] @returns {any} */ previousHints => {
       /** @type {any} */
       const currentValue = Object.prototype.hasOwnProperty.call(previousHints, paneId) ? previousHints[paneId] : undefined;
-      if (!Number.isFinite(Number(nextWidthHint))) {
+      if (nextWidthHint === null || !Number.isFinite(Number(nextWidthHint))) {
         if (currentValue === undefined) return previousHints;
         const { [paneId]: _removed, ...rest } = previousHints;
         return rest;

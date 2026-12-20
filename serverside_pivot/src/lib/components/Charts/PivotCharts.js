@@ -2447,8 +2447,9 @@ const PivotChartPanelContent = ({
     const emitSettingsWidthBudget = useCallback((nextWidthHint, options = {}) => {
         /** @type {any} */
         const numericWidthHint = Number(nextWidthHint);
+        // Number(null) is 0: without a hint, the pane must keep its own width.
         /** @type {any} */
-        const normalizedHint = Number.isFinite(numericWidthHint)
+        const normalizedHint = nextWidthHint !== null && Number.isFinite(numericWidthHint)
             ? Math.max(320, Math.ceil(numericWidthHint))
             : null;
         if (!options.force && lastSettingsWidthBudgetRef.current === normalizedHint) return;

@@ -1,6 +1,6 @@
-import { j as e, I as st, T as tt, C as rr, a as Gr, c as on, b as $r, n as Ht, e as $t, t as pe, l as an, d as Ce, f as ln, h as Pr, k as cn, p as cr, m as Ir, o as Hr, q as fr, s as Fr, u as Wt, M as Yr, v as Or, w as Wr, x as dn, y as un, z as xn, A as pn, B as Ur, D as Kr, E as fn, F as hn, G as gn, V as bn, H as yn, J as hr, K as vn, L as mn, N as jn, O as kn, P as Vr, Q as wn, R as Sn, S as Mn, U as _r, W as Cn, X as An, Y as $n } from "./index-CdYjZe4j.js";
+import { j as e, I as st, T as tt, C as rr, a as Gr, c as on, b as Nr, n as Ht, e as $t, t as pe, l as an, d as Ce, f as ln, h as Pr, k as cn, p as cr, m as Ir, o as Hr, q as fr, s as Fr, M as dn, u as Wt, v as Yr, w as Or, x as $r, y as un, z as xn, A as pn, B as fn, D as Ur, E as Kr, F as hn, G as gn, H as bn, V as yn, J as vn, K as hr, L as mn, N as jn, O as kn, P as wn, Q as Vr, R as Sn, S as Mn, U as Cn, W as _r, X as An, Y as $n, Z as Wn } from "./index-De8Wrx1Q.js";
 import { a as v, R as pt } from "./charts-DthW1Q8W.js";
-function Wn(t, n, i) {
+function zn(t, n, i) {
   const h = Math.min(n.width, Math.max(0, i.width - 16)), m = Math.max(0, i.height - 8 - t.bottom - 6), C = Math.max(0, t.top - 6 - 8), S = n.height > m && C > m, D = S ? C : m, $ = Math.min(n.height, D);
   return {
     left: Math.max(8, Math.min(t.right - h, i.width - 8 - h)),
@@ -9,61 +9,61 @@ function Wn(t, n, i) {
     maxHeight: D
   };
 }
-function zn(t, n) {
+function Ln(t, n) {
   var S;
   const i = v.useRef(null), a = v.useRef(null), [r, h] = v.useState(null), m = (S = i.current) == null ? void 0 : S.ownerDocument, C = (m == null ? void 0 : m.fullscreenElement) || (m == null ? void 0 : m.body);
   return v.useLayoutEffect(() => {
     if (!t || !i.current || !a.current) return;
-    const D = i.current, $ = a.current, O = D.ownerDocument, J = O.defaultView, K = () => h(Wn(
+    const D = i.current, $ = a.current, O = D.ownerDocument, J = O.defaultView, K = () => h(zn(
       D.getBoundingClientRect(),
       { width: $.offsetWidth, height: $.scrollHeight + 2 },
       { width: O.documentElement.clientWidth, height: O.documentElement.clientHeight }
     )), s = () => Array.from($.querySelectorAll('[role="menuitem"]:not(:disabled)')), V = (F = !1) => {
       n(!1), h(null), F && D.focus();
-    }, T = (F) => {
+    }, G = (F) => {
       var ce;
-      const G = ((ce = F.composedPath) == null ? void 0 : ce.call(F)) || [];
-      [D, $].some((ee) => G.includes(ee) || ee.contains(F.target)) || V();
+      const U = ((ce = F.composedPath) == null ? void 0 : ce.call(F)) || [];
+      [D, $].some((ee) => U.includes(ee) || ee.contains(F.target)) || V();
     }, xe = (F) => {
-      var G, ce;
+      var U, ce;
       if (F.key === "Escape")
         F.preventDefault(), F.stopPropagation(), V(!0);
       else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(F.key)) {
-        if (!$.contains(F.target) && !((G = F.composedPath) != null && G.call(F).includes(D))) return;
+        if (!$.contains(F.target) && !((U = F.composedPath) != null && U.call(F).includes(D))) return;
         F.preventDefault();
         const ee = s(), ae = ee.indexOf(O.activeElement), Ve = F.key === "Home" ? 0 : F.key === "End" ? ee.length - 1 : (ae + (F.key === "ArrowUp" ? -1 : 1) + ee.length) % ee.length;
         (ce = ee[Ve]) == null || ce.focus();
       } else F.key === "Tab" && V(!0);
     };
-    K(), O.addEventListener("mousedown", T, !0), O.addEventListener("keydown", xe, !0), O.addEventListener("scroll", K, !0), J.addEventListener("resize", K);
+    K(), O.addEventListener("mousedown", G, !0), O.addEventListener("keydown", xe, !0), O.addEventListener("scroll", K, !0), J.addEventListener("resize", K);
     const z = typeof J.ResizeObserver == "function" ? new J.ResizeObserver(K) : null;
     return z == null || z.observe(D), z == null || z.observe($), () => {
-      O.removeEventListener("mousedown", T, !0), O.removeEventListener("keydown", xe, !0), O.removeEventListener("scroll", K, !0), J.removeEventListener("resize", K), z == null || z.disconnect();
+      O.removeEventListener("mousedown", G, !0), O.removeEventListener("keydown", xe, !0), O.removeEventListener("scroll", K, !0), J.removeEventListener("resize", K), z == null || z.disconnect();
     };
   }, [t, C, n]), v.useLayoutEffect(() => {
     var D, $;
     t && r && (($ = (D = a.current) == null ? void 0 : D.querySelector('[role="menuitem"]:not(:disabled)')) == null || $.focus());
   }, [t, !!r]), { anchorRef: i, menuRef: a, position: r, portalTarget: C };
 }
-const Lr = [
+const zr = [
   { value: "solid", label: "Solid", dash: "none" },
   { value: "dashed", label: "Dashed", dash: "8 4" },
   { value: "dotted", label: "Dotted", dash: "2 4" },
   { value: "dot-dash", label: "Dot-Dash", dash: "8 4 2 4" }
 ], gr = (t) => {
-  const n = Lr.find((i) => i.value === t);
+  const n = zr.find((i) => i.value === t);
   return n && n.dash !== "none" ? n.dash : void 0;
-}, zr = [
+}, Wr = [
   { value: "vertical", label: "Vertical", x1: "0", y1: "0", x2: "0", y2: "1" },
   { value: "horizontal", label: "Horizontal", x1: "0", y1: "0", x2: "1", y2: "0" },
   { value: "diagonal", label: "Diagonal", x1: "0", y1: "0", x2: "1", y2: "1" }
-], Ln = (t, n) => {
+], Bn = (t, n) => {
   const i = (Number(n) || 70) / 100;
   return [
     { offset: "0%", stopOpacity: String(Math.min(1, i + 0.2)) },
     { offset: "100%", stopOpacity: String(i) }
   ];
-}, Bn = ["bottom", "top", "none"], En = ({ legendPosition: t, onChange: n, theme: i }) => {
+}, En = ["bottom", "top", "none"], Rn = ({ legendPosition: t, onChange: n, theme: i }) => {
   const a = (r, h) => ({
     border: `1px solid ${r === t ? i.primary : i.border}`,
     background: r === t ? i.select : i.headerSubtleBg || i.hover,
@@ -74,14 +74,14 @@ const Lr = [
     fontWeight: 700,
     cursor: "pointer"
   });
-  return /* @__PURE__ */ e.jsx("div", { style: { display: "flex", gap: "5px" }, children: Bn.map((r) => /* @__PURE__ */ e.jsx("button", { type: "button", onClick: () => n(r), style: a(r), children: r.charAt(0).toUpperCase() + r.slice(1) }, r)) });
-}, Rn = [
+  return /* @__PURE__ */ e.jsx("div", { style: { display: "flex", gap: "5px" }, children: En.map((r) => /* @__PURE__ */ e.jsx("button", { type: "button", onClick: () => n(r), style: a(r), children: r.charAt(0).toUpperCase() + r.slice(1) }, r)) });
+}, Dn = [
   { value: "none", label: "Natural" },
   { value: "value_desc", label: "Val ↓" },
   { value: "value_asc", label: "Val ↑" },
   { value: "alpha_asc", label: "A→Z" },
   { value: "alpha_desc", label: "Z→A" }
-], Dn = (t, n) => {
+], Nn = (t, n) => {
   if (!Array.isArray(t) || n === "none" || !n) return t;
   const i = [...t];
   if (n === "alpha_asc") return i.sort((r, h) => String(r.name || "").localeCompare(String(h.name || "")));
@@ -92,7 +92,7 @@ const Lr = [
     0
   );
   return n === "value_desc" ? i.sort((r, h) => a(h) - a(r)) : n === "value_asc" ? i.sort((r, h) => a(r) - a(h)) : i;
-}, Nn = ({ series: t, lineDashStyles: n, onChange: i, seriesColors: a, paletteColors: r, getColorForIndex: h, theme: m, compactInputStyle: C }) => !Array.isArray(t) || t.length === 0 ? null : /* @__PURE__ */ e.jsx("div", { style: { display: "flex", flexDirection: "column", gap: "5px" }, children: t.slice(0, 16).map((S, D) => {
+}, Pn = ({ series: t, lineDashStyles: n, onChange: i, seriesColors: a, paletteColors: r, getColorForIndex: h, theme: m, compactInputStyle: C }) => !Array.isArray(t) || t.length === 0 ? null : /* @__PURE__ */ e.jsx("div", { style: { display: "flex", flexDirection: "column", gap: "5px" }, children: t.slice(0, 16).map((S, D) => {
   const $ = a && a[S.name] || h(D, m, r), O = n && n[S.name] || "solid";
   return /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", alignItems: "center", gap: "6px" }, children: [
     /* @__PURE__ */ e.jsx("span", { style: { width: "10px", height: "10px", borderRadius: "50%", background: $, flexShrink: 0 } }),
@@ -105,11 +105,11 @@ const Lr = [
         value: O,
         onChange: (J) => i({ ...n, [S.name]: J.target.value }),
         style: { ...C, width: "88px", flexShrink: 0 },
-        children: Lr.map((J) => /* @__PURE__ */ e.jsx("option", { value: J.value, children: J.label }, J.value))
+        children: zr.map((J) => /* @__PURE__ */ e.jsx("option", { value: J.value, children: J.label }, J.value))
       }
     )
   ] }, S.name || D);
-}) }), Pn = ({ customColors: t, onChange: n, theme: i, compactInputStyle: a }) => {
+}) }), In = ({ customColors: t, onChange: n, theme: i, compactInputStyle: a }) => {
   const r = Array.isArray(t) && t.length > 0 ? t : ["#2563EB", "#F97316", "#0F766E", "#7C3AED", "#DC2626", "#0891B2"], h = (S, D) => {
     const $ = [...r];
     $[S] = D, n($);
@@ -136,38 +136,38 @@ const Lr = [
     ),
     r.length < 12 && /* @__PURE__ */ e.jsx("button", { type: "button", onClick: m, style: { ...a, padding: "5px 8px", flexShrink: 0 }, children: "+" })
   ] }) });
-}, $e = 16, In = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
+}, $e = 16, Hn = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
   /* @__PURE__ */ e.jsx("rect", { x: "1", y: "9", width: "4", height: "6", fill: t, opacity: "0.85", rx: "0.5" }),
   /* @__PURE__ */ e.jsx("rect", { x: "6", y: "5", width: "4", height: "10", fill: t, opacity: "0.85", rx: "0.5" }),
   /* @__PURE__ */ e.jsx("rect", { x: "11", y: "7", width: "4", height: "8", fill: t, opacity: "0.85", rx: "0.5" })
-] }), Hn = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
+] }), Fn = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
   /* @__PURE__ */ e.jsx("polyline", { points: "1,13 5,7 9,10 15,3", stroke: t, strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }),
   /* @__PURE__ */ e.jsx("circle", { cx: "1", cy: "13", r: "1.4", fill: t }),
   /* @__PURE__ */ e.jsx("circle", { cx: "5", cy: "7", r: "1.4", fill: t }),
   /* @__PURE__ */ e.jsx("circle", { cx: "9", cy: "10", r: "1.4", fill: t }),
   /* @__PURE__ */ e.jsx("circle", { cx: "15", cy: "3", r: "1.4", fill: t })
-] }), Fn = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
+] }), Yn = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
   /* @__PURE__ */ e.jsx("path", { d: "M8,8 L8,1 A7,7 0 0,1 15,8 Z", fill: t, opacity: "0.9" }),
   /* @__PURE__ */ e.jsx("path", { d: "M8,8 L15,8 A7,7 0 0,1 6,15 Z", fill: t, opacity: "0.55" }),
   /* @__PURE__ */ e.jsx("path", { d: "M8,8 L6,15 A7,7 1 1,1 8,1 Z", fill: t, opacity: "0.3" })
-] }), Yn = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
+] }), On = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
   /* @__PURE__ */ e.jsx("circle", { cx: "3", cy: "12", r: "1.8", fill: t, opacity: "0.85" }),
   /* @__PURE__ */ e.jsx("circle", { cx: "7", cy: "5", r: "1.8", fill: t, opacity: "0.85" }),
   /* @__PURE__ */ e.jsx("circle", { cx: "12", cy: "9", r: "1.8", fill: t, opacity: "0.85" }),
   /* @__PURE__ */ e.jsx("circle", { cx: "13", cy: "3", r: "1.8", fill: t, opacity: "0.85" }),
   /* @__PURE__ */ e.jsx("circle", { cx: "5", cy: "11", r: "1.8", fill: t, opacity: "0.85" })
-] }), On = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
+] }), Vn = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
   /* @__PURE__ */ e.jsx("rect", { x: "1", y: "9", width: "4", height: "6", fill: t, opacity: "0.5", rx: "0.5" }),
   /* @__PURE__ */ e.jsx("rect", { x: "6", y: "5", width: "4", height: "10", fill: t, opacity: "0.5", rx: "0.5" }),
   /* @__PURE__ */ e.jsx("rect", { x: "11", y: "8", width: "4", height: "7", fill: t, opacity: "0.5", rx: "0.5" }),
   /* @__PURE__ */ e.jsx("polyline", { points: "1,9 5,4 9,7 15,2", stroke: t, strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" })
-] }), Vn = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
+] }), _n = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
   /* @__PURE__ */ e.jsx("rect", { x: "1", y: "4", width: "3", height: "7", fill: t, opacity: "0.85", rx: "0.5" }),
   /* @__PURE__ */ e.jsx("rect", { x: "5", y: "8", width: "3", height: "3", fill: t, opacity: "0.5", rx: "0.5" }),
   /* @__PURE__ */ e.jsx("rect", { x: "9", y: "5", width: "3", height: "6", fill: t, opacity: "0.85", rx: "0.5" }),
   /* @__PURE__ */ e.jsx("rect", { x: "13", y: "10", width: "3", height: "1", fill: t, opacity: "0.4", rx: "0.5" }),
   /* @__PURE__ */ e.jsx("line", { x1: "0", y1: "15", x2: "16", y2: "15", stroke: t, strokeWidth: "0.7", opacity: "0.35" })
-] }), _n = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
+] }), Xn = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
   /* @__PURE__ */ e.jsx("rect", { x: "2", y: "6", width: "12", height: "5", fill: "none", stroke: t, strokeWidth: "1.2", rx: "1", opacity: "0.85" }),
   /* @__PURE__ */ e.jsx("line", { x1: "8", y1: "6", x2: "8", y2: "11", stroke: t, strokeWidth: "1.2", opacity: "0.85" }),
   /* @__PURE__ */ e.jsx("line", { x1: "5", y1: "3", x2: "5", y2: "13", stroke: t, strokeWidth: "1.1", opacity: "0.55" }),
@@ -176,10 +176,10 @@ const Lr = [
   /* @__PURE__ */ e.jsx("line", { x1: "10", y1: "3", x2: "12", y2: "3", stroke: t, strokeWidth: "1.1", opacity: "0.55" }),
   /* @__PURE__ */ e.jsx("line", { x1: "4", y1: "13", x2: "6", y2: "13", stroke: t, strokeWidth: "1.1", opacity: "0.55" }),
   /* @__PURE__ */ e.jsx("line", { x1: "10", y1: "13", x2: "12", y2: "13", stroke: t, strokeWidth: "1.1", opacity: "0.55" })
-] }), Xn = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
+] }), Tn = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
   /* @__PURE__ */ e.jsx("polygon", { points: "8,2 14,6 12,13 4,13 2,6", fill: "none", stroke: t, strokeWidth: "1", opacity: "0.35" }),
   /* @__PURE__ */ e.jsx("polygon", { points: "8,5 11,7.5 9.5,11 6.5,11 5,7.5", fill: t, opacity: "0.65" })
-] }), Tn = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
+] }), Gn = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
   /* @__PURE__ */ e.jsx("rect", { x: "1", y: "1", width: "4", height: "4", fill: t, opacity: "0.9", rx: "0.5" }),
   /* @__PURE__ */ e.jsx("rect", { x: "6", y: "1", width: "4", height: "4", fill: t, opacity: "0.4", rx: "0.5" }),
   /* @__PURE__ */ e.jsx("rect", { x: "11", y: "1", width: "4", height: "4", fill: t, opacity: "0.7", rx: "0.5" }),
@@ -189,30 +189,30 @@ const Lr = [
   /* @__PURE__ */ e.jsx("rect", { x: "1", y: "11", width: "4", height: "4", fill: t, opacity: "0.6", rx: "0.5" }),
   /* @__PURE__ */ e.jsx("rect", { x: "6", y: "11", width: "4", height: "4", fill: t, opacity: "0.95", rx: "0.5" }),
   /* @__PURE__ */ e.jsx("rect", { x: "11", y: "11", width: "4", height: "4", fill: t, opacity: "0.35", rx: "0.5" })
-] }), Gn = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
+] }), Un = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
   /* @__PURE__ */ e.jsx("rect", { x: "1", y: "9", width: "5", height: "6", fill: t, opacity: "0.65", rx: "0.5" }),
   /* @__PURE__ */ e.jsx("rect", { x: "7", y: "4", width: "5", height: "11", fill: t, opacity: "0.85", rx: "0.5" }),
   /* @__PURE__ */ e.jsx("polygon", { points: "1,9 4,5 9,5 7,9", fill: t, opacity: "0.45" }),
   /* @__PURE__ */ e.jsx("polygon", { points: "7,4 12,4 12,9 7,9", fill: t, opacity: "0.55" })
-] }), Un = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
+] }), Kn = ({ color: t }) => /* @__PURE__ */ e.jsxs("svg", { width: $e, height: $e, viewBox: "0 0 16 16", fill: "none", children: [
   /* @__PURE__ */ e.jsx("rect", { x: "4", y: "1", width: "8", height: "5", fill: t, opacity: "0.85", rx: "1" }),
   /* @__PURE__ */ e.jsx("rect", { x: "1", y: "10", width: "6", height: "5", fill: t, opacity: "0.6", rx: "1" }),
   /* @__PURE__ */ e.jsx("rect", { x: "9", y: "10", width: "6", height: "5", fill: t, opacity: "0.6", rx: "1" }),
   /* @__PURE__ */ e.jsx("line", { x1: "8", y1: "6", x2: "4", y2: "10", stroke: t, strokeWidth: "1", opacity: "0.45" }),
   /* @__PURE__ */ e.jsx("line", { x1: "8", y1: "6", x2: "12", y2: "10", stroke: t, strokeWidth: "1", opacity: "0.45" })
 ] }), Xr = [
-  { name: "Bar", Icon: In, types: [{ value: "bar", label: "Bar / Column" }] },
-  { name: "Line / Area", Icon: Hn, types: [{ value: "line", label: "Line" }, { value: "area", label: "Area" }, { value: "sparkline", label: "Sparkline" }] },
-  { name: "Pie / Donut", Icon: Fn, types: [{ value: "pie", label: "Pie" }, { value: "donut", label: "Donut" }] },
-  { name: "Scatter", Icon: Yn, types: [{ value: "scatter", label: "Scatter" }, { value: "bubble", label: "Bubble" }] },
-  { name: "Combo", Icon: On, types: [{ value: "combo", label: "Combo" }] },
-  { name: "Waterfall", Icon: Vn, types: [{ value: "waterfall", label: "Waterfall" }, { value: "range", label: "Range" }] },
-  { name: "Statistical", Icon: _n, types: [{ value: "histogram", label: "Histogram" }, { value: "boxplot", label: "Box Plot" }, { value: "funnel", label: "Funnel" }] },
-  { name: "Radial", Icon: Xn, types: [{ value: "radar", label: "Radar" }, { value: "nightingale", label: "Nightingale" }] },
-  { name: "Heatmap", Icon: Tn, types: [{ value: "heatmap", label: "Heatmap" }] },
-  { name: "3D", Icon: Gn, types: [{ value: "bar3d", label: "3D Bar" }, { value: "line3d", label: "3D Line" }, { value: "scatter3d", label: "3D Scatter" }] },
-  { name: "Hierarchical", Icon: Un, types: [{ value: "icicle", label: "Icicle" }, { value: "sunburst", label: "Sunburst" }, { value: "sankey", label: "Sankey" }], hierarchyOnly: !0 }
-], Kn = ({ chartType: t, onChange: n, theme: i, includeHierarchyCharts: a = !0 }) => {
+  { name: "Bar", Icon: Hn, types: [{ value: "bar", label: "Bar / Column" }] },
+  { name: "Line / Area", Icon: Fn, types: [{ value: "line", label: "Line" }, { value: "area", label: "Area" }, { value: "sparkline", label: "Sparkline" }] },
+  { name: "Pie / Donut", Icon: Yn, types: [{ value: "pie", label: "Pie" }, { value: "donut", label: "Donut" }] },
+  { name: "Scatter", Icon: On, types: [{ value: "scatter", label: "Scatter" }, { value: "bubble", label: "Bubble" }] },
+  { name: "Combo", Icon: Vn, types: [{ value: "combo", label: "Combo" }] },
+  { name: "Waterfall", Icon: _n, types: [{ value: "waterfall", label: "Waterfall" }, { value: "range", label: "Range" }] },
+  { name: "Statistical", Icon: Xn, types: [{ value: "histogram", label: "Histogram" }, { value: "boxplot", label: "Box Plot" }, { value: "funnel", label: "Funnel" }] },
+  { name: "Radial", Icon: Tn, types: [{ value: "radar", label: "Radar" }, { value: "nightingale", label: "Nightingale" }] },
+  { name: "Heatmap", Icon: Gn, types: [{ value: "heatmap", label: "Heatmap" }] },
+  { name: "3D", Icon: Un, types: [{ value: "bar3d", label: "3D Bar" }, { value: "line3d", label: "3D Line" }, { value: "scatter3d", label: "3D Scatter" }] },
+  { name: "Hierarchical", Icon: Kn, types: [{ value: "icicle", label: "Icicle" }, { value: "sunburst", label: "Sunburst" }, { value: "sankey", label: "Sankey" }], hierarchyOnly: !0 }
+], Zn = ({ chartType: t, onChange: n, theme: i, includeHierarchyCharts: a = !0 }) => {
   const [r, h] = v.useState(null), m = a ? Xr : Xr.filter((C) => !C.hierarchyOnly);
   return /* @__PURE__ */ e.jsx("div", { style: { display: "flex", flexDirection: "column", gap: "3px" }, children: m.map(
     /** @param {any} p0 @returns {any} */
@@ -283,7 +283,7 @@ const Lr = [
       ] }, C);
     }
   ) });
-}, Zn = ({ line: t, onUpdate: n, onRemove: i, exportButtonStyle: a, compactInputStyle: r, theme: h }) => /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", gap: "4px", alignItems: "center", flexWrap: "wrap" }, children: [
+}, qn = ({ line: t, onUpdate: n, onRemove: i, exportButtonStyle: a, compactInputStyle: r, theme: h }) => /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", gap: "4px", alignItems: "center", flexWrap: "wrap" }, children: [
   /* @__PURE__ */ e.jsx(
     "button",
     {
@@ -332,14 +332,14 @@ const Lr = [
       onChange: (m) => n({ ...t, dash: m.target.value }),
       style: { ...r, width: "80px", flexShrink: 0 },
       title: "Line style",
-      children: Lr.map((m) => /* @__PURE__ */ e.jsx("option", { value: m.value, children: m.label }, m.value))
+      children: zr.map((m) => /* @__PURE__ */ e.jsx("option", { value: m.value, children: m.label }, m.value))
     }
   ),
   /* @__PURE__ */ e.jsx("button", { type: "button", onClick: i, title: "Remove reference line", style: { ...a, padding: "4px 7px", color: h.danger || "#ef4444", flexShrink: 0, display: "inline-flex", alignItems: "center" }, children: /* @__PURE__ */ e.jsx("span", { style: { display: "inline-flex", transform: "scale(0.8)" }, children: /* @__PURE__ */ e.jsx(st.Close, {}) }) })
 ] }), Tr = (t, n = 430, i, a) => {
   const r = Number(t), h = Number(n), m = Number.isFinite(r) ? r : Number.isFinite(h) ? h : 430;
   return Math.max(i, Math.min(a, Math.floor(m)));
-}, qn = (t) => {
+}, Qn = (t) => {
   const n = t.map(
     /** @param {any} [value] @param {any} [index] @returns {any} */
     ($, O) => [O, Number($)]
@@ -371,7 +371,7 @@ const Lr = [
     /** @param {any} [_] @param {any} [index] @returns {any} */
     ($, O) => S * O + D
   );
-}, Qn = (t, n) => {
+}, Jn = (t, n) => {
   const i = Math.max(2, Math.floor(Number(n) || 3));
   return t.map(
     /** @param {any} [_] @param {any} [index] @returns {any} */
@@ -398,7 +398,7 @@ const Lr = [
   background: t.background || "#ffffff",
   textColor: t.textColor || "#111827",
   secondaryTextColor: t.secondaryTextColor || "#4b5563"
-}), Jn = (t, n, i, a) => {
+}), es = (t, n, i, a) => {
   const r = t ? Array.from(t.querySelectorAll('[data-chart-export-legend-item="true"]')).map((h) => ({
     label: h.getAttribute("data-chart-export-label") || h.textContent || "",
     color: h.getAttribute("data-chart-export-color") || a.primary || "#2563eb",
@@ -426,7 +426,7 @@ const Lr = [
   const n = String(t ?? ""), i = typeof t == "string" && /^[=+\-@]/.test(n) ? `'${n}` : n;
   return i.includes(",") || i.includes('"') || i.includes(`
 `) ? `"${i.replace(/"/g, '""')}"` : i;
-}, es = (t, n, i) => {
+}, ts = (t, n, i) => {
   if (!t) return;
   const a = Array.isArray(t.categories) ? t.categories : [], r = Array.isArray(t.series) ? t.series : [];
   if (a.length === 0 || r.length === 0) return;
@@ -448,14 +448,14 @@ const Lr = [
   ).filter(Boolean), D = [];
   C.title && D.push(["Title", C.title].map(br).join(",")), S.length > 0 && D.push(["Legend", ...S].map(br).join(",")), D.length > 0 && D.push(""), yr(new Blob([`\uFEFF${[...D, h, ...m].join(`
 `)}`], { type: "text/csv;charset=utf-8" }), `${n}.csv`);
-}, ts = /* @__PURE__ */ new Set(["bar3d", "line3d", "scatter3d", "range", "boxplot", "nightingale"]), rs = /* @__PURE__ */ new Set(["bar3d", "line3d", "scatter3d"]), ns = pt.lazy(() => import(
+}, rs = /* @__PURE__ */ new Set(["bar3d", "line3d", "scatter3d", "range", "boxplot", "nightingale"]), ns = /* @__PURE__ */ new Set(["bar3d", "line3d", "scatter3d"]), ss = pt.lazy(() => import(
   /* webpackChunkName: "pivot-echarts-2d" */
-  "./ECharts2dRenderer-BzaW6Sme.js"
-)), ss = pt.lazy(() => import(
+  "./ECharts2dRenderer-YnoWj4qz.js"
+)), os = pt.lazy(() => import(
   /* webpackChunkName: "pivot-echarts-3d" */
-  "./ECharts3dRenderer-Wnpv72M-.js"
+  "./ECharts3dRenderer-pQXLvUCR.js"
 )), er = ({ chartType: t, echartsRef: n, option: i }) => {
-  const a = rs.has(t) ? ss : ns;
+  const a = ns.has(t) ? os : ss;
   return /* @__PURE__ */ e.jsx(pt.Suspense, { fallback: /* @__PURE__ */ e.jsx("div", { "aria-label": "Loading chart", style: { width: "100%", height: "100%" } }), children: /* @__PURE__ */ e.jsx(a, { echartsRef: n, option: i }) });
 }, we = ({ message: t, theme: n, chartHeight: i = rr }) => /* @__PURE__ */ e.jsx("div", { style: {
   minHeight: `${i}px`,
@@ -469,7 +469,7 @@ const Lr = [
   color: n.textSec,
   fontSize: "12px",
   textAlign: "center"
-}, children: t }), os = ({ model: t, theme: n }) => {
+}, children: t }), is = ({ model: t, theme: n }) => {
   const i = v.useMemo(() => {
     const r = [];
     return (t && t.series ? t.series : []).forEach(
@@ -576,10 +576,10 @@ const Lr = [
       C.label
     );
   }) });
-}, is = (t, n, i, a = 10) => {
-  const h = (Array.isArray(t) ? t.map((T) => Number.isFinite(Number(T)) ? Number(T) : null) : []).map(
+}, as = (t, n, i, a = 10) => {
+  const h = (Array.isArray(t) ? t.map((G) => Number.isFinite(Number(G)) ? Number(G) : null) : []).map(
     /** @param {any} [value] @param {any} [index] @returns {any} */
-    (T, xe) => T === null ? null : { value: T, index: xe }
+    (G, xe) => G === null ? null : { value: G, index: xe }
   ).filter(Boolean);
   if (h.length === 0)
     return {
@@ -595,29 +595,29 @@ const Lr = [
     };
   const m = Math.min(...h.map(
     /** @param {any} [point] @returns {any} */
-    (T) => T.value
+    (G) => G.value
   )), C = Math.max(...h.map(
     /** @param {any} [point] @returns {any} */
-    (T) => T.value
+    (G) => G.value
   )), S = Math.max(1, C - m), D = h.length > 1 ? (n - a * 2) / (h.length - 1) : 0, $ = h.map(
     /** @param {any} [point] @param {any} [pointIndex] @returns {any} */
-    (T, xe) => {
-      const z = a + xe * D, F = (T.value - m) / S, G = i - a - F * Math.max(1, i - a * 2);
+    (G, xe) => {
+      const z = a + xe * D, F = (G.value - m) / S, U = i - a - F * Math.max(1, i - a * 2);
       return {
-        ...T,
+        ...G,
         x: z,
-        y: G
+        y: U
       };
     }
   ), O = $.map(
     /** @param {any} [point] @param {any} [pointIndex] @returns {any} */
-    (T, xe) => `${xe === 0 ? "M" : "L"} ${T.x.toFixed(2)} ${T.y.toFixed(2)}`
+    (G, xe) => `${xe === 0 ? "M" : "L"} ${G.x.toFixed(2)} ${G.y.toFixed(2)}`
   ).join(" "), J = $.length > 1 ? `${O} L ${$[$.length - 1].x.toFixed(2)} ${(i - a).toFixed(2)} L ${$[0].x.toFixed(2)} ${(i - a).toFixed(2)} Z` : "", K = $.find(
     /** @param {any} [point] @returns {any} */
-    (T) => T.value === m
+    (G) => G.value === m
   ) || $[0], s = $.find(
     /** @param {any} [point] @returns {any} */
-    (T) => T.value === C
+    (G) => G.value === C
   ) || $[0], V = $[$.length - 1];
   return {
     linePath: O,
@@ -630,7 +630,7 @@ const Lr = [
     firstValue: $[0] ? $[0].value : null,
     lastValue: V ? V.value : null
   };
-}, as = ({
+}, ls = ({
   model: t,
   theme: n,
   chartHeight: i,
@@ -658,7 +658,7 @@ const Lr = [
       children: m.map(
         /** @param {any} [series] @param {any} [index] @returns {any} */
         (O, J) => {
-          const K = Ce(J, n, a), s = is(O.values || [], D, $, 10), V = Array.isArray(O.values) && O.values.length > 1 ? Number(O.values[O.values.length - 2]) : null, T = s.lastValue, xe = Number.isFinite(V) && Number.isFinite(T) ? T - V : null, z = xe === null ? n.textSec : xe >= 0 ? n.isDark ? "#7DD3A7" : "#2E7D5B" : n.isDark ? "#F7A3A3" : "#B45353";
+          const K = Ce(J, n, a), s = as(O.values || [], D, $, 10), V = Array.isArray(O.values) && O.values.length > 1 ? Number(O.values[O.values.length - 2]) : null, G = s.lastValue, xe = Number.isFinite(V) && Number.isFinite(G) ? G - V : null, z = xe === null ? n.textSec : xe >= 0 ? n.isDark ? "#7DD3A7" : "#2E7D5B" : n.isDark ? "#F7A3A3" : "#B45353";
           return /* @__PURE__ */ e.jsxs(
             "div",
             {
@@ -681,7 +681,7 @@ const Lr = [
                     /* @__PURE__ */ e.jsx("div", { style: { fontSize: "10px", color: n.textSec }, children: C.length > 0 ? `${C.length} points` : "Trend" })
                   ] }),
                   /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "2px", flexShrink: 0 }, children: [
-                    /* @__PURE__ */ e.jsx("div", { style: { fontSize: "12px", fontWeight: 800, color: n.text }, children: T === null ? "—" : Wt(T, r) }),
+                    /* @__PURE__ */ e.jsx("div", { style: { fontSize: "12px", fontWeight: 800, color: n.text }, children: G === null ? "—" : Wt(G, r) }),
                     /* @__PURE__ */ e.jsx("div", { style: { fontSize: "10px", fontWeight: 700, color: z }, children: xe === null ? "No delta" : `${xe >= 0 ? "+" : ""}${Wt(xe, r)}` })
                   ] })
                 ] }),
@@ -709,7 +709,7 @@ const Lr = [
                       s.currentPoint ? /* @__PURE__ */ e.jsx("circle", { cx: s.currentPoint.x, cy: s.currentPoint.y, r: "3.2", fill: K }) : null,
                       h.map(
                         /** @param {any} [rl] @param {any} [rli] @returns {any} */
-                        (F, G) => {
+                        (F, U) => {
                           const ce = Number(F.value);
                           if (!Number.isFinite(ce) || F.orient === "v" || s.minValue === null || s.maxValue === null) return null;
                           const ee = s.maxValue - s.minValue || 1, ae = $ - 10 - (ce - s.minValue) / ee * ($ - 20);
@@ -718,7 +718,7 @@ const Lr = [
                           return /* @__PURE__ */ e.jsxs("g", { children: [
                             /* @__PURE__ */ e.jsx("line", { x1: 10, y1: ae, x2: D - 10, y2: ae, stroke: Ve, strokeWidth: "1", strokeDasharray: "4 2", style: { pointerEvents: "none" } }),
                             F.label ? /* @__PURE__ */ e.jsx("text", { x: D - 11, y: ae - 2, textAnchor: "end", fontSize: "8", fontWeight: "700", fill: Ve, style: { pointerEvents: "none" }, children: F.label }) : null
-                          ] }, `spark-rl-${G}`);
+                          ] }, `spark-rl-${U}`);
                         }
                       )
                     ]
@@ -743,7 +743,7 @@ const Lr = [
       )
     }
   );
-}, ls = ({
+}, cs = ({
   model: t,
   chartType: n,
   barLayout: i,
@@ -760,11 +760,11 @@ const Lr = [
   yAxisTitle: K = "",
   yAxisMin: s = "",
   yAxisMax: V = "",
-  referenceLines: T = [],
+  referenceLines: G = [],
   labelAngle: xe = 0,
   chartTitle: z = "",
   onTitleChange: F = null,
-  tickCount: G = 5,
+  tickCount: U = 5,
   markerShape: ce = "circle",
   markerSize: ee = 4,
   showGradient: ae = !1,
@@ -799,7 +799,7 @@ const Lr = [
     }
     return Wt(o, J);
   };
-  v.useMemo(() => !t || !Array.isArray(t.series) || zt === "none" ? t : { ...t, series: Dn(t.series, zt) }, [t, zt]);
+  v.useMemo(() => !t || !Array.isArray(t.series) || zt === "none" ? t : { ...t, series: Nn(t.series, zt) }, [t, zt]);
   const Ke = n === "bar" && i === "stacked" && Array.isArray(t.stackedGroups) && t.stackedGroups.length > 0, it = n === "bar" && i === "stacked" && !Ke && on(t), Bt = n === "area" && i === "stacked" && Zr(t), dt = n === "bar" && a === "horizontal", ze = i === "stacked100", Qe = Number.isFinite(Number(xe)) ? Number(xe) : 0, L = h, Te = /* @__PURE__ */ new Map(), ye = (o, c) => {
     if (Ve && Ve[o]) return Ve[o];
     const l = String(o);
@@ -836,7 +836,7 @@ const Lr = [
         }
       ), l || 1;
     }
-  ), [ze, t]), Le = Array.isArray(t && t.icicleNodes) ? t.icicleNodes : [], at = Math.max(1, Number(t && t.icicleDepth) || 1), Fe = v.useRef(null), [kt, or] = v.useState($r), Z = Math.max($r, Number.isFinite(kt) ? Math.floor(kt) : $r);
+  ), [ze, t]), Le = Array.isArray(t && t.icicleNodes) ? t.icicleNodes : [], at = Math.max(1, Number(t && t.icicleDepth) || 1), Fe = v.useRef(null), [kt, or] = v.useState(Nr), Z = Math.max(dn, Number.isFinite(kt) ? Math.floor(kt) : Nr);
   v.useEffect(() => {
     const o = Fe.current;
     if (!o) return;
@@ -949,7 +949,7 @@ const Lr = [
     onMouseDown: Ie,
     onMouseUp: Oe,
     onDoubleClick: nt
-  }, ar = De > 1 ? `scale(${De}) translate(${ct.x / De}px, ${ct.y / De}px)` : void 0, U = De > 1 ? { overflow: "hidden", cursor: "grab" } : void 0, et = De > 1 ? { transform: ar, transformOrigin: "center center" } : void 0, Se = St && n !== "icicle" && n !== "sunburst" && n !== "sankey" ? /* @__PURE__ */ e.jsxs("svg", { style: { position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 5 }, viewBox: `0 0 ${Z} ${L}`, preserveAspectRatio: "xMidYMid meet", children: [
+  }, ar = De > 1 ? `scale(${De}) translate(${ct.x / De}px, ${ct.y / De}px)` : void 0, X = De > 1 ? { overflow: "hidden", cursor: "grab" } : void 0, et = De > 1 ? { transform: ar, transformOrigin: "center center" } : void 0, Se = St && n !== "icicle" && n !== "sunburst" && n !== "sankey" ? /* @__PURE__ */ e.jsxs("svg", { style: { position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 5 }, viewBox: `0 0 ${Z} ${L}`, preserveAspectRatio: "xMidYMid meet", children: [
     /* @__PURE__ */ e.jsx("line", { x1: St.x, y1: 0, x2: St.x, y2: L, stroke: r.textSec, strokeOpacity: "0.3", strokeDasharray: "4 3" }),
     /* @__PURE__ */ e.jsx("line", { x1: 0, y1: St.y, x2: Z, y2: St.y, stroke: r.textSec, strokeOpacity: "0.3", strokeDasharray: "4 3" })
   ] }) : null, Be = De > 1.05 ? /* @__PURE__ */ e.jsx("div", { style: { position: "absolute", top: 4, right: 4, zIndex: 12, background: r.surfaceBg || "#fff", border: `1px solid ${r.border}`, borderRadius: r.radiusSm || "8px", padding: "2px 7px", fontSize: "10px", fontWeight: 700, color: r.textSec, pointerEvents: "auto", cursor: "pointer" }, onClick: nt, title: "Reset zoom (or double-click chart)", children: /* @__PURE__ */ e.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: "4px" }, children: [
@@ -1044,7 +1044,7 @@ const Lr = [
       }, children: z })
     }
   ) : null, x = v.useMemo(() => {
-    if (n === "heatmap" || n === "icicle" || n === "sunburst" || n === "sankey" || n === "pie" || n === "donut" || n === "scatter" || n === "waterfall" || n === "combo" || n === "sparkline" || n === "bubble" || n === "radar" || n === "funnel" || n === "histogram" || ts.has(n)) return null;
+    if (n === "heatmap" || n === "icicle" || n === "sunburst" || n === "sankey" || n === "pie" || n === "donut" || n === "scatter" || n === "waterfall" || n === "combo" || n === "sparkline" || n === "bubble" || n === "radar" || n === "funnel" || n === "histogram" || rs.has(n)) return null;
     const o = Ke ? (t.stackedGroups || []).reduce(
       /** @param {any} [acc] @param {any} [group] @returns {any} */
       (R, ie) => {
@@ -1142,10 +1142,10 @@ const Lr = [
     ) : Math.max(66, g + 18), H = Qe === 0 ? 40 : Qe <= 30 ? 62 : Qe <= 45 ? 80 : Qe <= 60 ? 98 : 118, _ = dt ? { top: 24, right: 18, bottom: 42, left: b } : { top: 24, right: 18, bottom: c ? 118 : H, left: b }, A = Z - _.left - _.right, j = L - _.top - _.bottom, E = n === "bar" ? 0 : Math.min(Math.max(0, l), u), N = u - l || 1, Y = dt ? null : (
       /** @param {any} [value] @returns {any} */
       ((R) => _.top + (u - R) / N * j)
-    ), X = dt ? (
+    ), T = dt ? (
       /** @param {any} [value] @returns {any} */
       ((R) => _.left + (R - l) / N * A)
-    ) : null, oe = Y ? Y(E) : null, y = X ? X(E) : null, q = Math.max(t.categories.length, 1), ne = (dt ? j : A) / q, W = Math.max(10, ne * 0.72);
+    ) : null, oe = Y ? Y(E) : null, y = T ? T(E) : null, q = Math.max(t.categories.length, 1), ne = (dt ? j : A) / q, W = Math.max(10, ne * 0.72);
     return {
       margin: _,
       plotWidth: A,
@@ -1153,7 +1153,7 @@ const Lr = [
       baselineY: oe,
       baselineX: y,
       scaleY: Y,
-      scaleX: X,
+      scaleX: T,
       step: ne,
       groupWidth: W,
       minValue: l,
@@ -1191,14 +1191,14 @@ const Lr = [
         },
         children: [
           /* @__PURE__ */ e.jsx(
-            as,
+            ls,
             {
               model: t,
               theme: r,
               chartHeight: L,
               paletteColors: le,
               valueFormat: J,
-              referenceLines: T
+              referenceLines: G
             }
           ),
           Ne
@@ -1510,7 +1510,7 @@ const Lr = [
               H.map(
                 /** @param {any} [slice] @returns {any} */
                 (A) => {
-                  const j = Ce(A.index, r, le), E = Pr(f, M, k, g, A.startAngle, A.endAngle), N = A.startAngle + (A.endAngle - A.startAngle) / 2, Y = p ? k + (g - k) / 2 : g * 0.62, X = cr(f, M, Y, N), oe = A.endAngle - A.startAngle > 0.3, y = cr(f, M, g + (We ? 26 : 14), N), q = A.endAngle - A.startAngle > 0.15, ne = w[A.index] || null;
+                  const j = Ce(A.index, r, le), E = Pr(f, M, k, g, A.startAngle, A.endAngle), N = A.startAngle + (A.endAngle - A.startAngle) / 2, Y = p ? k + (g - k) / 2 : g * 0.62, T = cr(f, M, Y, N), oe = A.endAngle - A.startAngle > 0.3, y = cr(f, M, g + (We ? 26 : 14), N), q = A.endAngle - A.startAngle > 0.15, ne = w[A.index] || null;
                   return /* @__PURE__ */ e.jsxs(
                     "g",
                     {
@@ -1536,8 +1536,8 @@ const Lr = [
                         oe ? /* @__PURE__ */ e.jsxs(
                           "text",
                           {
-                            x: X.x,
-                            y: X.y,
+                            x: T.x,
+                            y: T.y,
                             textAnchor: "middle",
                             dominantBaseline: "central",
                             fontSize: "10",
@@ -1654,13 +1654,13 @@ const Lr = [
     const j = g ? (g.values || []).filter(
       /** @param {any} [v] @returns {any} */
       (I) => typeof I == "number" && Number.isFinite(I)
-    ) : [], E = j.length ? Math.min(...j) : 0, Y = (j.length ? Math.max(...j) : 1) - E || 1, X = (I) => {
+    ) : [], E = j.length ? Math.min(...j) : 0, Y = (j.length ? Math.max(...j) : 1) - E || 1, T = (I) => {
       if (!g) return 7;
       const te = g.values && g.values[I];
       return typeof te != "number" || !Number.isFinite(te) ? 7 : 4 + (te - E) / Y * 20;
     }, y = { top: 24, right: 20, bottom: 64, left: Math.max(52, $t(P(H), 11) + 16) }, q = Z - y.left - y.right, ne = L - y.top - y.bottom, W = (I) => y.left + (I - M) / (w - M) * q, R = (I) => y.top + (H - I) / (H - b) * ne, ie = Ht(M, w, 5), se = Ht(b, H, 5), re = ye(p.name, 0);
     return /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: "10px" }, children: [
-      /* @__PURE__ */ e.jsxs("div", { ref: Fe, style: { width: "100%", minWidth: 0, position: "relative", ...U }, ...je, children: [
+      /* @__PURE__ */ e.jsxs("div", { ref: Fe, style: { width: "100%", minWidth: 0, position: "relative", ...X }, ...je, children: [
         /* @__PURE__ */ e.jsxs("svg", { ref: D, viewBox: `0 0 ${Z} ${L}`, width: "100%", preserveAspectRatio: "xMidYMid meet", style: { display: "block", overflow: "visible", ...et }, children: [
           se.map(
             /** @param {any} [tick] @param {any} [i] @returns {any} */
@@ -1685,7 +1685,7 @@ const Lr = [
             (I, te) => {
               const ue = p.values[te];
               if (typeof I != "number" || !Number.isFinite(I) || typeof ue != "number" || !Number.isFinite(ue)) return null;
-              const Pe = X(te), qt = c[te] || `Point ${te + 1}`, mt = g ? ` | ${g.name}: ${P(g.values[te])}` : "", Qt = { "data-tip-cat": qt, "data-tip-ser": `${p.name} (X:${P(I)})${mt}`, "data-tip-val": P(ue), "data-tip-color": re }, It = l[te];
+              const Pe = T(te), qt = c[te] || `Point ${te + 1}`, mt = g ? ` | ${g.name}: ${P(g.values[te])}` : "", Qt = { "data-tip-cat": qt, "data-tip-ser": `${p.name} (X:${P(I)})${mt}`, "data-tip-val": P(ue), "data-tip-color": re }, It = l[te];
               return /* @__PURE__ */ e.jsx(
                 "circle",
                 {
@@ -1709,7 +1709,7 @@ const Lr = [
             (I, te) => {
               const ue = p.values[te];
               if (typeof I != "number" || !Number.isFinite(I) || typeof ue != "number" || !Number.isFinite(ue)) return null;
-              const Pe = X(te);
+              const Pe = T(te);
               return /* @__PURE__ */ e.jsx("text", { x: W(I), y: R(ue) - Pe - 4, textAnchor: "middle", fontSize: "9", fontWeight: "700", fill: r.textSec, style: { pointerEvents: "none" }, children: c[te] || P(ue) }, `bubble-lbl-${te}`);
             }
           )
@@ -1748,7 +1748,7 @@ const Lr = [
       (A, j) => ({ label: A.name, color: ye(A.name, j) })
     );
     return /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: "10px" }, children: [
-      /* @__PURE__ */ e.jsxs("div", { ref: Fe, style: { width: "100%", minWidth: 0, position: "relative", ...U }, ...je, children: [
+      /* @__PURE__ */ e.jsxs("div", { ref: Fe, style: { width: "100%", minWidth: 0, position: "relative", ...X }, ...je, children: [
         /* @__PURE__ */ e.jsxs("svg", { ref: D, viewBox: `0 0 ${Z} ${L}`, width: "100%", preserveAspectRatio: "xMidYMid meet", style: { display: "block", ...et }, children: [
           [0.25, 0.5, 0.75, 1].map((A) => {
             const j = o.map(
@@ -1779,21 +1779,21 @@ const Lr = [
             (A, j) => {
               const E = ye(A.name, j), N = o.map(
                 /** @param {any} [_] @param {any} [i] @returns {any} */
-                (X, oe) => {
+                (T, oe) => {
                   const y = A.values && A.values[oe];
                   return b(oe, typeof y == "number" && Number.isFinite(y) ? y : 0);
                 }
               ), Y = N.map(
                 /** @param {any} [p] @returns {any} */
-                (X) => `${X.x},${X.y}`
+                (T) => `${T.x},${T.y}`
               ).join(" ");
               return /* @__PURE__ */ e.jsxs("g", { children: [
                 /* @__PURE__ */ e.jsx("polygon", { points: Y, fill: E, fillOpacity: "0.18", stroke: E, strokeWidth: "2", style: { pointerEvents: "none" } }),
                 N.map(
                   /** @param {any} [p] @param {any} [i] @returns {any} */
-                  (X, oe) => {
+                  (T, oe) => {
                     const y = A.values && A.values[oe], q = { "data-tip-cat": o[oe], "data-tip-ser": A.name, "data-tip-val": P(y), "data-tip-color": E };
-                    return /* @__PURE__ */ e.jsx("circle", { cx: X.x, cy: X.y, r: "4", fill: E, stroke: r.surfaceBg || "#fff", strokeWidth: "1.5", ...q }, `radar-dot-${j}-${oe}`);
+                    return /* @__PURE__ */ e.jsx("circle", { cx: T.x, cy: T.y, r: "4", fill: E, stroke: r.surfaceBg || "#fff", strokeWidth: "1.5", ...q }, `radar-dot-${j}-${oe}`);
                   }
                 )
               ] }, `radar-${j}`);
@@ -1824,11 +1824,11 @@ const Lr = [
       (w, b) => ({ label: w, color: ye(w, b) })
     );
     return /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: "10px" }, children: [
-      /* @__PURE__ */ e.jsxs("div", { ref: Fe, style: { width: "100%", minWidth: 0, position: "relative", ...U }, ...je, children: [
+      /* @__PURE__ */ e.jsxs("div", { ref: Fe, style: { width: "100%", minWidth: 0, position: "relative", ...X }, ...je, children: [
         /* @__PURE__ */ e.jsx("svg", { ref: D, viewBox: `0 0 ${Z} ${L}`, width: "100%", preserveAspectRatio: "xMidYMid meet", style: { display: "block", ...et }, children: o.map(
           /** @param {any} [cat] @param {any} [i] @returns {any} */
           (w, b) => {
-            const H = l[b] / u, _ = b + 1 < o.length ? l[b + 1] / u : l[b] / u * 0.5, A = g * H, j = g * _, E = Z / 2, N = p.top + b * f, Y = ye(w, b), X = [
+            const H = l[b] / u, _ = b + 1 < o.length ? l[b + 1] / u : l[b] / u * 0.5, A = g * H, j = g * _, E = Z / 2, N = p.top + b * f, Y = ye(w, b), T = [
               `${E - A / 2},${N}`,
               `${E + A / 2},${N}`,
               `${E + j / 2},${N + f - 1}`,
@@ -1838,7 +1838,7 @@ const Lr = [
               /* @__PURE__ */ e.jsx(
                 "polygon",
                 {
-                  points: X,
+                  points: T,
                   fill: Y,
                   opacity: "0.88",
                   stroke: r.surfaceBg || "#fff",
@@ -1890,8 +1890,8 @@ const Lr = [
     const f = Math.max(...k.map(
       /** @param {any} [b] @returns {any} */
       (N) => N.count
-    ), 1), w = { top: 24, right: 16, bottom: 44, left: Math.max(46, $t(String(f), 11) + 16) }, b = Z - w.left - w.right, H = L - w.top - w.bottom, _ = b / l, A = (N) => w.top + (f - N) / f * H, j = ye(o.name, 0), E = Ht(0, f, G || 5);
-    return /* @__PURE__ */ e.jsx("div", { style: { display: "flex", flexDirection: "column", gap: "10px" }, children: /* @__PURE__ */ e.jsxs("div", { ref: Fe, style: { width: "100%", minWidth: 0, position: "relative", ...U }, ...je, children: [
+    ), 1), w = { top: 24, right: 16, bottom: 44, left: Math.max(46, $t(String(f), 11) + 16) }, b = Z - w.left - w.right, H = L - w.top - w.bottom, _ = b / l, A = (N) => w.top + (f - N) / f * H, j = ye(o.name, 0), E = Ht(0, f, U || 5);
+    return /* @__PURE__ */ e.jsx("div", { style: { display: "flex", flexDirection: "column", gap: "10px" }, children: /* @__PURE__ */ e.jsxs("div", { ref: Fe, style: { width: "100%", minWidth: 0, position: "relative", ...X }, ...je, children: [
       /* @__PURE__ */ e.jsxs("svg", { ref: D, viewBox: `0 0 ${Z} ${L}`, width: "100%", preserveAspectRatio: "xMidYMid meet", style: { display: "block", ...et }, children: [
         E.map(
           /** @param {any} [tick] @param {any} [i] @returns {any} */
@@ -1904,12 +1904,12 @@ const Lr = [
         k.map(
           /** @param {any} [bin] @param {any} [i] @returns {any} */
           (N, Y) => {
-            const X = w.left + Y * _, oe = A(N.count), y = Math.max(1, w.top + H - oe);
+            const T = w.left + Y * _, oe = A(N.count), y = Math.max(1, w.top + H - oe);
             return /* @__PURE__ */ e.jsxs("g", { children: [
               /* @__PURE__ */ e.jsx(
                 "rect",
                 {
-                  x: X,
+                  x: T,
                   y: oe,
                   width: Math.max(1, _ - 1),
                   height: y,
@@ -1921,7 +1921,7 @@ const Lr = [
                   "data-tip-color": j
                 }
               ),
-              C && N.count > 0 ? /* @__PURE__ */ e.jsx("text", { x: X + _ / 2, y: oe - 4, textAnchor: "middle", fontSize: "9", fontWeight: "700", fill: r.textSec, style: { pointerEvents: "none" }, children: N.count }) : null
+              C && N.count > 0 ? /* @__PURE__ */ e.jsx("text", { x: T + _ / 2, y: oe - 4, textAnchor: "middle", fontSize: "9", fontWeight: "700", fill: r.textSec, style: { pointerEvents: "none" }, children: N.count }) : null
             ] }, `hbar-${Y}`);
           }
         ),
@@ -2038,21 +2038,21 @@ const Lr = [
       /** @param {any} [s] @returns {any} */
       (Y) => (Y.values || []).filter(
         /** @param {any} [v] @returns {any} */
-        (X) => typeof X == "number" && Number.isFinite(X)
+        (T) => typeof T == "number" && Number.isFinite(T)
       )
     ), u = l.length ? Math.min(...l) : 0, g = (l.length ? Math.max(...l) : 1) - u || 1, k = (Y) => {
-      const X = Math.max(0, Math.min(1, (Y - u) / g)), oe = Math.round(59 + X * 180), y = Math.round(130 - X * 62), q = Math.round(246 - X * 178);
+      const T = Math.max(0, Math.min(1, (Y - u) / g)), oe = Math.round(59 + T * 180), y = Math.round(130 - T * 62), q = Math.round(246 - T * 178);
       return `rgb(${oe},${y},${q})`;
     }, f = 2, M = Math.min(140, Math.max(60, c.reduce(
       /** @param {any} [m] @param {any} [s] @returns {any} */
-      (Y, X) => Math.max(Y, $t(X.name, 11)),
+      (Y, T) => Math.max(Y, $t(T.name, 11)),
       0
     ) + 10)), w = 32, b = Z, H = L, _ = b - M - 8, A = H - w - 8, j = Math.max(20, _ / o.length), E = Math.max(20, A / c.length), N = c.map(
       /** @param {any} [s] @param {any} [i] @returns {any} */
-      (Y, X) => ({ label: Y.name, color: Ce(X, r, le) })
+      (Y, T) => ({ label: Y.name, color: Ce(T, r, le) })
     );
     return /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: "10px" }, children: [
-      /* @__PURE__ */ e.jsxs("div", { ref: Fe, style: { width: "100%", minWidth: 0, position: "relative", ...U }, ...je, children: [
+      /* @__PURE__ */ e.jsxs("div", { ref: Fe, style: { width: "100%", minWidth: 0, position: "relative", ...X }, ...je, children: [
         /* @__PURE__ */ e.jsxs(
           "svg",
           {
@@ -2065,10 +2065,10 @@ const Lr = [
             children: [
               o.map(
                 /** @param {any} [cat] @param {any} [ci] @returns {any} */
-                (Y, X) => /* @__PURE__ */ e.jsx(
+                (Y, T) => /* @__PURE__ */ e.jsx(
                   "text",
                   {
-                    x: M + X * j + j / 2,
+                    x: M + T * j + j / 2,
                     y: w - 6,
                     textAnchor: "middle",
                     fontSize: "10",
@@ -2076,33 +2076,33 @@ const Lr = [
                     style: { pointerEvents: "none" },
                     children: pe(Y, Math.max(4, Math.floor(j / 6.5)))
                   },
-                  `hm-col-${X}`
+                  `hm-col-${T}`
                 )
               ),
               c.map(
                 /** @param {any} [ser] @param {any} [si] @returns {any} */
-                (Y, X) => /* @__PURE__ */ e.jsx(
+                (Y, T) => /* @__PURE__ */ e.jsx(
                   "text",
                   {
                     x: M - 6,
-                    y: w + X * E + E / 2 + 4,
+                    y: w + T * E + E / 2 + 4,
                     textAnchor: "end",
                     fontSize: "11",
                     fill: r.textSec,
                     style: { pointerEvents: "none" },
                     children: pe(Y.name, Math.max(6, Math.floor(M / 6.5)))
                   },
-                  `hm-row-${X}`
+                  `hm-row-${T}`
                 )
               ),
               c.map(
                 /** @param {any} [ser] @param {any} [si] @returns {any} */
-                (Y, X) => o.map(
+                (Y, T) => o.map(
                   /** @param {any} [cat] @param {any} [ci] @returns {any} */
                   (oe, y) => {
                     const q = Y.values && Y.values[y];
                     if (q == null) return null;
-                    const ne = k(q), W = M + y * j, R = w + X * E;
+                    const ne = k(q), W = M + y * j, R = w + T * E;
                     return /* @__PURE__ */ e.jsx(
                       "rect",
                       {
@@ -2117,14 +2117,14 @@ const Lr = [
                         "data-tip-val": P(q),
                         "data-tip-color": ne
                       },
-                      `hm-cell-${X}-${y}`
+                      `hm-cell-${T}-${y}`
                     );
                   }
                 )
               ),
               C && c.map(
                 /** @param {any} [ser] @param {any} [si] @returns {any} */
-                (Y, X) => o.map(
+                (Y, T) => o.map(
                   /** @param {any} [cat] @param {any} [ci] @returns {any} */
                   (oe, y) => {
                     const q = Y.values && Y.values[y];
@@ -2134,7 +2134,7 @@ const Lr = [
                       "text",
                       {
                         x: M + y * j + j / 2,
-                        y: w + X * E + E / 2 + 4,
+                        y: w + T * E + E / 2 + 4,
                         textAnchor: "middle",
                         fontSize: "9",
                         fontWeight: "700",
@@ -2142,7 +2142,7 @@ const Lr = [
                         style: { pointerEvents: "none" },
                         children: P(q)
                       },
-                      `hm-label-${X}-${y}`
+                      `hm-label-${T}-${y}`
                     );
                   }
                 )
@@ -2484,7 +2484,7 @@ const Lr = [
     }
     const H = (M - f) * 0.06, _ = (b - w) * 0.06;
     f -= H, M += H, w -= _, b += _;
-    const j = { top: 24, right: 20, bottom: 64, left: Math.max(52, $t(P(b), 11) + 16) }, E = Z - j.left - j.right, N = L - j.top - j.bottom, Y = (W) => j.left + (W - f) / (M - f) * E, X = (W) => j.top + (b - W) / (b - w) * N, oe = Ht(f, M, 5), y = Ht(w, b, 5), q = p.map(
+    const j = { top: 24, right: 20, bottom: 64, left: Math.max(52, $t(P(b), 11) + 16) }, E = Z - j.left - j.right, N = L - j.top - j.bottom, Y = (W) => j.left + (W - f) / (M - f) * E, T = (W) => j.top + (b - W) / (b - w) * N, oe = Ht(f, M, 5), y = Ht(w, b, 5), q = p.map(
       /** @param {any} [s] @param {any} [i] @returns {any} */
       (W, R) => ({ label: W.name, color: ye(W.name, R) })
     ), ne = typeof S == "function";
@@ -2502,8 +2502,8 @@ const Lr = [
               y.map(
                 /** @param {any} [tick] @param {any} [i] @returns {any} */
                 (W, R) => /* @__PURE__ */ e.jsxs("g", { children: [
-                  /* @__PURE__ */ e.jsx("line", { x1: j.left, y1: X(W), x2: Z - j.right, y2: X(W), stroke: r.border, strokeDasharray: "3 4" }),
-                  /* @__PURE__ */ e.jsx("text", { x: j.left - 8, y: X(W) + 4, textAnchor: "end", fontSize: "11", fill: r.textSec, style: { pointerEvents: "none" }, children: P(W) })
+                  /* @__PURE__ */ e.jsx("line", { x1: j.left, y1: T(W), x2: Z - j.right, y2: T(W), stroke: r.border, strokeDasharray: "3 4" }),
+                  /* @__PURE__ */ e.jsx("text", { x: j.left - 8, y: T(W) + 4, textAnchor: "end", fontSize: "11", fill: r.textSec, style: { pointerEvents: "none" }, children: P(W) })
                 ] }, `y-tick-${R}`)
               ),
               oe.map(
@@ -2526,7 +2526,7 @@ const Lr = [
                     (se, re) => {
                       const I = u.values[re];
                       if (typeof I != "number" || !Number.isFinite(I) || typeof se != "number" || !Number.isFinite(se)) return null;
-                      const te = Y(I), ue = X(se), Pe = c[re] || `Point ${re + 1}`, qt = l[re], mt = {
+                      const te = Y(I), ue = T(se), Pe = c[re] || `Point ${re + 1}`, qt = l[re], mt = {
                         "data-tip-cat": Pe,
                         "data-tip-ser": `${W.name} (${u.name}=${P(I)})`,
                         "data-tip-val": P(se),
@@ -2552,7 +2552,7 @@ const Lr = [
                         "text",
                         {
                           x: Y(I),
-                          y: X(se) - 8,
+                          y: T(se) - 8,
                           textAnchor: "middle",
                           fontSize: "10",
                           fontWeight: "700",
@@ -2602,8 +2602,8 @@ const Lr = [
     }
     const w = (M - f) * 0.08;
     f -= w, M += w;
-    const b = Ht(f, M, 5), _ = { top: 24, right: 20, bottom: 84, left: Math.max(52, $t(P(M), 11) + 16) }, A = Z - _.left - _.right, j = L - _.top - _.bottom, E = (W) => _.top + (M - W) / (M - f) * j, N = A / p.length, Y = Math.max(14, Math.min(60, N * 0.6)), X = "#059669", oe = "#DC2626", y = Ce(0, r, le), q = typeof S == "function", ne = [
-      { label: "Increase", color: X },
+    const b = Ht(f, M, 5), _ = { top: 24, right: 20, bottom: 84, left: Math.max(52, $t(P(M), 11) + 16) }, A = Z - _.left - _.right, j = L - _.top - _.bottom, E = (W) => _.top + (M - W) / (M - f) * j, N = A / p.length, Y = Math.max(14, Math.min(60, N * 0.6)), T = "#059669", oe = "#DC2626", y = Ce(0, r, le), q = typeof S == "function", ne = [
+      { label: "Increase", color: T },
       { label: "Decrease", color: oe },
       { label: "Total", color: y }
     ];
@@ -2628,7 +2628,7 @@ const Lr = [
               /* @__PURE__ */ e.jsx("line", { x1: _.left, y1: E(0), x2: Z - _.right, y2: E(0), stroke: r.textSec, strokeOpacity: "0.5" }),
               K ? /* @__PURE__ */ e.jsx("text", { x: 14, y: (_.top + L - _.bottom) / 2, textAnchor: "middle", fontSize: "11", fontWeight: "700", fill: r.textSec, transform: `rotate(-90, 14, ${(_.top + L - _.bottom) / 2})`, style: { pointerEvents: "none" }, children: K }) : null,
               p.map((W, R) => {
-                const ie = _.left + R * N + N / 2, se = ie - Y / 2, re = E(Math.max(W.start, W.end)), I = E(Math.min(W.start, W.end)), te = Math.max(1, I - re), ue = W.type === "total" ? y : W.type === "positive" ? X : oe, Pe = R < l.length ? l[R] : null;
+                const ie = _.left + R * N + N / 2, se = ie - Y / 2, re = E(Math.max(W.start, W.end)), I = E(Math.min(W.start, W.end)), te = Math.max(1, I - re), ue = W.type === "total" ? y : W.type === "positive" ? T : oe, Pe = R < l.length ? l[R] : null;
                 return /* @__PURE__ */ e.jsxs("g", { children: [
                   R > 0 ? /* @__PURE__ */ e.jsx(
                     "line",
@@ -2753,9 +2753,9 @@ const Lr = [
     ), N = o.find(
       /** @param {any} [layer] @returns {any} */
       (y) => y.axis === "right"
-    ), Y = N ? E(N) : P, X = 4, oe = Math.max(8, (g - (Math.max(k.length, 1) - 1) * X) / Math.max(k.length, 1));
+    ), Y = N ? E(N) : P, T = 4, oe = Math.max(8, (g - (Math.max(k.length, 1) - 1) * T) / Math.max(k.length, 1));
     return /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: "10px" }, children: [
-      /* @__PURE__ */ e.jsxs("div", { ref: Fe, style: { width: "100%", minWidth: 0, position: "relative", ...U }, ...je, children: [
+      /* @__PURE__ */ e.jsxs("div", { ref: Fe, style: { width: "100%", minWidth: 0, position: "relative", ...X }, ...je, children: [
         /* @__PURE__ */ e.jsxs(
           "svg",
           {
@@ -2840,7 +2840,7 @@ const Lr = [
                   (ne, W) => {
                     const R = y.values[W];
                     if (R == null) return null;
-                    const ie = l.left + W * p + (p - g) / 2, se = A(y), re = j(y), I = se(R), te = y.color || Ce(q, r, le), ue = ie + q * (oe + X), Pe = E(y);
+                    const ie = l.left + W * p + (p - g) / 2, se = A(y), re = j(y), I = se(R), te = y.color || Ce(q, r, le), ue = ie + q * (oe + T), Pe = E(y);
                     return /* @__PURE__ */ e.jsxs(pt.Fragment, { children: [
                       /* @__PURE__ */ e.jsx(
                         "rect",
@@ -3009,7 +3009,7 @@ const Lr = [
   }
   if (!x)
     return /* @__PURE__ */ e.jsx(we, { message: "No numeric data available for this chart.", theme: r, chartHeight: L });
-  const kr = Ht(x.minValue, x.maxValue, G || 5), Ct = Ke ? Array.from(new Set(
+  const kr = Ht(x.minValue, x.maxValue, U || 5), Ct = Ke ? Array.from(new Set(
     (t.stackedGroups || []).reduce(
       /** @param {any} [labels] @param {any} [group] @returns {any} */
       (o, c) => ((c.segments || []).forEach(
@@ -3047,7 +3047,7 @@ const Lr = [
     []
   ) : [], Vt = Array.isArray(t && t.categoryTargets) ? t.categoryTargets : [], wr = typeof S == "function" && Vt.length === t.categories.length;
   return /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: "10px" }, children: [
-    /* @__PURE__ */ e.jsxs("div", { ref: Fe, style: { width: "100%", minWidth: 0, position: "relative", ...U }, ...je, children: [
+    /* @__PURE__ */ e.jsxs("div", { ref: Fe, style: { width: "100%", minWidth: 0, position: "relative", ...X }, ...je, children: [
       /* @__PURE__ */ e.jsxs(
         "svg",
         {
@@ -3068,7 +3068,7 @@ const Lr = [
             ae ? /* @__PURE__ */ e.jsx("defs", { children: (t.series || []).map(
               /** @param {any} [ser] @param {any} [si] @returns {any} */
               (o, c) => {
-                const l = ye(o.name, c), u = zr.find((g) => g.value === nr) || zr[0], p = Ln(l, sr);
+                const l = ye(o.name, c), u = Wr.find((g) => g.value === nr) || Wr[0], p = Bn(l, sr);
                 return /* @__PURE__ */ e.jsxs("linearGradient", { id: `pg-grad-${c}`, x1: u.x1, y1: u.y1, x2: u.x2, y2: u.y2, children: [
                   /* @__PURE__ */ e.jsx("stop", { offset: p[0].offset, stopColor: l, stopOpacity: p[0].stopOpacity }),
                   /* @__PURE__ */ e.jsx("stop", { offset: p[1].offset, stopColor: l, stopOpacity: p[1].stopOpacity })
@@ -3100,7 +3100,7 @@ const Lr = [
               }
             ),
             K ? /* @__PURE__ */ e.jsx("text", { x: 14, y: (x.margin.top + L - x.margin.bottom) / 2, textAnchor: "middle", fontSize: "11", fontWeight: "700", fill: r.textSec, transform: `rotate(-90, 14, ${(x.margin.top + L - x.margin.bottom) / 2})`, style: { pointerEvents: "none" }, children: K }) : null,
-            Array.isArray(T) && T.length > 0 && T.map((o, c) => {
+            Array.isArray(G) && G.length > 0 && G.map((o, c) => {
               const l = Number(o.value);
               if (!Number.isFinite(l)) return null;
               const u = o.color || r.primary, p = o.orient === "v", g = gr(o.dash || "dashed") || "6 3";
@@ -3134,7 +3134,7 @@ const Lr = [
                         const Y = w - (N.clientY - M) / b * A;
                         ft(
                           /** @param {any} [prev] @returns {any} */
-                          (X) => X.map(
+                          (T) => T.map(
                             /** @param {any} [l] @param {any} [j] @returns {any} */
                             (oe, y) => y === c ? { ...oe, value: String(Math.round(Y * 1e3) / 1e3) } : oe
                           )
@@ -3154,7 +3154,7 @@ const Lr = [
             ).map(
               /** @param {any} [ser] @param {any} [tsi] @returns {any} */
               (c, l) => {
-                const u = c.values || [], p = ht === "moving_avg" ? Qn(u, Ze) : qn(u);
+                const u = c.values || [], p = ht === "moving_avg" ? Jn(u, Ze) : Qn(u);
                 if (!p) return null;
                 const g = p.map(
                   /** @param {any} [v] @param {any} [i] @returns {any} */
@@ -3290,7 +3290,7 @@ const Lr = [
                     if (it || ze) {
                       const j = ze && He ? He[c] : null, E = ze && j ? M / j * 100 : M, N = E >= 0 ? p : g, Y = N + E;
                       E >= 0 ? p = Y : g = Y;
-                      const X = ze ? `${(Math.abs(M / j) * 100).toFixed(1)}% (${P(M)})` : P(M), oe = { "data-tip-cat": o, "data-tip-ser": k.name, "data-tip-val": X, "data-tip-color": w };
+                      const T = ze ? `${(Math.abs(M / j) * 100).toFixed(1)}% (${P(M)})` : P(M), oe = { "data-tip-cat": o, "data-tip-ser": k.name, "data-tip-val": T, "data-tip-color": w };
                       if (x.horizontalBarMode) {
                         const ne = x.scaleX(N), W = x.scaleX(Y);
                         return /* @__PURE__ */ e.jsx(
@@ -3600,7 +3600,7 @@ const Lr = [
     ] }),
     m ? /* @__PURE__ */ e.jsx(jt, { items: At, theme: r, hiddenSet: be, onToggle: Je, position: _e, onElementSelect: ke }) : null
   ] });
-}, cs = ({ chartType: t, barLayout: n, onChange: i, canStack: a, theme: r }) => {
+}, ds = ({ chartType: t, barLayout: n, onChange: i, canStack: a, theme: r }) => {
   const h = (m, C = !1) => ({
     border: `1px solid ${m === n ? r.primary : r.border}`,
     background: m === n ? r.select : r.headerSubtleBg || r.hover,
@@ -3637,7 +3637,7 @@ const Lr = [
       }
     )
   ] });
-}, ds = ({ orientation: t, onChange: n, theme: i }) => {
+}, us = ({ orientation: t, onChange: n, theme: i }) => {
   const a = (r) => ({
     border: `1px solid ${r === t ? i.primary : i.border}`,
     background: r === t ? i.select : i.headerSubtleBg || i.hover,
@@ -3652,7 +3652,7 @@ const Lr = [
     /* @__PURE__ */ e.jsx("button", { onClick: () => n("rows"), style: a("rows"), children: "By Rows" }),
     /* @__PURE__ */ e.jsx("button", { onClick: () => n("columns"), style: a("columns"), children: "By Columns" })
   ] });
-}, us = ({ axisMode: t, onChange: n, theme: i }) => {
+}, xs = ({ axisMode: t, onChange: n, theme: i }) => {
   const a = (r) => ({
     border: `1px solid ${r === t ? i.primary : i.border}`,
     background: r === t ? i.select : i.headerSubtleBg || i.hover,
@@ -3667,7 +3667,7 @@ const Lr = [
     /* @__PURE__ */ e.jsx("button", { onClick: () => n("vertical"), style: a("vertical"), children: "Vertical" }),
     /* @__PURE__ */ e.jsx("button", { onClick: () => n("horizontal"), style: a("horizontal"), children: "Horizontal" })
   ] });
-}, xs = ({ level: t, onChange: n, maxLevel: i, theme: a }) => {
+}, ps = ({ level: t, onChange: n, maxLevel: i, theme: a }) => {
   if (!i || i <= 1) return null;
   const r = (h) => ({
     border: `1px solid ${h === t ? a.primary : a.border}`,
@@ -3684,7 +3684,7 @@ const Lr = [
     /* @__PURE__ */ e.jsx("button", { onClick: () => n("all"), style: r("all"), children: "All" }),
     Array.from({ length: i }, (h, m) => m + 1).map((h) => /* @__PURE__ */ e.jsx("button", { onClick: () => n(h), style: r(h), children: h }, h))
   ] });
-}, ps = ({ available: t, active: n, onChange: i, theme: a }) => {
+}, fs = ({ available: t, active: n, onChange: i, theme: a }) => {
   const r = new Set(n || []), h = (t || []).every(
     /** @param {any} key */
     (S) => r.has(S)
@@ -3714,7 +3714,7 @@ const Lr = [
       (S) => /* @__PURE__ */ e.jsx("button", { type: "button", "aria-pressed": r.has(S), onClick: () => C(S), style: m(r.has(S) && !h), children: S }, S)
     )
   ] });
-}, fs = ({ title: t, subtitle: n, note: i, theme: a }) => !t && !n && !i ? null : /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: "4px" }, children: [
+}, hs = ({ title: t, subtitle: n, note: i, theme: a }) => !t && !n && !i ? null : /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: "4px" }, children: [
   t ? /* @__PURE__ */ e.jsx("div", { style: { fontSize: "14px", fontWeight: 800, color: a.text }, children: t }) : null,
   n ? /* @__PURE__ */ e.jsx("div", { style: { fontSize: "11px", color: a.textSec }, children: n }) : null,
   i ? /* @__PURE__ */ e.jsx("div", { style: { fontSize: "11px", color: a.textSec }, children: i }) : null
@@ -3733,7 +3733,7 @@ const Lr = [
     flex: "1 1 210px",
     minWidth: a
   }, children: i })
-] }), hs = ({
+] }), gs = ({
   rowLimit: t,
   onRowLimitChange: n,
   columnLimit: i,
@@ -3759,7 +3759,7 @@ const Lr = [
   }, C = (S, D) => (
     /** @param {any} [event] @returns {any} */
     (($) => {
-      S && S(Cn($.target.value, D));
+      S && S(An($.target.value, D));
     })
   );
   return /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }, children: [
@@ -3772,7 +3772,7 @@ const Lr = [
           min: "1",
           step: "1",
           value: t,
-          onChange: C(n, An),
+          onChange: C(n, $n),
           style: h
         }
       )
@@ -3786,20 +3786,20 @@ const Lr = [
           min: "1",
           step: "1",
           value: i,
-          onChange: C(a, $n),
+          onChange: C(a, Wn),
           style: h
         }
       )
     ] })
   ] });
-}, gs = ({
+}, bs = ({
   layers: t,
   onChange: n,
   availableColumns: i,
   theme: a
 }) => {
-  const r = Wr(i), h = jn(t, r), [m, C] = v.useState(""), S = v.useMemo(
-    () => kn(r),
+  const r = $r(i), h = kn(t, r), [m, C] = v.useState(""), S = v.useMemo(
+    () => wn(r),
     [r]
   ), D = v.useMemo(
     () => new Map(S.map(
@@ -3820,7 +3820,7 @@ const Lr = [
       (F) => {
         z.has(F.groupLabel) || z.set(F.groupLabel, []), z.get(F.groupLabel).push(F);
       }
-    ), Array.from(z.entries()).map(([F, G]) => ({ label: F, options: G }));
+    ), Array.from(z.entries()).map(([F, U]) => ({ label: F, options: U }));
   }, [O]), K = {
     border: `1px solid ${a.border}`,
     background: a.surfaceBg || a.background || "#fff",
@@ -3832,24 +3832,24 @@ const Lr = [
   }, s = (z, F) => {
     typeof n == "function" && n(h.map(
       /** @param {any} [layer] @returns {any} */
-      (G) => G.id === z ? { ...G, ...F || {} } : G
+      (U) => U.id === z ? { ...U, ...F || {} } : U
     ));
   }, V = (z, F) => {
     if (typeof n != "function") return;
-    const G = h.findIndex(
+    const U = h.findIndex(
       /** @param {any} [layer] @returns {any} */
       (Ve) => Ve.id === z
-    ), ce = G + F;
-    if (G < 0 || ce < 0 || ce >= h.length) return;
-    const ee = [...h], [ae] = ee.splice(G, 1);
+    ), ce = U + F;
+    if (U < 0 || ce < 0 || ce >= h.length) return;
+    const ee = [...h], [ae] = ee.splice(U, 1);
     ee.splice(ce, 0, ae), n(ee);
-  }, T = (z) => {
+  }, G = (z) => {
     if (typeof n != "function") return;
     const F = h.filter(
       /** @param {any} [layer] @returns {any} */
-      (G) => G.id !== z
+      (U) => U.id !== z
     );
-    n(F.length > 0 ? F : wn(r, 1));
+    n(F.length > 0 ? F : Sn(r, 1));
   }, xe = () => {
     if (typeof n != "function") return;
     const z = new Set(h.map(
@@ -3860,14 +3860,14 @@ const Lr = [
       (ce) => !z.has(ce.id)
     ) || r[0];
     if (!F) return;
-    const G = Sn({
+    const U = Mn({
       id: `layer-${h.length + 1}`,
       type: _r[h.length % _r.length],
       columnId: F.id,
       axis: h.length === 1 ? "right" : "left",
-      name: Mn(F)
+      name: Cn(F)
     }, r, h.length);
-    n([...h, G]);
+    n([...h, U]);
   };
   return r.length === 0 ? /* @__PURE__ */ e.jsx("div", { style: { fontSize: "11px", color: a.textSec }, children: "No visible numeric/value columns are available for combo layers." }) : /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: "8px", width: "100%" }, children: [
     /* @__PURE__ */ e.jsxs("div", { style: {
@@ -3907,7 +3907,7 @@ const Lr = [
     h.map(
       /** @param {any} [layer] @param {any} [layerIndex] @returns {any} */
       (z, F) => {
-        const G = D.get(z.columnId) || null, ce = J.some(
+        const U = D.get(z.columnId) || null, ce = J.some(
           /** @param {any} [group] @returns {any} */
           (ee) => ee.options.some(
             /** @param {any} [option] @returns {any} */
@@ -3932,8 +3932,8 @@ const Lr = [
               /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" }, children: [
                 /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: "4px", minWidth: "180px" }, children: [
                   /* @__PURE__ */ e.jsx("div", { style: { fontSize: "11px", fontWeight: 800, color: a.text }, children: `Layer ${F + 1}` }),
-                  /* @__PURE__ */ e.jsx("div", { style: { fontSize: "11px", color: a.textSec }, children: G ? G.fullLabel : z.name || "Select a measure" }),
-                  G ? /* @__PURE__ */ e.jsx("div", { style: { fontSize: "10px", color: a.textSec }, children: `${G.groupLabel} | ${G.id}` }) : null
+                  /* @__PURE__ */ e.jsx("div", { style: { fontSize: "11px", color: a.textSec }, children: U ? U.fullLabel : z.name || "Select a measure" }),
+                  U ? /* @__PURE__ */ e.jsx("div", { style: { fontSize: "10px", color: a.textSec }, children: `${U.groupLabel} | ${U.id}` }) : null
                 ] }),
                 /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }, children: [
                   /* @__PURE__ */ e.jsx(
@@ -3980,7 +3980,7 @@ const Lr = [
                     "button",
                     {
                       type: "button",
-                      onClick: () => T(z.id),
+                      onClick: () => G(z.id),
                       style: {
                         border: `1px solid ${a.border}`,
                         background: a.headerSubtleBg || a.hover,
@@ -4020,7 +4020,7 @@ const Lr = [
                       },
                       style: K,
                       children: [
-                        !ce && G ? /* @__PURE__ */ e.jsx("optgroup", { label: "Current Layer Measure", children: /* @__PURE__ */ e.jsx("option", { value: G.id, children: G.fullLabel }) }) : null,
+                        !ce && U ? /* @__PURE__ */ e.jsx("optgroup", { label: "Current Layer Measure", children: /* @__PURE__ */ e.jsx("option", { value: U.id, children: U.fullLabel }) }) : null,
                         J.map(
                           /** @param {any} [group] @returns {any} */
                           (ee) => /* @__PURE__ */ e.jsx("optgroup", { label: `${ee.label} (${ee.options.length})`, children: ee.options.map(
@@ -4126,7 +4126,7 @@ const Lr = [
       }
     ) })
   ] });
-}, bs = ({ sortMode: t, onChange: n, theme: i }) => {
+}, ys = ({ sortMode: t, onChange: n, theme: i }) => {
   const a = [
     { value: "natural", label: "Natural" },
     { value: "value_desc", label: "Value Desc" },
@@ -4154,7 +4154,7 @@ const Lr = [
       children: a.map((r) => /* @__PURE__ */ e.jsx("option", { value: r.value, children: r.label }, r.value))
     }
   );
-}, ys = ({ interactionMode: t, onChange: n, theme: i }) => {
+}, vs = ({ interactionMode: t, onChange: n, theme: i }) => {
   const a = (r) => ({
     border: `1px solid ${r === t ? i.primary : i.border}`,
     background: r === t ? i.select : i.headerSubtleBg || i.hover,
@@ -4170,7 +4170,7 @@ const Lr = [
     /* @__PURE__ */ e.jsx("button", { onClick: () => n("filter"), style: a("filter"), title: "Apply the clicked chart item as a pivot filter", children: "Filter Grid" }),
     /* @__PURE__ */ e.jsx("button", { onClick: () => n("event"), style: a("event"), title: "Send the chart click to Dash only and leave the grid unchanged", children: "No Grid Change" })
   ] });
-}, vs = ({ scope: t, onChange: n, theme: i }) => {
+}, ms = ({ scope: t, onChange: n, theme: i }) => {
   const a = (r) => ({
     border: `1px solid ${r === t ? i.primary : i.border}`,
     background: r === t ? i.select : i.headerSubtleBg || i.hover,
@@ -4185,45 +4185,45 @@ const Lr = [
     /* @__PURE__ */ e.jsx("button", { onClick: () => n("viewport"), style: a("viewport"), children: "Viewport" }),
     /* @__PURE__ */ e.jsx("button", { onClick: () => n("root"), style: a("root"), children: "From Start" })
   ] });
-}, tr = "http://www.w3.org/2000/svg", Br = (t, n) => {
+}, tr = "http://www.w3.org/2000/svg", Lr = (t, n) => {
   if (!t || typeof document > "u") return null;
   const i = vr(n), a = t.cloneNode(!0), r = (a.getAttribute("viewBox") || "").split(/[\s,]+/).map(Number), h = r.length === 4 && r[2] > 0 ? r[2] : t.clientWidth || 800, m = r.length === 4 && r[3] > 0 ? r[3] : t.clientHeight || 400, C = i.title ? 42 : 0, S = qr(
     i.legendItems,
     h,
     /** @param {any} [label] @returns {any} */
-    (T) => String(T || "").length * 6.4
+    (G) => String(G || "").length * 6.4
   ), D = S.length > 0 ? S.length * 22 + 14 : 0, $ = i.legendPosition === "top" ? D : 0, O = C + $, J = C + m + D, K = Array.from(a.childNodes), s = document.createElementNS(tr, "g");
   s.setAttribute("transform", `translate(0 ${O})`), K.forEach(
     /** @param {any} [child] @returns {any} */
-    (T) => s.appendChild(T)
+    (G) => s.appendChild(G)
   ), a.appendChild(s), a.setAttribute("viewBox", `0 0 ${h} ${J}`), a.setAttribute("width", String(h)), a.setAttribute("height", String(J)), a.setAttribute("xmlns", tr);
   const V = document.createElementNS(tr, "rect");
   if (V.setAttribute("x", "0"), V.setAttribute("y", "0"), V.setAttribute("width", String(h)), V.setAttribute("height", String(J)), V.setAttribute("fill", i.background), a.insertBefore(V, s), i.title) {
-    const T = document.createElementNS(tr, "text");
-    T.setAttribute("x", "16"), T.setAttribute("y", "27"), T.setAttribute("fill", i.textColor), T.setAttribute("font-size", "16"), T.setAttribute("font-weight", "700"), T.setAttribute("font-family", "Inter, Arial, sans-serif"), T.textContent = i.title, a.appendChild(T);
+    const G = document.createElementNS(tr, "text");
+    G.setAttribute("x", "16"), G.setAttribute("y", "27"), G.setAttribute("fill", i.textColor), G.setAttribute("font-size", "16"), G.setAttribute("font-weight", "700"), G.setAttribute("font-family", "Inter, Arial, sans-serif"), G.textContent = i.title, a.appendChild(G);
   }
   if (S.length > 0) {
-    const T = i.legendPosition === "top" ? C + 16 : C + m + 18;
+    const G = i.legendPosition === "top" ? C + 16 : C + m + 18;
     S.forEach(
       /** @param {any} [row] @param {any} [rowIndex] @returns {any} */
       (xe, z) => {
         let F = 16;
         xe.forEach(
           /** @param {any} [item] @returns {any} */
-          (G) => {
-            const ce = T + z * 22, ee = document.createElementNS(tr, "circle");
-            ee.setAttribute("cx", String(F + 5)), ee.setAttribute("cy", String(ce - 4)), ee.setAttribute("r", "5"), ee.setAttribute("fill", G.hidden ? i.secondaryTextColor : G.color || "#2563eb"), ee.setAttribute("opacity", G.hidden ? "0.35" : "1"), a.appendChild(ee);
+          (U) => {
+            const ce = G + z * 22, ee = document.createElementNS(tr, "circle");
+            ee.setAttribute("cx", String(F + 5)), ee.setAttribute("cy", String(ce - 4)), ee.setAttribute("r", "5"), ee.setAttribute("fill", U.hidden ? i.secondaryTextColor : U.color || "#2563eb"), ee.setAttribute("opacity", U.hidden ? "0.35" : "1"), a.appendChild(ee);
             const ae = document.createElementNS(tr, "text");
-            ae.setAttribute("x", String(F + 16)), ae.setAttribute("y", String(ce)), ae.setAttribute("fill", i.secondaryTextColor), ae.setAttribute("font-size", "11"), ae.setAttribute("font-family", "Inter, Arial, sans-serif"), ae.setAttribute("opacity", G.hidden ? "0.45" : "1"), ae.textContent = G.label, a.appendChild(ae), F += G.width;
+            ae.setAttribute("x", String(F + 16)), ae.setAttribute("y", String(ce)), ae.setAttribute("fill", i.secondaryTextColor), ae.setAttribute("font-size", "11"), ae.setAttribute("font-family", "Inter, Arial, sans-serif"), ae.setAttribute("opacity", U.hidden ? "0.45" : "1"), ae.textContent = U.label, a.appendChild(ae), F += U.width;
           }
         );
       }
     );
   }
   return a;
-}, ms = async (t, n, i) => {
+}, js = async (t, n, i) => {
   if (!t || typeof window > "u") return;
-  const a = Br(t, i);
+  const a = Lr(t, i);
   if (!a) return;
   const h = new XMLSerializer().serializeToString(a), m = new Blob([h], { type: "image/svg+xml;charset=utf-8" });
   yr(m, `${n}.svg`);
@@ -4248,8 +4248,8 @@ const Lr = [
   }, $.onerror = () => {
     URL.revokeObjectURL(J), i(null);
   }, $.src = J;
-}), js = async (t, n, i) => {
-  const a = await Qr(Br(t, i));
+}), ks = async (t, n, i) => {
+  const a = await Qr(Lr(t, i));
   a && a.toBlob(
     /** @param {any} [blob] @returns {any} */
     (r) => {
@@ -4257,9 +4257,9 @@ const Lr = [
     },
     "image/png"
   );
-}, ks = async (t, n) => {
+}, ws = async (t, n) => {
   if (typeof navigator > "u" || !navigator.clipboard || !navigator.clipboard.write) return !1;
-  const i = await Qr(Br(t, n));
+  const i = await Qr(Lr(t, n));
   if (!i) return !1;
   try {
     const a = await new Promise((r) => i.toBlob(r, "image/png"));
@@ -4267,13 +4267,13 @@ const Lr = [
   } catch {
     return !1;
   }
-}, xt = /* @__PURE__ */ new Set(["bar3d", "line3d", "scatter3d", "range", "boxplot", "nightingale"]), ws = (t) => new Promise((n) => {
+}, xt = /* @__PURE__ */ new Set(["bar3d", "line3d", "scatter3d", "range", "boxplot", "nightingale"]), Ss = (t) => new Promise((n) => {
   const i = new Image();
   i.onload = () => n(i), i.onerror = () => n(null), i.src = t;
 }), Jr = async (t, n) => {
   const i = t && t.current && t.current.getEchartsInstance();
   if (!i) return null;
-  const a = vr(n), r = i.getDataURL({ type: "png", pixelRatio: 2 }), h = await ws(r);
+  const a = vr(n), r = i.getDataURL({ type: "png", pixelRatio: 2 }), h = await Ss(r);
   if (!h) return null;
   const m = Math.max(1, h.naturalWidth / Math.max(1, i.getWidth())), C = a.title ? Math.round(42 * m) : 0, D = document.createElement("canvas").getContext("2d");
   D.font = "11px Inter, Arial, sans-serif";
@@ -4281,28 +4281,28 @@ const Lr = [
     a.legendItems,
     i.getWidth(),
     /** @param {any} [label] @returns {any} */
-    (T) => D.measureText(String(T || "")).width
+    (G) => D.measureText(String(G || "")).width
   ), O = $.length > 0 ? Math.round(($.length * 22 + 14) * m) : 0, J = a.legendPosition === "top" ? O : 0, K = C + J, s = document.createElement("canvas");
   s.width = h.naturalWidth, s.height = C + h.naturalHeight + O;
   const V = s.getContext("2d");
   if (V.fillStyle = a.background, V.fillRect(0, 0, s.width, s.height), V.drawImage(h, 0, K), a.title && (V.fillStyle = a.textColor, V.font = `700 ${Math.round(16 * m)}px Inter, Arial, sans-serif`, V.textBaseline = "alphabetic", V.fillText(a.title, Math.round(16 * m), Math.round(27 * m))), $.length > 0) {
-    const T = a.legendPosition === "top" ? C + Math.round(16 * m) : C + h.naturalHeight + Math.round(18 * m);
+    const G = a.legendPosition === "top" ? C + Math.round(16 * m) : C + h.naturalHeight + Math.round(18 * m);
     V.font = `${Math.round(11 * m)}px Inter, Arial, sans-serif`, $.forEach(
       /** @param {any} [row] @param {any} [rowIndex] @returns {any} */
       (xe, z) => {
         let F = Math.round(16 * m);
         xe.forEach(
           /** @param {any} [item] @returns {any} */
-          (G) => {
-            const ce = T + Math.round(z * 22 * m);
-            V.globalAlpha = G.hidden ? 0.35 : 1, V.fillStyle = G.hidden ? a.secondaryTextColor : G.color || "#2563eb", V.beginPath(), V.arc(F + Math.round(5 * m), ce - Math.round(4 * m), Math.round(5 * m), 0, Math.PI * 2), V.fill(), V.globalAlpha = G.hidden ? 0.45 : 1, V.fillStyle = a.secondaryTextColor, V.fillText(G.label, F + Math.round(16 * m), ce), V.globalAlpha = 1, F += Math.round(G.width * m);
+          (U) => {
+            const ce = G + Math.round(z * 22 * m);
+            V.globalAlpha = U.hidden ? 0.35 : 1, V.fillStyle = U.hidden ? a.secondaryTextColor : U.color || "#2563eb", V.beginPath(), V.arc(F + Math.round(5 * m), ce - Math.round(4 * m), Math.round(5 * m), 0, Math.PI * 2), V.fill(), V.globalAlpha = U.hidden ? 0.45 : 1, V.fillStyle = a.secondaryTextColor, V.fillText(U.label, F + Math.round(16 * m), ce), V.globalAlpha = 1, F += Math.round(U.width * m);
           }
         );
       }
     );
   }
   return s;
-}, Ss = async (t, n, i) => {
+}, Ms = async (t, n, i) => {
   const a = await Jr(t, i);
   a && a.toBlob(
     /** @param {any} [blob] @returns {any} */
@@ -4311,7 +4311,7 @@ const Lr = [
     },
     "image/png"
   );
-}, Ms = async (t, n) => {
+}, Cs = async (t, n) => {
   if (!(t && t.current && t.current.getEchartsInstance()) || typeof navigator > "u" || !navigator.clipboard || !navigator.clipboard.write) return !1;
   try {
     const a = await Jr(t, n);
@@ -4338,11 +4338,11 @@ const Lr = [
   onHierarchyLevelChange: K,
   theme: s,
   title: V,
-  onTitleChange: T,
+  onTitleChange: G,
   subtitle: xe,
   note: z,
   chartHeight: F,
-  onChartHeightChange: G,
+  onChartHeightChange: U,
   rowLimit: ce,
   onRowLimitChange: ee,
   columnLimit: ae,
@@ -4368,10 +4368,10 @@ const Lr = [
   initialSettings: B = {},
   onSettingsChange: ke
 }) => {
-  const le = n === "combo", P = n === "sparkline", Ke = le ? !1 : n === "area" ? Zr(t) : Ur(t), it = V !== void 0 ? V : t && t.title, Bt = xe !== void 0 ? xe : t && t.subtitle, dt = z !== void 0 ? z : ot ? qe ? "Locked to the current chart request and floating frame" : "Locked to the current chart request" : t && t.note, [ze, Qe] = v.useState(!1), L = typeof zt == "boolean" ? zt : ze, Te = typeof Lt == "function" ? Lt : Qe, [ye, Yt] = v.useState(() => (B == null ? void 0 : B.showDataLabels) ?? !1), [He, Le] = v.useState(() => (B == null ? void 0 : B.colorPalette) ?? "default"), [at, Fe] = v.useState(() => (B == null ? void 0 : B.valueFormat) ?? "auto"), [kt, or] = v.useState(() => (B == null ? void 0 : B.yAxisTitle) ?? ""), [Z, be] = v.useState(() => (B == null ? void 0 : B.yAxisMin) ?? ""), [ve, Je] = v.useState(() => (B == null ? void 0 : B.yAxisMax) ?? ""), [Ae, bt] = v.useState(() => (B == null ? void 0 : B.referenceLines) ?? []), [Re, wt] = v.useState({ value: "", label: "", orient: "h" }), [lt, Ye] = v.useState(() => (B == null ? void 0 : B.labelAngle) ?? 0), [De, Ot] = v.useState(() => (B == null ? void 0 : B.chartSubtitle) ?? ""), [ct, Et] = v.useState(() => (B == null ? void 0 : B.tickCount) ?? 5), [me, St] = v.useState(() => (B == null ? void 0 : B.markerShape) ?? "circle"), [yt, Tt] = v.useState(() => (B == null ? void 0 : B.markerSize) ?? 4), [Ie, Mt] = v.useState(() => (B == null ? void 0 : B.showGradient) ?? !1), [Oe, nt] = v.useState(() => (B == null ? void 0 : B.seriesColors) ?? {}), [ut, ir] = v.useState(() => (B == null ? void 0 : B.showAnimations) ?? !0), [je, ar] = v.useState(() => (B == null ? void 0 : B.showCalloutLabels) ?? !1), [U, et] = v.useState(() => (B == null ? void 0 : B.showTrendline) ?? !1), [Se, Be] = v.useState(() => (B == null ? void 0 : B.trendlineMode) ?? "linear"), [Ge, lr] = v.useState(() => (B == null ? void 0 : B.trendlinePeriod) ?? 3), [vt, dr] = v.useState(() => (B == null ? void 0 : B.legendPosition) ?? "bottom"), [Rt, Gt] = v.useState(() => (B == null ? void 0 : B.labelPosition) ?? "outside"), [Ut, Kt] = v.useState(() => (B == null ? void 0 : B.decimalPlaces) ?? -1), [Dt, mr] = v.useState(() => (B == null ? void 0 : B.gradientDirection) ?? "vertical"), [Nt, jr] = v.useState(() => (B == null ? void 0 : B.gradientOpacity) ?? 70), [Ne, x] = v.useState(() => (B == null ? void 0 : B.trendlineColor) ?? ""), [Pt, kr] = v.useState(() => (B == null ? void 0 : B.trendlineWidth) ?? 2), [Ct, ur] = v.useState(() => (B == null ? void 0 : B.seriesSort) ?? "none"), [At, Zt] = v.useState(() => (B == null ? void 0 : B.customPaletteColors) ?? []), [Vt, wr] = v.useState(() => (B == null ? void 0 : B.lineDashStyles) ?? {}), [o, c] = v.useState(() => (B == null ? void 0 : B.yAxisMinRight) ?? ""), [l, u] = v.useState(() => (B == null ? void 0 : B.yAxisMaxRight) ?? ""), [p, g] = v.useState("chart"), [k, f] = v.useState(!0), [M, w] = v.useState(!0), b = v.useCallback((d) => {
+  const le = n === "combo", P = n === "sparkline", Ke = le ? !1 : n === "area" ? Zr(t) : Ur(t), it = V !== void 0 ? V : t && t.title, Bt = xe !== void 0 ? xe : t && t.subtitle, dt = z !== void 0 ? z : ot ? qe ? "Locked to the current chart request and floating frame" : "Locked to the current chart request" : t && t.note, [ze, Qe] = v.useState(!1), L = typeof zt == "boolean" ? zt : ze, Te = typeof Lt == "function" ? Lt : Qe, [ye, Yt] = v.useState(() => (B == null ? void 0 : B.showDataLabels) ?? !1), [He, Le] = v.useState(() => (B == null ? void 0 : B.colorPalette) ?? "default"), [at, Fe] = v.useState(() => (B == null ? void 0 : B.valueFormat) ?? "auto"), [kt, or] = v.useState(() => (B == null ? void 0 : B.yAxisTitle) ?? ""), [Z, be] = v.useState(() => (B == null ? void 0 : B.yAxisMin) ?? ""), [ve, Je] = v.useState(() => (B == null ? void 0 : B.yAxisMax) ?? ""), [Ae, bt] = v.useState(() => (B == null ? void 0 : B.referenceLines) ?? []), [Re, wt] = v.useState({ value: "", label: "", orient: "h" }), [lt, Ye] = v.useState(() => (B == null ? void 0 : B.labelAngle) ?? 0), [De, Ot] = v.useState(() => (B == null ? void 0 : B.chartSubtitle) ?? ""), [ct, Et] = v.useState(() => (B == null ? void 0 : B.tickCount) ?? 5), [me, St] = v.useState(() => (B == null ? void 0 : B.markerShape) ?? "circle"), [yt, Tt] = v.useState(() => (B == null ? void 0 : B.markerSize) ?? 4), [Ie, Mt] = v.useState(() => (B == null ? void 0 : B.showGradient) ?? !1), [Oe, nt] = v.useState(() => (B == null ? void 0 : B.seriesColors) ?? {}), [ut, ir] = v.useState(() => (B == null ? void 0 : B.showAnimations) ?? !0), [je, ar] = v.useState(() => (B == null ? void 0 : B.showCalloutLabels) ?? !1), [X, et] = v.useState(() => (B == null ? void 0 : B.showTrendline) ?? !1), [Se, Be] = v.useState(() => (B == null ? void 0 : B.trendlineMode) ?? "linear"), [Ge, lr] = v.useState(() => (B == null ? void 0 : B.trendlinePeriod) ?? 3), [vt, dr] = v.useState(() => (B == null ? void 0 : B.legendPosition) ?? "bottom"), [Rt, Gt] = v.useState(() => (B == null ? void 0 : B.labelPosition) ?? "outside"), [Ut, Kt] = v.useState(() => (B == null ? void 0 : B.decimalPlaces) ?? -1), [Dt, mr] = v.useState(() => (B == null ? void 0 : B.gradientDirection) ?? "vertical"), [Nt, jr] = v.useState(() => (B == null ? void 0 : B.gradientOpacity) ?? 70), [Ne, x] = v.useState(() => (B == null ? void 0 : B.trendlineColor) ?? ""), [Pt, kr] = v.useState(() => (B == null ? void 0 : B.trendlineWidth) ?? 2), [Ct, ur] = v.useState(() => (B == null ? void 0 : B.seriesSort) ?? "none"), [At, Zt] = v.useState(() => (B == null ? void 0 : B.customPaletteColors) ?? []), [Vt, wr] = v.useState(() => (B == null ? void 0 : B.lineDashStyles) ?? {}), [o, c] = v.useState(() => (B == null ? void 0 : B.yAxisMinRight) ?? ""), [l, u] = v.useState(() => (B == null ? void 0 : B.yAxisMaxRight) ?? ""), [p, g] = v.useState("chart"), [k, f] = v.useState(!0), [M, w] = v.useState(!0), b = v.useCallback((d) => {
     const he = { series: "style", axis: "axes", legend: "labels", title: "data" }[d];
     he && (Te(!0), g(he));
-  }, [Te]), H = Gr(He), [_, A] = v.useState(String(F || rr)), j = v.useRef(null), E = v.useRef(null), N = v.useRef(null), [Y, X] = v.useState(null), [oe, y] = v.useState(!1), { anchorRef: q, menuRef: ne, position: W, portalTarget: R } = zn(oe, y), [ie, se] = v.useState(null), [re, I] = v.useState(348), te = Number.isFinite(Number(gt)) ? Math.max(300, Math.min(680, Math.floor(Number(gt)))) : re, ue = typeof Ft == "function" ? Ft : I, Pe = !Xe, mt = Xe && ie ? Math.max(180, ie - (Xe && !P && vt !== "none" ? 44 : 0) - 44) : Math.max(180, Number.isFinite(Number(F)) ? Number(F) : rr), Qt = v.useRef(null), It = v.useRef(null), Sr = v.useRef(null), Er = t && t.maxHierarchyLevel || 1, xr = typeof K == "function" && Er > 1, Rr = {
+  }, [Te]), H = Gr(He), [_, A] = v.useState(String(F || rr)), j = v.useRef(null), E = v.useRef(null), N = v.useRef(null), [Y, T] = v.useState(null), [oe, y] = v.useState(!1), { anchorRef: q, menuRef: ne, position: W, portalTarget: R } = Ln(oe, y), [ie, se] = v.useState(null), [re, I] = v.useState(348), te = Number.isFinite(Number(gt)) ? Math.max(300, Math.min(680, Math.floor(Number(gt)))) : re, ue = typeof Ft == "function" ? Ft : I, Pe = !Xe, mt = Xe && ie ? Math.max(180, ie - (Xe && !P && vt !== "none" ? 44 : 0) - 44) : Math.max(180, Number.isFinite(Number(F)) ? Number(F) : rr), Qt = v.useRef(null), It = v.useRef(null), Sr = v.useRef(null), Br = t && t.maxHierarchyLevel || 1, xr = typeof K == "function" && Br > 1, Er = {
     width: "32px",
     height: "32px",
     display: "inline-flex",
@@ -4384,7 +4384,7 @@ const Lr = [
     cursor: "pointer",
     flexShrink: 0
   }, tn = {
-    ...Rr,
+    ...Er,
     border: `1px solid ${ot ? s.primary : s.border}`,
     background: ot ? s.select : s.headerSubtleBg || s.hover,
     color: ot ? s.primary : s.textSec
@@ -4436,10 +4436,10 @@ const Lr = [
     !Xe || !L || Te(!1);
   }, [Xe, L]), v.useEffect(() => {
     if (!Y) return;
-    const d = setTimeout(() => X(null), 2500);
+    const d = setTimeout(() => T(null), 2500);
     return () => clearTimeout(d);
   }, [Y]);
-  const pr = v.useCallback(() => Jn(
+  const pr = v.useCallback(() => es(
     Sr.current,
     it,
     vt,
@@ -4448,17 +4448,17 @@ const Lr = [
     y(!1);
     const Q = pr();
     if (d === "svg") {
-      xt.has(n) || await ms(Qt.current, "pivot-chart", Q);
+      xt.has(n) || await js(Qt.current, "pivot-chart", Q);
       return;
     }
     if (d === "png") {
-      xt.has(n) ? await Ss(It, "pivot-chart", Q) : await js(Qt.current, "pivot-chart", Q);
+      xt.has(n) ? await Ms(It, "pivot-chart", Q) : await ks(Qt.current, "pivot-chart", Q);
       return;
     }
-    d === "csv" && es(t, "pivot-chart", Q);
+    d === "csv" && ts(t, "pivot-chart", Q);
   }, [n, pr, t]), sn = v.useCallback(async () => {
-    const d = pr(), Q = xt.has(n) ? await Ms(It, d) : await ks(Qt.current, d);
-    X(Q ? { tone: "success", text: "Copied chart" } : { tone: "error", text: "Copy failed" });
+    const d = pr(), Q = xt.has(n) ? await Cs(It, d) : await ws(Qt.current, d);
+    T(Q ? { tone: "success", text: "Copied chart" } : { tone: "error", text: "Copy failed" });
   }, [n, pr]);
   v.useEffect(() => {
     if (!Xe) {
@@ -4475,9 +4475,9 @@ const Lr = [
     const he = new ResizeObserver(Q);
     return he.observe(d), () => he.disconnect();
   }, [Xe]);
-  const Mr = v.useRef(G);
+  const Mr = v.useRef(U);
   v.useEffect(() => {
-    Mr.current = G;
+    Mr.current = U;
   }), v.useEffect(() => {
     const d = (he) => {
       if (!j.current || typeof Mr.current != "function") return;
@@ -4509,8 +4509,8 @@ const Lr = [
       const ge = d.clientWidth;
       if (ge !== Q) {
         Q = ge;
-        const Nr = (Jt = (Ue = It.current) == null ? void 0 : Ue.getEchartsInstance) == null ? void 0 : Jt.call(Ue);
-        Nr && Nr.resize();
+        const Dr = (Jt = (Ue = It.current) == null ? void 0 : Ue.getEchartsInstance) == null ? void 0 : Jt.call(Ue);
+        Dr && Dr.resize();
       }
     });
     return he.observe(d), () => he.disconnect();
@@ -4521,10 +4521,10 @@ const Lr = [
   v.useEffect(() => {
     Cr.current = ke;
   });
-  const Dr = v.useRef(!0);
+  const Rr = v.useRef(!0);
   v.useEffect(() => {
-    if (Dr.current) {
-      Dr.current = !1;
+    if (Rr.current) {
+      Rr.current = !1;
       return;
     }
     typeof Cr.current == "function" && Cr.current({
@@ -4544,7 +4544,7 @@ const Lr = [
       seriesColors: Oe,
       showAnimations: ut,
       showCalloutLabels: je,
-      showTrendline: U,
+      showTrendline: X,
       trendlineMode: Se,
       trendlinePeriod: Ge,
       legendPosition: vt,
@@ -4577,7 +4577,7 @@ const Lr = [
     Oe,
     ut,
     je,
-    U,
+    X,
     Se,
     Ge,
     vt,
@@ -4623,7 +4623,7 @@ const Lr = [
       children: [
         Pe || Xe ? /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px" }, children: [
           /* @__PURE__ */ e.jsx(
-            fs,
+            hs,
             {
               title: Xe ? it : null,
               subtitle: Bt,
@@ -4655,7 +4655,7 @@ const Lr = [
                   ] })
                 }
               ),
-              oe && R ? fn.createPortal(
+              oe && R ? hn.createPortal(
                 /* @__PURE__ */ e.jsx(
                   "div",
                   {
@@ -4777,7 +4777,7 @@ const Lr = [
                   d.stopPropagation(), Te((Q) => !Q);
                 },
                 "data-chart-settings-toggle": "true",
-                style: Rr,
+                style: Er,
                 title: L ? "Hide chart settings" : "Show chart settings",
                 "aria-label": L ? "Hide chart settings" : "Show chart settings",
                 children: /* @__PURE__ */ e.jsx(st.Settings, {})
@@ -4804,9 +4804,9 @@ const Lr = [
                 paddingRight: L ? "4px" : "0"
               },
               children: [
-                t ? (!Array.isArray(t.series) || t.series.length === 0) && n !== "icicle" && n !== "sunburst" && n !== "sankey" ? /* @__PURE__ */ e.jsx(we, { message: t.emptyMessage || "No chart data available.", theme: s, chartHeight: mt }) : /* @__PURE__ */ e.jsx(ls, { model: t, chartType: n, barLayout: h, axisMode: m, theme: s, chartHeight: mt, showLegend: !P, showDataLabels: ye, onCategoryActivate: nr, svgRef: Qt, echartsRef: It, colorPalette: He, valueFormat: at, yAxisTitle: kt, yAxisMin: Z, yAxisMax: ve, referenceLines: Ae, onReferenceLinesChange: bt, labelAngle: lt, chartTitle: Xe ? "" : it, onTitleChange: T, subtitle: De, tickCount: ct, markerShape: me, markerSize: yt, showGradient: Ie, seriesColors: Oe, showAnimations: ut, showCalloutLabels: je, showTrendline: U, trendlineMode: Se, trendlinePeriod: Ge, legendPosition: vt, labelPosition: Rt, decimalPlaces: Ut, gradientDirection: Dt, gradientOpacity: Nt, trendlineColor: Ne, trendlineWidth: Pt, seriesSort: Ct, lineDashStyles: Vt, yAxisMinRight: o, yAxisMaxRight: l, customPaletteColors: At, onElementSelect: b }) : /* @__PURE__ */ e.jsx(we, { message: "No chart data available.", theme: s, chartHeight: mt }),
+                t ? (!Array.isArray(t.series) || t.series.length === 0) && n !== "icicle" && n !== "sunburst" && n !== "sankey" ? /* @__PURE__ */ e.jsx(we, { message: t.emptyMessage || "No chart data available.", theme: s, chartHeight: mt }) : /* @__PURE__ */ e.jsx(cs, { model: t, chartType: n, barLayout: h, axisMode: m, theme: s, chartHeight: mt, showLegend: !P, showDataLabels: ye, onCategoryActivate: nr, svgRef: Qt, echartsRef: It, colorPalette: He, valueFormat: at, yAxisTitle: kt, yAxisMin: Z, yAxisMax: ve, referenceLines: Ae, onReferenceLinesChange: bt, labelAngle: lt, chartTitle: Xe ? "" : it, onTitleChange: G, subtitle: De, tickCount: ct, markerShape: me, markerSize: yt, showGradient: Ie, seriesColors: Oe, showAnimations: ut, showCalloutLabels: je, showTrendline: X, trendlineMode: Se, trendlinePeriod: Ge, legendPosition: vt, labelPosition: Rt, decimalPlaces: Ut, gradientDirection: Dt, gradientOpacity: Nt, trendlineColor: Ne, trendlineWidth: Pt, seriesSort: Ct, lineDashStyles: Vt, yAxisMinRight: o, yAxisMaxRight: l, customPaletteColors: At, onElementSelect: b }) : /* @__PURE__ */ e.jsx(we, { message: "No chart data available.", theme: s, chartHeight: mt }),
                 De ? /* @__PURE__ */ e.jsx("div", { style: { textAlign: "center", fontSize: "11px", color: s.textSec, padding: "4px 8px 0", fontStyle: "italic" }, children: De }) : null,
-                !Xe && typeof G == "function" ? /* @__PURE__ */ e.jsx(
+                !Xe && typeof U == "function" ? /* @__PURE__ */ e.jsx(
                   "div",
                   {
                     onMouseDown: (d) => {
@@ -4963,7 +4963,7 @@ const Lr = [
                             /* @__PURE__ */ e.jsx("span", { style: { fontSize: "10px", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: s.textSec }, children: "Chart Type" }),
                             /* @__PURE__ */ e.jsx("span", { style: { display: "inline-flex", alignItems: "center", color: s.textSec, transform: k ? "scale(0.85) rotate(0deg)" : "scale(0.85) rotate(-90deg)", transition: "transform 0.15s" }, children: /* @__PURE__ */ e.jsx(st.ChevronDown, {}) })
                           ] }),
-                          k && /* @__PURE__ */ e.jsx(Kn, { chartType: n, onChange: C, theme: s, includeHierarchyCharts: sr }),
+                          k && /* @__PURE__ */ e.jsx(Zn, { chartType: n, onChange: C, theme: s, includeHierarchyCharts: sr }),
                           /* @__PURE__ */ e.jsxs("button", { type: "button", onClick: () => w(
                             /** @param {any} [o] @returns {any} */
                             (d) => !d
@@ -4972,29 +4972,29 @@ const Lr = [
                             /* @__PURE__ */ e.jsx("span", { style: { display: "inline-flex", alignItems: "center", color: s.textSec, transform: M ? "scale(0.85) rotate(0deg)" : "scale(0.85) rotate(-90deg)", transition: "transform 0.15s" }, children: /* @__PURE__ */ e.jsx(st.ChevronDown, {}) })
                           ] }),
                           M && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
-                            n !== "heatmap" && n !== "icicle" && n !== "sunburst" && n !== "sankey" && n !== "pie" && n !== "donut" && n !== "scatter" && n !== "waterfall" && !xt.has(n) && !le ? /* @__PURE__ */ e.jsx(de, { label: "Source", theme: s, children: /* @__PURE__ */ e.jsx(ds, { orientation: $, onChange: O, theme: s }) }) : null,
-                            n === "bar" ? /* @__PURE__ */ e.jsx(de, { label: "Direction", theme: s, children: /* @__PURE__ */ e.jsx(us, { axisMode: m, onChange: D, theme: s }) }) : null,
-                            (n === "bar" || n === "area") && !le && /* @__PURE__ */ e.jsx(de, { label: "Layout", theme: s, children: /* @__PURE__ */ e.jsx(cs, { chartType: n, barLayout: h, onChange: S, canStack: Ke, theme: s }) }),
-                            xr ? /* @__PURE__ */ e.jsx(de, { label: "Level", theme: s, children: /* @__PURE__ */ e.jsx(xs, { level: J, onChange: K, maxLevel: Er, theme: s }) }) : null,
+                            n !== "heatmap" && n !== "icicle" && n !== "sunburst" && n !== "sankey" && n !== "pie" && n !== "donut" && n !== "scatter" && n !== "waterfall" && !xt.has(n) && !le ? /* @__PURE__ */ e.jsx(de, { label: "Source", theme: s, children: /* @__PURE__ */ e.jsx(us, { orientation: $, onChange: O, theme: s }) }) : null,
+                            n === "bar" ? /* @__PURE__ */ e.jsx(de, { label: "Direction", theme: s, children: /* @__PURE__ */ e.jsx(xs, { axisMode: m, onChange: D, theme: s }) }) : null,
+                            (n === "bar" || n === "area") && !le && /* @__PURE__ */ e.jsx(de, { label: "Layout", theme: s, children: /* @__PURE__ */ e.jsx(ds, { chartType: n, barLayout: h, onChange: S, canStack: Ke, theme: s }) }),
+                            xr ? /* @__PURE__ */ e.jsx(de, { label: "Level", theme: s, children: /* @__PURE__ */ e.jsx(ps, { level: J, onChange: K, maxLevel: Br, theme: s }) }) : null,
                             le ? /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
                               /* @__PURE__ */ e.jsx("div", { style: { fontSize: "10px", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: s.textSec, paddingBottom: "4px", borderBottom: `1px solid ${s.border}`, marginTop: "4px" }, children: "Layers" }),
-                              /* @__PURE__ */ e.jsx(gs, { layers: i, onChange: a, availableColumns: r, theme: s })
+                              /* @__PURE__ */ e.jsx(bs, { layers: i, onChange: a, availableColumns: r, theme: s })
                             ] }) : null,
                             !(n !== "heatmap" && n !== "icicle" && n !== "sunburst" && n !== "sankey" && n !== "pie" && n !== "donut" && n !== "scatter" && n !== "waterfall" && !xt.has(n) && !le) && n !== "bar" && !((n === "bar" || n === "area") && !le) && !xr && !le ? /* @__PURE__ */ e.jsx("div", { style: { fontSize: "11px", color: s.textSec, padding: "4px 0" }, children: "No parameters for this chart type." }) : null
                           ] })
                         ] }),
                         p === "data" && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
                           /* @__PURE__ */ e.jsx("div", { style: { fontSize: "10px", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: s.textSec, paddingBottom: "4px", borderBottom: `1px solid ${s.border}`, marginTop: "4px" }, children: "General" }),
-                          typeof T == "function" ? /* @__PURE__ */ e.jsx(de, { label: "Title", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx("input", { type: "text", value: it || "", onChange: (d) => T(d.target.value), placeholder: "Chart title", style: { ...Me, width: "100%" } }) }) : null,
+                          typeof G == "function" ? /* @__PURE__ */ e.jsx(de, { label: "Title", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx("input", { type: "text", value: it || "", onChange: (d) => G(d.target.value), placeholder: "Chart title", style: { ...Me, width: "100%" } }) }) : null,
                           /* @__PURE__ */ e.jsx(de, { label: "Subtitle", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx("input", { type: "text", value: De, onChange: (d) => Ot(d.target.value), placeholder: "Chart subtitle", style: { ...Me, width: "100%" } }) }),
-                          typeof G == "function" ? /* @__PURE__ */ e.jsx(de, { label: "Height", theme: s, controlMinWidth: "96px", children: /* @__PURE__ */ e.jsx("input", { type: "number", min: "180", step: "20", value: _, onChange: (d) => A(d.target.value), onBlur: () => {
-                            typeof G == "function" && G(_);
+                          typeof U == "function" ? /* @__PURE__ */ e.jsx(de, { label: "Height", theme: s, controlMinWidth: "96px", children: /* @__PURE__ */ e.jsx("input", { type: "number", min: "180", step: "20", value: _, onChange: (d) => A(d.target.value), onBlur: () => {
+                            typeof U == "function" && U(_);
                           }, onKeyDown: (d) => {
-                            d.key === "Enter" && typeof G == "function" && G(_);
+                            d.key === "Enter" && typeof U == "function" && U(_);
                           }, style: Me }) }) : null,
                           /* @__PURE__ */ e.jsx("div", { style: { fontSize: "10px", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: s.textSec, paddingBottom: "4px", borderBottom: `1px solid ${s.border}`, marginTop: "4px" }, children: "Data & Actions" }),
                           typeof Ee == "function" && t && Array.isArray(t.availableMeasures) && t.availableMeasures.length > 1 ? /* @__PURE__ */ e.jsx(de, { label: "Measures", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx(
-                            ps,
+                            fs,
                             {
                               available: t.availableMeasures,
                               active: Array.isArray(t.activeMeasures) ? t.activeMeasures : t.availableMeasures,
@@ -5002,11 +5002,11 @@ const Lr = [
                               theme: s
                             }
                           ) }) : null,
-                          /* @__PURE__ */ e.jsx(de, { label: "Limits", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx(hs, { rowLimit: ce, onRowLimitChange: ee, columnLimit: ae, onColumnLimitChange: Ve, theme: s }) }),
-                          typeof We == "function" ? /* @__PURE__ */ e.jsx(de, { label: "Sort", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx(bs, { sortMode: fe, onChange: We, theme: s }) }) : null,
-                          typeof We == "function" ? /* @__PURE__ */ e.jsx(de, { label: "Series Sort", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx("div", { style: { display: "flex", gap: "5px", flexWrap: "wrap" }, children: Rn.map((d) => /* @__PURE__ */ e.jsx("button", { type: "button", onClick: () => ur(d.value), style: { border: `1px solid ${Ct === d.value ? s.primary : s.border}`, background: Ct === d.value ? s.select : s.headerSubtleBg || s.hover, color: Ct === d.value ? s.primary : s.text, borderRadius: s.radiusSm || "8px", padding: "5px 8px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }, children: d.label }, d.value)) }) }) : null,
-                          typeof rt == "function" ? /* @__PURE__ */ e.jsx(de, { label: "Click", theme: s, children: /* @__PURE__ */ e.jsx(ys, { interactionMode: ft, onChange: rt, theme: s }) }) : null,
-                          _e && typeof Ze == "function" ? /* @__PURE__ */ e.jsx(de, { label: "Scope", theme: s, children: /* @__PURE__ */ e.jsx(vs, { scope: ht, onChange: Ze, theme: s }) }) : null,
+                          /* @__PURE__ */ e.jsx(de, { label: "Limits", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx(gs, { rowLimit: ce, onRowLimitChange: ee, columnLimit: ae, onColumnLimitChange: Ve, theme: s }) }),
+                          typeof We == "function" ? /* @__PURE__ */ e.jsx(de, { label: "Sort", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx(ys, { sortMode: fe, onChange: We, theme: s }) }) : null,
+                          typeof We == "function" ? /* @__PURE__ */ e.jsx(de, { label: "Series Sort", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx("div", { style: { display: "flex", gap: "5px", flexWrap: "wrap" }, children: Dn.map((d) => /* @__PURE__ */ e.jsx("button", { type: "button", onClick: () => ur(d.value), style: { border: `1px solid ${Ct === d.value ? s.primary : s.border}`, background: Ct === d.value ? s.select : s.headerSubtleBg || s.hover, color: Ct === d.value ? s.primary : s.text, borderRadius: s.radiusSm || "8px", padding: "5px 8px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }, children: d.label }, d.value)) }) }) : null,
+                          typeof rt == "function" ? /* @__PURE__ */ e.jsx(de, { label: "Click", theme: s, children: /* @__PURE__ */ e.jsx(vs, { interactionMode: ft, onChange: rt, theme: s }) }) : null,
+                          _e && typeof Ze == "function" ? /* @__PURE__ */ e.jsx(de, { label: "Scope", theme: s, children: /* @__PURE__ */ e.jsx(ms, { scope: ht, onChange: Ze, theme: s }) }) : null,
                           /* @__PURE__ */ e.jsx("div", { style: { fontSize: "10px", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: s.textSec, paddingBottom: "4px", borderBottom: `1px solid ${s.border}`, marginTop: "4px" }, children: "Presets" }),
                           /* @__PURE__ */ e.jsx("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "6px" }, children: [
                             { key: "trend", label: "Trend" },
@@ -5042,7 +5042,7 @@ const Lr = [
                             /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: "6px" }, children: [
                               Ae.map(
                                 /** @param {any} [line] @param {any} [lineIdx] @returns {any} */
-                                (d, Q) => /* @__PURE__ */ e.jsx(Zn, { line: d, onUpdate: (
+                                (d, Q) => /* @__PURE__ */ e.jsx(qn, { line: d, onUpdate: (
                                   /** @param {any} [updated] @returns {any} */
                                   ((he) => bt(
                                     /** @param {any} [prev] @returns {any} */
@@ -5090,8 +5090,8 @@ const Lr = [
                         ] }),
                         p === "style" && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
                           /* @__PURE__ */ e.jsx("div", { style: { fontSize: "10px", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: s.textSec, paddingBottom: "4px", borderBottom: `1px solid ${s.border}` }, children: "Colors" }),
-                          /* @__PURE__ */ e.jsx("div", { style: { display: "flex", flexWrap: "wrap", gap: "6px" }, children: [...hn, ...At.length >= 2 ? ["custom"] : []].map((d) => {
-                            const Q = He === d, he = d === "custom" ? At : gn[d];
+                          /* @__PURE__ */ e.jsx("div", { style: { display: "flex", flexWrap: "wrap", gap: "6px" }, children: [...gn, ...At.length >= 2 ? ["custom"] : []].map((d) => {
+                            const Q = He === d, he = d === "custom" ? At : bn[d];
                             return /* @__PURE__ */ e.jsxs(
                               "button",
                               {
@@ -5140,7 +5140,7 @@ const Lr = [
                           ] }) : null,
                           /* @__PURE__ */ e.jsxs("div", { style: { borderTop: `1px solid ${s.border}`, paddingTop: "8px" }, children: [
                             /* @__PURE__ */ e.jsx("div", { style: { fontSize: "10px", fontWeight: 700, color: s.textSec, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "6px" }, children: "Custom Palette" }),
-                            /* @__PURE__ */ e.jsx(Pn, { customColors: At, onChange: Zt, theme: s, compactInputStyle: Me }),
+                            /* @__PURE__ */ e.jsx(In, { customColors: At, onChange: Zt, theme: s, compactInputStyle: Me }),
                             At.length >= 2 ? /* @__PURE__ */ e.jsx("button", { type: "button", onClick: () => Le("custom"), style: { ..._t, marginTop: "6px", background: He === "custom" ? s.select : void 0, color: He === "custom" ? s.primary : void 0, border: `1px solid ${He === "custom" ? s.primary : s.border}` }, children: He === "custom" ? "Custom active" : "Use custom palette" }) : null
                           ] }),
                           /* @__PURE__ */ e.jsx("div", { style: { fontSize: "10px", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: s.textSec, paddingBottom: "4px", borderBottom: `1px solid ${s.border}`, marginTop: "4px" }, children: "Effects" }),
@@ -5154,7 +5154,7 @@ const Lr = [
                               (d) => !d
                             ), style: { border: `1px solid ${Ie ? s.primary : s.border}`, background: Ie ? s.select : s.headerSubtleBg || s.hover, color: Ie ? s.primary : s.text, borderRadius: s.radiusSm || "8px", padding: "6px 8px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }, children: Ie ? "On" : "Off" }) }),
                             Ie ? /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
-                              /* @__PURE__ */ e.jsx(de, { label: "Grad Dir", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx("div", { style: { display: "flex", gap: "5px" }, children: zr.map((d) => /* @__PURE__ */ e.jsx("button", { type: "button", onClick: () => mr(d.value), style: { border: `1px solid ${Dt === d.value ? s.primary : s.border}`, background: Dt === d.value ? s.select : s.headerSubtleBg || s.hover, color: Dt === d.value ? s.primary : s.text, borderRadius: s.radiusSm || "8px", padding: "5px 8px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }, children: d.label }, d.value)) }) }),
+                              /* @__PURE__ */ e.jsx(de, { label: "Grad Dir", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx("div", { style: { display: "flex", gap: "5px" }, children: Wr.map((d) => /* @__PURE__ */ e.jsx("button", { type: "button", onClick: () => mr(d.value), style: { border: `1px solid ${Dt === d.value ? s.primary : s.border}`, background: Dt === d.value ? s.select : s.headerSubtleBg || s.hover, color: Dt === d.value ? s.primary : s.text, borderRadius: s.radiusSm || "8px", padding: "5px 8px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }, children: d.label }, d.value)) }) }),
                               /* @__PURE__ */ e.jsx(de, { label: "Grad Opacity", theme: s, controlMinWidth: "80px", children: /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", gap: "6px", alignItems: "center" }, children: [
                                 /* @__PURE__ */ e.jsx("input", { type: "range", min: "10", max: "100", step: "5", value: Nt, onChange: (d) => jr(Number(d.target.value)), style: { flex: 1 } }),
                                 /* @__PURE__ */ e.jsxs("span", { style: { fontSize: "11px", color: s.textSec, minWidth: "30px" }, children: [
@@ -5183,15 +5183,15 @@ const Lr = [
                           ] }) : null,
                           (n === "line" || n === "area" || le) && Array.isArray(t && t.series) && t.series.length > 0 ? /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
                             /* @__PURE__ */ e.jsx("div", { style: { fontSize: "10px", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: s.textSec, paddingBottom: "4px", borderBottom: `1px solid ${s.border}`, marginTop: "4px" }, children: "Line Style" }),
-                            /* @__PURE__ */ e.jsx(Nn, { series: t.series, lineDashStyles: Vt, onChange: wr, seriesColors: Oe, paletteColors: H, getColorForIndex: Ce, theme: s, compactInputStyle: Me })
+                            /* @__PURE__ */ e.jsx(Pn, { series: t.series, lineDashStyles: Vt, onChange: wr, seriesColors: Oe, paletteColors: H, getColorForIndex: Ce, theme: s, compactInputStyle: Me })
                           ] }) : null,
                           n === "bar" || n === "line" || n === "area" || n === "scatter" || le ? /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
                             /* @__PURE__ */ e.jsx("div", { style: { fontSize: "10px", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: s.textSec, paddingBottom: "4px", borderBottom: `1px solid ${s.border}`, marginTop: "4px" }, children: "Trendline" }),
                             /* @__PURE__ */ e.jsx(de, { label: "Show", theme: s, children: /* @__PURE__ */ e.jsx("button", { type: "button", onClick: () => et(
                               /** @param {any} [v] @returns {any} */
                               (d) => !d
-                            ), style: { border: `1px solid ${U ? s.primary : s.border}`, background: U ? s.select : s.headerSubtleBg || s.hover, color: U ? s.primary : s.text, borderRadius: s.radiusSm || "8px", padding: "6px 8px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }, children: U ? "On" : "Off" }) }),
-                            U ? /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
+                            ), style: { border: `1px solid ${X ? s.primary : s.border}`, background: X ? s.select : s.headerSubtleBg || s.hover, color: X ? s.primary : s.text, borderRadius: s.radiusSm || "8px", padding: "6px 8px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }, children: X ? "On" : "Off" }) }),
+                            X ? /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
                               /* @__PURE__ */ e.jsx(de, { label: "Type", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsxs(tt, { size: "sm", "aria-label": "Trendline type", value: Se, onChange: (d) => Be(d.target.value), style: { ...Me, width: "100%" }, children: [
                                 /* @__PURE__ */ e.jsx("option", { value: "linear", children: "Linear Regression" }),
                                 /* @__PURE__ */ e.jsx("option", { value: "moving_avg", children: "Moving Average" }),
@@ -5211,7 +5211,7 @@ const Lr = [
                             /** @param {any} [v] @returns {any} */
                             (d) => !d
                           ), style: { border: `1px solid ${ye ? s.primary : s.border}`, background: ye ? s.select : s.headerSubtleBg || s.hover, color: ye ? s.primary : s.text, borderRadius: s.radiusSm || "8px", padding: "6px 8px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }, children: ye ? "On" : "Off" }) }) : null,
-                          n !== "heatmap" && n !== "icicle" && n !== "sunburst" && n !== "sankey" && n !== "pie" && n !== "donut" ? /* @__PURE__ */ e.jsx(de, { label: "Format", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx(tt, { size: "sm", value: at, onChange: (d) => Fe(d.target.value), style: { ...Me, width: "100%" }, title: "Value format for axis labels", children: bn.map((d) => /* @__PURE__ */ e.jsx("option", { value: d.value, children: d.label }, d.value)) }) }) : null,
+                          n !== "heatmap" && n !== "icicle" && n !== "sunburst" && n !== "sankey" && n !== "pie" && n !== "donut" ? /* @__PURE__ */ e.jsx(de, { label: "Format", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx(tt, { size: "sm", value: at, onChange: (d) => Fe(d.target.value), style: { ...Me, width: "100%" }, title: "Value format for axis labels", children: yn.map((d) => /* @__PURE__ */ e.jsx("option", { value: d.value, children: d.label }, d.value)) }) }) : null,
                           n !== "heatmap" && n !== "icicle" && n !== "sunburst" && n !== "sankey" && n !== "sparkline" && !xt.has(n) ? /* @__PURE__ */ e.jsx(de, { label: "Decimals", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsxs(tt, { size: "sm", "aria-label": "Decimals", value: Ut, onChange: (d) => Kt(Number(d.target.value)), style: { ...Me, width: "100%" }, children: [
                             /* @__PURE__ */ e.jsx("option", { value: -1, children: "Auto" }),
                             /* @__PURE__ */ e.jsx("option", { value: 0, children: "0  (e.g. 1,234)" }),
@@ -5228,7 +5228,7 @@ const Lr = [
                             /** @param {any} [v] @returns {any} */
                             (d) => !d
                           ), style: { border: `1px solid ${je ? s.primary : s.border}`, background: je ? s.select : s.headerSubtleBg || s.hover, color: je ? s.primary : s.text, borderRadius: s.radiusSm || "8px", padding: "6px 8px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }, children: je ? "On" : "Off" }) }) : null,
-                          n !== "sparkline" && !xt.has(n) ? /* @__PURE__ */ e.jsx(de, { label: "Legend", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx(En, { legendPosition: vt, onChange: dr, theme: s }) }) : null
+                          n !== "sparkline" && !xt.has(n) ? /* @__PURE__ */ e.jsx(de, { label: "Legend", theme: s, controlMinWidth: "100%", children: /* @__PURE__ */ e.jsx(Rn, { legendPosition: vt, onChange: dr, theme: s }) }) : null
                         ] })
                       ]
                     }
@@ -5238,11 +5238,11 @@ const Lr = [
             )
           ] }) : null
         ] }),
-        Pe ? /* @__PURE__ */ e.jsx("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }, children: /* @__PURE__ */ e.jsx(os, { model: t, theme: s }) }) : null
+        Pe ? /* @__PURE__ */ e.jsx("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }, children: /* @__PURE__ */ e.jsx(is, { model: t, theme: s }) }) : null
       ]
     }
   );
-}, Cs = ({
+}, As = ({
   onClose: t,
   variant: n = "pane",
   source: i,
@@ -5259,11 +5259,11 @@ const Lr = [
   orientation: K,
   onOrientationChange: s,
   hierarchyLevel: V,
-  onHierarchyLevelChange: T,
+  onHierarchyLevelChange: G,
   model: xe,
   theme: z,
   width: F,
-  chartTitle: G,
+  chartTitle: U,
   onChartTitleChange: ce,
   chartHeight: ee,
   onChartHeightChange: ae,
@@ -5309,32 +5309,32 @@ const Lr = [
   onSettingsChange: Z,
   initialSettingsPaneOpen: be = !1
 }) => {
-  yn("PivotChartPanel", Ft);
+  vn("PivotChartPanel", Ft);
   const [ve, Je] = v.useState(!1), [Ae, bt] = v.useState(!1), [Re, wt] = v.useState(be), [lt, Ye] = v.useState(348), De = v.useRef(null), Ot = v.useRef(Tr(
     F,
     430,
     hr,
     Vr
   )), ct = v.useRef(He), Et = v.useRef(null), me = typeof ye == "boolean" ? ye : Ae, St = () => {
-    const U = !me;
+    const X = !me;
     if (typeof Yt == "function") {
-      Yt(U);
+      Yt(X);
       return;
     }
-    bt(U);
-  }, yt = fe && ze, Tt = (U) => ({
-    border: `1px solid ${U === i ? z.primary : z.border}`,
-    background: U === i ? z.select : z.headerSubtleBg || z.hover,
-    color: U === i ? z.primary : z.text,
+    bt(X);
+  }, yt = fe && ze, Tt = (X) => ({
+    border: `1px solid ${X === i ? z.primary : z.border}`,
+    background: X === i ? z.select : z.headerSubtleBg || z.hover,
+    color: X === i ? z.primary : z.text,
     borderRadius: z.radiusSm || "8px",
     padding: "6px 8px",
     fontSize: "11px",
     fontWeight: 700,
     cursor: "pointer"
-  }), Ie = (U = !1) => ({
-    border: `1px solid ${U ? z.primary : z.border}`,
-    background: U ? z.select : z.headerSubtleBg || z.hover,
-    color: U ? z.primary : z.text,
+  }), Ie = (X = !1) => ({
+    border: `1px solid ${X ? z.primary : z.border}`,
+    background: X ? z.select : z.headerSubtleBg || z.hover,
+    color: X ? z.primary : z.text,
     borderRadius: z.radiusSm || "8px",
     padding: "6px 8px",
     fontSize: "11px",
@@ -5345,8 +5345,8 @@ const Lr = [
     justifyContent: "center",
     gap: "6px",
     minWidth: "32px"
-  }), Mt = (U) => ({
-    ...Ie(L === U),
+  }), Mt = (X) => ({
+    ...Ie(L === X),
     minWidth: "56px",
     padding: "6px 10px"
   }), Oe = !me && Re ? lt + 9 : 0, nt = Tr(
@@ -5354,12 +5354,12 @@ const Lr = [
     430,
     hr,
     Vr
-  ), ut = Ee && Number.isFinite(Number(Ee.width)) ? Math.max(hr, Math.floor(Number(Ee.width))) : nt, ir = Ee && Number.isFinite(Number(Ee.height)) ? Math.max(vn, Math.floor(Number(Ee.height))) : Math.max(mn, (Number(ee) || rr) + Kr);
+  ), ut = Ee && Number.isFinite(Number(Ee.width)) ? Math.max(hr, Math.floor(Number(Ee.width))) : nt, ir = Ee && Number.isFinite(Number(Ee.height)) ? Math.max(mn, Math.floor(Number(Ee.height))) : Math.max(jn, (Number(ee) || rr) + Kr);
   v.useEffect(() => {
     ct.current = He;
   }, [He]);
-  const je = v.useCallback((U, et = {}) => {
-    const Se = Number(U), Be = Number.isFinite(Se) ? Math.max(320, Math.ceil(Se)) : null;
+  const je = v.useCallback((X, et = {}) => {
+    const Se = Number(X), Be = X !== null && Number.isFinite(Se) ? Math.max(320, Math.ceil(Se)) : null;
     if (!et.force && Et.current === Be) return;
     Et.current = Be;
     const Ge = ct.current;
@@ -5400,22 +5400,22 @@ const Lr = [
   };
   return v.useEffect(() => {
     if (!Le || fe || ve) return;
-    const U = De.current;
-    if (!U) return;
+    const X = De.current;
+    if (!X) return;
     const et = () => {
-      const Be = U.clientWidth;
+      const Be = X.clientWidth;
       Be > 0 && !Re && (Ot.current = Math.max(hr, Be));
     };
     if (et(), typeof ResizeObserver > "u") return;
     const Se = new ResizeObserver(et);
-    return Se.observe(U), () => Se.disconnect();
+    return Se.observe(X), () => Se.disconnect();
   }, [fe, ve, Re, Le]), v.useEffect(() => {
     if (!Le || fe || ve || me || !Re) {
       je(null);
       return;
     }
-    const U = Ot.current || nt;
-    je(U + Oe);
+    const X = Ot.current || nt;
+    je(X + Oe);
   }, [
     nt,
     je,
@@ -5431,8 +5431,8 @@ const Lr = [
     !ve && !fe && !Le && at ? /* @__PURE__ */ e.jsx(
       "div",
       {
-        onMouseDown: (U) => {
-          U.preventDefault(), Ve && Ve();
+        onMouseDown: (X) => {
+          X.preventDefault(), Ve && Ve();
         },
         style: {
           width: "8px",
@@ -5475,13 +5475,13 @@ const Lr = [
       n === "preview" ? null : /* @__PURE__ */ e.jsxs(
         "div",
         {
-          onMouseDown: (U) => {
-            fe && !ve && !yt && typeof ft == "function" && ft(U);
+          onMouseDown: (X) => {
+            fe && !ve && !yt && typeof ft == "function" && ft(X);
           },
           style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", marginBottom: me ? "0" : "12px", cursor: fe && !ve && !yt ? "move" : "default" },
           children: [
             me ? /* @__PURE__ */ e.jsx("div", {}) : /* @__PURE__ */ e.jsx("div", { style: { display: "flex", flexDirection: "column", gap: "4px", minWidth: 0 }, children: /* @__PURE__ */ e.jsx("div", { style: { fontSize: "15px", fontWeight: 800, color: z.text }, children: Fe }) }),
-            /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", alignItems: "center", gap: "6px" }, onMouseDown: (U) => U.stopPropagation(), children: [
+            /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", alignItems: "center", gap: "6px" }, onMouseDown: (X) => X.stopPropagation(), children: [
               typeof We == "function" ? /* @__PURE__ */ e.jsx(
                 "button",
                 {
@@ -5510,7 +5510,7 @@ const Lr = [
                   type: "button",
                   onClick: () => Je(
                     /** @param {any} [isActive] @returns {any} */
-                    (U) => !U
+                    (X) => !X
                   ),
                   style: Ie(ve),
                   title: ve ? "Exit full screen" : "Open chart full screen",
@@ -5540,8 +5540,8 @@ const Lr = [
               size: "sm",
               "aria-label": "Active chart",
               value: Ft || "",
-              onChange: (U) => {
-                typeof B == "function" && B(U.target.value);
+              onChange: (X) => {
+                typeof B == "function" && B(X.target.value);
               },
               style: {
                 border: `1px solid ${z.border}`,
@@ -5553,16 +5553,16 @@ const Lr = [
                 fontWeight: 700,
                 minWidth: "160px"
               },
-              children: gt.map((U) => /* @__PURE__ */ e.jsx("option", { value: U.id, children: U.name || U.id }, U.id))
+              children: gt.map((X) => /* @__PURE__ */ e.jsx("option", { value: X.id, children: X.name || X.id }, X.id))
             }
           ),
           /* @__PURE__ */ e.jsx(
             "input",
             {
               type: "text",
-              value: (gt.find((U) => U.id === Ft) || {}).name || "",
-              onChange: (U) => {
-                typeof Ke == "function" && Ke(U.target.value);
+              value: (gt.find((X) => X.id === Ft) || {}).name || "",
+              onChange: (X) => {
+                typeof Ke == "function" && Ke(X.target.value);
               },
               placeholder: "Chart name",
               style: {
@@ -5617,12 +5617,12 @@ const Lr = [
           orientation: K,
           onOrientationChange: s,
           hierarchyLevel: V,
-          onHierarchyLevelChange: T,
+          onHierarchyLevelChange: G,
           rowLimit: ht,
           onRowLimitChange: Ze,
           columnLimit: _e,
           onColumnLimitChange: qe,
-          title: G,
+          title: U,
           onTitleChange: ce,
           chartHeight: ee,
           onChartHeightChange: ae,
@@ -5653,37 +5653,37 @@ const Lr = [
         /* @__PURE__ */ e.jsx(
           "div",
           {
-            onMouseDown: (U) => typeof rt == "function" && rt("right", U),
+            onMouseDown: (X) => typeof rt == "function" && rt("right", X),
             style: { position: "absolute", top: 0, right: 0, width: "10px", height: "100%", cursor: "ew-resize" }
           }
         ),
         /* @__PURE__ */ e.jsx(
           "div",
           {
-            onMouseDown: (U) => typeof rt == "function" && rt("bottom", U),
+            onMouseDown: (X) => typeof rt == "function" && rt("bottom", X),
             style: { position: "absolute", left: 0, bottom: 0, width: "100%", height: "10px", cursor: "ns-resize" }
           }
         ),
         /* @__PURE__ */ e.jsx(
           "div",
           {
-            onMouseDown: (U) => typeof rt == "function" && rt("corner", U),
+            onMouseDown: (X) => typeof rt == "function" && rt("corner", X),
             style: { position: "absolute", right: 0, bottom: 0, width: "18px", height: "18px", cursor: "nwse-resize" }
           }
         )
       ] }) : null
     ] })
   ] });
-}, Ws = (t) => t.open ? /* @__PURE__ */ e.jsx(Cs, { ...t }) : null, zs = ({ chartState: t, onClose: n, theme: i, position: a = "right", onPositionChange: r }) => {
-  const [h, m] = v.useState(t && t.chartType ? t.chartType : "bar"), [C, S] = v.useState(t && t.barLayout ? t.barLayout : "grouped"), [D, $] = v.useState(t && t.axisMode ? t.axisMode : "vertical"), [O, J] = v.useState(t && t.defaultOrientation ? t.defaultOrientation : "rows"), [K, s] = v.useState(t && t.defaultHierarchyLevel !== void 0 ? t.defaultHierarchyLevel : "all"), [V, T] = v.useState(t && t.rowLimit ? t.rowLimit : Yr), [xe, z] = v.useState(t && t.columnLimit ? t.columnLimit : Or), [F, G] = v.useState(t && t.sortMode ? t.sortMode : "natural"), [ce, ee] = v.useState(t && Array.isArray(t.chartLayers) ? t.chartLayers : []), [ae, Ve] = v.useState(null);
+}, zs = (t) => t.open ? /* @__PURE__ */ e.jsx(As, { ...t }) : null, Ls = ({ chartState: t, onClose: n, theme: i, position: a = "right", onPositionChange: r }) => {
+  const [h, m] = v.useState(t && t.chartType ? t.chartType : "bar"), [C, S] = v.useState(t && t.barLayout ? t.barLayout : "grouped"), [D, $] = v.useState(t && t.axisMode ? t.axisMode : "vertical"), [O, J] = v.useState(t && t.defaultOrientation ? t.defaultOrientation : "rows"), [K, s] = v.useState(t && t.defaultHierarchyLevel !== void 0 ? t.defaultHierarchyLevel : "all"), [V, G] = v.useState(t && t.rowLimit ? t.rowLimit : Yr), [xe, z] = v.useState(t && t.columnLimit ? t.columnLimit : Or), [F, U] = v.useState(t && t.sortMode ? t.sortMode : "natural"), [ce, ee] = v.useState(t && Array.isArray(t.chartLayers) ? t.chartLayers : []), [ae, Ve] = v.useState(null);
   v.useEffect(() => {
-    m(t && t.chartType ? t.chartType : "bar"), S(t && t.barLayout ? t.barLayout : "grouped"), $(t && t.axisMode ? t.axisMode : "vertical"), J(t && t.defaultOrientation ? t.defaultOrientation : "rows"), s(t && t.defaultHierarchyLevel !== void 0 ? t.defaultHierarchyLevel : "all"), T(t && t.rowLimit ? t.rowLimit : Yr), z(t && t.columnLimit ? t.columnLimit : Or), G(t && t.sortMode ? t.sortMode : "natural"), ee(t && Array.isArray(t.chartLayers) ? t.chartLayers : []);
+    m(t && t.chartType ? t.chartType : "bar"), S(t && t.barLayout ? t.barLayout : "grouped"), $(t && t.axisMode ? t.axisMode : "vertical"), J(t && t.defaultOrientation ? t.defaultOrientation : "rows"), s(t && t.defaultHierarchyLevel !== void 0 ? t.defaultHierarchyLevel : "all"), G(t && t.rowLimit ? t.rowLimit : Yr), z(t && t.columnLimit ? t.columnLimit : Or), U(t && t.sortMode ? t.sortMode : "natural"), ee(t && Array.isArray(t.chartLayers) ? t.chartLayers : []);
   }, [t]);
   const fe = v.useMemo(() => {
     if (!t || !Array.isArray(t.visibleCols)) return [];
     if (!(t.selectionMap && t.visibleRows))
-      return Wr(t.visibleCols);
-    const Ze = dn(t.selectionMap, t.visibleRows, t.visibleCols);
+      return $r(t.visibleCols);
+    const Ze = un(t.selectionMap, t.visibleRows, t.visibleCols);
     if (!Ze) return [];
     const _e = new Set(
       (Ze.colIndexes || []).map(
@@ -5691,17 +5691,17 @@ const Lr = [
         (qe) => t.visibleCols[qe]
       ).filter(
         /** @param {any} [column] @returns {any} */
-        (qe) => qe && qe.id && !un.has(qe.id)
+        (qe) => qe && qe.id && !xn.has(qe.id)
       ).map(
         /** @param {any} [column] @returns {any} */
         (qe) => qe.id
       )
     );
-    return Wr(t.visibleCols).filter(
+    return $r(t.visibleCols).filter(
       /** @param {any} [column] @returns {any} */
       (qe) => _e.has(qe.id)
     );
-  }, [t]), We = v.useMemo(() => t ? t.selectionMap && t.visibleRows && t.visibleCols ? h === "combo" ? xn(t.selectionMap, t.visibleRows, t.visibleCols, {
+  }, [t]), We = v.useMemo(() => t ? t.selectionMap && t.visibleRows && t.visibleCols ? h === "combo" ? pn(t.selectionMap, t.visibleRows, t.visibleCols, {
     hierarchyLevel: K,
     maxHierarchyLevel: t.maxHierarchyLevel || 1,
     maxRows: V,
@@ -5709,7 +5709,7 @@ const Lr = [
     colFields: t.colFields || [],
     sortMode: F,
     layers: ce
-  }) : pn(t.selectionMap, t.visibleRows, t.visibleCols, {
+  }) : fn(t.selectionMap, t.visibleRows, t.visibleCols, {
     orientation: O,
     hierarchyLevel: K,
     maxHierarchyLevel: t.maxHierarchyLevel || 1,
@@ -5845,11 +5845,11 @@ const Lr = [
             onHierarchyLevelChange: s,
             title: t.title || "Range Chart",
             rowLimit: V,
-            onRowLimitChange: T,
+            onRowLimitChange: G,
             columnLimit: xe,
             onColumnLimitChange: z,
             sortMode: F,
-            onSortModeChange: G,
+            onSortModeChange: U,
             theme: i,
             allowHierarchyCharts: !(t.selectionMap && t.visibleRows && t.visibleCols),
             onSettingsWidthBudgetChange: Ve
@@ -5860,6 +5860,6 @@ const Lr = [
   );
 };
 export {
-  zs as PivotChartModal,
-  Ws as PivotChartPanel
+  Ls as PivotChartModal,
+  zs as PivotChartPanel
 };

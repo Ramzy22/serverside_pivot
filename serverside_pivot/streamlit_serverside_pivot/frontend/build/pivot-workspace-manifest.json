@@ -1,33 +1,33 @@
 {
   "../../src/lib/components/Charts/ECharts2dRenderer.js": {
-    "file": "chunks/ECharts2dRenderer-BzaW6Sme.js",
+    "file": "chunks/ECharts2dRenderer-YnoWj4qz.js",
     "name": "ECharts2dRenderer",
     "src": "../../src/lib/components/Charts/ECharts2dRenderer.js",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CdYjZe4j.js",
+      "_index-De8Wrx1Q.js",
       "_charts-DthW1Q8W.js",
       "_installCanvasRenderer-BcXIqKQm.js"
     ]
   },
   "../../src/lib/components/Charts/ECharts3dRenderer.js": {
-    "file": "chunks/ECharts3dRenderer-Wnpv72M-.js",
+    "file": "chunks/ECharts3dRenderer-pQXLvUCR.js",
     "name": "ECharts3dRenderer",
     "src": "../../src/lib/components/Charts/ECharts3dRenderer.js",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CdYjZe4j.js",
+      "_index-De8Wrx1Q.js",
       "_charts-DthW1Q8W.js",
       "_installCanvasRenderer-BcXIqKQm.js"
     ]
   },
   "../../src/lib/components/Charts/PivotCharts.js": {
-    "file": "chunks/PivotCharts-CSfbu5dN.js",
+    "file": "chunks/PivotCharts-Bz3Bb_1k.js",
     "name": "PivotCharts",
     "src": "../../src/lib/components/Charts/PivotCharts.js",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CdYjZe4j.js",
+      "_index-De8Wrx1Q.js",
       "_charts-DthW1Q8W.js"
     ],
     "dynamicImports": [
@@ -36,22 +36,22 @@
     ]
   },
   "../../src/lib/components/Sidebar/ReportEditor.js": {
-    "file": "chunks/ReportEditor-Dp1hVEQv.js",
+    "file": "chunks/ReportEditor-CXZpdsh5.js",
     "name": "ReportEditor",
     "src": "../../src/lib/components/Sidebar/ReportEditor.js",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CdYjZe4j.js",
+      "_index-De8Wrx1Q.js",
       "_charts-DthW1Q8W.js"
     ]
   },
   "../../src/lib/components/Sidebar/SidebarPanel.js": {
-    "file": "chunks/SidebarPanel-CQrFvYd4.js",
+    "file": "chunks/SidebarPanel-DqxTB3g9.js",
     "name": "SidebarPanel",
     "src": "../../src/lib/components/Sidebar/SidebarPanel.js",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CdYjZe4j.js",
+      "_index-De8Wrx1Q.js",
       "_charts-DthW1Q8W.js"
     ],
     "dynamicImports": [
@@ -59,91 +59,91 @@
     ]
   },
   "../../src/lib/components/Table/ContextMenu.js": {
-    "file": "chunks/ContextMenu-KibUHhuk.js",
+    "file": "chunks/ContextMenu-6ox4aTBz.js",
     "name": "ContextMenu",
     "src": "../../src/lib/components/Table/ContextMenu.js",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CdYjZe4j.js",
+      "_index-De8Wrx1Q.js",
       "_charts-DthW1Q8W.js"
     ]
   },
   "../../src/lib/components/Table/DetailDrawer.js": {
-    "file": "chunks/DetailDrawer-BXQSKeS5.js",
+    "file": "chunks/DetailDrawer-CsbR6pz6.js",
     "name": "DetailDrawer",
     "src": "../../src/lib/components/Table/DetailDrawer.js",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CdYjZe4j.js",
+      "_index-De8Wrx1Q.js",
       "_charts-DthW1Q8W.js",
-      "_DetailSurfaceContent-R3nutSFQ.js"
+      "_DetailSurfaceContent-DdsBEJtz.js"
     ]
   },
   "../../src/lib/components/Table/DetailSidePanel.js": {
-    "file": "chunks/DetailSidePanel-BpqLOVAY.js",
+    "file": "chunks/DetailSidePanel-D3gGrsCN.js",
     "name": "DetailSidePanel",
     "src": "../../src/lib/components/Table/DetailSidePanel.js",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CdYjZe4j.js",
+      "_index-De8Wrx1Q.js",
       "_charts-DthW1Q8W.js",
-      "_DetailSurfaceContent-R3nutSFQ.js"
+      "_DetailSurfaceContent-DdsBEJtz.js"
     ]
   },
   "../../src/lib/components/Table/EditSidePanel.js": {
-    "file": "chunks/EditSidePanel-wjNukwyD.js",
+    "file": "chunks/EditSidePanel-CSwQPq4U.js",
     "name": "EditSidePanel",
     "src": "../../src/lib/components/Table/EditSidePanel.js",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CdYjZe4j.js",
+      "_index-De8Wrx1Q.js",
       "_charts-DthW1Q8W.js"
     ]
   },
   "../../src/lib/components/Table/InlineDetailPanel.js": {
-    "file": "chunks/InlineDetailPanel-DdTHA3UG.js",
+    "file": "chunks/InlineDetailPanel-dprD-oh2.js",
     "name": "InlineDetailPanel",
     "src": "../../src/lib/components/Table/InlineDetailPanel.js",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CdYjZe4j.js",
+      "_index-De8Wrx1Q.js",
       "_charts-DthW1Q8W.js",
-      "_DetailSurfaceContent-R3nutSFQ.js"
+      "_DetailSurfaceContent-DdsBEJtz.js"
     ]
   },
   "../../src/lib/components/Table/SparklineDetailGraph.js": {
-    "file": "chunks/SparklineDetailGraph-DUrIKF9Q.js",
+    "file": "chunks/SparklineDetailGraph-B7Vf8Q9l.js",
     "name": "SparklineDetailGraph",
     "src": "../../src/lib/components/Table/SparklineDetailGraph.js",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CdYjZe4j.js",
+      "_index-De8Wrx1Q.js",
       "_charts-DthW1Q8W.js"
     ]
   },
   "../../src/lib/runtime/core/clientCoreRuntime.ts": {
-    "file": "chunks/clientCoreRuntime-uAKQYLxj.js",
+    "file": "chunks/clientCoreRuntime-DvAf3wkj.js",
     "name": "clientCoreRuntime",
     "src": "../../src/lib/runtime/core/clientCoreRuntime.ts",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CdYjZe4j.js"
+      "_index-De8Wrx1Q.js"
     ]
   },
   "../../src/lib/utils/xlsxValues.ts": {
-    "file": "chunks/xlsxValues-Xp6SgbwZ.js",
+    "file": "chunks/xlsxValues-CczOQOMU.js",
     "name": "xlsxValues",
     "src": "../../src/lib/utils/xlsxValues.ts",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CdYjZe4j.js"
+      "_index-De8Wrx1Q.js"
     ]
   },
-  "_DetailSurfaceContent-R3nutSFQ.js": {
-    "file": "chunks/DetailSurfaceContent-R3nutSFQ.js",
+  "_DetailSurfaceContent-DdsBEJtz.js": {
+    "file": "chunks/DetailSurfaceContent-DdsBEJtz.js",
     "name": "DetailSurfaceContent",
     "imports": [
-      "_index-CdYjZe4j.js",
+      "_index-De8Wrx1Q.js",
       "_charts-DthW1Q8W.js"
     ]
   },
@@ -151,8 +151,8 @@
     "file": "chunks/charts-DthW1Q8W.js",
     "name": "charts"
   },
-  "_index-CdYjZe4j.js": {
-    "file": "chunks/index-CdYjZe4j.js",
+  "_index-De8Wrx1Q.js": {
+    "file": "chunks/index-De8Wrx1Q.js",
     "name": "index",
     "imports": [
       "_charts-DthW1Q8W.js"
@@ -202,12 +202,12 @@
     ]
   },
   "src/index.tsx": {
-    "file": "pivot-workspace-B3XNMClq.js",
+    "file": "pivot-workspace-CyZv8LXM.js",
     "name": "index",
     "src": "src/index.tsx",
     "isEntry": true,
     "imports": [
-      "_index-CdYjZe4j.js",
+      "_index-De8Wrx1Q.js",
       "_charts-DthW1Q8W.js"
     ]
   }

@@ -1,6 +1,6 @@
-import { Z as _, j as d, _ as K, I as W } from "./index-CdYjZe4j.js";
+import { _, j as d, $ as K, I as W } from "./index-De8Wrx1Q.js";
 import { a as s } from "./charts-DthW1Q8W.js";
-const U = 80, Y = 220, G = 16, I = ({ actions: t, theme: o, onClose: g, itemRefs: c, onItemMouseEnter: b, onKeyDown: m }) => {
+const U = 80, Y = 220, $ = 16, I = ({ actions: t, theme: o, onClose: g, itemRefs: c, onItemMouseEnter: b, onKeyDown: m }) => {
   const S = t.some(
     /** @param {any} [action] @returns {boolean} */
     (n) => !!(n && n !== "separator" && n.icon)
@@ -54,7 +54,7 @@ const U = 80, Y = 220, G = 16, I = ({ actions: t, theme: o, onClose: g, itemRefs
             userSelect: "none"
           },
           children: [
-            (n.icon || S) && /* @__PURE__ */ d.jsx("span", { "aria-hidden": "true", style: { color: (o == null ? void 0 : o.textSec) || "var(--sp-text-sec, #64748b)", display: "inline-flex", alignItems: "center", justifyContent: "center", width: G, flexShrink: 0 }, children: n.icon || null }),
+            (n.icon || S) && /* @__PURE__ */ d.jsx("span", { "aria-hidden": "true", style: { color: (o == null ? void 0 : o.textSec) || "var(--sp-text-sec, #64748b)", display: "inline-flex", alignItems: "center", justifyContent: "center", width: $, flexShrink: 0 }, children: n.icon || null }),
             /* @__PURE__ */ d.jsx("span", { style: { flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, children: n.label }),
             v && /* @__PURE__ */ d.jsx("span", { "aria-hidden": "true", style: { color: (o == null ? void 0 : o.textSec) || "var(--sp-text-sec, #64748b)", display: "inline-flex", alignItems: "center", marginLeft: "4px" }, children: W && W.ChevronRight ? /* @__PURE__ */ d.jsx(W.ChevronRight, {}) : ">" })
           ]
@@ -79,7 +79,7 @@ const U = 80, Y = 220, G = 16, I = ({ actions: t, theme: o, onClose: g, itemRefs
   overflowY: "auto",
   pointerEvents: "auto",
   color: (t == null ? void 0 : t.text) || "var(--sp-text, #0f172a)"
-}), Z = ({ x: t, y: o, onClose: g, actions: c, theme: b }) => {
+}), q = ({ x: t, y: o, onClose: g, actions: c, theme: b }) => {
   const [m, S] = s.useState({ x: t, y: o }), [n, x] = s.useState(null), [u, v] = s.useState(null), f = s.useRef(null), j = s.useRef(null), E = s.useRef([]), R = s.useRef(null), k = s.useCallback((e, r = 1) => {
     const l = c.length;
     for (let i = 0; i < l; i++) {
@@ -212,5 +212,5 @@ const U = 80, Y = 220, G = 16, I = ({ actions: t, theme: o, onClose: g, itemRefs
   ] });
 };
 export {
-  Z as default
+  q as default
 };
