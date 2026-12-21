@@ -284,7 +284,7 @@ SHOWCASES = {
         "period": "month",
         "live": start_live_trades,
         "about": "Six months of trades. New ones arrive every second, their cells flash, "
-                 "and the panel on the left follows the total P&L.",
+                 "and the panel on the right follows the total P&L.",
         "hint": "Hover a cell to see its last ticks, and click its card to follow it in the panel.",
         "metrics": [
             ("Profit and loss", "sum(pnl)", "${:,.1f}M", 1e-6),
@@ -309,7 +309,7 @@ SHOWCASES = {
             # The explain panel follows the total P&L, which every trade changes. The
             # dashboard adds the comparison with the table before the live trades.
             diffConfig={
-                "showPnlExplain": True, "explainPosition": "left",
+                "showPnlExplain": True,
                 "explainCell": {"row": "__grand_total__", "column": "pnl_sum",
                                 "rowLabel": "All trades", "columnLabel": "P&L"},
             },
