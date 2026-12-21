@@ -410,6 +410,30 @@ def test_delete_last_member_of_visible_hierarchy_group_live_vs_baseline():
     assert fr_row["_delta"]["price_avg"] is None
 
 
+
+def test_grand_total_patch_carries_its_variance_drivers():
+    """A grand total explained live follows the rows that drive it, not only its value."""
+    _, source, snapshots, _, _, broker = _make_stack(_base_trades_table(), "gt_drivers")
+    base = snapshots.capture_snapshot("gt_drivers", label="T0")  # Equities 300, Rates 200
+    spec = PivotSpec(
+        table="gt_drivers", rows=["desk", "book"], measures=[Measure(field="pnl", agg="sum", alias="pnl_sum")],
+    )
+    sub, snap = broker.subscribe(
+        spec=spec, viewport=ViewportWindow(start_row=0, end_row=10), baseline_id=base.snapshot_id,
+    )
+
+    source.apply_mutation_batch("gt_drivers", [{"id": 1, "pnl": 130.0}], mode="update", key_fields=["id"])
+    first = broker.poll_updates(sub.subscription_id, ack_seq=snap["seq"])
+    source.apply_mutation_batch("gt_drivers", [{"id": 3, "pnl": 10.0}], mode="update", key_fields=["id"])
+    second = broker.poll_updates(sub.subscription_id, ack_seq=first["seq"])
+
+    assert first["type"] == second["type"] == "PATCH"
+    total = second["grandTotalPatch"]["pnl_sum"]
+    assert total["baselineDelta"] == pytest.approx(-10.0)
+    assert total["deltaUnit"] == "abs"
+    assert [driver["label"] for driver in total["varianceDrivers"]] == ["Rates", "Equities"]
+    assert [driver["delta"] for driver in total["varianceDrivers"]] == pytest.approx([-40.0, 30.0])
+
 # 9. Issue 8: Upsert moves row across hierarchy group AND pivot column (discovers Q4, removes Q2)
 def test_upsert_moves_row_across_hierarchy_group_and_pivot_column():
     _, source, _, _, _, broker = _make_stack(_base_trades_table())

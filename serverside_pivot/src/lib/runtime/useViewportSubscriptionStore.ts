@@ -759,7 +759,8 @@ export class ViewportSubscriptionStore {
                         }
                         : null;
                     ['__grand_total__', '__GRAND_TOTAL__', 'Grand Total', '[]'].forEach((alias) => {
-                        applyCellPatch({
+                        // applyCellPatch reads the drivers from the wire fields, as for any row.
+                        const gtCellPatch: StreamCellPatch & { readonly varianceDrivers?: unknown } = {
                             rowKey: alias,
                             displayPath: alias,
                             colId,
@@ -769,7 +770,9 @@ export class ViewportSubscriptionStore {
                             pctDelta: typeof entry.tickPct === 'number' ? entry.tickPct : null,
                             direction: (entry.tickDir === 'up' || entry.tickDir === 'down' ? entry.tickDir : null),
                             baseline: baseObj,
-                        });
+                            varianceDrivers: entry.varianceDrivers,
+                        };
+                        applyCellPatch(gtCellPatch);
                     });
                 });
             }
