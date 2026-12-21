@@ -58,7 +58,7 @@ function composeChartStage(relative, stage) {
     new Function('stage', ...Object.keys(ports), code)(stage, ...Object.values(ports));
     return stage;
 }
-const {normalizeChartCanvasPane} = load('hooks/usePivotNormalization.js');
+const {normalizeChartCanvasPane} = load('hooks/usePivotNormalization.ts');
 const {useChartWorkspacePresentation} = load('runtime/useChartWorkspacePresentation.js');
 const noop = () => {};
 const ref = current => ({current});

@@ -36,6 +36,7 @@ class DetailRuntimeService:
 
         drill_payload = {
             "row_path": payload["rowPath"],
+            "row_key": payload["rowKey"],
             "row_fields": payload["rowFields"] or state.row_fields or [],
             "page": payload["page"],
             "page_size": payload["pageSize"],

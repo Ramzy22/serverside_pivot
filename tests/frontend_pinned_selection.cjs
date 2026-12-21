@@ -1,33 +1,14 @@
 const assert = require('node:assert/strict');
 const {test} = require('node:test');
-const fs = require('node:fs');
 const path = require('node:path');
 
 const frontendRoot = path.resolve(__dirname, '../serverside_pivot');
-const babel = require(path.join(frontendRoot, 'node_modules/@babel/core'));
-const presetEnv = require(path.join(frontendRoot, 'node_modules/@babel/preset-env'));
+const {createSourceLoader} = require('./support/frontendSource.cjs');
 const {createTable, getCoreRowModel} = require(path.join(frontendRoot, 'node_modules/@tanstack/react-table'));
 const hooks = {useCallback: fn => fn, useMemo: fn => fn(), useEffect: () => {}, useRef: initial => ({current: initial})};
 
-function loadRuntime(name) {
-    const filename = path.join(frontendRoot, 'src/lib/runtime', name + '.js');
-    const transformed = babel.transformSync(fs.readFileSync(filename, 'utf8'), {
-        filename, presets: [[presetEnv, {targets: {node: 'current'}, modules: 'commonjs'}]],
-    }).code;
-    const mod = {exports: {}};
-    const localRequire = request => {
-        if (request === '../runtime/rowIdentity') return require('./support/rowIdentity.cjs');
-        if (request === 'react') return hooks;
-        // Run the real keyboard ownership helpers for noneditable table cells.
-        if (request === '../hooks/usePivotNormalization') return loadRuntime('../hooks/usePivotNormalization');
-        // Formatting helpers and chart builders are outside these inactive-chart fixtures.
-        if (request === '../utils/helpers' || request === '../utils/sparklines' || request === '../utils/chartModelBuilders') return {};
-        if (request.startsWith('./')) return loadRuntime(request.slice(2));
-        return require(request);
-    };
-    new Function('module', 'exports', 'require', transformed)(mod, mod.exports, localRequire);
-    return mod.exports;
-}
+const loadSource = createSourceLoader(hooks);
+const loadRuntime = name => loadSource(path.join(frontendRoot, 'src/lib/runtime', name));
 
 function fixture(withGutter = false) {
     // Core order A,B,C,D; rendered order C,A,D,B, plus an optional leading gutter.

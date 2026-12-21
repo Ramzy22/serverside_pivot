@@ -278,13 +278,24 @@ def _drill(payload):
     adapter.controller.load_data_from_arrow("d", pa.table({"region": ["North", "North", "South"], "v": [1, 2, 3]}))
     request = TanStackRequest(operation=TanStackOperation.GET_DATA, table="d", columns=[{"id": "v_sum", "aggregationField": "v",
                               "aggregationFn": "sum"}], filters={}, sorting=[], grouping=["region"], aggregations=[])
-    result = asyncio.run(adapter.handle_drill_through(request, payload))
-    return result.get("total_rows", result.get("totalRows"))
+    try:
+        result = asyncio.run(adapter.handle_drill_through(request, payload))
+        return result.get("total_rows", result.get("totalRows"))
+    finally:
+        adapter.controller.close()
 
 
 def test_drill_honours_row_fields():  # REQ-DET-001 (legacy ignored rowFields: F-DRILL-FIELDS)
     assert _drill({"rowPath": "North", "rowFields": ["region"]}) == 2
     assert _drill({"row_path": "North", "row_fields": ["region"]}) == 2
+
+
+def test_drill_accepts_escaped_grid_ids_and_rejects_invalid_keys():
+    payload = {"row_path": "South", "row_fields": ["region"]}
+    assert _drill({**payload, "row_key": "@pivot-path:%5B%22North%22%5D"}) == 2
+    for key in ["@pivot-path:invalid", "@pivot-path:[1]", "@pivot-path:[]", "broken"]:
+        with pytest.raises(CoreUnsupported):
+            _drill({**payload, "row_key": key})
 
 
 @pytest.mark.parametrize("totals", [False, True])

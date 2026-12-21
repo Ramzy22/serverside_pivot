@@ -24,6 +24,7 @@ const MultiSelectFilter = ({ options = [], optionMeta = null, onSearchOptions, o
     const [manualValue, setManualValue] = useState('');
     /** @type {any} */
     const remoteOptions = typeof onSearchOptions === 'function';
+    const searchFailed = remoteOptions && optionMeta?.failed === true && optionMeta.search === search;
 
     useEffect(() => {
         // Initialize from current filter if it's an 'in' type
@@ -36,13 +37,13 @@ const MultiSelectFilter = ({ options = [], optionMeta = null, onSearchOptions, o
     }, [currentFilter]);
 
     useEffect(() => {
-        if (!remoteOptions) return undefined;
+        if (!remoteOptions || searchFailed) return undefined;
         /** @type {any} */
         const timeout = setTimeout(() => {
             onSearchOptions(search);
         }, 250);
         return () => clearTimeout(timeout);
-    }, [onSearchOptions, remoteOptions, search]);
+    }, [onSearchOptions, remoteOptions, search, searchFailed]);
 
     /** @type {any} */
     const filteredOptions = useMemo(() => {
@@ -174,6 +175,18 @@ const MultiSelectFilter = ({ options = [], optionMeta = null, onSearchOptions, o
                     Add
                 </button>
             </div>
+            {searchFailed && (
+                <div role="status" style={filterHintStyle(theme)}>
+                    Couldn’t load options.{' '}
+                    <button type="button" style={filterButtonStyle(theme, 'ghost')} onClick={() => {
+                        if (optionMeta.offset > 0 && typeof onLoadMoreOptions === 'function') {
+                            onLoadMoreOptions(search, optionMeta.offset);
+                        } else {
+                            onSearchOptions(search);
+                        }
+                    }}>Retry</button>
+                </div>
+            )}
             <div role="listbox" aria-multiselectable="true" aria-label="Values" style={{ ...filterCardStyle(theme), overflowY: 'auto', flex: 1, minHeight: '96px', maxHeight: '220px' }}>
                 {visibleOptions.length === 0 ? <div style={{ ...filterHintStyle(theme), padding:'8px' }}>{loading ? 'Loading options...' : 'No options...'}</div> :
                 visibleOptions.map(/** @param {any} [opt] @param {any} [i] @returns {any} */ (opt, i) => (
@@ -192,7 +205,7 @@ const MultiSelectFilter = ({ options = [], optionMeta = null, onSearchOptions, o
                         Showing first {LOCAL_RENDER_LIMIT}. Search to narrow the list.
                     </div>
                 )}
-                {remoteHasMore && (
+                {remoteHasMore && !searchFailed && (
                     <button
                         type="button"
                         disabled={loading}

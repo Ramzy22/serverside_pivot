@@ -219,7 +219,7 @@ function lifecycleHarness(payloadTransport, overrides = {}) {
         useRef: () => handledUnkeyedDataErrorsRef,
     });
     const {useRuntimeResponseLifecycle} = load('runtime/useRuntimeResponseLifecycle.js');
-    const {useRuntimeDataCommit} = load('hooks/useRuntimeDataCommit.js');
+    const {useRuntimeDataCommit} = load('hooks/useRuntimeDataCommit.ts');
     const committed = [];
     const resolved = [];
     const notifications = [];

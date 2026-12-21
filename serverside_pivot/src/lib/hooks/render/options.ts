@@ -1,0 +1,91 @@
+import type { CellAnchor, FillRange } from '../useCellInteraction';
+import type useStickyStyles from '../useStickyStyles';
+import type { usePivotFieldInteractions } from '../usePivotFieldInteractions';
+import type { Column, ColumnPinningState, Header, Table } from '@tanstack/react-table';
+import type { SortConfig, PivotRuntimeRow } from '../../runtime/runtimeDomains';
+import type { ViewportSubscriptionStore } from '../../runtime/useViewportSubscriptionStore';
+import type { InteropValue } from '../interop';
+
+type HeaderDragHandler = (
+    event: React.DragEvent<HTMLElement>,
+    columnId: string,
+    header: Header<PivotRuntimeRow, unknown>,
+) => void;
+
+export interface RenderHelpersOptions {
+    serverSide: boolean;
+    selectedCells: Record<string, boolean>;
+    fillRange: FillRange | null;
+    dragStart: CellAnchor | null;
+    theme: InteropValue;
+    getStickyStyle: ReturnType<typeof useStickyStyles>['getStickyStyle'];
+    isDarkTheme: (theme: InteropValue) => boolean;
+    handleCellMouseDown: (...args: InteropValue[]) => InteropValue;
+    handleCellMouseEnter: (...args: InteropValue[]) => InteropValue;
+    onApiCellClick?: (rowId: string, columnId: string, value: unknown, event: MouseEvent) => void;
+    publicSelectedRowIds: ReadonlySet<string>;
+    rowApiRenderRevision: number;
+    publicRowPresentation: InteropValue;
+    handleContextMenu: (...args: InteropValue[]) => InteropValue;
+    handleFillMouseDown: (...args: InteropValue[]) => InteropValue;
+    visibleLeafColIndexMap: ReadonlyMap<string, number>;
+    lastSelected: CellAnchor | null;
+    styles: InteropValue;
+    getConditionalStyle: (...args: InteropValue[]) => InteropValue;
+    rowHeight: number;
+    headerHeight: number;
+    rowFields: string[];
+    tableRef: React.MutableRefObject<Table<PivotRuntimeRow> | null>;
+    leftCols: Column<PivotRuntimeRow>[];
+    centerCols: Column<PivotRuntimeRow>[];
+    rightCols: Column<PivotRuntimeRow>[];
+    columnPinning: ColumnPinningState;
+    sorting: SortConfig[];
+    sortOptions: InteropValue;
+    fontFamily: string;
+    fontSize: string | number;
+    handleHeaderContextMenu: (...args: InteropValue[]) => InteropValue;
+    getPivotColumnSortField?: (...args: InteropValue[]) => InteropValue;
+    getPivotColumnSortState?: (...args: InteropValue[]) => InteropValue;
+    autoSizeColumn: (columnId: string) => void;
+    autoSizeBounds: InteropValue;
+    hoveredHeaderIdRef: React.MutableRefObject<string | null>;
+    setHoveredHeaderId: React.Dispatch<React.SetStateAction<string | null>>;
+    focusedHeaderIdRef: React.MutableRefObject<string | null>;
+    setFocusedHeaderId: React.Dispatch<React.SetStateAction<string | null>>;
+    onDragStart: ReturnType<typeof usePivotFieldInteractions>['onDragStart'];
+    onHeaderDrop: HeaderDragHandler;
+    onHeaderDragOver: HeaderDragHandler;
+    onHeaderDragEnd: HeaderDragHandler;
+    onHeaderKeyboardMove: ReturnType<typeof usePivotFieldInteractions>['onHeaderKeyboardMove'];
+    onHeaderKeyboardPin: ReturnType<typeof usePivotFieldInteractions>['onHeaderKeyboardPin'];
+    dragOverHeaderId: string | null;
+    dragOverSide: string | null;
+    handleFilterClick: (...args: InteropValue[]) => InteropValue;
+    handleHeaderFilter: (...args: InteropValue[]) => InteropValue;
+    activeFilterCol: string | null;
+    filterAnchorEl: InteropValue;
+    closeFilterPopover: () => void;
+    activeFilterOptions: InteropValue;
+    activeFilterOptionMeta: InteropValue;
+    requestFilterOptions: (...args: InteropValue[]) => InteropValue;
+    filters: InteropValue;
+    selectedCols: ReadonlySet<string>;
+    getHeaderStickyStyle: ReturnType<typeof useStickyStyles>['getHeaderStickyStyle'];
+    dataBarsColumns: ReadonlySet<string>;
+    dataBarMaximums: Record<string, number>;
+    dataBarVariant: string;
+    colorScaleStats: InteropValue;
+    cellFormatRules: InteropValue;
+    resolveEditedCellMarker: (...args: InteropValue[]) => InteropValue;
+    resolveCellDisplayValue: (...args: InteropValue[]) => InteropValue;
+    editedCellEpoch: number;
+    headerFormatting: InteropValue;
+    getLocaleText: (...args: InteropValue[]) => InteropValue;
+    wrapHeaders: boolean;
+    table: Table<PivotRuntimeRow>;
+    selectedRowKeys: ReadonlySet<string>;
+    toggleRowCheckbox: (...args: InteropValue[]) => InteropValue;
+    rowCheckboxMode: string;
+    liveSubscriptionStore?: ViewportSubscriptionStore | null;
+}

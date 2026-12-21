@@ -4,6 +4,7 @@ import { useRuntimeDataCommit } from '../hooks/useRuntimeDataCommit';
 import { useRuntimeTransport } from '../hooks/useRuntimeTransport';
 
 import type { RuntimeRequestV1 } from './runtimeContract';
+import type { PendingFilterOptions } from './filterOptionRequests';
 import type { CoreRuntimeDomain, ExportJobController, PivotObject, PivotRuntimeProps, TransportRuntimeDomain, ViewportRuntimeDomain, WorkspaceRuntimeDomain } from './runtimeDomains';
 import { useRuntimeChartRequestDispatch } from './useRuntimeChartRequestDispatch';
 import { useRuntimeResponseLifecycle } from './useRuntimeResponseLifecycle';
@@ -81,7 +82,7 @@ interface TransportResponseState extends CoreTransportState {
     readonly handledRuntimeResponseKeysRef: RuntimeRef<ReadonlySet<string>>;
     readonly pendingCopyIntentRef: RuntimeRef<PivotObject | null>;
     readonly pendingDataProfilerCommitRef: RuntimeRef<PivotObject | null>;
-    readonly pendingServerFilterOptionsRef: RuntimeRef<PivotObject | null>;
+    readonly pendingServerFilterOptionsRef: RuntimeRef<PendingFilterOptions | null>;
     readonly chartData?: RuntimeResponseData;
     readonly dataOffset?: number;
     readonly dataVersion?: number;

@@ -11,7 +11,7 @@ const react = {
 };
 react.default = react;
 const out = buildSync({
-    entryPoints: [path.join(__dirname, '..', 'serverside_pivot', 'src', 'lib', 'hooks', 'useDismiss.js')],
+    entryPoints: [path.join(__dirname, '..', 'serverside_pivot', 'src', 'lib', 'hooks', 'useDismiss.tsx')],
     bundle: true, write: false, format: 'cjs', platform: 'node', external: ['react', 'react-dom'],
     loader: { '.js': 'jsx' },
 });

@@ -1798,8 +1798,8 @@ export function useCoreRuntimeStage(props: any, payloadTransport?: any) {
     customDimensions: stage.customDimensions || []
   }) : '', [stage.customDimensions, stage.filters, stage.serverSide, stage.tableName]);
   useEffect(() => {
-    if (!stage.serverSide) return;
     stage.pendingServerFilterOptionsRef.current = null;
+    if (!stage.serverSide) return;
     stage.setTransportFilterOptionsState({});
     stage.setTransportFilterOptionMetaState({});
   }, [stage.serverFilterOptionContextKey, stage.serverSide]);

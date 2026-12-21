@@ -6,14 +6,17 @@ const repoRoot = path.resolve(__dirname, '..');
 const frontendRoot = path.join(repoRoot, 'serverside_pivot');
 const babel = require(path.join(frontendRoot, 'node_modules', '@babel', 'core'));
 const presetEnv = require(path.join(frontendRoot, 'node_modules', '@babel', 'preset-env'));
-const sourcePath = path.join(frontendRoot, 'src', 'lib', 'hooks', 'useColumnVirtualizer.js');
+const sourcePath = path.join(frontendRoot, 'src', 'lib', 'hooks', 'useColumnVirtualizer.ts');
 const source = fs.readFileSync(sourcePath, 'utf8').replace(
     'const useStableColumnList =',
     'export const useStableColumnList =',
 );
 const transformed = babel.transformSync(source, {
     filename: sourcePath,
-    presets: [[presetEnv, {targets: {node: 'current'}, modules: 'commonjs'}]],
+    presets: [
+        require(path.join(frontendRoot, 'node_modules', '@babel/preset-typescript')),
+        [presetEnv, {targets: {node: 'current'}, modules: 'commonjs'}],
+    ],
 }).code;
 
 // Minimal hook harness: useStableColumnList only needs useRef, but retaining the
