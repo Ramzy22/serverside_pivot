@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- The hosted Streamlit demo is now the library's landing page. It shows people, trading and revenue workspaces instead of taxi trips, and trades arrive live in the trading one.
+- The hosted Streamlit demo is now the library's landing page. It shows revenue, people and trading workspaces instead of taxi trips. Trades arrive live in the trading one, beside a panel that explains its total P&L as it changes.
 
 ## [0.4.3] - 2026-12-21
 

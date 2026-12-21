@@ -63,7 +63,12 @@ a[data-testid="stBaseLinkButton-secondary"] p { color: #1E293B; }
 
 
 def load(name):
-    """Simulate a view's rows, load them into its pivot, and start its live updates if it has any."""
+    """Simulate a view's rows, load them into its pivot, and start its live updates if it has any.
+
+    Returns the adapter, the row count, the DuckDB database of the figures, the
+    figures of the period before the latest, the function that keeps live updates
+    coming, and the pivot's options.
+    """
     view = SHOWCASES[name]
     period = view["period"]
     figures = ", ".join(sql for _, sql, _, _ in view["metrics"])
@@ -77,8 +82,11 @@ def load(name):
     previous = database.execute(f"SELECT {figures} FROM rows WHERE {period} = ?", [before]).fetchone()
     adapter = create_tanstack_adapter(backend_uri=":memory:")
     adapter.load_data(rows, view["table"])
-    keep_live = view["live"](adapter, view["table"], database) if "live" in view else None
-    return adapter, rows.num_rows, database, previous, keep_live
+    pivot, keep_live = view["pivot"], None
+    if "live" in view:
+        keep_live, comparison = view["live"](adapter, view["table"], database, rows)
+        pivot = {**pivot, "diffConfig": {**pivot["diffConfig"], **comparison}}
+    return adapter, rows.num_rows, database, previous, keep_live, pivot
 
 
 @st.cache_resource(show_spinner=False)
@@ -142,7 +150,7 @@ choice.segmented_control(
     + (" :red-badge[:material/fiber_manual_record: Live]" if "live" in SHOWCASES[name] else ""),
 )
 with st.spinner("Simulating a million rows…"):
-    adapter, row_count, database, previous, keep_live = simulate()[name].result()
+    adapter, row_count, database, previous, keep_live, pivot = simulate()[name].result()
 
 # The chosen view's colour marks the page. Streamlit's own rules are more
 # specific, and the button's attributes differ across Streamlit versions.
@@ -215,10 +223,11 @@ with st.container(key="stage"):
     about, hint = st.container(key="stage-head").columns(2, vertical_alignment="center")
     about.markdown(f"{view['icon']} **{name}** &ensp;·&ensp; {row_count:,} rows, all on the server")
     hint.markdown(
-        ":material/touch_app: Drag a field to pivot, open a group with its arrow, or sort by a column.",
+        ":material/touch_app: "
+        + view.get("hint", "Drag a field to pivot, open a group with its arrow, or sort by a column."),
         text_alignment="right",
     )
-    st_serverside_pivot(adapter, view["table"], key=f"showcase-{view['table']}", **view["pivot"])
+    st_serverside_pivot(adapter, view["table"], key=f"showcase-{view['table']}", **pivot)
 
 with st.container(key="section-why"):
     st.header("Why serverside-pivot", anchor=False)

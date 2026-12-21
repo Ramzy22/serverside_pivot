@@ -111,7 +111,7 @@ WHERE joined < .5 + .125 * (year - 2022) * CASE department WHEN 'Engineering' TH
 """
 
 
-GREEN, ROSE = "#34D399", "#FB7185"
+ROSE = "#FB7185"
 
 
 def _sparkline(kind, color):
@@ -121,11 +121,12 @@ def _sparkline(kind, color):
     }
 
 
-def _pivot(*, rows, column, values, fields, chart, expanded, look, accent, theme="dark", negative=ROSE, **options):
+def _pivot(*, rows, values, fields, expanded, look, accent, column=None, chart=None, theme="dark", negative=ROSE,
+           **options):
     """Options of ``st_serverside_pivot`` shared by the three views."""
     return {
         "row_fields": rows,
-        "col_fields": [column],
+        "col_fields": [column] if column else [],
         "val_configs": values,
         "availableFieldList": fields,
         "expanded": expanded,
@@ -136,7 +137,7 @@ def _pivot(*, rows, column, values, fields, chart, expanded, look, accent, theme
             # The chart covers every column, not only those scrolled into view.
             "source": "pivot", "serverScope": "root", "hierarchyLevel": 1, "orientation": "columns",
             "immersiveMode": True, **chart,
-        }],
+        }] if chart else [],
         "tableCanvasSize": 2.3,
         "style": {"height": "760px", "width": "100%"},
         **options,
@@ -160,13 +161,19 @@ FIRST_LIVE_TRADE, LIVE_TRADES = 10_000_000, 3_000
 LIVE_FOR = 5 * 60
 
 
-def start_live_trades(adapter, table, history):
+def start_live_trades(adapter, table, history, rows):
     """Book a dozen trades every second in the latest month, as a trading desk would.
 
-    Each trade goes to the pivot's table, and to ``latest`` in ``history``: the
-    latest month, which the figures above the pivot add up. Returns a function
-    that keeps the trades coming for ``LIVE_FOR`` seconds.
+    Each trade goes to the pivot's table, loaded from the Arrow table ``rows``, and
+    to ``latest`` in ``history``: the latest month, which the figures above the
+    pivot add up. Returns a function that keeps the trades coming for ``LIVE_FOR``
+    seconds, and the pivot's comparison with the table before any of them.
     """
+    # Taken before the first live trade, so the explain panel can show what they
+    # changed and which rows changed most. Every visitor shares it. It keeps the
+    # loaded rows rather than a copy of them, and the server adds up its totals once.
+    adapter.get_streaming_stack()["source_adapter"].register_immutable_arrow_source(table, rows)
+    before = adapter.capture_baseline(table, label="Before live trades", ttl_seconds=365 * 24 * 3600)
     month = history.execute("SELECT max(month) FROM rows").fetchone()[0]
     instruments = history.execute(
         "SELECT asset_class, desk, instrument, count(*), stddev(pnl), median(notional) "
@@ -205,13 +212,41 @@ def start_live_trades(adapter, table, history):
                 print(f"Live trades: {error}")
 
     threading.Thread(target=book, name="live-trades", daemon=True).start()
-    return lambda: watched.update(until=time.monotonic() + LIVE_FOR)
+    keep_live = lambda: watched.update(until=time.monotonic() + LIVE_FOR)  # noqa: E731
+    return keep_live, {"baselineId": before.snapshot_id, "baselineLabel": before.label}
 
 
 QUARTERS = [f"{year} Q{quarter}" for year in (2025, 2026) for quarter in (1, 2, 3, 4)]
-MONTHS = [f"2026-{month:02}" for month in range(7, 13)]
 
 SHOWCASES = {
+    "Revenue": {
+        "icon": ":material/trending_up:",
+        "sql": REVENUE,
+        "table": "revenue",
+        "period": "quarter",
+        "about": "Two years of subscription revenue, by segment, product and region.",
+        "metrics": [
+            ("Revenue", "sum(revenue)", "${:,.1f}M", 1e-6),
+            ("Customers", "count(*)", "{:,.0f}", 1),
+            ("Gross margin", "sum(margin_usd) / sum(revenue)", "{:.1%}", 1),
+            ("Revenue per customer", "avg(revenue)", "${:,.0f}", 1),
+        ],
+        "pivot": _pivot(
+            rows=["segment", "product", "region"], column="quarter",
+            values=[
+                {"field": "revenue", "agg": "sum", "label": "Revenue", "format": "currency",
+                 "sparkline": _sparkline("area", "#A78BFA")},
+            ],
+            fields=["segment", "product", "region", "channel", "quarter", "revenue", "margin_usd", "margin"],
+            expanded={"Enterprise": True, "Enterprise|||Platform": True},
+            accent="#8B5CF6",
+            look={"dataBarsColumns": [f"{quarter}_revenue_sum" for quarter in QUARTERS]},
+            chart={
+                "id": "revenue", "name": "Revenue by segment", "chartTitle": "Revenue per quarter", "chartType": "area", "barLayout": "stacked",
+                "chartSettings": {"showGradient": True, "valueFormat": "compact"},
+            },
+        ),
+    },
     "People": {
         "icon": ":material/groups:",
         "sql": PEOPLE,
@@ -248,7 +283,9 @@ SHOWCASES = {
         "table": "trading",
         "period": "month",
         "live": start_live_trades,
-        "about": "Six months of trades. New ones arrive every second, and their cells flash as they change.",
+        "about": "Six months of trades. New ones arrive every second, their cells flash, "
+                 "and the panel on the left follows the total P&L.",
+        "hint": "Hover a cell to see its last ticks, and click its card to follow it in the panel.",
         "metrics": [
             ("Profit and loss", "sum(pnl)", "${:,.1f}M", 1e-6),
             ("Volume traded", "sum(notional)", "${:,.1f}B", 1e-9),
@@ -256,49 +293,25 @@ SHOWCASES = {
             ("Trades", "count(*)", "{:,.0f}", 1),
         ],
         "pivot": _pivot(
-            rows=["asset_class", "desk", "instrument"], column="month",
+            rows=["asset_class", "desk", "instrument"],
             values=[
-                {"field": "pnl", "agg": "sum", "label": "P&L", "format": "currency",
-                 "sparkline": _sparkline("area", GREEN)},
+                {"field": "pnl", "agg": "sum", "label": "P&L", "format": "currency"},
+                {"field": "trades", "agg": "sum", "label": "Trades", "format": "fixed:0"},
+                {"field": "notional", "agg": "sum", "label": "Volume", "format": "compact"},
             ],
             fields=["asset_class", "desk", "instrument", "trader", "month", "pnl", "notional", "trades"],
             expanded={"Equities": True, "Equities|||US technology": True},
             accent="#F59E0B",
-            look={"dataBarsColumns": [f"{month}_pnl_sum" for month in MONTHS]},
-            chart={
-                "id": "pnl", "name": "P&L by asset class", "chartTitle": "P&L per month", "chartType": "bar",
-                "chartSettings": {"valueFormat": "compact"},
-            },
+            look={"dataBarsColumns": ["pnl_sum"], "columnDecimalOverrides": {"notional_sum": 1}},
+            # Three columns fill the table's width.
+            fitToWidth=True,
             streamingConfig={"enabled": True, "cadenceMs": 500, "sortLock": "in_place", "flashEnabled": True},
-            # The current month stays on screen, where the live trades land.
-            columnPinning={"left": ["hierarchy"], "right": [f"{MONTHS[-1]}_pnl_sum"]},
-        ),
-    },
-    "Revenue": {
-        "icon": ":material/trending_up:",
-        "sql": REVENUE,
-        "table": "revenue",
-        "period": "quarter",
-        "about": "Two years of subscription revenue, by segment, product and region.",
-        "metrics": [
-            ("Revenue", "sum(revenue)", "${:,.1f}M", 1e-6),
-            ("Customers", "count(*)", "{:,.0f}", 1),
-            ("Gross margin", "sum(margin_usd) / sum(revenue)", "{:.1%}", 1),
-            ("Revenue per customer", "avg(revenue)", "${:,.0f}", 1),
-        ],
-        "pivot": _pivot(
-            rows=["segment", "product", "region"], column="quarter",
-            values=[
-                {"field": "revenue", "agg": "sum", "label": "Revenue", "format": "currency",
-                 "sparkline": _sparkline("area", "#A78BFA")},
-            ],
-            fields=["segment", "product", "region", "channel", "quarter", "revenue", "margin_usd", "margin"],
-            expanded={"Enterprise": True, "Enterprise|||Platform": True},
-            accent="#8B5CF6",
-            look={"dataBarsColumns": [f"{quarter}_revenue_sum" for quarter in QUARTERS]},
-            chart={
-                "id": "revenue", "name": "Revenue by segment", "chartTitle": "Revenue per quarter", "chartType": "area", "barLayout": "stacked",
-                "chartSettings": {"showGradient": True, "valueFormat": "compact"},
+            # The explain panel follows the total P&L, which every trade changes. The
+            # dashboard adds the comparison with the table before the live trades.
+            diffConfig={
+                "showPnlExplain": True, "explainPosition": "left",
+                "explainCell": {"row": "__grand_total__", "column": "pnl_sum",
+                                "rowLabel": "All trades", "columnLabel": "P&L"},
             },
         ),
     },

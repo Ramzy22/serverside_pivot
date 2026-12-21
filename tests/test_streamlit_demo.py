@@ -1,6 +1,7 @@
 """The public Streamlit demo: every view loads, and its headline figures match its pivot."""
 
 import importlib
+import itertools
 import sys
 from pathlib import Path
 
@@ -22,7 +23,7 @@ from streamlit_serverside_pivot import app_runtime  # noqa: E402
 
 @pytest.fixture
 def view(monkeypatch):
-    """Open the page on a view; return its metrics, its pivot options and the rows its pivot loads."""
+    """Open the page on a view; return its metrics, its pivot options, and a function that reads its pivot."""
     # As Streamlit does, but only for this test: other tests import another ``app``.
     monkeypatch.syspath_prepend(str(_DEMO))
     # No live trades, so the figures and the pivot are read on the same data.
@@ -41,17 +42,26 @@ def view(monkeypatch):
         assert not page.exception
         options = mounted["configuration"]
         fields = ("rowFields", "colFields", "valConfigs", "expanded")
-        response = client.post(
-            f"{app_runtime.ROUTE_PREFIX}/v1/runtime",
-            headers=mounted["transportHeaders"],
-            json={
-                "schemaVersion": 1, "kind": "data", "requestId": "1", "table": options["table"],
-                "state": {field: options[field] for field in fields},
-                "payload": {"intent": "viewport", "start": 0, "end": 100, "include_grand_total": True},
-            },
-        ).json()
-        assert response["status"] == "data", response
-        return {metric.label: metric.value for metric in page.metric}, options, response["payload"]["data"]
+        # A new layout takes a new epoch, as in the browser, or the server answers "stale".
+        requests = itertools.count(1)
+
+        def read(**changes):
+            """The pivot's first rows by path, with ``changes`` to its state."""
+            number = next(requests)
+            response = client.post(
+                f"{app_runtime.ROUTE_PREFIX}/v1/runtime",
+                headers=mounted["transportHeaders"],
+                json={
+                    "schemaVersion": 1, "kind": "data", "requestId": str(number), "table": options["table"],
+                    "stateEpoch": number, "windowSeq": number,
+                    "state": {**{field: options[field] for field in fields}, **changes},
+                    "payload": {"intent": "viewport", "start": 0, "end": 100, "include_grand_total": True},
+                },
+            ).json()
+            assert response["status"] == "data", response
+            return {row["_path"]: row for row in response["payload"]["data"]}
+
+        return {metric.label: metric.value for metric in page.metric}, options, read
 
     yield open_view
     app_runtime._views.clear()
@@ -64,10 +74,17 @@ def view(monkeypatch):
     ("People", "Employees", "2026_headcount_sum", lambda value: f"{value:,.0f}"),
 ])
 def test_view(view, name, metric, column, shown):
-    metrics, options, rows = view(name)
-    by_path = {row["_path"]: row for row in rows}
+    metrics, options, read = view(name)
+    showcase = importlib.import_module("showcases").SHOWCASES[name]
+    by_path = read()
 
-    assert metrics[metric] == shown(by_path["__grand_total__"][column])
-    assert set(options["viewState"]["dataBarsColumns"]) <= rows[0].keys()
+    # The figures add up the latest period, which a pivot may not be split by.
+    assert metrics[metric] == shown(read(colFields=[showcase["period"]])["__grand_total__"][column])
+    assert set(options["viewState"]["dataBarsColumns"]) <= by_path["__grand_total__"].keys()
     for group in options["expanded"]:
         assert any(path.startswith(f"{group}|||") for path in by_path), f"{group} opens on nothing"
+    if "live" in showcase:
+        # The explain panel opens on a cell the pivot has, against the table before the live trades.
+        explained = options["diffConfig"]["explainCell"]
+        assert explained["column"] in by_path[explained["row"]]
+        assert options["diffConfig"]["baselineId"]
