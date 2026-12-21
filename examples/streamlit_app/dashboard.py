@@ -1,4 +1,4 @@
-"""The landing page of serverside-pivot: three analytics workspaces over a million rows each."""
+"""The landing page of serverside-pivot: three analytics workspaces over half a million rows each."""
 
 from concurrent.futures import ThreadPoolExecutor
 
@@ -97,7 +97,7 @@ def simulate():
 
 
 st.set_page_config(
-    page_title="serverside-pivot: pivot a million rows in Streamlit", page_icon=":material/pivot_table_chart:",
+    page_title="serverside-pivot: pivot half a million rows in Streamlit", page_icon=":material/pivot_table_chart:",
     layout="wide",
 )
 st.html("""<style>
@@ -130,7 +130,7 @@ with st.container(key="hero"):
         ":blue-badge[:material/lock_open: Open source] :blue-badge[:material/balance: MIT license] "
         ":blue-badge[:material/widgets: Streamlit, Dash and React]"
     )
-    words.title("Pivot a million rows in Streamlit", anchor=False)
+    words.title("Pivot half a million rows in Streamlit", anchor=False)
     words.markdown(
         "**serverside-pivot** is a pivot table that leaves your data in DuckDB or your warehouse. "
         "Grouping, totals, sorting and filters run there, and the browser receives only the cells on screen, "
@@ -149,7 +149,7 @@ choice.segmented_control(
     format_func=lambda name: f"{SHOWCASES[name]['icon']} {name}"
     + (" :red-badge[:material/fiber_manual_record: Live]" if "live" in SHOWCASES[name] else ""),
 )
-with st.spinner("Simulating a million rows…"):
+with st.spinner("Simulating half a million rows…"):
     adapter, row_count, database, previous, keep_live, pivot = simulate()[name].result()
 
 # The chosen view's colour marks the page. Streamlit's own rules are more

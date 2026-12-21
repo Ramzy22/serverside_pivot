@@ -24,7 +24,7 @@ WITH customers AS (
         pick(i, 3, ['North America', 'North America', 'Europe', 'Europe', 'Asia Pacific', 'Latin America']) AS region,
         pick(i, 4, ['Direct sales', 'Partners', 'Inbound', 'Referral']) AS channel,
         exp(0.45 * normal(i, 5)) AS scale, 0.05 * normal(i, 7) AS drift, unit(i, 9) AS stay
-    FROM range(176000) t(i)
+    FROM range(88700) t(i)
 ), segments AS (
     SELECT *, CASE WHEN size < .03 THEN 'Enterprise' WHEN size < .15 THEN 'Mid-market'
         WHEN size < .5 THEN 'Small business' ELSE 'Self-serve' END AS segment
@@ -79,7 +79,7 @@ FROM (
         round(90000 * exp(.8 * normal(i, 25)), 2) AS notional,
         round(90000 * volatility / 100 * (
             normal(i, 27) + .10 * normal(n * 10 + m, 29) + .05 * normal(n, 31) + .018), 2) AS pnl
-    FROM (SELECT i, (hash(i, 21) % 93)::INTEGER AS slot, (hash(i, 22) % 6)::INTEGER AS m FROM range(1000000) t(i))
+    FROM (SELECT i, (hash(i, 21) % 93)::INTEGER AS slot, (hash(i, 22) % 6)::INTEGER AS m FROM range(500000) t(i))
     JOIN slots USING (slot)
 )
 """
@@ -90,7 +90,7 @@ WITH people AS (
     SELECT i, pick(i, 41, ['Engineering', 'Engineering', 'Engineering', 'Sales', 'Sales', 'Operations', 'Operations', 'Finance', 'Marketing']) AS department,
         (hash(i, 42) % 4)::INTEGER AS team, unit(i, 43) AS rank, unit(i, 44) AS joined, normal(i, 45) AS skill,
         pick(i, 47, ['Geneva', 'London', 'New York', 'Singapore', 'São Paulo']) AS office
-    FROM range(290000) t(i)
+    FROM range(138600) t(i)
 )
 SELECT department, CASE department
         WHEN 'Engineering' THEN ['Platform', 'Data & AI', 'Product', 'Security'][team + 1]
