@@ -28,7 +28,7 @@ Showcases demonstrating host-neutral execution across Dash, React, and Streamlit
 | **Dash** | `python examples/flagship_dash.py` | Traditional Dash component/callback adapter. |
 | **React** | `node serverside_pivot/node_modules/vite/bin/vite.js --config examples/flagship_react/vite.config.ts` | Public `PivotWorkspace` React API with direct HTTP transport. |
 | **Streamlit** | `streamlit run examples/flagship_streamlit.py --server.port 8502` | Streamlit zero-rerun component: viewport requests do not trigger Python re-execution. |
-| **Streamlit, hosted** | `streamlit run examples/streamlit_app/app.py` | One million real New York taxi trips, with the API served by Streamlit itself. Use this entry point on Community Cloud; it needs no other server. [Live demo](https://serverside-pivot.streamlit.app) |
+| **Streamlit, hosted** | `streamlit run examples/streamlit_app/app.py` | The library's landing page: revenue, people and trading workspaces of half a million simulated rows each, with live trades and a panel that explains their total, and the API served by Streamlit itself. Use this entry point on Community Cloud; it needs no other server. [Live demo](https://serverside-pivot.streamlit.app) |
 
 React and the first Streamlit example share the host-neutral V1 service:
 

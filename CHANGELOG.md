@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The hosted Streamlit demo is now the library's landing page. It shows revenue, people and trading workspaces instead of taxi trips. Trades arrive live in the trading one, beside a panel that explains its total P&L as it changes.
 - The grid loads live-cell rendering with the live panel, reducing the initial download.
 - The Python package includes the shared TanStack request and response types. Existing transport imports still work.
 - Grid hooks now use TypeScript. The database mutation executor uses a separate controller interface. Public cell editing remains disabled.
