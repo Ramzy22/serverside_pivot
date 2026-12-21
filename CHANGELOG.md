@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-22
+
+### Fixed
+
+- Numbers on colour-scale cells are readable in every theme. Their text colour depended on the palette colour alone, not on the cell surface under the tint. Mid-tone cells in dark themes therefore got near-black text on dark green or red, and light themes kept grey text on strong tints. The pivot now judges the colour the cell actually shows. It keeps the theme's text where that meets WCAG AA (4.5:1). Otherwise it uses near-black or white, or black on the few mid-tones where neither does.
+
+### Changed
+
+- Automated tests now cover Streamlit live updates: requests use the pivot's own route and carry the session's access grant. The 0.4.3 fix was only checked by hand.
+
 ## [0.4.4] - 2026-12-21
 
 ### Fixed
