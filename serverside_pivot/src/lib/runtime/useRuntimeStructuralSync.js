@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 const DEFAULT_SERVER_SIDE_BLOCK_SIZE = 48;
 /** @type {Record<string, any>} */
@@ -12,6 +12,9 @@ const SCHEMA_SHAPE_CHANGE_KEYS = new Set(['viewMode', 'detailMode', 'treeConfig'
  * Synchronizes structural grid state with Dash and starts the corresponding
  * server-side data request. The three request paths are explicit: local UI,
  * hierarchy expansion, and cache-invalidating structural changes.
+ *
+ * Returns `replayRequest(version)`, which sends the latest of these requests
+ * again after a server that could not answer it.
   @param {any} p0 @returns {any} */
 export function useRuntimeStructuralSync({
   actions: {
@@ -34,8 +37,10 @@ export function useRuntimeStructuralSync({
     needsColSchemaRef,
     parentRef,
     pendingExpansionRef,
+    requestVersionRef,
     sessionIdRef,
     setPropsRef,
+    structuralPendingVersionRef,
   },
   state: {
     clientEngine,
@@ -87,6 +92,36 @@ export function useRuntimeStructuralSync({
   /** @type {any} */
   const serverSideRef = useRef(serverSide);
   serverSideRef.current = serverSide;
+  /** @type {any} */
+  const lastRequestPayloadRef = useRef(null);
+  /** @type {any} */
+  const replayActionsRef = useRef(null);
+  replayActionsRef.current = { buildLayoutRequestFields, markRequestPending };
+  // While one of these requests is unanswered, viewport requests wait for it.
+  // A server that asks for the layout again, or drops the request, must
+  // therefore get the same request back: nothing else would load its rows.
+  const replayRequest = useCallback(/** @param {any} [version] @returns {boolean} */ version => {
+    const payload = lastRequestPayloadRef.current;
+    if (!payload || payload.version !== version || version !== requestVersionRef.current) return false;
+    lastRequestPayloadRef.current = null;
+    const nextVersion = version + 1;
+    requestVersionRef.current = nextVersion;
+    if (pendingExpansionRef.current) pendingExpansionRef.current.expectedVersion = nextVersion;
+    if (structuralPendingVersionRef.current) structuralPendingVersionRef.current.version = nextVersion;
+    replayActionsRef.current.markRequestPending({
+      version: nextVersion, reqStart: payload.start, reqEnd: payload.end, colStart: payload.col_start, colEnd: payload.col_end,
+    });
+    setPropsRef.current({
+      runtimeRequest: {
+        kind: 'data',
+        payload: {
+          ...payload, version: nextVersion, window_seq: nextVersion,
+          ...replayActionsRef.current.buildLayoutRequestFields(true, true),
+        },
+      },
+    });
+    return true;
+  }, [pendingExpansionRef, requestVersionRef, setPropsRef, structuralPendingVersionRef]);
   useEffect(() => {
     return () => {
       if (serverSideRef.current && Number(latestDataVersionRef.current || 0) === 0) {
@@ -145,6 +180,12 @@ export function useRuntimeStructuralSync({
       return;
     }
 
+    /** @param {any} [payload] @returns {void} */
+    const sendRequest = payload => {
+      lastRequestPayloadRef.current = payload;
+      setPropsRef.current({ ...nextProps, runtimeRequest: { kind: 'data', payload } });
+    };
+
     /** @returns {any} */
     const clearExpansionScrollRestore = () => {
       expansionScrollRestoreRef.current = null;
@@ -184,24 +225,18 @@ export function useRuntimeStructuralSync({
         pendingExpansionRef.current.expectedVersion = tx.version;
       }
       markRequestPending({ version: tx.version, reqStart: alignedStart, reqEnd: alignedEnd, colStart: expansionColumnWindow.start, colEnd: expansionColumnWindow.end });
-      setPropsRef.current({
-        ...nextProps,
-        runtimeRequest: {
-          kind: 'data',
-          payload: {
-            table: tableName || undefined, start: alignedStart, end: alignedEnd, count: extendedCount,
-            version: tx.version, window_seq: tx.version, state_epoch: tx.stateEpoch,
-            session_id: sessionIdRef.current, client_instance: clientInstanceRef.current,
-            abort_generation: tx.abortGeneration, intent: 'expansion',
-            col_start: expansionColumnWindow.start !== null ? expansionColumnWindow.start : undefined,
-            col_end: expansionColumnWindow.end !== null ? expansionColumnWindow.end : undefined,
-            needs_col_schema: needsColSchemaRef.current && serverSide || undefined,
-            include_grand_total: serverSidePinsGrandTotal || undefined,
-            layout_mode: layoutMode, show_subtotal_footers: showSubtotals,
-            state_override: requestStateOverride || undefined,
-            ...buildLayoutRequestFields(false, true),
-          },
-        },
+      sendRequest({
+        table: tableName || undefined, start: alignedStart, end: alignedEnd, count: extendedCount,
+        version: tx.version, window_seq: tx.version, state_epoch: tx.stateEpoch,
+        session_id: sessionIdRef.current, client_instance: clientInstanceRef.current,
+        abort_generation: tx.abortGeneration, intent: 'expansion',
+        col_start: expansionColumnWindow.start !== null ? expansionColumnWindow.start : undefined,
+        col_end: expansionColumnWindow.end !== null ? expansionColumnWindow.end : undefined,
+        needs_col_schema: needsColSchemaRef.current && serverSide || undefined,
+        include_grand_total: serverSidePinsGrandTotal || undefined,
+        layout_mode: layoutMode, show_subtotal_footers: showSubtotals,
+        state_override: requestStateOverride || undefined,
+        ...buildLayoutRequestFields(false, true),
       });
       return;
     }
@@ -217,23 +252,17 @@ export function useRuntimeStructuralSync({
       /** @type {any} */
       const initialEnd = DEFAULT_SERVER_SIDE_BLOCK_SIZE - 1;
       markRequestPending({ version: tx.version, reqStart: 0, reqEnd: initialEnd, colStart: sortingColumnWindow.start, colEnd: sortingColumnWindow.end });
-      setPropsRef.current({
-        ...nextProps,
-        runtimeRequest: {
-          kind: 'data',
-          payload: {
-            table: tableName || undefined, start: 0, end: initialEnd, count: initialEnd + 1,
-            version: tx.version, window_seq: tx.version, state_epoch: tx.stateEpoch,
-            session_id: sessionIdRef.current, client_instance: clientInstanceRef.current,
-            abort_generation: tx.abortGeneration, intent: 'viewport',
-            col_start: sortingColumnWindow.start !== null ? sortingColumnWindow.start : undefined,
-            col_end: sortingColumnWindow.end !== null ? sortingColumnWindow.end : undefined,
-            include_grand_total: serverSidePinsGrandTotal || undefined,
-            immersive_mode: immersiveMode || undefined, layout_mode: layoutMode,
-            show_subtotal_footers: showSubtotals, state_override: requestStateOverride || undefined,
-            ...buildLayoutRequestFields(false, true),
-          },
-        },
+      sendRequest({
+        table: tableName || undefined, start: 0, end: initialEnd, count: initialEnd + 1,
+        version: tx.version, window_seq: tx.version, state_epoch: tx.stateEpoch,
+        session_id: sessionIdRef.current, client_instance: clientInstanceRef.current,
+        abort_generation: tx.abortGeneration, intent: 'viewport',
+        col_start: sortingColumnWindow.start !== null ? sortingColumnWindow.start : undefined,
+        col_end: sortingColumnWindow.end !== null ? sortingColumnWindow.end : undefined,
+        include_grand_total: serverSidePinsGrandTotal || undefined,
+        immersive_mode: immersiveMode || undefined, layout_mode: layoutMode,
+        show_subtotal_footers: showSubtotals, state_override: requestStateOverride || undefined,
+        ...buildLayoutRequestFields(false, true),
       });
       return;
     }
@@ -271,23 +300,19 @@ export function useRuntimeStructuralSync({
     /** @type {any} */
     const structuralColEnd = shouldUseFullInitialColumnWindow ? null : structuralColumnWindow.end;
     markRequestPending({ version: tx.version, reqStart: structuralStart, reqEnd: structuralEnd, colStart: structuralColStart, colEnd: structuralColEnd });
-    setPropsRef.current({
-      ...nextProps,
-      runtimeRequest: {
-        kind: 'data',
-        payload: {
-          table: tableName || undefined, start: structuralStart, end: structuralEnd, count: structuralWindowSize,
-          version: tx.version, window_seq: tx.version, state_epoch: tx.stateEpoch,
-          session_id: sessionIdRef.current, client_instance: clientInstanceRef.current,
-          abort_generation: tx.abortGeneration, intent: 'structural',
-          col_start: structuralColStart !== null ? structuralColStart : undefined,
-          col_end: structuralColEnd !== null ? structuralColEnd : undefined,
-          needs_col_schema: serverSide || undefined, include_grand_total: serverSidePinsGrandTotal || undefined,
-          immersive_mode: immersiveMode || undefined, layout_mode: layoutMode,
-          show_subtotal_footers: showSubtotals, state_override: requestStateOverride || undefined,
-          ...buildLayoutRequestFields(schemaShapeChanged, true),
-        },
-      },
+    sendRequest({
+      table: tableName || undefined, start: structuralStart, end: structuralEnd, count: structuralWindowSize,
+      version: tx.version, window_seq: tx.version, state_epoch: tx.stateEpoch,
+      session_id: sessionIdRef.current, client_instance: clientInstanceRef.current,
+      abort_generation: tx.abortGeneration, intent: 'structural',
+      col_start: structuralColStart !== null ? structuralColStart : undefined,
+      col_end: structuralColEnd !== null ? structuralColEnd : undefined,
+      needs_col_schema: serverSide || undefined, include_grand_total: serverSidePinsGrandTotal || undefined,
+      immersive_mode: immersiveMode || undefined, layout_mode: layoutMode,
+      show_subtotal_footers: showSubtotals, state_override: requestStateOverride || undefined,
+      ...buildLayoutRequestFields(schemaShapeChanged, true),
     });
   }, [beginExpansionRequest, beginStructuralTransaction, buildLayoutRequestFields, buildRuntimeRequestStateOverride, clientEngine, clientInstanceRef, clientRuntimeActive, colFields, columnOrder, columnPinning, columnSizing, columnVisibility, customDimensions, detailConfig, detailMode, effectiveSortOptions, executionMode, expanded, expansionScrollRestoreRafRef, expansionScrollRestoreRef, filters, grandTotalPinOverride, groupAllowUnbalanced, immersiveMode, lastPropsRef, latestDataVersionRef, latestRequestedViewportRef, latestViewportRef, layoutMode, markRequestPending, needsColSchemaRef, parentRef, pendingExpansionRef, reportDef, resolveStableRequestedColumnWindow, rowFields, rowPinning, runtimeMeasureAxis, serverSide, serverSideBlockSize, serverSidePinsGrandTotal, sessionIdRef, setPendingColumnSkeletonCount, setPropsRef, showColTotals, showGrandTotal, showRowTotals, showSubtotals, sorting, tableName, treeConfig, unbalancedValues, valConfigs, viewMode]);
+
+  return replayRequest;
 }

@@ -105,6 +105,21 @@ export interface DiffConfig {
     readonly displayMode?: DiffDisplayMode;
     readonly changedOnly?: boolean;
     readonly showPnlExplain?: boolean;
+    /** Opens the PnL Explain panel on this cell when the pivot loads. */
+    readonly explainCell?: ExplainCellConfig | null;
+    /** The side of the table the PnL Explain panel docks on (default 'right'). */
+    readonly explainPosition?: ExplainPosition;
+}
+
+export type ExplainPosition = 'left' | 'right';
+
+export interface ExplainCellConfig {
+    /** The row's path, its members joined by '|||' (e.g. 'Equities|||Europe'). */
+    readonly row: string;
+    /** The column id (e.g. 'pnl_sum', or '2026-12_pnl_sum' under a column field). */
+    readonly column: string;
+    readonly rowLabel?: string;
+    readonly columnLabel?: string;
 }
 
 export interface StreamUpdateBatch {
@@ -256,4 +271,5 @@ export interface SubscriptionStatusSnapshot {
     readonly showSparklineTooltip: boolean;
     readonly showPnlExplain: boolean;
     readonly pinnedExplainCell: PinnedExplainCell | null;
+    readonly explainPosition: ExplainPosition;
 }

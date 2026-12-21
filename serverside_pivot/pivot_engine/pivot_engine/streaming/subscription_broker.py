@@ -596,6 +596,10 @@ class SubscriptionBroker:
             gt_base_map = grand_total.get("_baseline") if isinstance(grand_total.get("_baseline"), Mapping) else {}
             gt_delta_map = grand_total.get("_delta") if isinstance(grand_total.get("_delta"), Mapping) else {}
             gt_pct_map = grand_total.get("_pctDelta") if isinstance(grand_total.get("_pctDelta"), Mapping) else {}
+            gt_unit_map = grand_total.get("_deltaUnit") if isinstance(grand_total.get("_deltaUnit"), Mapping) else {}
+            gt_drivers_map = (
+                grand_total.get("_varianceDrivers") if isinstance(grand_total.get("_varianceDrivers"), Mapping) else {}
+            )
             for col_id, new_val in grand_total.items():
                 if col_id in reserved_keys or col_id in row_dim_set:
                     continue
@@ -614,6 +618,9 @@ class SubscriptionBroker:
                     item["baselineValue"] = gt_base_map.get(col_id)
                     item["baselineDelta"] = gt_delta_map.get(col_id)
                     item["baselinePct"] = gt_pct_map.get(col_id)
+                    item["deltaUnit"] = gt_unit_map.get(col_id, "abs")
+                if col_id in gt_drivers_map:
+                    item["varianceDrivers"] = gt_drivers_map.get(col_id)
                 gt_patch[col_id] = item
 
         # Zero-noise guarantee: emit nothing if viewport & Grand Total are identical!

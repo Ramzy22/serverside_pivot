@@ -54,6 +54,8 @@ export {
     type VarianceDriver,
     type CellLiveMeta,
     type PinnedExplainCell,
+    type ExplainCellConfig,
+    type ExplainPosition,
     type SubscriptionStatusSnapshot,
     type WireDecimal,
 } from './runtime/streamingTypes';

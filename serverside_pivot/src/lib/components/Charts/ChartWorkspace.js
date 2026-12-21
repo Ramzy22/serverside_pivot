@@ -67,6 +67,7 @@ export function ChartWorkspace({
     renderChartPane,
     renderFloatingPane,
     renderModal,
+    tableLeadingContent,
     tableAdjacentContent,
     onHorizontalResizeStart,
     onVerticalResizeStart,
@@ -318,6 +319,7 @@ export function ChartWorkspace({
             <div style={{ display: 'flex', flex: 1, minWidth: 0, minHeight: 0, overflow: 'hidden', position: 'relative' }}>
                 {renderModalAt('left')}
                 {renderHorizontalDockGroup(leftPanes, 'left')}
+                {tableLeadingContent}
                 <div
                     data-docked-table-canvas
                     ref={chartLayoutRef}

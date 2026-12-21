@@ -452,12 +452,13 @@ export interface ViewportNavigationPort {
 /**
  * Imperative delivery callbacks are constructed by viewport presentation but
  * consumed by the transport response lifecycle.  They deliberately carry no
- * renderer state: a runtime response can only ask to copy text or start a
- * browser download.
+ * renderer state: a runtime response can only ask to copy text, start a
+ * browser download, or send an unanswered structural request again.
  */
 export interface ViewportDeliveryPort {
     readonly copy: RuntimeCommand;
     readonly download: RuntimeCommand;
+    readonly replay: RuntimeCommand;
 }
 
 export interface ViewportRuntimeDomain {

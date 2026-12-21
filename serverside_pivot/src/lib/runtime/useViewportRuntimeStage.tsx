@@ -1007,7 +1007,10 @@ export function useViewportRuntimeStage(input, transport, rowEvents?: PivotRowOp
       stage.latestLayoutSentManifestRef.current = stage.pivotLayoutOrder;
       stage.layoutScopeCacheKeyRef.current = stage.serverSideCacheKey;
       if (scopeChanged) stage.layoutRevisionRef.current = null;
-      if (fields.layoutManifest !== undefined) stage.layoutAcknowledgedManifestRef.current = '__layout_pending__';
+      // A manifest sent again after `layout_required` may return its known revision.
+      if (fields.layoutManifest !== undefined && stage.layoutAcknowledgedManifestRef.current !== '__layout_retry__') {
+        stage.layoutAcknowledgedManifestRef.current = '__layout_pending__';
+      }
     }
     return fields;
   }, [stage.pivotLayoutOrder, stage.columnPinning, stage.cachedColSchema, stage.pivotPinnedLayoutIds, stage.serverSideCacheKey]);

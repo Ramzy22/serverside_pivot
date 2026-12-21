@@ -13,7 +13,7 @@ import {
 import {
     INTERNAL_COL_IDS, MAX_PANEL_CATEGORIES, MAX_PANEL_SERIES,
     MAX_SELECTION_CATEGORIES, MAX_SELECTION_SERIES,
-    CHART_HEIGHT, CHART_WIDTH, DEFAULT_COLORS, COLOR_PALETTES,
+    CHART_HEIGHT, CHART_WIDTH, MIN_CHART_WIDTH, DEFAULT_COLORS, COLOR_PALETTES,
     COLOR_PALETTE_NAMES, resolvePalette, VALID_COMBO_LAYER_TYPES,
     VALID_COMBO_LAYER_AXES, DEFAULT_COMBO_LAYER_SEQUENCE,
     VALUE_FORMAT_MODES,
@@ -575,7 +575,7 @@ export const SvgChart = ({
     /** @type {[any, (...args: any[]) => any]} */
     const [measuredChartWidth, setMeasuredChartWidth] = useState(CHART_WIDTH);
     /** @type {any} */
-    const resolvedChartWidth = Math.max(CHART_WIDTH, Number.isFinite(measuredChartWidth) ? Math.floor(measuredChartWidth) : CHART_WIDTH);
+    const resolvedChartWidth = Math.max(MIN_CHART_WIDTH, Number.isFinite(measuredChartWidth) ? Math.floor(measuredChartWidth) : CHART_WIDTH);
 
     useEffect(() => {
         const element = chartContainerRef.current;

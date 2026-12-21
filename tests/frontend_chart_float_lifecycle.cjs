@@ -141,3 +141,34 @@ test('floating drag and resize update the same pane through its command owner', 
         global.window = previousWindow;
     }
 });
+
+test('a docked chart covers every pivot value of its measure and names them as the grid does', () => {
+    const {resolveChartModelColumns} = load('hooks/usePivotNormalization.js');
+    const {buildPivotChartModel} = load('utils/chartModelBuilders.js');
+    const quarters = ['2026 Q1', '2026 Q2', '2026 Q3'];
+    const id = quarter => `${quarter}_revenue_sum`;
+    // The grid nests a measure under its pivot value; the server only sends ids.
+    const grid = quarters.map(quarter => ({id: id(quarter), columnDef: {header: 'Revenue'},
+        parent: {id: `group_${quarter}`, columnDef: {header: quarter}}}));
+    const answer = {columns: quarters.map(quarter => ({id: id(quarter), header: id(quarter), headerVal: id(quarter)}))};
+    const rows = [{_id: 'Enterprise', _path: 'Enterprise', depth: 0, ...Object.fromEntries(quarters.map((quarter, i) => [id(quarter), i + 1]))}];
+    const model = buildPivotChartModel(rows, resolveChartModelColumns(answer, grid),
+        {orientation: 'columns', hierarchyLevel: 1, maxHierarchyLevel: 1, measureIds: 'auto'});
+    assert.deepEqual(model.categories, quarters);
+    assert.deepEqual(model.series.map(series => series.values), [[1, 2, 3]]);
+    // A column the grid does not show keeps the server's name.
+    assert.equal(resolveChartModelColumns(answer, []).length, 3);
+    assert.equal(resolveChartModelColumns(answer, grid.slice(1))[0].columnDef.header, id(quarters[0]));
+});
+
+test('closing the chart settings gives a docked pane its own width back', () => {
+    let hints = {sales: 900};
+    const {handleChartCanvasPaneWidthHintChange} = useChartWorkspacePresentation({
+        chartCanvasLayoutRef: ref(null), chartCanvasPanes: [], chartCanvasPaneModels: {}, chartPaneDataById: {},
+        visibleLeafColumns: [], setChartCanvasPaneWidthHints: next => {hints = next(hints);},
+    });
+    handleChartCanvasPaneWidthHintChange('sales', 1000);
+    assert.deepEqual(hints, {sales: 1000});
+    handleChartCanvasPaneWidthHintChange('sales', null);
+    assert.deepEqual(hints, {});
+});

@@ -11,6 +11,8 @@ export const MAX_SELECTION_CATEGORIES = 50;
 export const MAX_SELECTION_SERIES = 12;
 export const CHART_HEIGHT = 320;
 export const CHART_WIDTH = 760;
+// Below this width a chart is scaled down, and its labels with it.
+export const MIN_CHART_WIDTH = 320;
 
 /** @type {any[]} */
 export const DEFAULT_COLORS = ['#2563EB', '#F97316', '#0F766E', '#7C3AED', '#DC2626', '#0891B2'];

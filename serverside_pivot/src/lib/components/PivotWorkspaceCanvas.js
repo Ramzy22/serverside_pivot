@@ -139,6 +139,11 @@ export function PivotWorkspaceCanvas({ canvas, compact = false }) {
     renderChartPane={renderChartCanvasPane}
     renderFloatingPane={renderFloatingChartCanvasPane}
     renderModal={renderChartWorkspaceModal}
+    tableLeadingContent={liveSubscriptionStore ? (
+      <React.Suspense fallback={null}>
+        <LazyLiveExplainSidePanel store={liveSubscriptionStore} theme={theme} position="left" />
+      </React.Suspense>
+    ) : null}
     tableAdjacentContent={<>
       {activeDetailDisplayMode === 'sidepanel' && detailSurface && (
         <React.Suspense fallback={null}>
@@ -155,7 +160,7 @@ export function PivotWorkspaceCanvas({ canvas, compact = false }) {
       )}
       {liveSubscriptionStore ? (
         <React.Suspense fallback={null}>
-          <LazyLiveExplainSidePanel store={liveSubscriptionStore} theme={theme} />
+          <LazyLiveExplainSidePanel store={liveSubscriptionStore} theme={theme} position="right" />
         </React.Suspense>
       ) : null}
       {editPanelEnabled && ((editPanelOpen && editPanelCells.length > 0) || pendingPropagationUpdates) ? (
