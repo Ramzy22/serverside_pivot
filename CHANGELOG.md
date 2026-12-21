@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-21
+
+### Fixed
+
+- Header and sidebar filters now load independently. A failed search or page can be retried, and late replies no longer replace newer results.
+- Partial row windows keep their positions across block boundaries. Changing tables, layouts or block sizes clears incompatible cached rows.
+- Drill-through and live updates distinguish rows that share a display label. Closing or changing a detail panel prevents older replies from reopening it.
+- Superseded requests can no longer replace pinned totals or trigger a layout retry for an older view.
+
+### Changed
+
+- The grid loads live-cell rendering with the live panel, reducing the initial download.
+- The Python package includes the shared TanStack request and response types. Existing transport imports still work.
+- Grid hooks now use TypeScript. The database mutation executor uses a separate controller interface. Public cell editing remains disabled.
+
 ## [0.4.3] - 2026-12-21
 
 ### Added
