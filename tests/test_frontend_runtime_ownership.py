@@ -350,7 +350,7 @@ def test_transport_and_profiler_are_composed_before_interactions():
     root_source = _source("runtime/PivotRuntimeRoot.tsx")
     transport_source = _source("runtime/useTransportRuntime.ts")
     interactions_source = _source("runtime/useCommandRuntimeStage.tsx")
-    profiling_source = _source("hooks/useRuntimeProfiling.js")
+    profiling_source = _source("hooks/useRuntimeProfiling.ts")
 
     assert "useRuntimeProfiling" in transport_source
     assert "useRuntimeTransport" in transport_source
@@ -562,7 +562,7 @@ def test_structural_sync_owns_its_own_previous_state_ref():
 
 
 def test_transport_emits_the_versioned_runtime_envelope_directly():
-    transport_source = _source("hooks/useRuntimeTransport.js")
+    transport_source = _source("hooks/useRuntimeTransport.ts")
 
     assert "const runtimeRequest = normalizeOutgoingRuntimeRequest({ kind, payload });" in transport_source
     assert "runtimeRequest: { kind, payload }" not in transport_source

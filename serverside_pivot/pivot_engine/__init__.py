@@ -15,12 +15,8 @@ __path__ = [_INNER]
 from .scalable_pivot_controller import ScalablePivotController
 
 PivotController = ScalablePivotController  # the single controller (M4)
-from .tanstack_adapter import (
-    TanStackOperation,
-    TanStackPivotAdapter,
-    TanStackRequest,
-    create_tanstack_adapter,
-)
+from .tanstack_adapter import TanStackPivotAdapter, create_tanstack_adapter
+from .types.tanstack import TanStackOperation, TanStackRequest
 from .dash_integration import register_pivot_app
 from .client_mode import (
     configure_pivot_execution,

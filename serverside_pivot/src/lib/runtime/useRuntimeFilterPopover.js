@@ -1,5 +1,6 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { createRuntimeRequest } from './runtimeContract';
+import { filterOptionRequestId } from './filterOptionRequests';
 
 const FILTER_OPTION_PAGE_SIZE = 250;
 
@@ -21,6 +22,7 @@ export function useRuntimeFilterPopover({
   setTransportFilterOptionMetaState,
   showFilters,
 }) {
+  const searchSequence = useRef(0);
   /** @type {(...args: any[]) => any} */
   const handleHeaderFilter = useCallback((columnId, filterValue) => {
     setFilters(/** @param {any} [previous] @returns {any} */ previous => {
@@ -42,15 +44,16 @@ export function useRuntimeFilterPopover({
     /** @type {any} */
     const offset = Number.isFinite(requestedOffset) && requestedOffset > 0 ? Math.floor(requestedOffset) : 0;
     const limit = FILTER_OPTION_PAGE_SIZE;
-    const requestKey = `${columnId}::${search}::${offset}`;
+    const requests = pendingServerFilterOptionsRef.current ??= new Map();
+    const pending = requests.get(columnId);
+    if (pending && pending.search === search && pending.offset === offset) return false;
     /** @type {any} */
     const previousMeta = filterOptionMeta && filterOptionMeta[columnId] ? filterOptionMeta[columnId] : null;
-    if (offset === 0 && Object.prototype.hasOwnProperty.call(filterOptions || {}, columnId) && previousMeta && previousMeta.search === search && previousMeta.loading !== true) {
-      pendingServerFilterOptionsRef.current = null;
+    if (offset === 0 && Object.prototype.hasOwnProperty.call(filterOptions || {}, columnId) && previousMeta && previousMeta.search === search && !previousMeta.loading && !previousMeta.failed) {
       return false;
     }
-    if (pendingServerFilterOptionsRef.current === requestKey) return false;
-    pendingServerFilterOptionsRef.current = requestKey;
+    const nonce = filterOptionRequestId(++searchSequence.current);
+    requests.set(columnId, {columnId, search, offset, requestId: nonce});
     setTransportFilterOptionMetaState(/** @param {any} [previous] @returns {any} */ previous => ({
       ...(previous || {}),
       [columnId]: {
@@ -59,9 +62,9 @@ export function useRuntimeFilterPopover({
         offset,
         limit,
         loading: true,
+        failed: false,
       },
     }));
-    const nonce = `${Date.now()}:${requestKey}`;
     dispatchServerSideRuntimeSetProps({
       runtimeRequest: createRuntimeRequest({
         kind: 'filter_options',
@@ -82,16 +85,12 @@ export function useRuntimeFilterPopover({
   }, [requestFilterOptions, setActiveFilterCol, setFilterAnchorEl, showFilters]);
 
   useEffect(() => {
-    if (!serverSide || !activeFilterCol) {
-      pendingServerFilterOptionsRef.current = null;
-      return;
-    }
-    if (filterOptions && filterOptions[activeFilterCol]) {
-      pendingServerFilterOptionsRef.current = null;
-      return;
-    }
+    if (!serverSide || !activeFilterCol) return;
+    if (filterOptions && filterOptions[activeFilterCol]) return;
+    if (pendingServerFilterOptionsRef.current?.has(activeFilterCol)) return;
+    if (filterOptionMeta?.[activeFilterCol]?.failed) return;
     requestFilterOptions(activeFilterCol);
-  }, [activeFilterCol, filterOptions, pendingServerFilterOptionsRef, requestFilterOptions, serverSide]);
+  }, [activeFilterCol, filterOptionMeta, filterOptions, pendingServerFilterOptionsRef, requestFilterOptions, serverSide]);
 
   /** @type {(...args: any[]) => any} */
   const closeFilterPopover = useCallback(() => {

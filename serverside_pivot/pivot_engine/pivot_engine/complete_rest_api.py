@@ -27,7 +27,8 @@ from pivot_engine.security import (
 )
 from pivot_engine.admin_api import admin_router, require_admin
 
-from pivot_engine.tanstack_adapter import TanStackPivotAdapter, TanStackRequest, TanStackOperation
+from pivot_engine.tanstack_adapter import TanStackPivotAdapter
+from pivot_engine.types.tanstack import TanStackOperation, TanStackRequest
 from pivot_engine.observability import setup_logging, setup_metrics
 from pivot_engine.production_security import ProductionSecuritySettings, install_asgi_security
 from pivot_engine.runtime import (

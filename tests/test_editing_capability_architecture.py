@@ -1,7 +1,6 @@
 import ast
 from pathlib import Path
 
-
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 ENGINE_ROOT = (
     REPOSITORY_ROOT
@@ -11,6 +10,20 @@ ENGINE_ROOT = (
 )
 ADAPTER_PATH = ENGINE_ROOT / "tanstack_adapter.py"
 TRANSACTION_PATH = ENGINE_ROOT / "editing" / "transaction_adapter.py"
+
+
+def test_mutation_executor_uses_only_the_public_controller_contract():
+    path = ENGINE_ROOT / "editing" / "mutation_executor.py"
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    private_accesses = [
+        (node.lineno, node.attr)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Attribute)
+        and node.attr.startswith("_")
+        and isinstance(node.value, ast.Attribute)
+        and node.value.attr == "controller"
+    ]
+    assert private_accesses == []
 
 
 def test_transaction_capability_owns_adapter_transaction_methods():

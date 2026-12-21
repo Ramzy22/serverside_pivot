@@ -31,7 +31,7 @@ from ..core.exec import (
     column_members, detail, distinct_values, execute, materialize, measure_expr, record_predicate,
     records,
 )
-from ..core.identity import CanonicalPathCodec
+from ..core.identity import CanonicalPathCodec, ExactCDCStateError
 from ..core.ir import (
     FORMULA_AGG, MEMBER_AGG, Category, ColumnOrder, Expr, CategoryRule, DerivedMeasure, DetailQuery, DistinctQuery, MeasureFilter, to_wire, MeasureRef, PivotQuery, Predicate, PredicateGroup, Ragged, SortKey, Unpivot, UnpivotMember, Window,
 )
@@ -723,6 +723,17 @@ def _formulas(spec: Any, measures: Sequence[MeasureRef], derived: Sequence[Deriv
     return [MeasureRef(fid, FORMULA_AGG, None, expr=exprs[fid] if fid in resolved else Expr("null")) for fid in ids]
 
 
+def _grid_path(key: str) -> List[Optional[str]]:
+    """Decode the grid's escaped path, preserving nulls and literal separators."""
+    try:
+        parts = json.loads(unquote(key[len(GRID_PATH_PREFIX):]))
+    except ValueError:
+        raise CoreUnsupported(["malformed typed grid path"]) from None
+    if not isinstance(parts, list) or any(v is not None and not isinstance(v, str) for v in parts):
+        raise CoreUnsupported(["malformed typed grid path"])
+    return parts
+
+
 def _expanded(target_paths: Any, rows: Sequence[str], families: Mapping[str, str]) -> Optional[FrozenSet[Tuple[Any, ...]]]:
     if target_paths is True or target_paths is None:
         return None
@@ -733,12 +744,7 @@ def _expanded(target_paths: Any, rows: Sequence[str], families: Mapping[str, str
     for p in paths:
         encoded = len(p) == 1 and isinstance(p[0], str) and p[0].startswith(GRID_PATH_PREFIX)
         if encoded:
-            try:
-                p = json.loads(unquote(p[0][len(GRID_PATH_PREFIX):]))
-            except ValueError:
-                raise CoreUnsupported(["malformed typed expanded path"]) from None
-            if not isinstance(p, list) or any(v is not None and not isinstance(v, str) for v in p):
-                raise CoreUnsupported(["malformed typed expanded path"])
+            p = _grid_path(p[0])
         if not 1 <= len(p) < len(rows):
             continue  # a leaf or over-long path expands nothing
         if not encoded and any(v is None or v == "" for v in p):
@@ -1414,19 +1420,26 @@ def _capture(capture: Dict[str, Any], query: PivotQuery, relation: Any) -> None:
 
 
 def _node_path(payload: Mapping[str, Any], fields: Sequence[str], families: Mapping[str, str]) -> Tuple[Any, ...]:
-    """The typed node path: the canonical ``rowKey`` when sent, else the display path."""
+    """Resolve canonical keys, escaped grid IDs and legacy display paths in one place."""
     key = payload.get("rowKey") or payload.get("row_key")
-    if key:
-        path = CanonicalPathCodec.decode(str(key))
+    display = payload.get("row_path") or payload.get("rowPath") or ""
+    if isinstance(key, str) and key.startswith(GRID_PATH_PREFIX):
+        parts = _grid_path(key)
+    elif key and key != display:
+        # Older detail clients copied the display path into both fields.
+        try:
+            path = CanonicalPathCodec.decode(str(key))
+        except (ValueError, ExactCDCStateError):
+            raise CoreUnsupported(["malformed canonical row key"]) from None
         if len(path) != len(fields):
             raise CoreUnsupported(["row key does not match the row fields"])
         return tuple(path)
-    display = payload.get("row_path") or payload.get("rowPath") or ""
-    parts = str(display).split("|||") if display else []
+    else:
+        parts = str(display).split("|||") if display else []
+        if any(part == "" for part in parts):
+            raise CoreUnsupported(["display path with an empty or NULL member (send rowKey)"])
     if len(parts) != len(fields):
-        raise CoreUnsupported(["display path does not match the row fields"])
-    if any(part == "" for part in parts):
-        raise CoreUnsupported(["display path with an empty or NULL member (send rowKey)"])
+        raise CoreUnsupported(["node path does not match the row fields"])
     return tuple(_coerce(part, families[f]) for part, f in zip(parts, fields, strict=True))
 
 

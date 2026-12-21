@@ -15,7 +15,7 @@ import time
 from dataclasses import replace
 from typing import Any, Callable, Dict, Optional
 
-from ..tanstack_adapter import TanStackOperation, TanStackRequest
+from ..types.tanstack import TanStackOperation, TanStackRequest
 from ..security import MutationAuthorizationError
 from ..security_events import log_authorization_denied
 from ..resource_governor import ResourceExhaustedError, ResourceGovernor, ResourceKind, account_for_principal, current_workload_account

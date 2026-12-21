@@ -14,22 +14,18 @@ Validates:
 from __future__ import annotations
 
 import asyncio
-import inspect
-from pathlib import Path
-from typing import Any, Dict, List
+from typing import List
 import ibis
 import pyarrow as pa
 import pytest
 
 from pivot_engine.backends.capabilities import (
     BackendCapabilities,
-    detect_ibis_backend_name,
     resolve_backend_capabilities,
 )
 from pivot_engine.backends.ibis_backend import IbisBackend
 from pivot_engine.backends.table_catalog import IbisTableCatalog
 from pivot_engine.config import ScalablePivotConfig
-from pivot_engine import PivotController
 from pivot_engine.data_input import normalize_data_input
 from pivot_engine.editing.mutation_executor import DatabaseMutationExecutor
 from pivot_engine.scalable_pivot_controller import ScalablePivotController
@@ -279,11 +275,12 @@ def test_config_cloud_settings_from_env(monkeypatch):
     assert cfg.schema_cache_ttl == 600
 
 
-def test_real_sqlite_ibis_backend_pivot_and_ilike_pushdown(tmp_path):
+def test_real_sqlite_ibis_backend_pivot_and_ilike_pushdown(tmp_path, request):
     """Verify end-to-end non-DuckDB SQL backend execution using Ibis SQLite."""
     db_file = tmp_path / "cloud_sim.sqlite"
     sqlite_uri = f"sqlite:///{db_file.as_posix()}"
     sqlite_con = ibis.sqlite.connect(str(db_file))
+    request.addfinalizer(sqlite_con.disconnect)
     sqlite_con.create_table(
         "warehouse_orders",
         pa.table({
@@ -295,6 +292,7 @@ def test_real_sqlite_ibis_backend_pivot_and_ilike_pushdown(tmp_path):
     )
 
     controller = ScalablePivotController(backend_uri=sqlite_uri)
+    request.addfinalizer(controller.close)
     assert controller.backend_capabilities.backend_name == "sqlite"
     assert controller.backend_capabilities.supports_ilike is False
 

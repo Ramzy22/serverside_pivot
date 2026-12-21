@@ -940,6 +940,7 @@ export function useViewportRuntimeStage(input, transport, rowEvents?: PivotRowOp
     stage.showNotification('Pivot transposed', 'success');
   }, [stage.closeFilterPopover, stage.colFields, stage.rowFields, stage.requestLayoutHistoryCapture, stage.showColTotals, stage.showRowTotals, stage.showNotification]);
   stage.serverSideCacheKey = useMemo(() => JSON.stringify({
+    table: stage.tableName,
     sorting: stage.sorting,
     filters: stage.filters,
     rowFields: stage.rowFields,
@@ -956,25 +957,8 @@ export function useViewportRuntimeStage(input, transport, rowEvents?: PivotRowOp
     showGrandTotal: stage.showGrandTotal ?? null,
     viewMode: stage.viewMode,
     treeConfig: stage.treeConfig || null,
-  }), [stage.sorting, stage.filters, stage.rowFields, stage.colFields, stage.valConfigs, stage.customDimensions, stage.clientRuntimeActive, stage.groupAllowUnbalanced, stage.unbalancedValues, stage.showGrandTotal, stage.viewMode, stage.treeConfig, stage.props.includeSourceRows, stage.props.timeField, stage.props.asOf, stage.props.datasetParameters]);
-  stage.serverSideViewportResetKey = useMemo(() => JSON.stringify({
-    sorting: stage.sorting,
-    filters: stage.filters,
-    rowFields: stage.rowFields,
-    colFields: stage.colFields,
-    valConfigs: stage.valConfigs,
-    customDimensions: stage.customDimensions,
-    clientRuntimeActive: Boolean(stage.clientRuntimeActive),
-    groupAllowUnbalanced: Boolean(stage.groupAllowUnbalanced),
-    unbalancedValues: stage.unbalancedValues || null,
-    includeSourceRows: stage.props.includeSourceRows === true,
-    timeField: stage.props.timeField,
-    asOf: stage.props.asOf,
-    datasetParameters: stage.props.datasetParameters,
-    showGrandTotal: stage.showGrandTotal ?? null,
-    viewMode: stage.viewMode,
-    treeConfig: stage.treeConfig || null,
-  }), [stage.sorting, stage.filters, stage.rowFields, stage.colFields, stage.valConfigs, stage.customDimensions, stage.clientRuntimeActive, stage.groupAllowUnbalanced, stage.unbalancedValues, stage.showGrandTotal, stage.viewMode, stage.treeConfig, stage.props.includeSourceRows, stage.props.timeField, stage.props.asOf, stage.props.datasetParameters]);
+  }), [stage.tableName, stage.sorting, stage.filters, stage.rowFields, stage.colFields, stage.valConfigs, stage.customDimensions, stage.clientRuntimeActive, stage.groupAllowUnbalanced, stage.unbalancedValues, stage.showGrandTotal, stage.viewMode, stage.treeConfig, stage.props.includeSourceRows, stage.props.timeField, stage.props.asOf, stage.props.datasetParameters]);
+  stage.serverSideViewportResetKey = stage.serverSideCacheKey;
   stage.effectiveRowCount = stage.serverSidePinsGrandTotal && stage.rowCount ? Math.max(stage.rowCount - 1, 0) : stage.rowCount;
   stage.statusRowCount = stage.serverSidePinsGrandTotal && stage.rowCount ? Math.max(stage.rowCount - 1, 0) : stage.rowCount;
   const recordProfilerQueuedRequest = transport && transport.profiling && typeof transport.profiling.recordQueued === 'function'
@@ -1209,7 +1193,11 @@ export function useViewportRuntimeStage(input, transport, rowEvents?: PivotRowOp
     showReportConfigColumn: stage.showReportConfigColumn !== false && !stage.immersiveMode,
     onConfigureReportLine: stage.handleConfigureReportLine,
     detailMode: stage.detailMode,
-    isDetailOpenForRow: rowPath => Boolean(stage.detailSurface && stage.detailSurface.rowPath === rowPath),
+    isDetailOpenForRow: (rowPath, rowId) => Boolean(stage.detailSurface && (
+      stage.detailSurface.anchorRowId != null
+        ? stage.detailSurface.anchorRowId === rowId
+        : stage.detailSurface.rowPath === rowPath
+    )),
     onToggleDetail: row => {
       if (stage.toggleDetailForRowRef.current) {
         stage.toggleDetailForRowRef.current(row);

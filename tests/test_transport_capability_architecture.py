@@ -24,21 +24,38 @@ def _method(source: str, name: str) -> ast.FunctionDef:
     )
 
 
-def test_adapter_reexports_stable_transport_contracts():
-    from pivot_engine.tanstack_adapter import (
-        TanStackOperation as AdapterOperation,
-        TanStackRequest as AdapterRequest,
-        TanStackResponse as AdapterResponse,
-    )
-    from pivot_engine.transport import (
-        TanStackOperation,
-        TanStackRequest,
-        TanStackResponse,
-    )
+TANSTACK_TYPES = {"TanStackOperation", "TanStackRequest", "TanStackResponse"}
 
-    assert AdapterOperation is TanStackOperation
-    assert AdapterRequest is TanStackRequest
-    assert AdapterResponse is TanStackResponse
+
+def test_legacy_imports_reexport_the_same_tanstack_types():
+    import pivot_engine
+    from pivot_engine import tanstack_adapter, transport
+    from pivot_engine.transport import contracts
+    from pivot_engine.types import tanstack
+
+    for name in TANSTACK_TYPES:
+        model = getattr(tanstack, name)
+        assert model.__module__ == tanstack.__name__
+        for module in (tanstack_adapter, transport, contracts):
+            assert getattr(module, name) is model
+    assert pivot_engine.TanStackOperation is tanstack.TanStackOperation
+    assert pivot_engine.TanStackRequest is tanstack.TanStackRequest
+
+
+def test_engine_imports_tanstack_types_directly():
+    violations = []
+    for path in [ENGINE_ROOT.parent / "__init__.py", *ENGINE_ROOT.rglob("*.py")]:
+        source = _source(path)
+        if not any(name in source for name in TANSTACK_TYPES):
+            continue
+        for node in ast.walk(ast.parse(source)):
+            if not isinstance(node, ast.ImportFrom):
+                continue
+            if (node.module or "").endswith("types.tanstack"):
+                continue
+            if any(alias.name in TANSTACK_TYPES for alias in node.names):
+                violations.append(f"{path.name}:{node.lineno} from {node.module}")
+    assert not violations, violations
 
 
 def test_adapter_delegates_request_and_response_mapping():

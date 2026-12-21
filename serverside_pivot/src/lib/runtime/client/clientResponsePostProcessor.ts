@@ -2,7 +2,7 @@ import { RUNTIME_SCHEMA_VERSION, type JsonObject as WireJsonObject, type Runtime
 import type { ClientCoreResult } from '../core/clientCoreRuntime';
 type JsonObject = { [key: string]: unknown };
 import { filterDatasetRows } from './duckdbWasmExecutor';
-import { gridPathKey } from '../rowIdentity';
+import { gridPathKey, readGridPathKey } from '../rowIdentity';
 import type {
     AggregatedCellMetrics,
     ClientExecutedDataset,
@@ -1695,14 +1695,28 @@ export class ClientResponsePostProcessor {
         query: DrillThroughQuery
     ): DrillThroughResult {
         const filtered = filterDatasetRows(allRows, plan.filters);
-        const pathParts = query.rowPath ? String(query.rowPath).split('|||').filter(Boolean) : [];
+        const path = String(query.rowPath ?? '');
+        const typedPath = query.pathValues ?? readGridPathKey(path);
+        const pathParts = typedPath ?? (path && path !== '__grand_total__' ? path.split('|||') : []);
+        if (!typedPath && pathParts.length > query.rowFields.length && pathParts[pathParts.length - 1] === '__subtotal__') {
+            pathParts.pop();
+        }
+        const ragged = plan.viewMode === 'pivot' && plan.groupAllowUnbalanced;
+        // A detail request may contain only the representative fields of
+        // the selected group. Match the same compacted path as the pivot.
+        const fields = ragged && plan.rawRequest.state?.rowFields?.length
+            ? plan.rawRequest.state.rowFields : query.rowFields;
         const matched = filtered.filter((row) => {
-            for (let i = 0; i < pathParts.length && i < query.rowFields.length; i += 1) {
-                const rf = query.rowFields[i];
-                const expected = pathParts[i];
-                if (expected === '__grand_total__' || expected === '__subtotal__') continue;
-                if (String(row[rf] ?? 'null') !== expected) return false;
+            let position = 0;
+            for (const field of fields) {
+                if (position === pathParts.length) break;
+                const raw = row[field];
+                if (ragged && isUnbalancedMissingValue(raw, plan.unbalancedValues)) continue;
+                const expected = pathParts[position++];
+                const actual = raw == null ? (typedPath ? null : 'null') : String(raw);
+                if (actual !== expected) return false;
             }
+            if (ragged && position < pathParts.length) return false;
             if (query.colField && query.colVal !== undefined && query.colVal !== '') {
                 const colFields = query.colField.split('_').filter(Boolean);
                 const colVals = String(query.colVal).split('_');
@@ -1768,8 +1782,11 @@ export class ClientResponsePostProcessor {
         const sortDir = detailReq.sortDir === 'desc' ? 'desc' : 'asc';
         const filterText = typeof detailReq.filterText === 'string' ? detailReq.filterText : '';
 
+        const gridId = String(detailReq.anchorRowId ?? '');
+        const rowKey = String(detailReq.rowKey ?? detailReq.row_key ?? '');
+        const pathValues = readGridPathKey(gridId) ?? readGridPathKey(rowKey);
         const result = ClientResponsePostProcessor.executeDrillThroughQuery(executed.allRows, plan, {
-            rowPath,
+            rowPath, pathValues,
             rowFields: plan.rowFields,
             page,
             pageSize,

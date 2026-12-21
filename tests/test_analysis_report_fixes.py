@@ -225,23 +225,20 @@ def test_parameterized_fetchall_has_single_column_mapping_implementation():
 
 
 def test_integer_proportional_aggregate_edit_uses_one_set_based_update():
-    class ProbeController(ScalablePivotController):
-        def __init__(self):
-            self.mutations = []
-            self.fetch_calls = 0
+    from unittest.mock import Mock
 
-        def _execute_parameterized_fetchall(self, sql, params):
-            self.fetch_calls += 1
-            return [
-                {"rowid": 1, "val": 10},
-                {"rowid": 2, "val": 20},
-            ]
+    from pivot_engine.backends.capabilities import resolve_backend_capabilities
+    from pivot_engine.editing import DatabaseMutationExecutor, MutationController
 
-        def _execute_parameterized_mutation(self, sql, params):
-            self.mutations.append((sql, params))
-
-    controller = ProbeController()
-    updated = controller._apply_integer_proportional_sync(
+    controller = Mock(spec_set=MutationController)
+    controller.backend_capabilities = resolve_backend_capabilities(None, connection_uri="duckdb://:memory:")
+    executor = DatabaseMutationExecutor(controller)
+    executor.execute_parameterized_fetchall = Mock(return_value=[
+        {"rowid": 1, "val": 10},
+        {"rowid": 2, "val": 20},
+    ])
+    executor.execute_parameterized_mutation = Mock()
+    updated = executor._apply_integer_proportional_sync(
         "sales_data",
         "sales",
         "region = ?",
@@ -252,9 +249,9 @@ def test_integer_proportional_aggregate_edit_uses_one_set_based_update():
     )
 
     assert updated == 2
-    assert controller.fetch_calls == 1
-    assert len(controller.mutations) == 1
-    sql, params = controller.mutations[0]
+    executor.execute_parameterized_fetchall.assert_called_once()
+    executor.execute_parameterized_mutation.assert_called_once()
+    sql, params = executor.execute_parameterized_mutation.call_args.args
     assert "WITH scaled(target_rowid, new_value) AS (VALUES (?, ?), (?, ?))" in sql
     assert "UPDATE sales_data" in sql
     assert "SET sales = scaled.new_value" in sql
@@ -298,7 +295,7 @@ def test_the_core_result_tier_is_dropped_on_load_and_mutation():
     assert _sums(controller.run_pivot(spec, return_format="dict")) == {"x": 5}
     controller.core_cache.put(
         __import__("pivot_engine.core.cache", fromlist=["key_for"]).key_for("result", "t", "probe"), (0.0, pa.table({})))
-    controller._clear_mutation_caches("t", structural=False)
+    controller.invalidate_mutation_caches("t", structural=False)
     assert controller.core_cache.used_bytes("result") == 0
     controller.close()
 

@@ -8,8 +8,8 @@ from .scalable_pivot_controller import ScalablePivotController
 
 PivotController = ScalablePivotController
 
-# Import tanstack adapter to make it available
-from .tanstack_adapter import create_tanstack_adapter, TanStackRequest, TanStackOperation, TanStackPivotAdapter
+from .tanstack_adapter import TanStackPivotAdapter, create_tanstack_adapter
+from .types.tanstack import TanStackOperation, TanStackRequest
 from .dash_integration import register_pivot_app
 from .client_mode import (
     configure_pivot_execution,

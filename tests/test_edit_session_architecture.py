@@ -912,7 +912,7 @@ def test_frontend_edit_contract_uses_event_actions_and_removes_none_option():
             "src",
             "lib",
             "hooks",
-            "usePivotTransactions.js",
+            "usePivotTransactions.ts",
         )
     ).read_text(encoding="utf-8")
     side_panel_source = Path(

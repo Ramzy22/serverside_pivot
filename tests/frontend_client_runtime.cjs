@@ -880,7 +880,7 @@ if (process.env.PIVOT_CLIENT_BATCH_INPUT && process.env.PIVOT_CLIENT_BATCH_OUTPU
 
     test('ClientPivotTransport emits full dataset availableFields independently of rowFields and envelope preserves it', async () => {
         const { ClientPivotTransport } = loadClientModule();
-        const normMod = loadClientModule('src/lib/hooks/usePivotNormalization.js');
+        const normMod = loadClientModule('src/lib/hooks/usePivotNormalization.ts');
 
         const transport = new ClientPivotTransport({
             executionMode: 'client',

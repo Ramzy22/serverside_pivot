@@ -524,7 +524,7 @@ def test_worker_b_adapter_cache_syncs_after_its_pubsub_subscription_is_closed():
         )
         adapter_b.controller.cache_coordinator.close()
 
-        adapter_a.controller._clear_mutation_caches("sales")
+        adapter_a.controller.invalidate_mutation_caches("sales")
 
         assert (
             adapter_b._locked_cache_lookup(
@@ -579,7 +579,7 @@ def test_worker_b_controller_query_l1_syncs_after_a_missed_notification():
         controller_b.cache.set("pivot_ibis:query:sales:cached", {"sales": 100})
         controller_b.cache_coordinator.close()
 
-        controller_a._clear_mutation_caches("sales")
+        controller_a.invalidate_mutation_caches("sales")
 
         assert controller_b.cache.get("pivot_ibis:query:sales:cached") is None
     finally:

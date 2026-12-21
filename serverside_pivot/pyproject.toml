@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "serverside-pivot"
-version = "0.4.3"
+version = "0.4.4"
 description = "Enterprise server-side pivot table and 2D virtualized analytics grid for Python, Dash, and Streamlit powered by DuckDB, PyArrow, and Ibis"
 readme = "README_PYPI.md"
 # Keep the table form until the minimum supported setuptools can parse the
@@ -122,6 +122,7 @@ packages = [
     "pivot_engine.runtime",
     "pivot_engine.streaming",
     "pivot_engine.transport",
+    "pivot_engine.types",
     "pivot_engine.core",
     "pivot_engine.core.authority",
     "pivot_engine.core.physical",

@@ -3111,6 +3111,32 @@ def test_tree_runtime_service_open_by_default_paths_expand_specific_branch():
     assert [row["_id"] for row in response.data] == ["Root", "Child A", "Grandchild", "Child B"]
 
 
+@pytest.mark.parametrize("member", [None, "", "A|||B", "A", "B"])
+def test_pivot_detail_preserves_typed_group_identity(member):
+    from pivot_engine.core.identity import CanonicalPathCodec
+
+    adapter = create_tanstack_adapter(backend_uri=":memory:")
+    try:
+        adapter.controller.load_data_from_arrow("d", pa.table({
+            "region": [None, "", "A|||B", "A", "B"], "amount": [1, 2, 3, 4, 5],
+        }))
+        service = PivotRuntimeService(adapter_getter=lambda: adapter, session_gate=SessionRequestGate())
+        # Older grids used the ordinary display path as the detail cache key.
+        key = member if member == "A" else CanonicalPathCodec.encode([member])
+        response = service.process(
+            PivotViewState(
+                row_fields=["region"], val_configs=[{"field": "amount", "agg": "sum"}],
+                detail_request={"rowPath": member or "", "rowKey": key, "rowFields": ["region"]},
+            ),
+            PivotRequestContext(table="d", trigger_prop="pivot-grid.detailRequest"),
+        )
+        assert response.status == "detail_data", response.message
+        assert response.detail_payload["rowKey"] == key
+        assert [row["region"] for row in response.detail_payload["rows"]] == [member]
+    finally:
+        adapter.controller.close()
+
+
 def test_tree_detail_request_returns_records_payload():
     adapter = create_tanstack_adapter(backend_uri=":memory:")
     adapter.controller.load_data_from_arrow(

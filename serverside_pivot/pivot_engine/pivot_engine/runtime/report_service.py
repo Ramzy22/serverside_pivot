@@ -6,7 +6,7 @@ from dataclasses import replace
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
-from ..tanstack_adapter import TanStackOperation, TanStackRequest, TanStackResponse
+from ..types.tanstack import TanStackOperation, TanStackRequest, TanStackResponse
 from .models import PivotRequestContext, PivotViewState
 from .request_factory import RuntimeRequestFactory
 

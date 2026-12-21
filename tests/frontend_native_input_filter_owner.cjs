@@ -26,7 +26,7 @@ function load(relative) {
   });
   return module.exports;
 }
-const {useRenderHelpers} = load('hooks/useRenderHelpers.js');
+const {useRenderHelpers} = load('hooks/useRenderHelpers.tsx');
 const {themes} = load('utils/styles.js');
 const column = {id:'hierarchy', columnDef:{header:'Region > Account'},
   getIsSorted:()=>false, getSortIndex:()=>-1, getIsResizing:()=>false,

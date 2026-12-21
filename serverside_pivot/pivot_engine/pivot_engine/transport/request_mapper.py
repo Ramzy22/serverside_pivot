@@ -8,7 +8,7 @@ from typing import Any, Dict, List
 from ..formula_mixin import FormulaEngineMixin
 from ..security import User, apply_rls_to_spec
 from ..types.pivot_spec import Measure, MeasureAxisConfig, PivotSpec
-from .contracts import TanStackRequest
+from ..types.tanstack import TanStackRequest
 
 
 _FORMULA_IDENTIFIER_RE = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")

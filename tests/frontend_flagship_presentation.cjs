@@ -43,7 +43,7 @@ hookRuntime.useState=initial=>{
   if(!(index in stateCells))stateCells[index]=initial;
   return [stateCells[index],value=>{stateCells[index]=typeof value==='function'?value(stateCells[index]):value;}];
 };
-const {useFormatState}=load('hooks/useFormatState.js');
+const {useFormatState}=load('hooks/useFormatState.ts');
 const renderFormat=()=>{stateCursor=0;return useFormatState({normalizedInitialDecimalPlaces:2,normalizedInitialDefaultValueFormat:'',normalizedInitialNumberGroupSeparator:'none'});};
 let format=renderFormat();
 assert.equal(format.colorScaleColumns,null);
@@ -104,7 +104,7 @@ const scopedScale = useRuntimeColorScalePresentation({
 assert.deepEqual(scopedScale.getConditionalStyle('control',20,{},'r'), {fontWeight:600});
 assert.equal(scopedScale.getConditionalStyle('sales',100,{},'r').background,'rgba(248,105,107,0.060)');
 
-const {useRenderHelpers} = load('hooks/useRenderHelpers.js');
+const {useRenderHelpers} = load('hooks/useRenderHelpers.tsx');
 const opts = {serverSide: true, selectedCells: {}, theme: themes.light, isDarkTheme: () => false,
   styles: {cell: {}}, visibleLeafColIndexMap: new Map([['sales', 0]]),
   getStickyStyle: () => ({}), getConditionalStyle: () => ({}), rowFields: ['region'],

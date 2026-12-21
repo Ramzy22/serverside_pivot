@@ -184,6 +184,7 @@ export interface ClientExecutedDataset {
 export interface DrillThroughQuery {
     table?: string;
     rowPath: string;
+    pathValues?: (string | null)[];
     rowFields: string[];
     colField?: string;
     colVal?: string;

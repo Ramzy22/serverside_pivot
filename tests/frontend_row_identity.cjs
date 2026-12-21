@@ -44,6 +44,10 @@ assert.strictEqual(store.getCellMeta(NULL_ROW, 'v_sum').value, 1);
 assert.strictEqual(store.getCellMeta(EMPTY_ROW, 'v_sum').value, 2);
 assert.strictEqual(store.getCellMeta('A|||', 'v_sum'), null, 'an ambiguous display path identifies no row');
 assert.strictEqual(store.getCellMeta('X', 'v_sum').value, 3, 'an unambiguous display alias still resolves');
+store.patchStatus({ active: true, paused: true });
+assert.equal(store.overlayHeldRow({ _path: 'A|||', _rowKey: NULL_ROW, v_sum: 99 }).v_sum, 1);
+assert.equal(store.overlayHeldRow({ _path: 'A|||', _rowKey: EMPTY_ROW, v_sum: 99 }).v_sum, 2);
+assert.equal(store.overlayHeldRow({ _path: 'X', _rowKey: key('other'), v_sum: 99 }).v_sum, 99);
 
 const source = { region: 'North', desk: null, strategy: 'Forward|||Swap', size: 4 };
 const rows = buildPivotRowIndex([

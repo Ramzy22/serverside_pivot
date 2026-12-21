@@ -12,7 +12,7 @@ from collections import OrderedDict
 from typing import Any, Dict, List, Mapping, Optional
 
 from ..security import MutationAuthorizationError
-from ..transport.contracts import TanStackRequest, TanStackResponse
+from ..types.tanstack import TanStackRequest, TanStackResponse
 from ..types.pivot_spec import PivotSpec
 
 
