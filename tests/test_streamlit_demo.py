@@ -1,5 +1,6 @@
 """The public Streamlit demo: every view loads, and its headline figures match its pivot."""
 
+import importlib
 import sys
 from pathlib import Path
 
@@ -24,6 +25,8 @@ def view(monkeypatch):
     """Open the page on a view; return its metrics, its pivot options and the rows its pivot loads."""
     # As Streamlit does, but only for this test: other tests import another ``app``.
     monkeypatch.syspath_prepend(str(_DEMO))
+    # No live trades, so the figures and the pivot are read on the same data.
+    monkeypatch.setattr(importlib.import_module("showcases"), "LIVE_FOR", 0)
     client = TestClient(Starlette(routes=app_runtime.pivot_routes()))
     monkeypatch.setattr(app_runtime, "_is_connected", lambda session: True)
     monkeypatch.setattr(app_runtime, "_start_sweeper", lambda: None)
