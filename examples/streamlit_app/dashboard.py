@@ -10,6 +10,7 @@ from pivot_engine import create_tanstack_adapter
 from streamlit_serverside_pivot import st_serverside_pivot
 
 REPOSITORY = "https://github.com/Ramzy22/serverside_pivot"
+WEBSITE = "https://ramzy22.github.io/serverside_pivot/"
 PYPI = "https://pypi.org/project/serverside-pivot/"
 
 FEATURES = [
@@ -136,7 +137,26 @@ st.html("""<style>
 /* The description wraps beside the buttons before it moves under them. */
 .st-key-choice > :has(> [data-testid="stButtonGroup"]) { flex: 0 0 auto !important; }
 .st-key-choice > :has(> [data-testid="stMarkdown"]) { flex: 1 1 18rem !important; min-width: 0 !important; }
+/* The website's button is the biggest on the page. */
+.st-key-website a { min-height: 3.6rem; }
+.stApp .st-key-website a p { font-size: 1.25rem; font-weight: 700; }
+.stApp .st-key-website a [data-testid="stIconMaterial"] { font-size: 1.5rem; }
+/* The script below takes no room. */
+[data-testid="stElementContainer"]:has(#repository-link) { display: none; }
 </style>""")
+# Streamlit Community Cloud's GitHub icon, at the top right, opens this page's
+# app.py. It opens the repository's front page instead, where the README is.
+st.html(f"""<span id="repository-link"></span><script>
+if (!window.repositoryLink) {{
+    window.repositoryLink = true;
+    window.addEventListener("click", (event) => {{
+        if (!event.target.closest?.('[data-testid="stToolbar"] button[aria-label="source"]')) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        window.open("{REPOSITORY}", "_blank", "noopener");
+    }}, true);
+}}
+</script>""", unsafe_allow_javascript=True)
 
 # The chosen view is read before its buttons are drawn, so the page above them takes its colour.
 name = st.session_state.get("view") or next(iter(SHOWCASES))
@@ -164,6 +184,10 @@ with st.container(key="hero"):
         "so scrolling, opening groups and pivoting never rerun your script."
     )
     start.code('pip install "serverside-pivot[streamlit]"', language="bash")
+    start.container(key="website").link_button(
+        "Visit the website :material/arrow_outward:", WEBSITE, icon=":material/language:", width="stretch",
+        help="The benchmark, connection code for each database and a quickstart for every host",
+    )
     with start.container(horizontal=True):
         st.link_button("Star on GitHub", REPOSITORY, icon=":material/star:", type="primary")
         st.link_button("Read the docs", f"{REPOSITORY}#readme", icon=":material/menu_book:")
@@ -212,6 +236,11 @@ style += """
 .stApp [class*="st-key-works-with"] p {{ color: {muted}; }}
 .stApp [class*="st-key-works-with"] strong {{ color: {text}; }}
 .stApp .st-key-stage-head :is(strong, [data-testid="stIconMaterial"]) {{ color: {text}; }}
+.stApp .st-key-website a {{
+    background: color-mix(in srgb, {accent} 16%, {surface}); border: 2px solid {accent}; box-shadow: {shadow}; }}
+.stApp .st-key-website a:hover {{ background: color-mix(in srgb, {accent} 28%, {surface}); border-color: {accent}; }}
+.stApp .st-key-website a p {{ color: {text}; }}
+.stApp .st-key-website a [data-testid="stIconMaterial"] {{ color: {accent}; }}
 """.format(accent=accent, **colours)
 if view.get("light"):
     style += LIGHT_PAGE
@@ -310,5 +339,5 @@ st.divider()
 st.caption(
     f"serverside-pivot is open source under the MIT license, and works in Dash and React too. "
     "Every figure on this page is simulated. "
-    f"[GitHub]({REPOSITORY}) · [PyPI]({PYPI}) · [This page's source]({REPOSITORY}/tree/master/examples/streamlit_app)"
+    f"[Website]({WEBSITE}) · [GitHub]({REPOSITORY}) · [PyPI]({PYPI}) · [This page's source]({REPOSITORY}/tree/master/examples/streamlit_app)"
 )
