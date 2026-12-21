@@ -1,6 +1,6 @@
 <div align="center">
 
-# <img src="docs/assets/logo-mark.svg" width="36" height="36" alt=""> serverside-pivot
+<h1><a href="https://ramzy22.github.io/serverside_pivot/"><img src="docs/assets/banner.svg" width="100%" alt="serverside-pivot: server-side pivot tables for Python and AG Grid. 63 of 63 benchmark scenarios won against an AG Grid SSRM datasource, up to 29.4× faster at 10M rows, 192,978 result cells checked with no mismatch, 207 browser test cases."></a></h1>
 
 ### Turnkey Server-Side Pivot Table & Analytical Engine for Python, Dash, Streamlit, React & AG Grid SSRM
 
@@ -17,6 +17,7 @@
 [![AG Grid Parity](https://img.shields.io/badge/Certified%20Parity-AG%20Grid%2036.2%20SSRM-green)](docs/flagship-functionality-certification.md)
 [![Tested Cases](https://img.shields.io/badge/Browser%20Cases-207%20%2F%20207%20Mapped-brightgreen)](tests/flagship_requirements.json)
 
+[**Website**](https://ramzy22.github.io/serverside_pivot/) •
 [**Live demo**](https://serverside-pivot.streamlit.app) •
 [**Quickstart**](#quickstart) •
 [**AG Grid adapter**](#drop-in-ag-grid-enterprise-ssrm-adapter) •

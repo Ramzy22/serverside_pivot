@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>serverside-pivot: server-side pivot tables for Python and AG Grid</title>
+<meta name="description" content="Open-source pivot table engine for Dash, Streamlit and React, and a ready-made backend for AG Grid's Server-Side Row Model. Connect any SQL database, serve many users at once, and stream live changes into open pivots.">
+<link rel="canonical" href="{{SITE_URL}}">
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0e0e0e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="serverside-pivot">
+<meta property="og:title" content="serverside-pivot: server-side pivot tables for Python and AG Grid">
+<meta property="og:description" content="One engine for Dash, Streamlit and React, and a ready-made backend for AG Grid's Server-Side Row Model.">
+<meta property="og:url" content="{{SITE_URL}}">
+<meta property="og:image" content="{{SITE_URL}}assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="serverside-pivot: server-side pivot tables for Python and AG Grid">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0e0e0e,#f2f2f2);--muted:light-dark(#5f5f5f,#a6a6a6);--line:light-dark(#d0d0d0,#333);--chip:light-dark(#f3f3f3,#1c1c1c);--red:light-dark(#e4002b,#ff2e48);--bar:light-dark(#b9b9b9,#5c5c5c);--band:light-dark(#0e0e0e,#000);--head:"Archivo",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--head);overflow-x:clip}
+html{scroll-padding-top:72px}
+a{color:inherit}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-family:var(--mono);font-size:.9em}
+h1,h2,h3{font-family:var(--head);font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,3.6vw,44px);letter-spacing:-.01em}
+h3{font-size:19px;line-height:1.2}
+p{margin:0 0 12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+@media(max-width:600px){.wrap{padding:0 16px}table{font-size:13px}}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+/* nav */
+.top{background:var(--band);color:#f2f2f2;z-index:20}
+@media(min-width:900px){.top{position:sticky;top:0}}
+.top .wrap{display:flex;align-items:center;gap:24px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:112%;font-size:19px;text-decoration:none}
+.top nav{display:flex;gap:4px;flex:1;overflow-x:auto}
+.top nav a{flex:none;text-decoration:none;padding:10px 12px;font-size:15px;color:#cfcfcf;border-radius:6px}
+.top nav a:hover{color:#fff;background:#1f1f1f}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;font-weight:700;font-size:15px;text-decoration:none;border:1.5px solid transparent;flex:none}
+.btn.red{background:var(--red);color:#fff}.btn.red:hover{filter:brightness(1.08)}
+.btn.line{border-color:#5a5a5a;color:#f2f2f2}.btn.line:hover{border-color:#f2f2f2}
+@media(max-width:899px){.top .wrap{padding-block:8px;gap:8px}.top nav{order:3;flex-basis:100%}.top .btn.line{display:none}}
+
+/* hero */
+.hero{background:linear-gradient(var(--band) 0 calc(100% - 220px),var(--bg) 0);color:#f2f2f2;padding:56px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid #3a3a3a;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;color:#f2f2f2}
+.chip:hover{border-color:#f2f2f2}
+.intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 56px;align-items:end;margin-bottom:44px}
+@media(max-width:999px){.intro{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(36px,5.2vw,58px);max-width:16ch}
+.sub{font-size:clamp(17px,1.5vw,19px);line-height:1.5;color:#cfcfcf;max-width:60ch;margin:0 0 24px}
+.act{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.install{display:flex;align-items:center;min-height:48px;border:1.5px solid #3a3a3a;border-radius:8px;background:#141414;overflow:hidden;max-width:100%}
+.seg{display:flex;flex:none;border-right:1.5px solid #3a3a3a;align-self:stretch}
+.seg button{all:unset;cursor:pointer;padding:0 12px;font:600 14px var(--head);color:#9a9a9a;display:flex;align-items:center}
+.seg button[aria-pressed=true]{color:#fff;background:#262626}
+.seg button:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.install code{padding:0 14px;font-size:15px;color:#fff;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.install .copy{position:static;margin-right:6px}
+.shot{margin:0}
+.frame{border-radius:12px;overflow:hidden;border:1px solid #2c2c2c;background:#05080f;box-shadow:0 30px 80px -30px rgba(0,0,0,.55)}
+.frame img{display:block;width:100%;height:auto}
+.shot figcaption,.show figcaption{color:var(--muted);font-size:14px;margin-top:12px}
+.shot figcaption a,.show figcaption a{color:var(--ink)}
+
+/* figures */
+.figs{padding:64px 0 24px}
+.figs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.fig{border-top:6px solid var(--ink);padding-top:14px}
+.fig b{display:block;font:800 clamp(38px,4.4vw,60px)/1 var(--head);font-stretch:112%;letter-spacing:-.02em}
+.fig.hot b{color:var(--red)}
+.fig span{display:block;margin-top:10px;color:var(--muted);font-size:15px;max-width:26ch}
+@media(max-width:860px){.figs .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* sections */
+.band{padding:72px 0}
+.band>.wrap{border-top:6px solid var(--ink);padding-top:26px}
+.head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 48px;margin-bottom:40px;align-items:start}
+.lede{font-size:18px;color:var(--muted);margin:4px 0 0;max-width:62ch}
+.lede code,.note code,.after code,.pillar p code{color:var(--ink)}
+@media(max-width:860px){.head{grid-template-columns:minmax(0,1fr)}}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 32px}
+.pillar{text-decoration:none;border-top:2px solid var(--line);padding-top:18px;display:block}
+.pillar:hover{border-color:var(--red)}
+.pillar .ico{color:var(--red);margin-bottom:12px;display:block}
+.pillar p{color:var(--muted);margin:10px 0 0;font-size:15.5px}
+@media(max-width:860px){.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pillars{grid-template-columns:minmax(0,1fr)}}
+
+/* code */
+.code{position:relative;background:#141414;color:#e6e6e6;border-radius:10px;margin:0 0 16px;border:1px solid light-dark(#141414,#2a2a2a)}
+.code pre{margin:0;padding:18px 20px;font:13.5px/1.6 var(--mono);tab-size:4}
+.code code{font-size:inherit;overflow-wrap:normal}
+@media(max-width:700px){.code pre{padding-top:48px}}
+.copy{position:absolute;top:8px;right:8px;min-height:32px;min-width:64px;padding:0 10px;border-radius:6px;border:1px solid #3a3a3a;background:#1f1f1f;color:#e6e6e6;font:600 13px var(--head);cursor:pointer}
+.copy:hover{border-color:#8a8a8a}
+.code .k,.code .kn,.code .kd,.code .kr,.code .ow,.code .kc{color:#ff7b72}
+.code .s,.code .s1,.code .s2,.code .sb,.code .sd,.code .si,.code .se,.code .sa,.code .dl{color:#a5d6ff}
+.code .c,.code .c1,.code .cm,.code .ch,.code .cs{color:#8b949e}
+.code .nf,.code .nc,.code .fm,.code .nd,.code .nx{color:#d2a8ff}
+.code .m,.code .mi,.code .mf,.code .nb,.code .bp,.code .mh,.code .na{color:#79c0ff}
+.code .nt{color:#7ee787}
+
+/* tabs */
+.tablist{display:flex;gap:2px;border-bottom:2px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.tablist button{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;background:none;color:var(--muted);font:600 15px var(--head);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tablist button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.tablist button:hover{color:var(--ink)}
+.note{color:var(--muted)}
+#db-tabs{flex-wrap:wrap}
+
+/* databases */
+.dscroll{overflow-x:auto;margin:0 0 48px}.swipe{display:none}
+.connect{display:block;width:100%;height:auto;font-family:var(--head)}
+@media(max-width:760px){.connect{width:760px;max-width:none}.dscroll{margin-bottom:8px}.swipe{display:block;margin-bottom:40px}}
+.dbcode{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px 48px}
+.dbcode h3{font-size:24px;margin-bottom:10px}
+@media(max-width:860px){.dbcode{grid-template-columns:minmax(0,1fr)}}
+
+/* performance */
+.perf{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px 48px}
+@media(max-width:860px){.perf{grid-template-columns:minmax(0,1fr)}}
+.big{font:800 clamp(64px,10vw,128px)/.9 var(--head);font-stretch:112%;color:var(--red);letter-spacing:-.03em}
+.bigl{color:var(--muted);margin-top:12px;font-size:16px}
+.ctrl{display:flex;flex-wrap:wrap;gap:16px;margin:28px 0 8px}
+.ctrl div{display:flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.ctrl button{min-height:44px;padding:0 16px;border:0;background:none;color:var(--ink);font:600 15px var(--head);cursor:pointer}
+.ctrl button+button{border-left:1.5px solid var(--ink)}
+.ctrl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.br{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,6fr) 80px;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.bn{font-size:15px}
+.track{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);height:16px}
+.track+.track{margin-top:5px}
+.track i{display:block;height:12px;flex:none;width:calc((100% - 84px) * var(--w));min-width:3px}
+.track.ag i{background:var(--bar)}.track.sp i{background:var(--red)}.track.sp{color:var(--ink);font-weight:700}
+.bx{font:800 22px var(--head);font-stretch:112%;color:var(--red);text-align:right}
+@media(max-width:600px){.br{grid-template-columns:minmax(0,1fr) 64px}.bn{grid-column:1/-1}.bx{font-size:19px}}
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px;margin-top:48px}
+@media(max-width:860px){.why{grid-template-columns:minmax(0,1fr)}}
+.qrow{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 6px}
+.qrow i{width:22px;height:22px;border-radius:3px;background:var(--bar)}
+.qrow.sp i{background:var(--red);width:60px}
+.why h3{margin-bottom:8px}.why p{color:var(--muted)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 14px 12px 0;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;font-size:14px;color:var(--muted);font-weight:600}
+.vs{margin-top:40px}
+
+/* aggrid */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 36px;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.flow div{padding:16px 18px;position:relative}
+.flow div+div{border-left:2px solid var(--ink)}
+.flow b{display:block;font-size:16px}.flow span{color:var(--muted);font-size:14px}
+.flow .hl{background:var(--red);color:#fff}.flow .hl span{color:#ffe1e5}
+@media(max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}.flow div+div{border-left:0;border-top:2px solid var(--ink)}}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.two h3{margin-bottom:12px;font-size:17px}
+@media(max-width:960px){.two{grid-template-columns:minmax(0,1fr)}}
+
+/* users */
+.limits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-bottom:44px}
+.limits div{border-top:2px solid var(--line);padding-top:12px}
+.limits b{display:block;font:800 clamp(36px,4.4vw,56px)/1 var(--head);font-stretch:112%}
+.limits span{display:block;color:var(--muted);font-size:15px;margin-top:8px}
+.limits code{display:block;font-size:13px;margin-top:4px;color:var(--ink)}
+@media(max-width:860px){.limits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.facts{list-style:none;padding:0;margin:0}
+.facts li{padding:12px 0;border-top:1px solid var(--line)}
+.facts b{display:block}.facts span{color:var(--muted)}
+
+/* live */
+.states{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.states:before{content:"";position:absolute;left:10px;right:10px;top:10px;height:3px;background:var(--line)}
+.states li{position:relative;padding-top:34px;font-weight:700;font-size:15px;padding-right:8px}
+.states li:before{content:"";position:absolute;top:0;left:0;width:23px;height:23px;border-radius:50%;background:var(--bg);border:3px solid var(--line);box-sizing:border-box;transition:background .25s,border-color .25s}
+.states li.on:before{background:var(--red);border-color:var(--red)}
+.states li span{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:4px}
+@media(max-width:760px){.states{grid-template-columns:minmax(0,1fr);gap:14px}.states:before{left:10px;right:auto;width:3px;top:10px;bottom:10px;height:auto}.states li{padding:0 0 0 38px}}
+.resync{color:var(--muted);margin:16px 0 40px;font-size:15px}
+.pieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 32px;margin-bottom:40px}
+.pieces div{border-top:2px solid var(--line);padding-top:12px}
+.pieces b{display:block;margin-bottom:4px}.pieces span{color:var(--muted);font-size:15px}
+@media(max-width:860px){.pieces{grid-template-columns:minmax(0,1fr)}}
+
+/* showcase */
+.show{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px}
+.show .tablist{flex-direction:column;border:0;gap:0;margin:0}
+.show .tablist button{display:block;text-align:left;padding:16px 0 16px 18px;border:0;border-left:3px solid var(--line);margin:0;min-height:0;white-space:normal}
+.show .tablist button b{display:block;font-size:18px;color:var(--ink);font-weight:800;font-stretch:112%}
+.show .tablist button span{display:block;font-weight:400;font-size:15px;margin-top:4px}
+.show .tablist button[aria-selected=true]{border-color:var(--red)}
+.show figure{margin:0}
+@media(max-width:860px){.show{grid-template-columns:minmax(0,1fr)}.show .tablist{flex-direction:row;overflow-x:auto}.show .tablist button{flex:0 0 220px;border-left:0;border-top:3px solid var(--line);padding:12px 12px 12px 0}.show .tablist button[aria-selected=true]{border-color:var(--red)}}
+
+/* browser mode */
+.scale{display:grid;grid-template-columns:22fr 38fr 40fr;border:2px solid var(--ink);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.scale div{padding:16px 18px}.scale div+div{border-left:2px solid var(--ink)}
+.scale b{display:block}.scale span{color:var(--muted);font-size:14px}
+.scale .hl{background:var(--ink);color:var(--bg)}.scale .hl span{color:var(--bg);opacity:.75}
+.ticks{display:grid;grid-template-columns:22fr 38fr 40fr;font-size:14px;color:var(--muted);margin-bottom:32px}
+.ticks span{border-left:2px solid var(--ink);padding-left:6px}
+@media(max-width:700px){.scale,.ticks{grid-template-columns:minmax(0,1fr)}.scale div+div{border-left:0;border-top:2px solid var(--ink)}.ticks{display:none}}
+
+/* more */
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 32px}
+.more div{border-top:2px solid var(--line);padding-top:14px}
+.more p{color:var(--muted);margin:8px 0 0;font-size:15.5px}
+@media(max-width:860px){.more{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.more{grid-template-columns:minmax(0,1fr)}}
+
+/* quickstart */
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:36px}
+.names div{background:var(--chip);border-radius:10px;padding:16px 18px}
+.names b{display:block;font-size:14px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.names code{font-size:16px}.names em{font-style:normal;color:var(--red);font-weight:700}
+@media(max-width:700px){.names{grid-template-columns:minmax(0,1fr)}}
+.cmd{display:flex;align-items:center;gap:12px;background:var(--chip);border-radius:8px;padding:6px 6px 6px 16px;margin-bottom:16px}
+.cmd code{flex:1;font-size:15px}
+.cmd .copy{position:static;background:var(--bg);color:var(--ink);border-color:var(--line)}
+.after{color:var(--muted)}.after ul{padding-left:20px;margin:0}.after li{margin-bottom:6px}
+.after a,.note a,.lede a,.bigl a,.why a,.facts a{color:var(--ink)}
+.demos{margin-top:48px}
+.demos h3{margin-bottom:12px}
+
+/* footer */
+footer{background:var(--band);color:#cfcfcf;padding:48px 0;margin-top:24px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px}
+footer .links{display:flex;flex-wrap:wrap;gap:8px 20px}
+footer a{color:#f2f2f2;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+footer a:hover{text-decoration:underline}
+footer small{display:block;color:#8a8a8a;font-size:13px;margin-top:16px;line-height:1.5}
+@media(max-width:760px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">{{MARK}}serverside-pivot</a>
+    <nav aria-label="Sections">
+      <a href="#databases">Databases</a><a href="#performance">Performance</a><a href="#aggrid">AG Grid</a><a href="#users">Many users</a><a href="#live">Live updates</a><a href="#quickstart">Quickstart</a>
+    </nav>
+    <a class="btn line" href="{{GH}}">GitHub</a>
+    <a class="btn red" href="https://serverside-pivot.streamlit.app">Live demo</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div class="chips">{{HOST_CHIPS}}</div>
+    <div class="intro">
+    <h1>Server-side pivot tables for Python and AG Grid</h1>
+    <div>
+    <p class="sub">One engine for Dash, Streamlit and React, and a ready-made backend for AG Grid's Server-Side Row Model. Connect any SQL database, serve many users at once, and stream live changes into open pivots.</p>
+    <div class="act">
+      <div class="install">
+        <div class="seg" role="group" aria-label="Package manager">
+          <button type="button" aria-pressed="true" data-cmd="pip install serverside-pivot">pip</button>
+          <button type="button" aria-pressed="false" data-cmd="npm install serverside_pivot">npm</button>
+        </div>
+        <code id="install-cmd">pip install serverside-pivot</code>
+        <button class="copy" type="button" id="install-copy" data-text="pip install serverside-pivot">Copy</button>
+      </div>
+      <a class="btn red" href="https://serverside-pivot.streamlit.app">Try the live demo</a>
+      <a class="btn line" href="#quickstart">Read the quickstart</a>
+    </div>
+    </div>
+    </div>
+    <figure class="shot">
+      <div class="frame"><img src="assets/demo_live_updates.gif" width="{{LIVE_W}}" height="{{LIVE_H}}" alt="A trading pivot receiving live profit and loss updates, with Pause, Freeze and an end-of-day baseline comparison"></div>
+      <figcaption>Live recording of <a href="{{BLOB}}examples/demo_trader.py">demo_trader.py</a>: 50,000 positions receive profit-and-loss updates every half second, compared with an end-of-day baseline.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="figs" aria-label="Key figures">
+  <div class="wrap">
+    <div class="fig"><b>{{F_WINS}}</b><span>benchmark scenarios won against an AG Grid SSRM datasource</span></div>
+    <div class="fig hot"><b>{{F_BEST}}</b><span>faster at 10M rows, sorting 256 periods by one pivot cell</span></div>
+    <div class="fig"><b>{{F_CELLS}}</b><span>result cells checked against AG Grid, with no mismatch</span></div>
+    <div class="fig"><b>{{F_CASES}}</b><span>browser test cases in the flagship certification</span></div>
+  </div>
+</section>
+
+<section class="band" id="overview">
+  <div class="wrap">
+    <div class="head">
+      <h2>Everything between your database and the grid</h2>
+      <p class="lede">The parts you would otherwise build and maintain yourself: query generation, connection pooling, access rules, live updates and the analyst-facing workspace.</p>
+    </div>
+    <div class="pillars">{{PILLARS}}</div>
+  </div>
+</section>
+
+<section class="band" id="databases">
+  <div class="wrap">
+    <div class="head">
+      <h2>Your data stays in your database</h2>
+      <p class="lede">Aggregation, filtering and sorting run inside the database through <a href="https://ibis-project.org/">Ibis</a>. Only the rows and columns on screen travel to the browser, so a pivot over a warehouse table never copies it.</p>
+    </div>
+    <div class="dscroll" tabindex="0" role="region" aria-label="Diagram of supported databases and frontends">{{CONNECT}}</div>
+    <p class="note swipe">Swipe sideways to see the whole diagram.</p>
+    <div class="dbcode">
+      <div>
+        <h3>Connect with one line</h3>
+        <p class="note">Pass a connection URI to <code>create_tanstack_adapter</code>, or hand it a table from an Ibis connection you already have. Install each driver with its Ibis extra.</p>
+        <p class="note">Warehouse settings, such as read-only mode and schema caching, are in the <a href="{{BLOB}}docs/OPERATIONS.md">operations guide</a>.</p>
+      </div>
+      <div>
+        <div class="tablist" role="tablist" id="db-tabs" aria-label="Database">{{DB_TABS}}</div>
+        {{DB_PANELS}}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="performance">
+  <div class="wrap">
+    <div class="head">
+      <h2>Faster than an AG Grid SSRM datasource, on the same data</h2>
+      <p class="lede">The benchmark runs this engine and an AG Grid SSRM datasource on the same DuckDB data, and checks every result cell by cell. Pick a size and a workload.</p>
+    </div>
+    <div class="perf">
+      <div>
+        <div class="big" id="bench-max">{{F_BEST}}</div>
+        <p class="bigl" id="bench-sum">faster at most, and faster in all 11 scenarios</p>
+        <div class="ctrl">
+          <div role="group" aria-label="Rows">
+            <button type="button" data-tier="200k" aria-pressed="false">200k</button><button type="button" data-tier="1M" aria-pressed="false">1M</button><button type="button" data-tier="10M" aria-pressed="true">10M</button>
+          </div>
+          <div role="group" aria-label="Workload">
+            <button type="button" data-wl="hierarchy" aria-pressed="false">Hierarchy</button><button type="button" data-wl="wide" aria-pressed="true">Wide</button>
+          </div>
+        </div>
+        <p class="note" id="bench-desc"></p>
+      </div>
+      <div>
+        <div class="legend"><span><i style="background:var(--bar)"></i>AG Grid SSRM datasource</span><span><i style="background:var(--red)"></i>serverside-pivot</span><span>Median server time</span></div>
+        <div id="bench-rows"></div>
+      </div>
+    </div>
+    <div class="why">
+      <div>
+        <h3>Why it is faster</h3>
+        <p>SSRM asks for each open group separately, so N open groups mean N queries. This engine loads every open group at the same depth together: one query per level. It then reuses those results when you scroll, sort or reopen a group.</p>
+        <div class="note">Example: 12 open groups in a 3-level hierarchy</div>
+        <div class="qrow" aria-label="AG Grid SSRM: 12 queries"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="note">AG Grid SSRM: 12 queries</div>
+        <div class="qrow sp" aria-label="serverside-pivot: 3 queries"><i></i><i></i><i></i></div>
+        <div class="note">serverside-pivot: 3 queries</div>
+      </div>
+      <div>
+        <h3>How it was measured</h3>
+        <p>Medians of 5 runs on v0.1.0 (29 November 2026), server time only, on an Intel Core i7-11800H with DuckDB 1.4.3. Response caches are cleared before every run. Aggregates built by the first view are kept, as in normal use.</p>
+        <p>A scenario's very first request, with nothing built yet, can be slower than AG Grid. At 10M rows the first scroll takes 1,630.5 ms. The one-time table load is slower too. The <a href="{{BLOB}}docs/BENCHMARK.md">benchmark report</a> lists every timing and the commands to rerun it.</p>
+      </div>
+    </div>
+    <div class="vs scroll">
+      <table>
+        <thead><tr><th></th><th>AG Grid Enterprise SSRM alone</th><th>With serverside-pivot</th></tr></thead>
+        <tbody>
+          <tr><th>Query backend</th><td>You write it</td><td>Included</td></tr>
+          <tr><th>Database connections</th><td>You write them</td><td>DuckDB, Oracle and any Ibis backend</td></tr>
+          <tr><th>Licence</th><td>Commercial</td><td>MIT. The AG Grid licence still applies if you keep its frontend.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="aggrid">
+  <div class="wrap">
+    <div class="head">
+      <h2>Keep your AG Grid. Skip writing its backend.</h2>
+      <p class="lede">AG Grid's Server-Side Row Model defines the requests and leaves the server to you. <code>register_ssrm_api</code> is that server: grouping, pivot mode, sorting, Set Filter values and paging, with access rules applied before any query runs.</p>
+    </div>
+    <div class="flow">
+      <div><b>AG Grid Enterprise 36.2</b><span>Your grid, unchanged</span></div>
+      <div><b>POST /v1/ssrm/{table}/rows</b><span>and /filter-values</span></div>
+      <div class="hl"><b>register_ssrm_api</b><span>Plans, authorizes and runs the query</span></div>
+      <div><b>Your database</b><span>DuckDB, Oracle or any Ibis backend</span></div>
+    </div>
+    <div class="two">
+      <div><h3>On your FastAPI app</h3>{{SSRM_PY}}</div>
+      <div><h3>In the browser</h3>{{SSRM_JS}}</div>
+    </div>
+    <p class="note">Each row carries a stable <code>__ssrmId</code> and display labels in <code>__ssrmLabels</code>. The <a href="{{BLOB}}docs/architecture/AG_GRID_SSRM.md">SSRM guide</a> covers Set Filters, pivot mode, custom column IDs and paging.</p>
+  </div>
+</section>
+
+<section class="band" id="users">
+  <div class="wrap">
+    <div class="head">
+      <h2>Built for many users at once</h2>
+      <p class="lede">Every worker shares its connections fairly, stops work nobody is waiting for, and applies each user's row filter on the server. Each default below is an environment variable.</p>
+    </div>
+    <div class="limits">
+      <div><b>10</b><span>queries at once per worker, set by <code>PIVOT_<wbr>MAX_<wbr>CONCURRENT_<wbr>QUERIES</code></span></div>
+      <div><b>4</b><span>queries at once per tenant, set by <code>PIVOT_<wbr>TENANT_<wbr>MAX_<wbr>CONCURRENT_<wbr>QUERIES</code></span></div>
+      <div><b>256 MiB</b><span>memory budget per tenant, set by <code>PIVOT_<wbr>TENANT_<wbr>MAX_<wbr>BYTES</code></span></div>
+      <div><b>1</b><span>export at a time per tenant, set by <code>PIVOT_<wbr>TENANT_<wbr>MAX_<wbr>CONCURRENT_<wbr>EXPORTS</code></span></div>
+    </div>
+    <div class="two">
+      <ul class="facts">
+        <li><b>Pooled reads</b><span>The DuckDB cursor pool and the Oracle session pool grow with the query limit.</span></li>
+        <li><b>More workers</b><span>Set <code>PIVOT_DISTRIBUTED_RUNTIME=1</code> and a Redis URL to share responses, request ordering and cache invalidation.</span></li>
+        <li><b>Cancelled work stops</b><span>When a newer view replaces a request, the running DuckDB or Oracle statement is interrupted.</span></li>
+        <li><b>Row-level security</b><span>The server adds each user's row filter to queries, exports and live updates. The browser cannot change it.</span></li>
+      </ul>
+      <div>{{RLS}}<p class="note">Before a public launch, follow the <a href="{{BLOB}}docs/operations/production-security-runbook.md">security runbook</a> and <a href="{{BLOB}}docs/operations/distributed-runtime.md">Redis setup</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="live">
+  <div class="wrap">
+    <div class="head">
+      <h2>Live updates, with no change lost or applied twice</h2>
+      <p class="lede">Push row changes from a Kafka consumer, a database trigger or a CDC job. Open pivots receive only the cells that changed.</p>
+    </div>
+    <ol class="states" id="states">
+      <li>Registering<span>The view subscribes</span></li>
+      <li>Capturing snapshot<span>at a known revision</span></li>
+      <li>Catching up<span>on changes made meanwhile</span></li>
+      <li>Atomic handoff<span>from snapshot to stream</span></li>
+      <li>Live<span>only changed cells arrive</span></li>
+    </ol>
+    <p class="resync">A viewer that falls too far behind is sent a fresh snapshot. Access is checked again while the stream runs, so a revoked user stops receiving data.</p>
+    <div class="pieces">
+      <div><b>SSE at /v1/runtime/stream</b><span>A snapshot, then patches, for React and other HTTP clients.</span></div>
+      <div><b>WebSocket at /ws/pivot/{connection_id}</b><span>Row change events from the packaged API.</span></div>
+      <div><b>Push or poll CDC</b><span><code>PivotCDCManager</code> takes pushed change events or polls tables.</span></div>
+      <div><b>Pause Live</b><span>Holds the screen still while changes queue.</span></div>
+      <div><b>Freeze Snapshot</b><span>Pins a copy of the data so you can keep exploring it.</span></div>
+      <div><b>Baseline comparison</b><span>Shows the change against a saved baseline, such as the end-of-day close, and its main drivers.</span></div>
+    </div>
+    {{LIVE}}
+    <p class="note">Cell-level patches need a DuckDB table that the adapter owns. Details are in the <a href="{{BLOB}}docs/operations/exact-cdc.md">exact CDC guide</a>.</p>
+  </div>
+</section>
+
+<section class="band" id="features">
+  <div class="wrap">
+    <div class="head">
+      <h2>Analysts get a complete pivot workspace</h2>
+      <p class="lede">The same component in Dash, Streamlit and React, with 11 themes, from Bloomberg Black to light.</p>
+    </div>
+    <div class="show">
+      <div class="tablist" role="tablist" id="show-tabs" aria-label="Feature" aria-orientation="vertical">{{SHOW_TABS}}</div>
+      <div>{{SHOW_PANELS}}</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="browser">
+  <div class="wrap">
+    <div class="head">
+      <h2>Small datasets run in the browser</h2>
+      <p class="lede">With <code>execution_mode="auto"</code>, the engine picks where each pivot runs. Hierarchies, pivot columns, totals, formulas, charts and exports all work without a server request.</p>
+    </div>
+    <div class="scale" aria-label="Where a pivot runs, by row count">
+      <div><b>In-memory engine</b><span>under 1,000 rows</span></div>
+      <div class="hl"><b>DuckDB-WASM in the browser</b><span>from 1,000 rows</span></div>
+      <div><b>Your server</b><span>over 50,000 rows, when you also pass a table or adapter</span></div>
+    </div>
+    <div class="ticks"><span>0</span><span>1,000</span><span>50,000</span></div>
+    {{CLIENT}}
+    <p class="note">Data passed on its own always runs in the browser. Force a mode with <code>"client"</code> or <code>"server"</code>, or move the limit with <code>client_row_threshold</code>.</p>
+  </div>
+</section>
+
+<section class="band" id="more">
+  <div class="wrap">
+    <div class="head">
+      <h2>Plus the details a production grid needs</h2>
+      <p class="lede">All of it ships in the same component, in every host.</p>
+    </div>
+    <div class="more">{{MORE}}</div>
+  </div>
+</section>
+
+<section class="band" id="quickstart">
+  <div class="wrap">
+    <div class="head">
+      <h2>Start with the host you already use</h2>
+      <p class="lede">With a Dash layout in place, three lines of Python connect it to a database. The tabs below have complete apps.</p>
+    </div>
+    {{THREE}}
+    <div class="names">
+      <div><b>From PyPI, with a hyphen</b><code>pip install serverside<em>-</em>pivot</code></div>
+      <div><b>From npm, with an underscore</b><code>npm install serverside<em>_</em>pivot</code></div>
+    </div>
+    <div class="tablist" role="tablist" id="qs-tabs" aria-label="Host">{{QS_TABS}}</div>
+    {{QS_PANELS}}
+    <div class="demos">
+      <h3>Run a demo</h3>
+      <p class="note">Try the <a href="https://serverside-pivot.streamlit.app">hosted Streamlit demo</a>, or clone the repository and run one locally.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Command</th><th>Shows</th><th>Port</th></tr></thead>
+        <tbody>{{DEMOS}}</tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#top">{{MARK}}serverside-pivot</a>
+      <small>MIT licensed. Python 3.10 to 3.12. <a href="{{BLOB}}scripts/site">Source of this page</a>.<br>AG Grid is a trademark of AG Grid Ltd. Other product names and logos belong to their owners and are shown to indicate compatibility. serverside-pivot is not affiliated with them.</small>
+    </div>
+    <div class="links">
+      <a href="{{GH}}">GitHub</a><a href="https://pypi.org/project/serverside-pivot/">PyPI</a><a href="https://www.npmjs.com/package/serverside_pivot">npm</a><a href="https://serverside-pivot.streamlit.app">Live demo</a><a href="{{BLOB}}docs/BENCHMARK.md">Benchmark report</a><a href="{{BLOB}}docs/OPERATIONS.md">Operations guide</a><a href="{{BLOB}}CHANGELOG.md">Changelog</a><a href="{{BLOB}}SECURITY.md">Security</a>
+    </div>
+  </div>
+</footer>
+
+<script type="application/json" id="bench-data">{{BENCH}}</script>
+<script>
+{
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+  const makeTabs = list => {
+    const tabs = $$('[role=tab]', list);
+    const select = tab => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', on);
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls'));
+        panel.hidden = !on;
+        const img = on && panel.querySelector('img[data-src]');
+        if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+      }
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', e => {
+        const step = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const next = tabs[(i + step + tabs.length) % tabs.length];
+        select(next);
+        next.focus();
+      });
+    });
+    return select;
+  };
+  makeTabs($('#db-tabs'));
+  makeTabs($('#show-tabs'));
+  const selectHost = makeTabs($('#qs-tabs'));
+  for (const chip of $$('[data-qs]')) chip.addEventListener('click', () => selectHost($('#t-qs-' + chip.dataset.qs)));
+
+  for (const b of $$('.seg button')) b.addEventListener('click', () => {
+    for (const o of $$('.seg button')) o.setAttribute('aria-pressed', o === b);
+    $('#install-cmd').textContent = b.dataset.cmd;
+    $('#install-copy').dataset.text = b.dataset.cmd;
+  });
+
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('.copy');
+    if (!b) return;
+    const box = b.closest('.code, .cmd, .install');
+    const text = b.dataset.text ?? box.querySelector('code').innerText;
+    try {
+      await navigator.clipboard.writeText(text);
+      b.textContent = 'Copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(box.querySelector('code'));
+      const sel = getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      b.textContent = 'Selected';
+    }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  });
+
+  const bench = JSON.parse($('#bench-data').textContent);
+  const state = {tier: '10M', wl: 'wide'};
+  const ms = x => x.toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' ms';
+  const speed = r => {
+    if (state.tier === '10M') return r.s10;
+    const v = r[state.tier][0] / r[state.tier][1];
+    return (v < 1.1 ? v.toFixed(2) : v.toFixed(1)) + '×';
+  };
+  const draw = () => {
+    const rows = bench[state.wl].rows;
+    const max = Math.max(...rows.map(r => r[state.tier][0]));
+    $('#bench-rows').innerHTML = rows.map(r => {
+      const [ag, sp] = r[state.tier];
+      return `<div class="br"><div class="bn">${esc(r.n)}</div><div>` +
+        `<div class="track ag"><i style="--w:${(ag / max).toFixed(4)}"></i>${ms(ag)}</div>` +
+        `<div class="track sp"><i style="--w:${(sp / max).toFixed(4)}"></i>${ms(sp)}</div></div>` +
+        `<div class="bx">${esc(speed(r))}</div></div>`;
+    }).join('');
+    const best = rows.map(speed).sort((a, b) => parseFloat(b) - parseFloat(a))[0];
+    $('#bench-max').textContent = best;
+    $('#bench-sum').textContent = `faster at most, and faster in all ${rows.length} scenarios of this workload at ${state.tier} rows`;
+    $('#bench-desc').textContent = `${state.wl === 'wide' ? 'Wide' : 'Hierarchy'} workload: ${bench[state.wl].desc}.`;
+  };
+  for (const b of $$('.ctrl button')) b.addEventListener('click', () => {
+    const key = b.dataset.tier ? 'tier' : 'wl';
+    state[key] = b.dataset.tier || b.dataset.wl;
+    for (const o of $$(`.ctrl button[data-${key === 'tier' ? 'tier' : 'wl'}]`)) o.setAttribute('aria-pressed', o === b);
+    draw();
+  });
+  draw();
+
+  const steps = $$('#states li');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let at = 0;
+  const tick = () => {
+    if (still.matches) { steps.forEach(s => s.classList.add('on')); return; }
+    steps.forEach((s, i) => s.classList.toggle('on', i <= at));
+    at = at >= steps.length + 2 ? 0 : at + 1;
+  };
+  tick();
+  const stateTimer = setInterval(tick, 900);
+}
+</script>
+</body>
+</html>
