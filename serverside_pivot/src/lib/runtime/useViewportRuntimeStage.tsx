@@ -1423,6 +1423,7 @@ export function useViewportRuntimeStage(input, transport, rowEvents?: PivotRowOp
     nodes: stage.nodes,
     rowFields: stage.rowFields,
     serverColorScaleStats: stage.serverColorScaleStats,
+    theme: stage.theme,
   });
   for (const [key, value] of Object.entries(colorScalePresentation)) stage[key] = value;
   stage.getRowId = useCallback((row, relativeIndex) => {

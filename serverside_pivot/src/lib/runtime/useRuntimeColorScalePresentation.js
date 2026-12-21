@@ -9,6 +9,70 @@ const COLOR_PALETTES = {
   orangePurp: { low: [255, 140, 0], high: [120, 50, 200], darkLow: '#5c3000', darkHigh: '#2a0060' },
 };
 
+const DARK_TEXT = '#111827';
+const LIGHT_TEXT = '#ffffff';
+// Mid-tones where neither of the two above reaches AA always do with black.
+const BLACK_TEXT = '#000000';
+// WCAG AA for normal text.
+const READABLE_CONTRAST = 4.5;
+
+/**
+ * Reads #rgb, #rrggbb, rgb() or rgba() as [red, green, blue], with the alpha
+ * last when it is below 1, or null.
+ * @param {any} value @returns {number[] | null}
+ */
+export function parseRgb(value) {
+  if (typeof value !== 'string') return null;
+  const text = value.trim();
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text);
+  if (hex) {
+    const digits = hex[1].length === 3 ? hex[1].split('').map(digit => digit + digit) : hex[1].match(/../g) || [];
+    return digits.map(pair => parseInt(pair, 16));
+  }
+  const functional = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+))?/i.exec(text);
+  if (!functional) return null;
+  const rgb = [Number(functional[1]), Number(functional[2]), Number(functional[3])];
+  const alpha = functional[4] === undefined ? 1 : Number(functional[4]);
+  return alpha < 1 ? [...rgb, alpha] : rgb;
+}
+
+/** WCAG relative luminance of an sRGB colour.  @param {number[]} rgb @returns {number} */
+function relativeLuminance(rgb) {
+  const [red, green, blue] = rgb.slice(0, 3).map(channel => {
+    const value = channel / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+/** WCAG contrast ratio between two colours.  @param {number[]} first @param {number[]} second @returns {number} */
+export function contrastRatio(first, second) {
+  const [lighter, darker] = [relativeLuminance(first), relativeLuminance(second)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/**
+ * The text colour of a tinted cell. A tint is drawn over the cell's own
+ * surface, so contrast is judged on the colour the reader sees: the theme's
+ * text stays while it reads well there, otherwise near-black or white,
+ * whichever contrasts more, and black on the mid-tones where neither does.
+ * @param {number[]} tint @param {number} alpha @param {number[]} surface @param {number[] | null} themeText
+ * @returns {string | undefined}
+ */
+export function readableTextColor(tint, alpha, surface, themeText) {
+  // Blended in whole channels, as the browser paints it.
+  const seen = surface.map((channel, index) => Math.round(channel * (1 - alpha) + tint[index] * alpha));
+  // Translucent theme text shows some of the cell through it.
+  const text = themeText && themeText.length > 3
+    ? themeText.slice(0, 3).map((channel, index) => Math.round(channel * themeText[3] + seen[index] * (1 - themeText[3])))
+    : themeText;
+  if (text && contrastRatio(text, seen) >= READABLE_CONTRAST) return undefined;
+  const dark = contrastRatio([17, 24, 39], seen);
+  const light = contrastRatio([255, 255, 255], seen);
+  if (Math.max(dark, light) >= READABLE_CONTRAST) return dark >= light ? DARK_TEXT : LIGHT_TEXT;
+  return contrastRatio([0, 0, 0], seen) >= light ? BLACK_TEXT : LIGHT_TEXT;
+}
+
 /** Owns client/server color-scale statistics and cell presentation.  @param {any} p0 @returns {any} */
 export function useRuntimeColorScalePresentation({
   colorPalette,
@@ -20,7 +84,18 @@ export function useRuntimeColorScalePresentation({
   nodes,
   rowFields,
   serverColorScaleStats,
+  theme = null,
 }) {
+  // Value cells sit on the surface PivotTableBody draws for their row, in the
+  // text colour useCellRenderers gives them.
+  const surfaceColor = theme && (theme.leafBg || theme.surfaceBg || theme.background) || null;
+  const themeTextColor = theme && (theme.textSec || theme.text) || null;
+  const isDarkTheme = Boolean(theme && theme.isDark);
+  /** @type {any} */
+  const cellSurface = useMemo(() => ({
+    surface: parseRgb(surfaceColor) || (isDarkTheme ? [15, 18, 24] : [255, 255, 255]),
+    text: parseRgb(themeTextColor) || (isDarkTheme ? [203, 213, 225] : [33, 33, 33]),
+  }), [isDarkTheme, surfaceColor, themeTextColor]);
   /** @type {any} */
   const scopedColumns = useMemo(() => Array.isArray(colorScaleColumns) ? new Set(colorScaleColumns) : null, [colorScaleColumns]);
   /** @type {any} */
@@ -99,15 +174,15 @@ export function useRuntimeColorScalePresentation({
     /** @type {any} */
     const alpha = 0.06 + Math.abs(clamped - 0.5) * 2 * 0.76;
     /** @type {any} */
-    const [red, green, blue] = clamped <= 0.5 ? low : high;
-    /** @type {any} */
-    const luminance = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
+    const tint = clamped <= 0.5 ? low : high;
+    const [red, green, blue] = tint;
+    const shownAlpha = alpha.toFixed(3);
     return {
-      background: `rgba(${red},${green},${blue},${alpha.toFixed(3)})`,
-      color: alpha > 0.5 ? luminance > 0.45 ? '#111827' : '#ffffff' : undefined,
+      background: `rgba(${red},${green},${blue},${shownAlpha})`,
+      color: readableTextColor(tint, Number(shownAlpha), cellSurface.surface, cellSurface.text),
       ...ruleStyle,
     };
-  }, [colorPalette, colorScaleMode, colorScaleStats, getRuleBasedStyle, scopedColumns]);
+  }, [cellSurface, colorPalette, colorScaleMode, colorScaleStats, getRuleBasedStyle, scopedColumns]);
 
   return { COLOR_PALETTES, clientColorScaleStats, colorScaleStats, getConditionalStyle };
 }

@@ -1,6 +1,6 @@
-import { j as t } from "./index-B9HxgMZO.js";
+import { j as t } from "./index-CsM_eJsM.js";
 import "./charts-DthW1Q8W.js";
-import { D as u } from "./DetailSurfaceContent-en1L2JEX.js";
+import { D as u } from "./DetailSurfaceContent-DsO11gx2.js";
 function f({
   detailState: o,
   onClose: e,

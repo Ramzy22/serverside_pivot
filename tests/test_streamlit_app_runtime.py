@@ -2,6 +2,7 @@
 
 import asyncio
 import gc
+import json
 import pickle
 import sys
 import threading
@@ -389,6 +390,37 @@ def test_a_pivot_loads_through_community_cloud(mounted_app, client, connected, m
     received = {name: value for name, value in sent.items() if name.lower() in forwarded}
 
     assert _post(client, None, headers=received).status_code == 200
+
+
+def test_live_updates_reach_a_pivot_through_its_route(client):
+    """The front end asks for live updates at the pivot's route, with its grant."""
+    adapter = _adapter()
+    token = _grant(adapter).token
+    endpoint = f"{app_runtime.ROUTE_PREFIX}/v1/runtime"
+    subscribe = {
+        "table": "sales", "action": "subscribe",
+        "state": {"rowFields": ["region"], "valConfigs": [{"field": "revenue", "agg": "sum"}]},
+        "payload": {"start": 0, "end": 10},
+    }
+
+    assert client.post(f"{endpoint}/subscription", json=subscribe).status_code == 401
+    assert client.post(f"{endpoint}/stream", json=subscribe).status_code == 401
+
+    granted = {app_runtime.GRANT_HEADER: token}
+    snapshot = client.post(f"{endpoint}/subscription", headers=granted, json=subscribe)
+    assert snapshot.status_code == 200
+    assert snapshot.json()["type"] == "SNAPSHOT"
+    adapter.push_stream_changes("sales", [{"region": "North", "revenue": 300}], mode="update", key_fields=["region"])
+    poll = {"subscriptionId": snapshot.json()["subscriptionId"], "ackSeq": snapshot.json()["seq"]}
+    patch = client.post(f"{endpoint}/subscription", headers=granted, json={"table": "sales", "action": "poll", "payload": poll})
+    assert patch.status_code == 200
+    assert patch.json()["type"] == "PATCH"
+
+    with client.stream("POST", f"{endpoint}/stream", headers=granted, json=subscribe) as stream:
+        assert stream.status_code == 200
+        assert stream.headers["content-type"].startswith("text/event-stream")
+        frame = next(line for line in stream.iter_lines() if line.startswith("data: "))
+    assert json.loads(frame[len("data: "):])["type"] == "SNAPSHOT"
 
 
 def test_a_view_keeps_its_grant_while_it_renders_for_the_first_time(client, shown):
