@@ -111,6 +111,18 @@ st.html("""<style>
 .st-key-features h3 { font-size: 1.2rem; padding-bottom: .25rem; }
 .st-key-features h3 [data-testid="stIconMaterial"] { font-size: 1.5rem; margin-right: .35rem; }
 [class*="st-key-section-"] { padding-top: 2.5rem; }
+/* The links to each section sit at the right of the badges, so the pivot starts no lower. */
+.st-key-sections { flex: 0 0 auto !important; width: auto !important; margin-left: auto; }
+.st-key-sections p { display: flex; flex-wrap: wrap; gap: .5rem; }
+.st-key-sections a { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .95rem;
+    border-radius: 999px; font-weight: 600; text-decoration: none; }
+.st-key-sections a [data-testid="stIconMaterial"] { font-size: 1.15rem; }
+/* The sections' places, below Streamlit's own header. */
+:is(#demo, #why, #add-it) { scroll-margin-top: 5rem; }
+.st-key-choice { position: relative; }
+.st-key-choice > :has(#demo) { position: absolute; top: 0; left: 0; width: 0; }
+[data-testid="stHeaderActionElements"] { display: none; }
+@media (prefers-reduced-motion: no-preference) { html, [data-testid="stMain"] { scroll-behavior: smooth; } }
 /* The description wraps beside the buttons before it moves under them. */
 .st-key-choice > :has(> [data-testid="stButtonGroup"]) { flex: 0 0 auto !important; }
 .st-key-choice > :has(> [data-testid="stMarkdown"]) { flex: 1 1 18rem !important; min-width: 0 !important; }
@@ -125,11 +137,17 @@ red, green, blue = (int(accent[place:place + 2], 16) for place in (1, 3, 5))
 on_accent = "#0F172A" if .299 * red + .587 * green + .114 * blue > 160 else "#FFFFFF"
 
 with st.container(key="hero"):
+    with st.container(horizontal=True, vertical_alignment="center", key="top"):
+        st.markdown(
+            ":blue-badge[:material/lock_open: Open source] :blue-badge[:material/balance: MIT license] "
+            ":blue-badge[:material/widgets: Streamlit, Dash and React]"
+        )
+        st.container(horizontal=True, gap="small", key="sections").markdown(
+            "[:material/table_chart: Demo](#demo) "
+            "[:material/lightbulb: Why serverside-pivot](#why) "
+            "[:material/code: Add it to your app](#add-it)"
+        )
     words, start = st.columns([3, 2], gap="large", vertical_alignment="bottom")
-    words.markdown(
-        ":blue-badge[:material/lock_open: Open source] :blue-badge[:material/balance: MIT license] "
-        ":blue-badge[:material/widgets: Streamlit, Dash and React]"
-    )
     words.title("Pivot half a million rows in Streamlit", anchor=False)
     words.markdown(
         "**serverside-pivot** is a pivot table that leaves your data in DuckDB or your warehouse. "
@@ -144,6 +162,7 @@ with st.container(key="hero"):
 
 # The view's description sits beside its buttons, so the pivot starts higher.
 choice = st.container(horizontal=True, vertical_alignment="center", gap="medium", key="choice")
+choice.html('<span id="demo"></span>')
 choice.segmented_control(
     "View", list(SHOWCASES), default=next(iter(SHOWCASES)), required=True, label_visibility="collapsed", key="view",
     format_func=lambda name: f"{SHOWCASES[name]['icon']} {name}"
@@ -161,6 +180,9 @@ style = f"""
 [data-testid="stButtonGroup"] button:is([aria-checked="true"], [kind$="Active"]) :is(p, [data-testid="stIconMaterial"]) {{
     color: {accent} !important; }}
 a[data-testid="stBaseLinkButton-primary"] {{ background: {accent}; border-color: {accent}; }}
+.stApp .st-key-sections a:hover {{ border-color: {accent}; }}
+.stApp .st-key-sections a:hover, .stApp .st-key-sections a:hover :is(p, span, [data-testid="stIconMaterial"]) {{
+    color: {accent}; }}
 a[data-testid="stBaseLinkButton-primary"] :is(p, [data-testid="stIconMaterial"]) {{ color: {on_accent}; }}
 .st-key-hero span[style*="background-color"] {{
     background-color: color-mix(in srgb, {accent} 16%, transparent) !important; color: {accent} !important; }}
@@ -178,6 +200,8 @@ style += """
     border-radius: 1.1rem; padding: .6rem 1rem 1rem;
     box-shadow: {lift}, 0 0 0 1px color-mix(in srgb, {accent} 14%, transparent), 0 0 80px -36px {accent}; }}
 .stApp .st-key-stage-head p {{ color: {muted}; }}
+.stApp .st-key-sections a {{ background: {surface}; border: 1px solid {border}; box-shadow: {shadow}; }}
+.stApp .st-key-sections a, .stApp .st-key-sections a :is(p, span, [data-testid="stIconMaterial"]) {{ color: {text}; }}
 .stApp .st-key-stage-head :is(strong, [data-testid="stIconMaterial"]) {{ color: {text}; }}
 """.format(accent=accent, **colours)
 if view.get("light"):
@@ -230,7 +254,7 @@ with st.container(key="stage"):
     st_serverside_pivot(adapter, view["table"], key=f"showcase-{view['table']}", **pivot)
 
 with st.container(key="section-why"):
-    st.header("Why serverside-pivot", anchor=False)
+    st.header("Why serverside-pivot", anchor="why")
 with st.container(key="features"):
     columns = [*st.columns(3), *st.columns(3)]
     for number, (column, (icon, title, text)) in enumerate(zip(columns, FEATURES)):
@@ -239,7 +263,7 @@ with st.container(key="features"):
             st.markdown(text)
 
 with st.container(key="section-start"):
-    st.header("Add it to your app", anchor=False)
+    st.header("Add it to your app", anchor="add-it")
 st.markdown("**1.** Install the package.")
 st.code('pip install "serverside-pivot[streamlit]"', language="bash")
 start, page = st.columns(2)
