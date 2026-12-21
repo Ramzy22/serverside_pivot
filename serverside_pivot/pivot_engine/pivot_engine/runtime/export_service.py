@@ -12,7 +12,7 @@ import tempfile
 import zipfile
 from typing import Any, AsyncIterable, Dict, Iterable, List, Optional, Tuple
 
-from ..tanstack_adapter import TanStackResponse
+from ..types.tanstack import TanStackResponse
 from ..resource_governor import ResourceLease
 from ..export_limits import (
     DEFAULT_EXPORT_MAX_BYTES,

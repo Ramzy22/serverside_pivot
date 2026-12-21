@@ -56,6 +56,41 @@ transaction, and prove the connection is usable or discarded after timeout.
 Do not enable PostgreSQL hard deadlines based only on an application-level
 `asyncio.wait_for` wrapper.
 
+## Cloud warehouses
+
+Remote databases are protected by default. The engine rejects SQL mutations
+on them and does not create indexes there unless you allow it.
+Lazy Ibis tables stay in the warehouse, and pivot queries aggregate there.
+
+| Environment variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `BACKEND_URI` | `:memory:` | Connection URI for the packaged REST API. `create_tanstack_adapter` takes `backend_uri` instead. |
+| `BACKEND_DATABASE` | none | Default database or catalog for table names without one. |
+| `BACKEND_SCHEMA` | none | Default schema, for example `PUBLIC`. |
+| `BACKEND_READ_ONLY` | `0` | Set `1` to block SQL mutations and index creation on every backend, including DuckDB. |
+| `PIVOT_ALLOW_REMOTE_DDL` | `0` | Set `1` to allow the engine to create indexes on remote databases. |
+| `PIVOT_ALLOW_REMOTE_MUTATIONS` | `0` | Set `1` to allow server-side SQL mutations on remote databases. Cell editing in the grid is not a supported public feature. |
+| `PIVOT_SCHEMA_CACHE_TTL_SECONDS` | `300` | How long column names and types are cached. Set `0` to read them on every lookup. |
+
+Pass `warehouse`, `role` and other driver options through the Ibis connection,
+or through `connect_args` when you register with a connection string:
+
+```python
+adapter.load_data({
+    "connection_string": "snowflake://user:password@account/FINOPS/PUBLIC",
+    "table": "CLOUD_COSTS",
+    "connect_args": {"warehouse": "COMPUTE_WH"},
+}, "cloud_costs")
+```
+
+Remote connection strings register lazily. Local `duckdb://` files are copied
+into the adapter's database so the file lock is released, unless you set
+`"lazy": True`. Set `"materialize": True` to copy any source. SQLite tables
+need it, because their connection cannot be shared between worker threads.
+
+When a driver cannot stream Arrow batches, exports read the result in pages
+and do not load the whole table at once.
+
 ## Oracle pivot configuration
 
 Oracle pivot reads bind engine-owned path, filter, member, and window values

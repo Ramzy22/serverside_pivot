@@ -23,7 +23,7 @@ from typing import (
 
 from ..export_limits import ExportLimits
 from ..resource_governor import ResourceExhaustedError, ResourceKind, ResourceLease
-from ..tanstack_adapter import TanStackResponse
+from ..types.tanstack import TanStackResponse
 from .models import PivotViewState, first_present
 
 

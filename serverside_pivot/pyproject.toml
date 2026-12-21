@@ -122,6 +122,7 @@ packages = [
     "pivot_engine.runtime",
     "pivot_engine.streaming",
     "pivot_engine.transport",
+    "pivot_engine.types",
     "pivot_engine.core",
     "pivot_engine.core.authority",
     "pivot_engine.core.physical",

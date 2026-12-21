@@ -385,7 +385,7 @@ def _build_runtime_export_context(
     show_subtotals: bool = True,
 ) -> _RuntimeExportContext:
     """Build the export request from the same effective state as the visible pivot."""
-    from ..tanstack_adapter import TanStackOperation, TanStackRequest
+    from ..types.tanstack import TanStackOperation, TanStackRequest
 
     request_state_override = _extract_request_state_override(request_payload)
     effective_row_fields = _state_override_value(request_state_override, "rowFields", row_fields or [], list)
@@ -1372,7 +1372,7 @@ def register_dash_pivot_transport_callback(
             if principal_session_id:
                 response_metadata["session_id"] = principal_session_id
 
-            from ..tanstack_adapter import TanStackOperation, TanStackRequest
+            from ..types.tanstack import TanStackOperation, TanStackRequest
 
             service = runtime_service_getter()
             adapter = service._adapter_getter()

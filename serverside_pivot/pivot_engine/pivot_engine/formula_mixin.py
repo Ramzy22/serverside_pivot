@@ -11,7 +11,7 @@ import math
 import re
 
 if TYPE_CHECKING:
-    from .tanstack_adapter import TanStackRequest
+    from .types.tanstack import TanStackRequest
 
 _FORMULA_IDENTIFIER_RE = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
 _COLUMN_FORMULA_REF_RE = re.compile(r"\[([^\]]+)\]")

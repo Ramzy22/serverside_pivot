@@ -7,7 +7,7 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from ..export_limits import EXPORT_ROW_LIMIT_CODE, ExportLimitError
-from ..tanstack_adapter import TanStackOperation, TanStackRequest
+from ..types.tanstack import TanStackOperation, TanStackRequest
 from .contracts import RuntimeContractError
 from .models import PivotRequestContext, PivotViewState, first_present, safe_int
 

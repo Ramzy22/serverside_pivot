@@ -2,39 +2,37 @@
 from __future__ import annotations
 
 import asyncio
+import decimal
+import json
+import math
+import re
 from collections import OrderedDict
-from contextlib import nullcontext
-import decimal, json, math, re
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Dict, List, Optional
+
 from ..core.authority.scope import run_in_executor_scoped
 from ..core.connection import exclusive
+from .mutation_contracts import MutationController
 
 
 class DatabaseMutationExecutor:
     """Executes row/cell mutations and aggregate edits against an Ibis/SQL backend."""
 
-    def __init__(self, controller: Any):
+    def __init__(self, controller: MutationController) -> None:
         self.controller = controller
 
-    def _capabilities(self) -> Any:
-        return getattr(self.controller, "backend_capabilities", None)
-
     def _ensure_mutations_supported(self) -> None:
-        caps = self._capabilities()
-        if caps is not None and not getattr(caps, "supports_sql_mutations", True):
+        caps = self.controller.backend_capabilities
+        if not caps.supports_sql_mutations:
             raise NotImplementedError(
-                f"SQL mutations are disabled or unsupported for backend '{getattr(caps, 'backend_name', 'unknown')}'. "
+                f"SQL mutations are disabled or unsupported for backend '{caps.backend_name}'. "
                 "Set PIVOT_ALLOW_REMOTE_MUTATIONS=1 (or allow_remote_mutations=True) to enable remote write-back."
             )
 
     def _supports_rowid(self) -> bool:
-        caps = self._capabilities()
-        return bool(getattr(caps, "supports_rowid", False)) if caps is not None else True
+        return self.controller.backend_capabilities.supports_rowid
 
     def _placeholder(self) -> str:
-        caps = self._capabilities()
-        style = getattr(caps, "param_style", "qmark") if caps is not None else "qmark"
-        return "%s" if style == "pyformat" else "?"
+        return "%s" if self.controller.backend_capabilities.param_style == "pyformat" else "?"
 
     def _adapt_sql_placeholders(self, sql: str) -> str:
         ph = self._placeholder()
@@ -91,20 +89,6 @@ class DatabaseMutationExecutor:
                 params.append(val)
         return " AND ".join(where_parts), params
 
-    def _get_table_columns(self, table_name: str) -> List[str]:
-        return self.controller._get_table_columns(table_name)
-
-    def _count_matching_rows_sync(self, table_name: str, key_columns: Dict[str, Any]) -> int:
-        return self.controller._count_matching_rows_sync(table_name, key_columns)
-
-    def _fetch_matching_rows_sync(
-        self,
-        table_name: str,
-        key_columns: Dict[str, Any],
-        table_columns: Optional[List[str]] = None,
-    ) -> List[Dict[str, Any]]:
-        return self.controller._fetch_matching_rows_sync(table_name, key_columns, table_columns=table_columns)
-
     def _fetch_matching_rows_with_rowid_sync(
         self,
         table_name: str,
@@ -112,19 +96,19 @@ class DatabaseMutationExecutor:
         table_columns: Optional[List[str]] = None,
     ) -> List[Dict[str, Any]]:
         if not self._supports_rowid():
-            rows = self._fetch_matching_rows_sync(table_name, key_columns, table_columns=table_columns)
+            rows = self.controller.fetch_matching_rows(table_name, key_columns, table_columns=table_columns)
             return [
                 {"__rowid__": index, **(row if isinstance(row, dict) else {})}
                 for index, row in enumerate(rows)
             ]
         selected_columns = [
             str(column)
-            for column in (table_columns or self._get_table_columns(table_name) or [])
+            for column in (table_columns or self.controller.get_table_columns(table_name) or [])
             if isinstance(column, str) and column and column != "__rowid__"
         ]
         select_list = ", ".join(["rowid AS __rowid__", *selected_columns]) if selected_columns else "rowid AS __rowid__"
-        where_sql, where_params = self.controller._build_where_clause(key_columns)
-        rows = self.controller._execute_parameterized_fetchall(
+        where_sql, where_params = self._build_where_clause(key_columns)
+        rows = self.execute_parameterized_fetchall(
             f"SELECT {select_list} FROM {table_name} WHERE {where_sql}",  # nosec B608
             where_params,
         )
@@ -394,9 +378,6 @@ class DatabaseMutationExecutor:
                 return int(rounded)
         return numeric_value
 
-    def _get_table_column_dtype(self, table_name: str, column_name: str) -> Any:
-        return self.controller._get_table_column_dtype(table_name, column_name)
-
     @staticmethod
     def _is_integer_dtype(dtype: Any) -> bool:
         return bool(callable(getattr(dtype, "is_integer", None)) and dtype.is_integer())
@@ -485,7 +466,7 @@ class DatabaseMutationExecutor:
         if aggregation_fn in {"weighted_avg", "wavg", "weighted_mean"} and not weight_field.isidentifier():
             return None
 
-        where_sql, where_params = self.controller._build_where_clause(key_columns)
+        where_sql, where_params = self._build_where_clause(key_columns)
         predicates = [predicate for predicate in [where_sql, f"{target_column} IS NOT NULL"] if predicate]
         predicate_sql = " AND ".join(predicates) if predicates else "TRUE"
 
@@ -502,7 +483,7 @@ class DatabaseMutationExecutor:
         else:
             return None
 
-        row = self.controller._execute_parameterized_fetchone(
+        row = self.execute_parameterized_fetchone(
             (
                 f"SELECT COUNT({target_column}) AS matched_row_count, "  # nosec B608
                 f"{current_value_sql} AS current_value "
@@ -567,7 +548,7 @@ class DatabaseMutationExecutor:
         ) or f"{target_column} IS NOT NULL"
 
         if remainder_count == 0:
-            self.controller._execute_parameterized_mutation(
+            self.execute_parameterized_mutation(
                 f"UPDATE {table_name} SET {target_column} = {target_column} + ? WHERE {numeric_where}",  # nosec B608
                 [base_delta, *where_params],
             )
@@ -576,7 +557,7 @@ class DatabaseMutationExecutor:
         if not self._supports_rowid():
             raise ValueError("Integer remainder distribution requires rowid support; falling back to row rewrites.")
 
-        self.controller._execute_parameterized_mutation(
+        self.execute_parameterized_mutation(
             (
                 f"WITH target AS ("  # nosec B608
                 f"SELECT rowid, row_number() OVER (ORDER BY rowid) AS rn "
@@ -610,7 +591,7 @@ class DatabaseMutationExecutor:
         numeric_where = " AND ".join(
             predicate for predicate in [where_sql, f"{target_column} IS NOT NULL"] if predicate
         ) or f"{target_column} IS NOT NULL"
-        rows = self.controller._execute_parameterized_fetchall(
+        rows = self.execute_parameterized_fetchall(
             f"SELECT rowid, {target_column} AS val FROM {table_name} WHERE {numeric_where}",  # nosec B608
             where_params,
         )
@@ -639,7 +620,7 @@ class DatabaseMutationExecutor:
         for rid, new_val in scaled:
             update_params.extend([rid, int(new_val)])
 
-        self.controller._execute_parameterized_mutation(
+        self.execute_parameterized_mutation(
             (
                 f"WITH scaled(target_rowid, new_value) AS (VALUES {value_rows_sql}) "  # nosec B608
                 f"UPDATE {table_name} "
@@ -673,7 +654,7 @@ class DatabaseMutationExecutor:
         if aggregation_fn not in {"sum", "avg", "weighted_avg", "wavg", "weighted_mean"}:
             return None
 
-        summary = self.controller._fetch_aggregate_edit_summary_sync(table_name, key_columns, aggregate_edit)
+        summary = self._fetch_aggregate_edit_summary_sync(table_name, key_columns, aggregate_edit)
         if not isinstance(summary, dict):
             return None
 
@@ -684,7 +665,7 @@ class DatabaseMutationExecutor:
         if current_value is None:
             return {"warning": "Skipped aggregate edit because the source rows were not numeric."}
 
-        where_sql, where_params = self.controller._build_where_clause(key_columns)
+        where_sql, where_params = self._build_where_clause(key_columns)
         numeric_where = " AND ".join(
             predicate for predicate in [where_sql, f"{target_column} IS NOT NULL"] if predicate
         ) or f"{target_column} IS NOT NULL"
@@ -707,7 +688,7 @@ class DatabaseMutationExecutor:
                 },
             }
 
-        target_dtype = self.controller._get_table_column_dtype(table_name, target_column)
+        target_dtype = self.controller.get_table_column_dtype(table_name, target_column)
         integer_storage = self._is_integer_dtype(target_dtype)
         if integer_storage and not self._supports_rowid():
             return None
@@ -735,12 +716,12 @@ class DatabaseMutationExecutor:
                     }
                 scale_factor = next_value / current_value
                 if integer_storage:
-                    updated_row_count = self.controller._apply_integer_proportional_sync(
+                    updated_row_count = self._apply_integer_proportional_sync(
                         table_name, target_column, where_sql, where_params,
                         matched_row_count, scale_factor, next_value,
                     )
                 else:
-                    self.controller._execute_parameterized_mutation(
+                    self.execute_parameterized_mutation(
                         f"UPDATE {table_name} SET {target_column} = {target_column} * ? WHERE {numeric_where}",  # nosec B608
                         [scale_factor, *where_params],
                     )
@@ -757,7 +738,7 @@ class DatabaseMutationExecutor:
                                 "the requested sum change."
                             )
                         }
-                    updated_row_count = self.controller._apply_integer_delta_distribution_sync(
+                    updated_row_count = self._apply_integer_delta_distribution_sync(
                         table_name,
                         target_column,
                         where_sql,
@@ -768,7 +749,7 @@ class DatabaseMutationExecutor:
                     strategy = "balanced_delta"
                 else:
                     delta_per_row = total_delta / matched_row_count
-                    self.controller._execute_parameterized_mutation(
+                    self.execute_parameterized_mutation(
                         f"UPDATE {table_name} SET {target_column} = {target_column} + ? WHERE {numeric_where}",  # nosec B608
                         [delta_per_row, *where_params],
                     )
@@ -784,12 +765,12 @@ class DatabaseMutationExecutor:
                     }
                 scale_factor = next_value / current_value
                 if integer_storage:
-                    updated_row_count = self.controller._apply_integer_proportional_sync(
+                    updated_row_count = self._apply_integer_proportional_sync(
                         table_name, target_column, where_sql, where_params,
                         matched_row_count, scale_factor, next_value * matched_row_count,
                     )
                 else:
-                    self.controller._execute_parameterized_mutation(
+                    self.execute_parameterized_mutation(
                         f"UPDATE {table_name} SET {target_column} = {target_column} * ? WHERE {numeric_where}",  # nosec B608
                         [scale_factor, *where_params],
                     )
@@ -806,7 +787,7 @@ class DatabaseMutationExecutor:
                                 "the requested average change."
                             )
                         }
-                    updated_row_count = self.controller._apply_integer_delta_distribution_sync(
+                    updated_row_count = self._apply_integer_delta_distribution_sync(
                         table_name,
                         target_column,
                         where_sql,
@@ -817,7 +798,7 @@ class DatabaseMutationExecutor:
                     strategy = "balanced_shift"
                 else:
                     delta_per_row = next_value - current_value
-                    self.controller._execute_parameterized_mutation(
+                    self.execute_parameterized_mutation(
                         f"UPDATE {table_name} SET {target_column} = {target_column} + ? WHERE {numeric_where}",  # nosec B608
                         [delta_per_row, *where_params],
                     )
@@ -833,12 +814,12 @@ class DatabaseMutationExecutor:
                     }
                 scale_factor = next_value / current_value
                 if integer_storage:
-                    updated_row_count = self.controller._apply_integer_proportional_sync(
+                    updated_row_count = self._apply_integer_proportional_sync(
                         table_name, target_column, where_sql, where_params,
                         matched_row_count, scale_factor, next_value * matched_row_count,
                     )
                 else:
-                    self.controller._execute_parameterized_mutation(
+                    self.execute_parameterized_mutation(
                         f"UPDATE {table_name} SET {target_column} = {target_column} * ? WHERE {numeric_where}",  # nosec B608
                         [scale_factor, *where_params],
                     )
@@ -856,7 +837,7 @@ class DatabaseMutationExecutor:
                             )
                         }
                     delta_per_row = int(rounded_delta)
-                self.controller._execute_parameterized_mutation(
+                self.execute_parameterized_mutation(
                     f"UPDATE {table_name} SET {target_column} = {target_column} + ? WHERE {numeric_where}",  # nosec B608
                     [delta_per_row, *where_params],
                 )
@@ -1071,7 +1052,7 @@ class DatabaseMutationExecutor:
         if not table_name.isidentifier():
             raise ValueError("Invalid table name")
 
-        table_columns = self._get_table_columns(table_name)
+        table_columns = self.controller.get_table_columns(table_name)
         add_operations = [
             operation
             for operation in (transaction.get("add") or [])
@@ -1116,20 +1097,17 @@ class DatabaseMutationExecutor:
             inverse_transaction = self._new_history_transaction()
             redo_transaction = self._new_history_transaction()
             scope_value_changes: List[Dict[str, Any]] = []
-            backend = getattr(self.controller, "backend", None)
-            transaction_ctx = backend.transaction() if backend and hasattr(backend, "transaction") else nullcontext()
-
-            with transaction_ctx:
+            with self.controller.mutation_transaction():
                 for operation in remove_operations:
                     key_columns = self._sanitize_column_mapping(operation.get("key_columns"), allowed_columns=table_columns)
                     if not key_columns:
                         warnings.append("Skipped remove operation without valid key columns.")
                         continue
-                    matched_rows = self._fetch_matching_rows_sync(table_name, key_columns, table_columns=table_columns)
+                    matched_rows = self.controller.fetch_matching_rows(table_name, key_columns, table_columns=table_columns)
                     if not matched_rows:
                         continue
-                    where_sql, where_params = self.controller._build_where_clause(key_columns)
-                    self.controller._execute_parameterized_mutation(
+                    where_sql, where_params = self._build_where_clause(key_columns)
+                    self.execute_parameterized_mutation(
                         f"DELETE FROM {table_name} WHERE {where_sql}",  # nosec B608
                         where_params,
                     )
@@ -1150,12 +1128,12 @@ class DatabaseMutationExecutor:
                         if not key_columns:
                             warnings.append("Skipped aggregate edit without valid row or pivot keys.")
                             continue
-                        before_rows_with_rowid = self.controller._fetch_matching_rows_with_rowid_sync(
+                        before_rows_with_rowid = self._fetch_matching_rows_with_rowid_sync(
                             table_name,
                             key_columns,
                             table_columns=table_columns,
                         )
-                        set_based_result = self.controller._apply_set_based_aggregate_edit_sync(
+                        set_based_result = self._apply_set_based_aggregate_edit_sync(
                             table_name,
                             key_columns,
                             aggregate_edit,
@@ -1170,7 +1148,7 @@ class DatabaseMutationExecutor:
                             if propagation_summary:
                                 propagation_events.append(propagation_summary)
                             if applied_count > 0:
-                                after_rows_with_rowid = self.controller._fetch_matching_rows_with_rowid_sync(
+                                after_rows_with_rowid = self._fetch_matching_rows_with_rowid_sync(
                                     table_name,
                                     key_columns,
                                     table_columns=table_columns,
@@ -1226,7 +1204,7 @@ class DatabaseMutationExecutor:
                         if not before_rows:
                             continue
                         try:
-                            row_rewrites, propagation_summary = self.controller._plan_aggregate_edit_rewrites(before_rows, aggregate_edit)
+                            row_rewrites, propagation_summary = self._plan_aggregate_edit_rewrites(before_rows, aggregate_edit)
                         except ValueError as exc:
                             warnings.append(str(exc))
                             continue
@@ -1284,12 +1262,12 @@ class DatabaseMutationExecutor:
                             }
                             if not updates:
                                 continue
-                            where_sql, where_params = self.controller._build_where_clause(before_row)
+                            where_sql, where_params = self._build_where_clause(before_row)
                             set_parts = [f"{column} = ?" for column in updates.keys()]
-                            matched_count = self._count_matching_rows_sync(table_name, before_row)
+                            matched_count = self.controller.count_matching_rows(table_name, before_row)
                             if matched_count <= 0:
                                 continue
-                            self.controller._execute_parameterized_mutation(
+                            self.execute_parameterized_mutation(
                                 f"UPDATE {table_name} SET {', '.join(set_parts)} WHERE {where_sql}",  # nosec B608
                                 [*updates.values(), *where_params],
                             )
@@ -1324,7 +1302,7 @@ class DatabaseMutationExecutor:
                     if not key_columns or not updates:
                         warnings.append("Skipped update operation without valid key columns or updates.")
                         continue
-                    before_rows = self._fetch_matching_rows_sync(table_name, key_columns, table_columns=table_columns)
+                    before_rows = self.controller.fetch_matching_rows(table_name, key_columns, table_columns=table_columns)
                     if not before_rows:
                         continue
                     if edit_meta.get("rowPath") and edit_meta.get("colId") and len(updates) == 1:
@@ -1339,8 +1317,8 @@ class DatabaseMutationExecutor:
                             )
                         )
                     set_parts = [f"{column} = ?" for column in updates.keys()]
-                    where_sql, where_params = self.controller._build_where_clause(key_columns)
-                    self.controller._execute_parameterized_mutation(
+                    where_sql, where_params = self._build_where_clause(key_columns)
+                    self.execute_parameterized_mutation(
                         f"UPDATE {table_name} SET {', '.join(set_parts)} WHERE {where_sql}",  # nosec B608
                         [*updates.values(), *where_params],
                     )
@@ -1369,7 +1347,7 @@ class DatabaseMutationExecutor:
                     if not key_columns or not merged_row:
                         warnings.append("Skipped upsert operation without valid keys or row data.")
                         continue
-                    before_rows = self._fetch_matching_rows_sync(table_name, key_columns, table_columns=table_columns)
+                    before_rows = self.controller.fetch_matching_rows(table_name, key_columns, table_columns=table_columns)
                     if before_rows:
                         updates = self._sanitize_column_mapping(
                             merged_row,
@@ -1378,8 +1356,8 @@ class DatabaseMutationExecutor:
                         )
                         if updates:
                             set_parts = [f"{column} = ?" for column in updates.keys()]
-                            where_sql, where_params = self.controller._build_where_clause(key_columns)
-                            self.controller._execute_parameterized_mutation(
+                            where_sql, where_params = self._build_where_clause(key_columns)
+                            self.execute_parameterized_mutation(
                                 f"UPDATE {table_name} SET {', '.join(set_parts)} WHERE {where_sql}",  # nosec B608
                                 [*updates.values(), *where_params],
                             )
@@ -1401,12 +1379,12 @@ class DatabaseMutationExecutor:
                                     "Captured structural inverse for a multi-row upsert update because prior values were not uniform."
                                 )
                         continue
-                    insert_statement = self.controller._build_insert_statement(table_name, merged_row, table_columns)
+                    insert_statement = self._build_insert_statement(table_name, merged_row, table_columns)
                     if insert_statement is None:
                         warnings.append("Skipped upsert insert because no valid row columns were provided.")
                         continue
                     sql, params = insert_statement
-                    self.controller._execute_parameterized_mutation(sql, params)
+                    self.execute_parameterized_mutation(sql, params)
                     applied["upsertInserted"] += 1
                     redo_transaction["upsert"].append({
                         "keys": dict(key_columns),
@@ -1425,12 +1403,12 @@ class DatabaseMutationExecutor:
                         allowed_columns=table_columns,
                     )
                     key_columns = self._sanitize_column_mapping(operation.get("key_columns"), allowed_columns=table_columns)
-                    insert_statement = self.controller._build_insert_statement(table_name, row, table_columns)
+                    insert_statement = self._build_insert_statement(table_name, row, table_columns)
                     if insert_statement is None:
                         warnings.append("Skipped add operation because no valid row columns were provided.")
                         continue
                     sql, params = insert_statement
-                    self.controller._execute_parameterized_mutation(sql, params)
+                    self.execute_parameterized_mutation(sql, params)
                     applied["add"] += 1
                     redo_transaction["add"].append(dict(row))
                     if key_columns:
@@ -1474,7 +1452,7 @@ class DatabaseMutationExecutor:
                 or (applied_counts.get("remove") or 0)
                 or (applied_counts.get("upsertInserted") or 0)
             )
-            self.controller._clear_mutation_caches(table_name, structural=structural_changed)
+            self.controller.invalidate_mutation_caches(table_name, structural=structural_changed)
         return result
 
     async def update_cell(
@@ -1493,8 +1471,8 @@ class DatabaseMutationExecutor:
         loop = asyncio.get_running_loop()
 
         def execute_update():
-            self.controller._execute_parameterized_mutation(sql, [value, row_id])
+            self.execute_parameterized_mutation(sql, [value, row_id])
 
         await run_in_executor_scoped(loop, None, execute_update)
-        self.controller._clear_mutation_caches(table_name)
+        self.controller.invalidate_mutation_caches(table_name)
         return {"status": "success", "updated": 1}

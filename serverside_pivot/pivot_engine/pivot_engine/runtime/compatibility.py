@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Awaitable, Callable, Dict, List, Optional, Tuple
 
-from ..tanstack_adapter import TanStackRequest, TanStackResponse
+from ..types.tanstack import TanStackRequest, TanStackResponse
 from .drill_service import RuntimeDrillService
 from .export_service import RuntimeExportService
 from .lifecycle import RuntimeRequestLifecycle

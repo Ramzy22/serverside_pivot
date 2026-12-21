@@ -9,7 +9,8 @@ from typing import Any, Callable, Dict, List, Optional
 
 from ..backends.execution import CancellationUnavailableError, DatabaseExecutionError
 from ..resource_governor import ResourceExhaustedError, ResourceKind, ResourceLease
-from ..tanstack_adapter import TanStackRequest, TanStackResponse, TanStackPivotAdapter
+from ..tanstack_adapter import TanStackPivotAdapter
+from ..types.tanstack import TanStackRequest, TanStackResponse
 from ..column_layout import UnknownLayoutRevision
 from ..column_layout import MAX_LAYOUT_MANIFEST_IDS
 from ..security import MutationAuthorizationError, apply_rls_to_spec

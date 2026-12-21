@@ -6,7 +6,7 @@ from typing import Any, Optional, Union
 
 from .column_layout import PivotColumnIdentity
 from .security import User
-from .transport.contracts import TanStackRequest
+from .types.tanstack import TanStackRequest
 from .types.pivot_spec import PivotSpec
 
 Expansion = Optional[Union[list[list[str]], bool]]

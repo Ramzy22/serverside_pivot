@@ -28,7 +28,7 @@ from .hierarchy_rows import (
     finalize_hierarchy_rows,
     is_hierarchy_grand_total,
 )
-from .transport.contracts import TanStackOperation, TanStackRequest, TanStackResponse
+from .types.tanstack import TanStackOperation, TanStackRequest, TanStackResponse
 from .transport.request_mapper import TanStackRequestMapper
 from .transport.response_mapper import TanStackResponseMapper
 from .column_layout import (

@@ -7,9 +7,8 @@ through ``transport.core_bridge``; the controller exposes the stable
 ``run_pivot*`` / export / drill-through façades over it.
 """
 from collections.abc import Sequence
-from contextlib import nullcontext
+from contextlib import AbstractContextManager, nullcontext
 from typing import Optional, Any, Dict, List, Mapping, Tuple, Union, Callable, Generator
-import asyncio
 import copy
 import decimal
 import logging
@@ -26,7 +25,6 @@ from .cache.memory_cache import MemoryCache
 from .cache.redis_cache import RedisCache
 from .cache_coordinator import CacheCoordinator
 from .cdc.cdc_manager import PivotCDCManager
-from .core.authority.scope import run_in_executor_scoped
 from .core.cache import CacheKey, CacheManager, key_for
 from .core.connection import exclusive, read
 from .core.physical.oracle_parameters import OracleCteMode, OracleDatasetParameters, registered_cte_modes
@@ -324,10 +322,9 @@ class ScalablePivotController:
         self.catalog.set_backend(self.con)
         return self.catalog.get_schema_and_columns(table_name)
 
-    def _get_table_columns(self, table_name: str) -> List[str]:
+    def get_table_columns(self, table_name: str) -> List[str]:
         try:
-            self.catalog.set_backend(self.con)
-            _, cols = self.catalog.get_schema_and_columns(table_name)
+            _, cols = self.table_schema(table_name)
             if cols:
                 return list(cols)
         except Exception as exc:
@@ -724,33 +721,13 @@ class ScalablePivotController:
 
     # --------------------------------------------------------------- editing
 
-    def _mutation_executor(self) -> DatabaseMutationExecutor:
-        executor = getattr(self, "mutation_executor", None)
-        if not isinstance(executor, DatabaseMutationExecutor):
-            executor = DatabaseMutationExecutor(self)
-            self.mutation_executor = executor
-        return executor
+    def mutation_transaction(self) -> AbstractContextManager[Any]:
+        """Use the active backend's transaction when it supports one."""
+        backend = self.backend
+        return backend.transaction() if backend and hasattr(backend, "transaction") else nullcontext()
 
-    @staticmethod
-    def _sanitize_column_mapping(
-        source: Optional[Dict[str, Any]],
-        *,
-        allowed_columns: Optional[List[str]] = None,
-        exclude_columns: Optional[List[str]] = None,
-    ) -> Dict[str, Any]:
-        return DatabaseMutationExecutor._sanitize_column_mapping(
-            source,
-            allowed_columns=allowed_columns,
-            exclude_columns=exclude_columns,
-        )
-
-    @staticmethod
-    def _build_where_clause(key_columns: Dict[str, Any]) -> tuple[str, List[Any]]:
-        return DatabaseMutationExecutor._build_where_clause(key_columns)
-
-    def _count_matching_rows_sync(self, table_name: str, key_columns: Dict[str, Any]) -> int:
-        table_expr = self.resolve_table(table_name)
-        filtered = table_expr
+    def _matching_rows(self, table_name: str, key_columns: Dict[str, Any]) -> Any:
+        filtered = self.resolve_table(table_name)
         for column, value in key_columns.items():
             if value is None:
                 filtered = filtered.filter(filtered[column].isnull())
@@ -758,23 +735,19 @@ class ScalablePivotController:
                 filtered = filtered.filter(filtered[column].isin(list(value)))
             else:
                 filtered = filtered.filter(filtered[column] == value)
+        return filtered
+
+    def count_matching_rows(self, table_name: str, key_columns: Dict[str, Any]) -> int:
+        filtered = self._matching_rows(table_name, key_columns)
         return int(read(filtered.count(), "execute"))
 
-    def _fetch_matching_rows_sync(
+    def fetch_matching_rows(
         self,
         table_name: str,
         key_columns: Dict[str, Any],
         table_columns: Optional[List[str]] = None,
     ) -> List[Dict[str, Any]]:
-        table_expr = self.resolve_table(table_name)
-        filtered = table_expr
-        for column, value in key_columns.items():
-            if value is None:
-                filtered = filtered.filter(filtered[column].isnull())
-            elif isinstance(value, (list, tuple, set, frozenset)):
-                filtered = filtered.filter(filtered[column].isin(list(value)))
-            else:
-                filtered = filtered.filter(filtered[column] == value)
+        filtered = self._matching_rows(table_name, key_columns)
         result = read(filtered, "execute")
         records = result.to_dict("records")
         if not table_columns:
@@ -790,116 +763,7 @@ class ScalablePivotController:
             })
         return ordered_records
 
-    def _fetch_matching_rows_with_rowid_sync(
-        self,
-        table_name: str,
-        key_columns: Dict[str, Any],
-        table_columns: Optional[List[str]] = None,
-    ) -> List[Dict[str, Any]]:
-        return self._mutation_executor()._fetch_matching_rows_with_rowid_sync(
-            table_name,
-            key_columns,
-            table_columns=table_columns,
-        )
-
-    @staticmethod
-    def _resolve_grouping_scope_paths_for_row(row: Dict[str, Any], grouping_fields: List[str]) -> List[str]:
-        return DatabaseMutationExecutor._resolve_grouping_scope_paths_for_row(row, grouping_fields)
-
-    @staticmethod
-    def _new_scope_value_accumulator() -> Dict[str, Any]:
-        return DatabaseMutationExecutor._new_scope_value_accumulator()
-
-    def _accumulate_scope_value(
-        self,
-        accumulator: Dict[str, Any],
-        row: Dict[str, Any],
-        *,
-        target_column: str,
-        aggregation_fn: str,
-        weight_field: Optional[str],
-        side: str,
-    ) -> None:
-        self._mutation_executor()._accumulate_scope_value(
-            accumulator,
-            row,
-            target_column=target_column,
-            aggregation_fn=aggregation_fn,
-            weight_field=weight_field,
-            side=side,
-        )
-
-    @staticmethod
-    def _finalize_scope_value_accumulator(accumulator: Dict[str, Any], aggregation_fn: str, side: str) -> Optional[float]:
-        return DatabaseMutationExecutor._finalize_scope_value_accumulator(accumulator, aggregation_fn, side)
-
-    def _build_scope_value_changes_from_row_pairs(
-        self,
-        row_pairs: List[Dict[str, Dict[str, Any]]],
-        *,
-        grouping_fields: List[str],
-        direct_scope_id: Optional[str],
-        measure_id: str,
-        target_column: str,
-        aggregation_fn: str,
-        weight_field: Optional[str] = None,
-    ) -> List[Dict[str, Any]]:
-        return self._mutation_executor()._build_scope_value_changes_from_row_pairs(
-            row_pairs,
-            grouping_fields=grouping_fields,
-            direct_scope_id=direct_scope_id,
-            measure_id=measure_id,
-            target_column=target_column,
-            aggregation_fn=aggregation_fn,
-            weight_field=weight_field,
-        )
-
-    def _build_direct_scope_value_changes(
-        self,
-        before_rows: List[Dict[str, Any]],
-        *,
-        row_path: Optional[str],
-        measure_id: str,
-        target_column: str,
-        next_value: Any,
-    ) -> List[Dict[str, Any]]:
-        return self._mutation_executor()._build_direct_scope_value_changes(
-            before_rows,
-            row_path=row_path,
-            measure_id=measure_id,
-            target_column=target_column,
-            next_value=next_value,
-        )
-
-    @staticmethod
-    def _new_history_transaction() -> Dict[str, List[Dict[str, Any]]]:
-        return DatabaseMutationExecutor._new_history_transaction()
-
-    @staticmethod
-    def _compact_history_transaction(transaction: Dict[str, List[Dict[str, Any]]]) -> Optional[Dict[str, List[Dict[str, Any]]]]:
-        return DatabaseMutationExecutor._compact_history_transaction(transaction)
-
-    @staticmethod
-    def _build_inverse_update_values(before_rows: List[Dict[str, Any]], update_columns: List[str]) -> Optional[Dict[str, Any]]:
-        return DatabaseMutationExecutor._build_inverse_update_values(before_rows, update_columns)
-
-    @staticmethod
-    def _normalize_aggregation_name(value: Any) -> str:
-        return DatabaseMutationExecutor._normalize_aggregation_name(value)
-
-    @staticmethod
-    def _normalize_aggregate_propagation_strategy(value: Any) -> str:
-        return DatabaseMutationExecutor._normalize_aggregate_propagation_strategy(value)
-
-    @staticmethod
-    def _coerce_numeric_value(value: Any) -> Optional[float]:
-        return DatabaseMutationExecutor._coerce_numeric_value(value)
-
-    @staticmethod
-    def _coerce_number_for_storage(original_value: Any, numeric_value: float) -> Any:
-        return DatabaseMutationExecutor._coerce_number_for_storage(original_value, numeric_value)
-
-    def _get_table_column_dtype(self, table_name: str, column_name: str) -> Any:
+    def get_table_column_dtype(self, table_name: str, column_name: str) -> Any:
         schema = self._get_table_schema(table_name)
         if schema is None:
             return None
@@ -908,120 +772,9 @@ class ScalablePivotController:
         except Exception:
             return None
 
-    @staticmethod
-    def _is_integer_dtype(dtype: Any) -> bool:
-        return DatabaseMutationExecutor._is_integer_dtype(dtype)
-
-    def _execute_parameterized_fetchone(self, sql: str, params: List[Any]) -> Any:
-        return self._mutation_executor().execute_parameterized_fetchone(sql, params)
-
-    def _execute_parameterized_fetchall(self, sql: str, params: List[Any]) -> List[Any]:
-        return self._mutation_executor().execute_parameterized_fetchall(sql, params)
-
-    def _fetch_aggregate_edit_summary_sync(
-        self,
-        table_name: str,
-        key_columns: Dict[str, Any],
-        aggregate_edit: Dict[str, Any],
-    ) -> Optional[Dict[str, Any]]:
-        return self._mutation_executor()._fetch_aggregate_edit_summary_sync(
-            table_name,
-            key_columns,
-            aggregate_edit,
-        )
-
-    @staticmethod
-    def _build_history_aggregate_update_entry(
-        aggregate_edit: Dict[str, Any],
-        *,
-        value: Any,
-        old_value: Any,
-    ) -> Optional[Dict[str, Any]]:
-        return DatabaseMutationExecutor._build_history_aggregate_update_entry(
-            aggregate_edit,
-            value=value,
-            old_value=old_value,
-        )
-
-    def _apply_integer_delta_distribution_sync(
-        self,
-        table_name: str,
-        target_column: str,
-        where_sql: str,
-        where_params: List[Any],
-        matched_row_count: int,
-        total_delta: int,
-    ) -> int:
-        return self._mutation_executor()._apply_integer_delta_distribution_sync(
-            table_name,
-            target_column,
-            where_sql,
-            where_params,
-            matched_row_count,
-            total_delta,
-        )
-
-    def _apply_integer_proportional_sync(
-        self,
-        table_name: str,
-        target_column: str,
-        where_sql: str,
-        where_params: List[Any],
-        matched_row_count: int,
-        scale_factor: float,
-        target_sum: float,
-    ) -> int:
-        return self._mutation_executor()._apply_integer_proportional_sync(
-            table_name,
-            target_column,
-            where_sql,
-            where_params,
-            matched_row_count,
-            scale_factor,
-            target_sum,
-        )
-
-    def _apply_set_based_aggregate_edit_sync(
-        self,
-        table_name: str,
-        key_columns: Dict[str, Any],
-        aggregate_edit: Dict[str, Any],
-    ) -> Optional[Dict[str, Any]]:
-        return self._mutation_executor()._apply_set_based_aggregate_edit_sync(
-            table_name,
-            key_columns,
-            aggregate_edit,
-        )
-
-    def _compute_aggregate_edit_value(
-        self,
-        rows: List[Dict[str, Any]],
-        column: str,
-        aggregation_fn: str,
-        weight_field: Optional[str] = None,
-    ) -> Optional[float]:
-        return self._mutation_executor()._compute_aggregate_edit_value(
-            rows,
-            column,
-            aggregation_fn,
-            weight_field=weight_field,
-        )
-
-    def _plan_aggregate_edit_rewrites(
-        self,
-        before_rows: List[Dict[str, Any]],
-        aggregate_edit: Dict[str, Any],
-    ) -> tuple[List[Dict[str, Dict[str, Any]]], Dict[str, Any]]:
-        return self._mutation_executor()._plan_aggregate_edit_rewrites(before_rows, aggregate_edit)
-
-    def _build_insert_statement(self, table_name: str, row_data: Dict[str, Any], table_columns: List[str]) -> Optional[tuple[str, List[Any]]]:
-        return self._mutation_executor()._build_insert_statement(table_name, row_data, table_columns)
-
     async def apply_row_transaction(self, table_name: str, transaction: Dict[str, Any]) -> Dict[str, Any]:
-        """Apply an atomic add/remove/update/upsert transaction and return a structured result.
-        Uses self._execute_parameterized_mutation(sql, [*updates.values(), *where_params]).
-        """
-        return await self._mutation_executor().apply_row_transaction(table_name, transaction)
+        """Apply an atomic add/remove/update/upsert transaction and return a structured result."""
+        return await self.mutation_executor.apply_row_transaction(table_name, transaction)
 
     async def update_record(self, table_name: str, key_columns: Dict[str, Any], updates: Dict[str, Any]) -> bool:
         """
@@ -1043,7 +796,7 @@ class ScalablePivotController:
                 self.cache.delete(raw_key)
         return True
 
-    def _clear_mutation_caches(self, table_name: Optional[str] = None, structural: bool = False) -> None:
+    def invalidate_mutation_caches(self, table_name: Optional[str] = None, structural: bool = False) -> None:
         """Invalidate the caches a row mutation makes stale, without flushing unrelated namespaces."""
         self.cache_coordinator.invalidate(
             # Level tables and catalogs hold aggregates of the data: a mutation makes them stale too.
@@ -1053,9 +806,6 @@ class ScalablePivotController:
             table=table_name,
             structural=structural,
         )
-
-    def _execute_parameterized_mutation(self, sql: str, params: List[Any]) -> None:
-        self._mutation_executor().execute_parameterized_mutation(sql, params)
 
     async def update_records(self, table_name: str, operations: List[Dict[str, Any]]) -> int:
         """Apply multiple row updates in one mutation transaction."""
@@ -1070,16 +820,4 @@ class ScalablePivotController:
         Update a single cell in the database.
         Assumes the backend supports SQL UPDATE and there is a unique ID column.
         """
-        self._mutation_executor()._ensure_mutations_supported()
-        if not table_name.isidentifier() or not column.isidentifier() or not id_column.isidentifier():
-            raise ValueError("Invalid identifier in update request")
-
-        sql = f"UPDATE {table_name} SET {column} = ? WHERE {id_column} = ?"  # nosec B608
-        loop = asyncio.get_running_loop()
-
-        def execute_update():
-            self._execute_parameterized_mutation(sql, [value, row_id])
-
-        await run_in_executor_scoped(loop, None, execute_update)
-        self._clear_mutation_caches(table_name)
-        return {"status": "success", "updated": 1}
+        return await self.mutation_executor.update_cell(table_name, row_id, column, value, id_column)

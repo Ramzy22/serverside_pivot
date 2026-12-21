@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional
 
 from ..formula_mixin import FormulaEngineMixin
 from ..types.pivot_spec import MeasureAxisConfig
-from .contracts import TanStackRequest, TanStackResponse
+from ..types.tanstack import TanStackRequest, TanStackResponse
 
 
 def _is_missing_value(value: Any) -> bool:
