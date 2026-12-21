@@ -33,26 +33,32 @@ FEATURES = [
      "Row-level security, query limits and cancellation keep one user from slowing the others."),
 ]
 
+# Neither view's page is pure white or black: cards, code and the pivot's
+# frame are lighter surfaces with a border, so each stands apart from the page.
+# The dark colours are also Streamlit's theme, in .streamlit/config.toml.
+PALETTES = {
+    "dark": {"surface": "#161D2A", "border": "#263043", "text": "#D8DEE9", "muted": "#94A3B8",
+             "shadow": "0 1px 2px rgb(0 0 0 / .35)", "lift": "0 30px 60px -24px rgb(0 0 0 / .8)"},
+    "light": {"surface": "#FBFCFD", "border": "#D3DBE5", "text": "#1E293B", "muted": "#5B6B80",
+              "shadow": "0 1px 2px rgb(15 23 42 / .06)", "lift": "0 26px 50px -24px rgb(15 23 42 / .38)"},
+}
+
 # Streamlit cannot switch themes from a script, so the light view restyles the
 # page itself. The pivot draws in its own shadow DOM and keeps its own theme.
 LIGHT_PAGE = """
-.stApp, [data-testid="stHeader"] { background: #F8FAFC; color: #0F172A; }
-.stApp :is(h1, h2, h3, p, li, code) { color: #0F172A; }
+.stApp, [data-testid="stHeader"] { background: #E9EEF4; color: #1E293B; }
+.stApp :is(h1, h2, h3, p, li, code) { color: #1E293B; }
 .stApp a, .stApp a p { color: #0E7490; }
-[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: #475569; }
-[data-testid="stMetric"], [class*="st-key-feature-"] { background: #FFFFFF; }
-[data-testid="stMetricLabel"] p { color: #475569; }
-[data-testid="stMetricValue"] { color: #0F172A; }
-[data-testid="stMetric"], [class*="st-key-feature-"] { border-color: #E2E8F0; }
-.stApp hr { border-color: #E2E8F0; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p, [data-testid="stMetricLabel"] p { color: #5B6B80; }
+[data-testid="stMetricValue"] { color: #1E293B; }
 [data-testid="stButtonGroup"] button, a[data-testid="stBaseLinkButton-secondary"] {
-    background: #FFFFFF; border-color: #CBD5E1; }
+    background: #FBFCFD; border-color: #C5CFDB; }
 [data-testid="stButtonGroup"] button :is(p, [data-testid="stIconMaterial"]),
-a[data-testid="stBaseLinkButton-secondary"] p { color: #0F172A; }
+a[data-testid="stBaseLinkButton-secondary"] p { color: #1E293B; }
 [data-testid="stButtonGroup"] p > span[style*="background-color"] {
     background-color: #FFE4E6 !important; color: #BE123C !important; }
-[data-testid="stCode"] pre, [data-testid="stCode"] code { background: #F1F5F9; color: #0F172A; }
-[data-testid="stMarkdownContainer"] :not(pre) > code { background: #E2E8F0; }
+[data-testid="stCode"] pre, [data-testid="stCode"] code { background: #FBFCFD; color: #1E293B; }
+[data-testid="stMarkdownContainer"] :not(pre) > code { background: #DDE4EC; }
 """
 
 
@@ -152,11 +158,25 @@ a[data-testid="stBaseLinkButton-primary"] :is(p, [data-testid="stIconMaterial"])
     background-color: color-mix(in srgb, {accent} 16%, transparent) !important; color: {accent} !important; }}
 .st-key-features [data-testid="stIconMaterial"] {{ color: {accent}; }}
 """
+colours = PALETTES["light" if view.get("light") else "dark"]
+style += """
+[data-testid="stMetric"], [class*="st-key-feature-"] {{
+    background: {surface}; border: 1px solid {border}; box-shadow: {shadow}; }}
+[data-testid="stCode"] pre {{ border: 1px solid {border}; }}
+.stApp hr {{ border-color: {border}; }}
+/* The pivot has a frame of its own, in the view's colour, apart from the rest of the page. */
+.st-key-stage {{
+    background: color-mix(in srgb, {accent} 5%, {surface}); border: 1px solid {border}; border-top: 3px solid {accent};
+    border-radius: 1.1rem; padding: .6rem 1rem 1rem;
+    box-shadow: {lift}, 0 0 0 1px color-mix(in srgb, {accent} 14%, transparent), 0 0 80px -36px {accent}; }}
+.stApp .st-key-stage-head p {{ color: {muted}; }}
+.stApp .st-key-stage-head :is(strong, [data-testid="stIconMaterial"]) {{ color: {text}; }}
+""".format(accent=accent, **colours)
 if view.get("light"):
     style += LIGHT_PAGE
 st.html(f"<style>{style}</style>")
 
-choice.markdown(f"{view['about']} All {row_count:,} rows stay on the server.")
+choice.markdown(view["about"])
 
 
 def show_figures():
@@ -191,11 +211,14 @@ def show_figures():
 # Live figures are added up again every two seconds, as long as the page is open.
 (st.fragment(show_figures, run_every=2) if keep_live else show_figures)()
 
-st_serverside_pivot(adapter, view["table"], key=f"showcase-{view['table']}", **view["pivot"])
-st.caption(
-    "**Try it:** drag a field in the panel on the left to pivot, open a group with its arrow, or sort by a column. "
-    "Every figure on this page is simulated."
-)
+with st.container(key="stage"):
+    about, hint = st.container(key="stage-head").columns(2, vertical_alignment="center")
+    about.markdown(f"{view['icon']} **{name}** &ensp;·&ensp; {row_count:,} rows, all on the server")
+    hint.markdown(
+        ":material/touch_app: Drag a field to pivot, open a group with its arrow, or sort by a column.",
+        text_alignment="right",
+    )
+    st_serverside_pivot(adapter, view["table"], key=f"showcase-{view['table']}", **view["pivot"])
 
 with st.container(key="section-why"):
     st.header("Why serverside-pivot", anchor=False)
@@ -242,5 +265,6 @@ st_serverside_pivot(
 st.divider()
 st.caption(
     f"serverside-pivot is open source under the MIT license, and works in Dash and React too. "
+    "Every figure on this page is simulated. "
     f"[GitHub]({REPOSITORY}) · [PyPI]({PYPI}) · [This page's source]({REPOSITORY}/tree/master/examples/streamlit_app)"
 )
