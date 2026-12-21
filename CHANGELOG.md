@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The hosted Streamlit demo is now the library's landing page. It shows revenue, people and trading workspaces instead of taxi trips. Trades arrive live in the trading one, beside a panel that explains its total P&L as it changes.
 - The grid loads live-cell rendering with the live panel, reducing the initial download.
 - The Python package includes the shared TanStack request and response types. Existing transport imports still work.
 - Grid hooks now use TypeScript. The database mutation executor uses a separate controller interface. Public cell editing remains disabled.
@@ -35,10 +36,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A chart narrower than 760 pixels now fills its pane with labels at their normal size. It was drawn at 760 pixels and scaled down.
 - Live updates (`streamingConfig`) now reach a pivot in Streamlit. They were requested from the root of the page's server, without the session's access grant, and never arrived. They work on Streamlit 1.68. On Streamlit 1.57 with Starlette 1.11, Streamlit's own compression middleware fails on every streamed response, its favicon included, so the pivot shows them as offline.
 - The PnL Explain panel of a grand total now follows its top drivers as trades arrive. Its live updates carried the new value without the drivers, so the panel kept the first ones it showed.
-
-### Changed
-
-- The hosted Streamlit demo is now the library's landing page. It shows revenue, people and trading workspaces instead of taxi trips. Trades arrive live in the trading one, beside a panel that explains its total P&L as it changes.
 
 ## [0.4.2] - 2026-12-20
 
