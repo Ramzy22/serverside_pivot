@@ -40,6 +40,25 @@ interface MountedWorkspace {
     transportKey: string;
 }
 
+// Live updates go to the same API, with the same access header, as every
+// other request of the pivot.
+const withLiveUpdates = (data: StreamlitPivotData): StreamlitPivotData['configuration'] => {
+    const { configuration } = data;
+    const streaming = configuration.streamingConfig;
+    if (!streaming?.enabled) return configuration;
+    const endpoint = resolveEndpoint(data.runtimeEndpoint);
+    return {
+        ...configuration,
+        streamingConfig: {
+            transport: 'sse',
+            subscriptionEndpoint: `${endpoint}/subscription`,
+            streamEndpoint: `${endpoint}/stream`,
+            ...streaming,
+            headers: { ...data.transportHeaders, ...streaming.headers },
+        },
+    };
+};
+
 const mounted = new WeakMap<HTMLElement | ShadowRoot, MountedWorkspace>();
 
 const transportFor = (
@@ -69,9 +88,8 @@ const render: FrontendRenderer<StreamlitPivotState, StreamlitPivotData> = (args)
     else if (mounted.get(parentElement) !== entry) {
         mounted.set(parentElement, entry);
     }
-    const configuration = data.configuration as Omit<PivotWorkspaceProps, 'transport' | 'onStateChange'>;
     entry.root.render(createElement(PivotWorkspace, {
-        ...configuration,
+        ...withLiveUpdates(data),
         transport: entry.transport,
         onStateChange: data.viewStateEnabled
             ? (viewState) => setStateValue('view_state', viewState)
