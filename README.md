@@ -42,9 +42,9 @@
 
 ## See it in action
 
-**Stream live changes into an open pivot** (50,000 positions, compared with an end-of-day baseline, [demo_trader.py](examples/demo_trader.py))
+**Stream live changes into an open pivot and see what drives them** (50,000 positions, compared with an end-of-day baseline, [demo_trader.py](examples/demo_trader.py))
 
-![Live profit and loss updates flowing into a trading pivot, with the Fields panel open and Pause, Freeze and baseline controls](docs/assets/demo_live_updates.gif)
+![Live profit and loss updates flowing into a trading pivot, with the Fields panel on the left and a live PnL Explain panel for Equities on the right](docs/assets/demo_live_updates.gif)
 
 **Expand and collapse a hierarchy, with data bars** (Bloomberg Black theme, [demo_trader.py](examples/demo_trader.py))
 
