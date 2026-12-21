@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `diffConfig.explainCell` opens the PnL Explain panel on a cell when the pivot loads, such as `{"row": "__grand_total__", "column": "pnl_sum"}`, and `diffConfig.explainPosition: "left"` docks the panel on the left of the table instead of the right.
+
 ### Fixed
 
 - Opening a group no longer leaves it empty under "Loading breakdown" when the server has no record of the column layout, as happens after five idle minutes or on a page whose first rows came from the cache. The pivot now sends the same request again with its layout.

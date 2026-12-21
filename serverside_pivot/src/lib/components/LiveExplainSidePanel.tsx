@@ -17,12 +17,15 @@ import {
     isWireDecimal,
     type CellLiveMeta,
     type DiffDisplayMode,
+    type ExplainPosition,
 } from '../runtime/streamingTypes';
 
 export interface LiveExplainSidePanelProps {
     readonly store?: ViewportSubscriptionStore | null;
     readonly theme?: Record<string, unknown> | null;
     readonly width?: number;
+    /** The side of the table this slot is on: the panel shows in the slot its status names. */
+    readonly position?: ExplainPosition;
 }
 
 const DISPLAY_MODES: ReadonlyArray<{ readonly id: DiffDisplayMode; readonly label: string }> = [
@@ -185,6 +188,7 @@ export const LiveExplainSidePanel: React.FC<LiveExplainSidePanelProps> = React.m
     store,
     theme,
     width = 336,
+    position = 'right',
 }) => {
     const status = useExternalStoreSnapshot(
         store ? store.subscribeStatus : () => () => undefined,
@@ -219,7 +223,7 @@ export const LiveExplainSidePanel: React.FC<LiveExplainSidePanelProps> = React.m
         return () => document.removeEventListener('keydown', onKeyDown);
     }, [store, pinned]);
 
-    if (!store || !status || !pinned) return null;
+    if (!store || !status || !pinned || (status.explainPosition || 'right') !== position) return null;
 
     const isDark = Boolean(theme && theme.isDark);
     const border = String((theme && theme.border) || (isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.12)'));
@@ -263,7 +267,7 @@ export const LiveExplainSidePanel: React.FC<LiveExplainSidePanelProps> = React.m
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
-                borderLeft: `1px solid ${border}`,
+                [position === 'left' ? 'borderRight' : 'borderLeft']: `1px solid ${border}`,
                 background: surfaceBg,
                 color: text,
                 fontSize: '12px',

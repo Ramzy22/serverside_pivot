@@ -24,6 +24,7 @@ import {
     type ConnectionStatus,
     type DiffConfig,
     type DiffDisplayMode,
+    type ExplainPosition,
     type PinnedExplainCell,
     type ProtocolV2Frame,
     type RowLifecycleKind,
@@ -173,6 +174,7 @@ export class ViewportSubscriptionStore {
             showSparklineTooltip: true,
             showPnlExplain: true,
             pinnedExplainCell: null,
+            explainPosition: 'right',
             ...(initial || {}),
         };
     }
@@ -856,6 +858,7 @@ export function useViewportSubscriptionStore(
     const streamingEnabled = Boolean(streamingConfig?.enabled || streamUpdates);
     const diffEnabled = Boolean(diffConfig?.enabled || diffConfig?.baselineId);
     const isActive = streamingEnabled || diffEnabled;
+    const explainPosition: ExplainPosition = diffConfig?.explainPosition === 'left' ? 'left' : 'right';
 
     const storeRef = useRef<ViewportSubscriptionStore | null>(null);
     if (!storeRef.current) {
@@ -871,6 +874,7 @@ export function useViewportSubscriptionStore(
             flashDurationMs: streamingConfig?.flashDurationMs ?? 550,
             showSparklineTooltip: streamingConfig?.showSparklineTooltip !== false,
             showPnlExplain: diffConfig?.showPnlExplain !== false,
+            explainPosition,
         });
     }
     const store = storeRef.current;
@@ -895,6 +899,7 @@ export function useViewportSubscriptionStore(
             flashDurationMs: streamingConfig?.flashDurationMs ?? 550,
             showSparklineTooltip: streamingConfig?.showSparklineTooltip !== false,
             showPnlExplain: diffConfig?.showPnlExplain !== false,
+            explainPosition,
         });
     }, [
         store,
@@ -903,7 +908,25 @@ export function useViewportSubscriptionStore(
         streamingConfig?.flashDurationMs,
         streamingConfig?.showSparklineTooltip,
         diffConfig?.showPnlExplain,
+        explainPosition,
     ]);
+
+    // Open the PnL Explain panel on the configured cell, again only when that cell changes,
+    // so a visitor who closes the panel keeps it closed.
+    const explainCell = diffConfig?.explainCell;
+    const explainRow = explainCell && typeof explainCell.row === 'string' ? explainCell.row : '';
+    const explainColumn = explainCell && typeof explainCell.column === 'string' ? explainCell.column : '';
+    const explainRowLabel = explainCell?.rowLabel;
+    const explainColumnLabel = explainCell?.columnLabel;
+    useEffect(() => {
+        if (!explainRow || !explainColumn) return;
+        store.openExplainPanel({
+            rowKey: explainRow,
+            colId: explainColumn,
+            rowLabel: explainRowLabel || explainRow.replace(/\|\|\|/g, ' › '),
+            colLabel: explainColumnLabel || explainColumn,
+        });
+    }, [store, explainRow, explainColumn, explainRowLabel, explainColumnLabel]);
 
     // Apply declarative `streamUpdates` prop batches in client-side mode
     const lastBatchRef = useRef<StreamUpdateBatch | null>(null);

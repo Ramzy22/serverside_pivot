@@ -1,4 +1,5 @@
-// The PnL Explain panel of a grand total follows its drivers as they change.
+// The PnL Explain panel of a grand total follows its drivers as they change, and docks on
+// the side its configuration names.
 const assert = require('assert');
 const path = require('path');
 const { buildSync } = require(path.join(__dirname, '..', 'serverside_pivot', 'node_modules', 'esbuild'));
@@ -13,6 +14,7 @@ const load = (rel) => {
 const { ViewportSubscriptionStore } = load('useViewportSubscriptionStore.ts');
 
 const store = new ViewportSubscriptionStore();
+assert.strictEqual(store.getStatus().explainPosition, 'right', 'the panel docks right unless told otherwise');
 store.patchStatus({ active: true, connectionStatus: 'live', subscriptionId: 'sub_1', activeBaselineId: 'snap_1' });
 
 store.ingestFrame({ type: 'SNAPSHOT', seq: 1, subscriptionId: 'sub_1', sourceRevision: 10, rows: [
