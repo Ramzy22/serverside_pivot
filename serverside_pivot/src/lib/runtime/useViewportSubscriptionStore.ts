@@ -15,7 +15,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ambiguousDisplayKeys } from './rowIdentity';
+import { ambiguousDisplayKeys, canonicalRowKey } from './rowIdentity';
 import {
     decodeWireNumeric,
     type BaselineCellDiff,
@@ -299,7 +299,8 @@ export class ViewportSubscriptionStore {
     public overlayHeldRow = <T>(row: T): T => {
         if (!row || typeof row !== 'object' || this.streamRowValues.size === 0 || !this.isHeld()) return row;
         const r = row as unknown as Record<string, unknown>;
-        const candidates = [r._canonicalPath, r._path, r._id, r.id];
+        const canonical = canonicalRowKey(r);
+        const candidates = canonical ? [canonical] : [r._path, r._id, r.id];
         for (let i = 0; i < candidates.length; i += 1) {
             const key = candidates[i];
             if (key === undefined || key === null || key === '') continue;

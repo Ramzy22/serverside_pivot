@@ -428,8 +428,8 @@ test('Regression: B3 TanStack v8 placeholder spanning resolves full multi-row he
         createTable,
         getCoreRowModel,
     } = localRequire('@tanstack/react-table');
-    const { applyMeasureHeaderGroups } = loader.load('src/lib/hooks/useColumnDefs.js');
-    const { resolveHeaderRowSpan } = loader.load('src/lib/hooks/useRenderHelpers.js');
+    const { applyMeasureHeaderGroups } = loader.load('src/lib/hooks/useColumnDefs.tsx');
+    const { resolveHeaderRowSpan } = loader.load('src/lib/hooks/useRenderHelpers.tsx');
     const { resolveSectionHeaderSpanMeta } = loader.load('src/lib/components/Table/PivotTableBody.js');
 
     const baseCols = [
@@ -543,6 +543,20 @@ test('Regression: B5 fitToWidth shrinks fontSize below 640px and B6 file:// skip
     }
 });
 
+test('client details distinguish empty, null, literal null and separator-bearing values', async () => {
+    const { ClientPivotTransport } = loader.load('src/lib/runtime/client/index.ts');
+    const { gridPathKey } = loader.load('src/lib/runtime/rowIdentity.ts');
+    const data = ['', null, 'null', 'X|||Y', 'X', '__subtotal__'].map((desk, i) => ({region: 'A', desk, i}));
+    const transport = new ClientPivotTransport({executionMode: 'client', clientEngine: 'memory', data});
+    for (const {desk, i} of data) {
+        const reply = await transport.request({
+            kind: 'detail', requestId: 'desk-' + i, state: {rowFields: ['region', 'desk']},
+            payload: {rowPath: 'A|||' + String(desk), rowKey: gridPathKey(['A', desk])},
+        });
+        assert.deepEqual(reply.payload.rows.map(row => row.i), [i], JSON.stringify(desk));
+    }
+});
+
 test('Regression: B1 same-label across unbalanced fields & B2 treeConfig.sortBy/sortDir/absoluteSort', async () => {
     const { ClientPivotTransport } = loader.load('src/lib/runtime/client/index.ts');
 
@@ -571,8 +585,25 @@ test('Regression: B1 same-label across unbalanced fields & B2 treeConfig.sortBy/
         },
     });
     const unbalRows = unbalRes.payload.data.filter((r) => r._id === 'USD');
-    assert.equal(unbalRows.length, 2);
-    assert.deepEqual(unbalRows.map((r) => r.pnl_sum).sort((a, b) => a - b), [10, 25]);
+    // The server groups by the compacted path. Keep both leaves and use
+    // the earliest contributing field for the single common parent.
+    assert.equal(unbalRows.length, 1);
+    assert.equal(unbalRows[0].pnl_sum, 35);
+    assert.deepEqual(unbalRows[0]._pathFields, ['l1']);
+    const children = unbalRes.payload.data.filter(r => r.depth === 1);
+    assert.deepEqual(children.map(r => [r._path, r.pnl_sum]), [['USD|||H1', 10], ['USD|||H2', 25]]);
+    const { buildPivotRowIndex } = loader.load('src/lib/runtime/pivotRowNodes.ts');
+    const index = buildPivotRowIndex([...unbalRows, ...children].map(row => ({ id: row._path, row })),
+        ['l1', 'l2', 'hedge'], true);
+    for (const child of children) assert.strictEqual(index.get(child._path).parent, index.get('USD'));
+    for (const [rowPath, amounts] of [['USD', [10, 25]], ['USD|||H2', [25]]]) {
+        const detail = await unbalancedTransport.request({
+            kind: 'detail', requestId: 'detail-' + rowPath, table: 'unbal',
+            state: {rowFields: ['l1', 'l2', 'hedge'], groupAllowUnbalanced: true},
+            payload: {rowPath, rowFields: unbalRes.payload.data.find(row => row._path === rowPath)._pathFields},
+        });
+        assert.deepEqual(detail.payload.rows.map(row => row.pnl), amounts);
+    }
 
     const treeTransport = new ClientPivotTransport({
         executionMode: 'client',
@@ -1031,7 +1062,7 @@ test('Audit fix: formula measure with custom id and colFields.length > 0 aligns 
     const { ClientPivotTransport } = loader.load('src/lib/runtime/client/index.ts');
     const React = localRequire('react');
     const ReactDOMServer = localRequire('react-dom/server');
-    const { useColumnDefs } = loader.load('src/lib/hooks/useColumnDefs.js');
+    const { useColumnDefs } = loader.load('src/lib/hooks/useColumnDefs.tsx');
 
     const rows = [
         { category: 'Alpha', region: 'East', sales: 100, cost: 60 },
@@ -1387,7 +1418,7 @@ test('Structural theme tokens derive hierarchyBg from headerBg and totalBgStrong
 test('headerWrap wraps only at spaces, shortLabel switches cleanly, and |x| badge obeys headerControls/showAbsoluteSortBadge', () => {
     const React = localRequire('react');
     const ReactDOMServer = localRequire('react-dom/server');
-    const { useRenderHelpers } = loader.load('src/lib/hooks/useRenderHelpers.js');
+    const { useRenderHelpers } = loader.load('src/lib/hooks/useRenderHelpers.tsx');
     const { themes } = loader.load('src/lib/utils/styles.js');
 
     const findElements = (node, pred, acc = []) => {
@@ -1551,7 +1582,7 @@ test('header measurement applies the rendered transform, tracking, wrapping and 
 });
 
 test('report label fallback and light-theme accent share the redesigned defaults', () => {
-    const { getReportHeaderLabel } = loader.load('src/lib/hooks/usePivotNormalization.js');
+    const { getReportHeaderLabel } = loader.load('src/lib/hooks/usePivotNormalization.ts');
     assert.equal(getReportHeaderLabel(null), 'Lines');
     assert.equal(getReportHeaderLabel({ root: {} }), 'Lines');
     assert.equal(getReportHeaderLabel({ root: { label: '  Income  ' } }), 'Income');
@@ -1595,6 +1626,7 @@ test('workspace row API uses the same row for callbacks, selection, and lookups'
             rowFields: ['region', 'desk'],
             valConfigs: [{ field: 'sales', agg: 'sum', valueScale: 100 }],
             performanceConfig: { clientEngine: 'memory' },
+            includeSourceRows: true,
             selectedRowIds: [],
             onCellClicked: e => calls.push(['cell', e.node, e.colId, e.value]),
             onSelectionChanged: nodes => calls.push(['selection', ...nodes]),
@@ -1619,6 +1651,8 @@ test('workspace row API uses the same row for callbacks, selection, and lookups'
         assert.equal(leaf.data.sales, 120);
         assert.ok(calls.some(([type, node, expanded]) => type === 'group' && node.id === 'North' && expanded));
         assert.ok(viewport.publicSelectedRowIds.has('North'));
+        ({ viewport } = await harness.settle({ ...props, includeSourceRows: false }, 10));
+        assert.equal(viewport.rowApi.getRowNode('North|||Rates').data, undefined);
     } finally {
         harness.cleanup();
     }
@@ -2183,7 +2217,7 @@ test('Regression: isEventInsideSelector detects portaled ThemedSelect menus via 
 
 test('Phase A-C: system CSS tokens, refined dark Grand Total/hover, and SSR-safe overlay portal target', () => {
     const { themes, buildThemeCssVars } = loader.load('src/lib/utils/styles.js');
-    const { resolveOverlayPortalTarget } = loader.load('src/lib/hooks/useDismiss.js');
+    const { resolveOverlayPortalTarget } = loader.load('src/lib/hooks/useDismiss.tsx');
 
     const darkVars = buildThemeCssVars(themes.dark);
     assert.equal(darkVars['--sp-dur-instant'], '100ms');
@@ -2318,7 +2352,7 @@ test('Row motion: rigid-sheet expand reveal maintains exact 1:1 sibling velocity
 test('Phase B: single-column sort suppresses priority badge while multi-column sort shows it', () => {
     const React = localRequire('react');
     const ReactDOMServer = localRequire('react-dom/server');
-    const { useRenderHelpers } = loader.load('src/lib/hooks/useRenderHelpers.js');
+    const { useRenderHelpers } = loader.load('src/lib/hooks/useRenderHelpers.tsx');
     const { themes, getStyles } = loader.load('src/lib/utils/styles.js');
     const theme = themes.dark;
     const styles = getStyles(theme);

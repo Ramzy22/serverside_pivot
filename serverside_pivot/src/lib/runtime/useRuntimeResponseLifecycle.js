@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { htmlTableToTsv } from '../utils/exportUtils';
 import { applyRuntimePatchEnvelope, coerceTransportNumber } from '../hooks/usePivotNormalization';
 import { buildRuntimeResponseProcessingKey, markRuntimeResponseHandled } from './runtimeResponseDedup';
+import { takeFilterOptionResponse } from './filterOptionRequests';
 import { HttpPivotTransport } from './httpTransport';
 
 const FILTER_OPTION_PAGE_SIZE = 250;
@@ -91,6 +92,7 @@ export function useRuntimeResponseLifecycle({
     recordProfilerResponse(runtimeResponse);
     if (runtimeResponse.kind === 'data' && runtimeResponse.status === 'layout_required') {
       resolvePendingRequest(runtimeResponse);
+      if (!runtimePayloadCommitIsCurrent(runtimeResponse, payload)) return;
       layoutAcknowledgedManifestRef.current = '__layout_retry__';
       requestAgain();
       return;
@@ -99,6 +101,10 @@ export function useRuntimeResponseLifecycle({
       /** @type {any} */
       const payloadRef = payload.payloadRef && typeof payload.payloadRef === 'object' ? payload.payloadRef : null;
       if (payloadRef && typeof payloadRef.url === 'string' && payloadRef.url) {
+        if (!runtimePayloadCommitIsCurrent(runtimeResponse, payload)) {
+          resolvePendingRequest(runtimeResponse);
+          return;
+        }
         /** @type {any} */
         const fetchToken = payloadRef.id || payloadRef.url;
         /** @type {any} */
@@ -137,6 +143,7 @@ export function useRuntimeResponseLifecycle({
           if (abortController.signal.aborted || error && error.name === 'AbortError') return;
           payloadFetchSettled = true;
           resolvePendingRequest(runtimeResponse);
+          if (!runtimePayloadCommitIsCurrent(runtimeResponse, payload)) return;
           console.error('Runtime payload fetch failed:', error);
           showNotification('The server data payload expired before it could be loaded.', 'error');
           scheduleSilentViewportRefresh();
@@ -164,6 +171,14 @@ export function useRuntimeResponseLifecycle({
       return;
     }
     if (runtimeResponse.kind === 'transaction' && runtimeResponse.status === 'patched') {
+      if (!runtimePayloadCommitIsCurrent(runtimeResponse, payload)) {
+        // The edit may have committed even though its old viewport is gone.
+        const client = runtimeResponse.clientInstance ?? runtimeResponse.client_instance;
+        if (client == null || client === clientInstanceRef.current) {
+          finalizeTransactionHistoryResponse(runtimeResponse, payload);
+        }
+        return;
+      }
       /** @type {any} */
       const patchPayload = payload.patch && typeof payload.patch === 'object' ? payload.patch : {};
       finalizeTransactionHistoryResponse(runtimeResponse, payload);
@@ -204,10 +219,19 @@ export function useRuntimeResponseLifecycle({
       }
       return;
     }
-    if (runtimeResponse.kind === 'filter_options' && runtimeResponse.status === 'ok') {
-      /** @type {any} */
-      const columnId = payload.columnId || payload.column_id;
+    if (runtimeResponse.kind === 'filter_options') {
+      const requestId = runtimeResponse.requestId ?? runtimeResponse.request_id ?? payload.requestId ?? payload.request_id;
+      const columnId = takeFilterOptionResponse(pendingServerFilterOptionsRef.current, requestId, payload);
       if (!columnId) return;
+      setEditorOptionsLoadingState(/** @param {any} previous */ previous =>
+        previous?.[columnId] ? { ...previous, [columnId]: false } : previous);
+      if (runtimeResponse.status !== 'ok') {
+        setTransportFilterOptionMetaState(/** @param {any} previous */ previous => ({
+          ...previous,
+          [columnId]: { ...previous?.[columnId], failed: true, loading: false }
+        }));
+        return;
+      }
       /** @type {any} */
       const nextOptions = Array.isArray(payload.options) ? payload.options : [];
       /** @type {any} */
@@ -220,10 +244,6 @@ export function useRuntimeResponseLifecycle({
       const total = coerceTransportNumber(payload.total, nextOptions.length);
       /** @type {any} */
       const hasMore = payload.hasMore === true;
-      const responseRequestKey = `${columnId}::${search}::${offset}`;
-      if (pendingServerFilterOptionsRef.current === responseRequestKey || pendingServerFilterOptionsRef.current === columnId) {
-        pendingServerFilterOptionsRef.current = null;
-      }
       setTransportFilterOptionsState(/** @param {any} [previousState] @returns {any} */ previousState => {
         /** @type {any} */
         const previousOptions = previousState && previousState[columnId];
@@ -246,16 +266,10 @@ export function useRuntimeResponseLifecycle({
           limit,
           total,
           hasMore,
+          failed: false,
           loading: false
         }
       }));
-      setEditorOptionsLoadingState(/** @param {any} [previousState] @returns {any} */ previousState => {
-        if (previousState && previousState[columnId] === false) return previousState;
-        return {
-          ...previousState,
-          [columnId]: false
-        };
-      });
       emitEditLifecycleEvent({
         kind: 'editor_options_loaded',
         sourceColumnId: columnId,
@@ -267,30 +281,6 @@ export function useRuntimeResponseLifecycle({
           componentId: profilerComponentIdRef.current,
           kind: 'filter_options',
           status: runtimeResponse.status
-        });
-      }
-      return;
-    }
-    if (runtimeResponse.kind === 'filter_options' && runtimeResponse.status === 'error') {
-      /** @type {any} */
-      const columnId = payload.columnId || payload.column_id;
-      if (columnId) {
-        if (pendingServerFilterOptionsRef.current && String(pendingServerFilterOptionsRef.current).startsWith(`${columnId}::`)) {
-          pendingServerFilterOptionsRef.current = null;
-        }
-        setTransportFilterOptionMetaState(/** @param {any} [previousState] @returns {any} */ previousState => ({
-          ...(previousState || {}),
-          [columnId]: {
-            ...(previousState && previousState[columnId] || {}),
-            loading: false
-          }
-        }));
-        setEditorOptionsLoadingState(/** @param {any} [previousState] @returns {any} */ previousState => {
-          if (previousState && previousState[columnId] === false) return previousState;
-          return {
-            ...previousState,
-            [columnId]: false
-          };
         });
       }
       return;
@@ -552,7 +542,7 @@ export function useRuntimeResponseLifecycle({
           && Object.keys(failedRequest).every(key => previous.failedRequest?.[key] === failedRequest[key])
           ? previous : { retrying: false, failedRequest });
       }
-      if (runtimeResponse.status === 'stale') {
+      if (runtimeResponse.status === 'stale' && runtimePayloadCommitIsCurrent(runtimeResponse, payload)) {
         requestAgain();
       }
     }

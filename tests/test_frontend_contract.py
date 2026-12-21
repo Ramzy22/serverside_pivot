@@ -22,6 +22,21 @@ from pivot_engine.column_layout import UnknownLayoutRevision
 from pivot_engine.types.pivot_spec import PivotSpec, Measure, PivotConfig
 
 
+def _hook_source(filename):
+    """Include the implementation modules behind a hook's entry point."""
+    root = Path(__file__).resolve().parents[1] / "serverside_pivot" / "src" / "lib" / "hooks"
+    modules = {
+        "useColumnDefs.tsx": "columns",
+        "useRenderHelpers.tsx": "render",
+        "usePivotNormalization.ts": "normalization",
+        "useServerSideRowModel.ts": "rowModel",
+    }
+    paths = [root / filename]
+    if filename in modules:
+        paths.extend(sorted((root / modules[filename]).glob("*.ts*")))
+    return "\n".join(path.read_text(encoding="utf-8") for path in paths)
+
+
 def with_pivot_workspace_shell(component_source):
     component_root = Path(
         os.path.join(
@@ -930,36 +945,9 @@ def test_report_mode_supports_formatting_validation_debug_and_collapsed_levels()
             "ReportEditor.js",
         )
     ).read_text(encoding="utf-8")
-    column_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useColumnDefs.js",
-        )
-    ).read_text(encoding="utf-8")
-    render_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useRenderHelpers.js",
-        )
-    ).read_text(encoding="utf-8")
-    normalization_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "usePivotNormalization.js",
-        )
-    ).read_text(encoding="utf-8")
+    column_source = _hook_source("useColumnDefs.tsx")
+    render_source = _hook_source("useRenderHelpers.tsx")
+    normalization_source = _hook_source("usePivotNormalization.ts")
     component_source = Path(
         os.path.join(
             os.getcwd(),
@@ -1050,16 +1038,7 @@ def test_cell_formatting_persists_colors_borders_and_alignment():
             "PivotAppBar.js",
         )
     ).read_text(encoding="utf-8")
-    render_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useRenderHelpers.js",
-        )
-    ).read_text(encoding="utf-8")
+    render_source = _hook_source("useRenderHelpers.tsx")
 
     assert "if (restored.cellFormatRules && typeof restored.cellFormatRules === 'object') stage.setCellFormatRules(restored.cellFormatRules);" in component_source
     assert "cellFormatRules," in component_source
@@ -1143,16 +1122,7 @@ def test_chart_panel_source_grows_for_settings_instead_of_splitting_canvas():
             "ChartWorkspace.js",
         )
     ).read_text(encoding="utf-8")
-    normalization_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "usePivotNormalization.js",
-        )
-    ).read_text(encoding="utf-8")
+    normalization_source = _hook_source("usePivotNormalization.ts")
 
     assert "settingsPanelWidth: controlledSettingsPanelWidth" in chart_source
     assert "onSettingsPanelWidthChange" in chart_source
@@ -1187,16 +1157,7 @@ def test_chart_panel_source_grows_for_settings_instead_of_splitting_canvas():
 
 def test_chart_canvas_pane_full_settings_settable_from_props():
     """All chart visual/axis settings are normalizable from chartCanvasPanes prop."""
-    normalization_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "usePivotNormalization.js",
-        )
-    ).read_text(encoding="utf-8")
+    normalization_source = _hook_source("usePivotNormalization.ts")
     component_source = Path(
         os.path.join(
             os.getcwd(),
@@ -1218,7 +1179,7 @@ def test_chart_canvas_pane_full_settings_settable_from_props():
     ).read_text(encoding="utf-8")
 
     # normalizeChartSettings function exists and handles all setting groups
-    assert "export const normalizeChartSettings = (value) => {" in normalization_source
+    assert "export const normalizeChartSettings = (" in normalization_source
 
     # Valid value sets for constrained fields
     assert "VALID_MARKER_SHAPES = new Set(['none', 'circle', 'square', 'diamond', 'triangle', 'cross'])" in normalization_source
@@ -1327,16 +1288,7 @@ def test_chart_panel_dimensions_use_shared_bounds_and_chrome():
             "ChartWorkspace.js",
         )
     ).read_text(encoding="utf-8")
-    normalization_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "usePivotNormalization.js",
-        )
-    ).read_text(encoding="utf-8")
+    normalization_source = _hook_source("usePivotNormalization.ts")
     chart_math_source = Path(
         os.path.join(
             os.getcwd(),
@@ -2956,26 +2908,8 @@ async def test_collapsed_root_virtual_scroll_with_grand_total_uses_paged_root_qu
 
 
 def test_row_virtualization_source_has_coalesced_scheduler_and_pinned_cache():
-    source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useServerSideRowModel.js",
-        )
-    ).read_text(encoding="utf-8")
-    cache_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useRowCache.js",
-        )
-    ).read_text(encoding="utf-8")
+    source = _hook_source("useServerSideRowModel.ts")
+    cache_source = _hook_source("useRowCache.ts")
 
     assert "enqueueViewportRequest" in source
     assert "viewportFlushTimerRef" in source
@@ -3017,26 +2951,8 @@ def test_server_side_component_source_has_fast_horizontal_dispatch_and_trimmed_r
         )
     ).read_text(encoding="utf-8")
     source = with_pivot_workspace_shell(source)
-    hook_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useColumnVirtualizer.js",
-        )
-    ).read_text(encoding="utf-8")
-    viewport_hook_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useServerSideViewportController.js",
-        )
-    ).read_text(encoding="utf-8")
+    hook_source = _hook_source("useColumnVirtualizer.ts")
+    viewport_hook_source = _hook_source("useServerSideViewportController.ts")
     horizontal_viewport_source = Path(
         os.path.join(
             os.getcwd(),
@@ -3130,16 +3046,7 @@ def test_large_column_guardrail_source_warns_without_disabling_features():
             "StatusBar.js",
         )
     ).read_text(encoding="utf-8")
-    normalization_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "usePivotNormalization.js",
-        )
-    ).read_text(encoding="utf-8")
+    normalization_source = _hook_source("usePivotNormalization.ts")
 
     assert "SOFT_CENTER_COLUMN_WARNING_THRESHOLD" in normalization_source
     assert "HARD_CENTER_COLUMN_WARNING_THRESHOLD" in normalization_source
@@ -3161,36 +3068,9 @@ def test_server_side_performance_config_source_exposes_ssrm_style_tuning():
         )
     ).read_text(encoding="utf-8")
     component_source = with_pivot_workspace_shell(component_source)
-    row_model_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useServerSideRowModel.js",
-        )
-    ).read_text(encoding="utf-8")
-    viewport_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useServerSideViewportController.js",
-        )
-    ).read_text(encoding="utf-8")
-    col_virtualizer_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useColumnVirtualizer.js",
-        )
-    ).read_text(encoding="utf-8")
+    row_model_source = _hook_source("useServerSideRowModel.ts")
+    viewport_source = _hook_source("useServerSideViewportController.ts")
+    col_virtualizer_source = _hook_source("useColumnVirtualizer.ts")
 
     assert "normalizePerformanceConfigValue" in component_source
     assert "performanceConfig: PropTypes.shape" in component_source
@@ -3211,7 +3091,7 @@ def test_server_side_performance_config_source_exposes_ssrm_style_tuning():
     assert "rowOverscan !== null" in row_model_source
     assert "blockLoadDebounceMs !== null" in row_model_source
     assert "columnOverscan !== null" in col_virtualizer_source
-    assert "const signature = columns.map((column) => {" in col_virtualizer_source
+    assert "const signature = columns.map((column:" in col_virtualizer_source
     assert "[table, columns, columnVisibility, columnPinning, columnOrder, columnSizing]" in col_virtualizer_source
 
 
@@ -3237,16 +3117,7 @@ def test_grid_polish_header_drag_order_pinning_and_menu_contract():
             "columnOrder.js",
         )
     ).read_text(encoding="utf-8")
-    render_helpers_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useRenderHelpers.js",
-        )
-    ).read_text(encoding="utf-8")
+    render_helpers_source = _hook_source("useRenderHelpers.tsx")
     context_menu_source = Path(
         os.path.join(
             os.getcwd(),
@@ -3258,16 +3129,7 @@ def test_grid_polish_header_drag_order_pinning_and_menu_contract():
             "ContextMenu.js",
         )
     ).read_text(encoding="utf-8")
-    field_interactions_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "usePivotFieldInteractions.js",
-        )
-    ).read_text(encoding="utf-8")
+    field_interactions_source = _hook_source("usePivotFieldInteractions.ts")
 
     assert "columnOrder: stage.externalColumnOrder = null" in component_source
     assert "localeText: stage.externalLocaleText = null" in component_source
@@ -3315,26 +3177,8 @@ def test_header_coloring_contract_exposes_prop_and_render_path():
         )
     ).read_text(encoding="utf-8")
     component_source = with_pivot_workspace_shell(component_source)
-    render_helpers_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useRenderHelpers.js",
-        )
-    ).read_text(encoding="utf-8")
-    column_defs_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useColumnDefs.js",
-        )
-    ).read_text(encoding="utf-8")
+    render_helpers_source = _hook_source("useRenderHelpers.tsx")
+    column_defs_source = _hook_source("useColumnDefs.tsx")
 
     assert "headerFormatting = {}" in component_source
     assert "headerFormatting: PropTypes.oneOfType" in component_source
@@ -3359,16 +3203,7 @@ def test_frontend_profiler_source_tracks_request_ids_and_global_history():
         )
     ).read_text(encoding="utf-8")
     component_source = with_pivot_workspace_shell(component_source)
-    row_model_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useServerSideRowModel.js",
-        )
-    ).read_text(encoding="utf-8")
+    row_model_source = _hook_source("useServerSideRowModel.ts")
     profiler_source = Path(
         os.path.join(
             os.getcwd(),
@@ -3406,16 +3241,7 @@ def test_grid_clipboard_shortcuts_preserve_native_editable_input_behavior():
         )
     ).read_text(encoding="utf-8")
     component_source = with_pivot_workspace_shell(component_source)
-    normalization_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "usePivotNormalization.js",
-        )
-    ).read_text(encoding="utf-8")
+    normalization_source = _hook_source("usePivotNormalization.ts")
 
     assert component_source.count("isEditableKeyboardEvent(") >= 4
     assert "event.composedPath()" in normalization_source
@@ -3435,16 +3261,7 @@ def test_frontend_batch_edit_source_uses_runtime_transaction_requests():
         )
     ).read_text(encoding="utf-8")
     component_source = with_pivot_workspace_shell(component_source)
-    transaction_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "usePivotTransactions.js",
-        )
-    ).read_text(encoding="utf-8")
+    transaction_source = _hook_source("usePivotTransactions.ts")
 
     assert "usePivotTransactions" in component_source
     assert "const dispatchBatchUpdateRequest = useCallback" in component_source
@@ -3458,9 +3275,7 @@ def test_frontend_batch_edit_source_uses_runtime_transaction_requests():
     assert "pendingPropagationUpdatesRef" in component_source
     assert "handleConfirmPropagation" in component_source
     assert "handleCancelPropagation" in component_source
-    assert "describeTransactionPropagation" in Path(
-        os.path.join(os.getcwd(), "serverside_pivot", "src", "lib", "hooks", "usePivotNormalization.js")
-    ).read_text(encoding="utf-8")
+    assert "describeTransactionPropagation" in _hook_source("usePivotNormalization.ts")
     assert "transactionUndoStackRef" not in component_source
     assert "transactionRedoStackRef" not in component_source
     assert "pendingTransactionHistoryRef" not in component_source
@@ -3491,16 +3306,7 @@ def test_frontend_batch_edit_source_uses_runtime_transaction_requests():
 
 
 def test_cell_sparkline_source_supports_pivot_summary_and_ag_grid_style_series():
-    column_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useColumnDefs.js",
-        )
-    ).read_text(encoding="utf-8")
+    column_source = _hook_source("useColumnDefs.tsx")
     sparkline_utils_source = Path(
         os.path.join(
             os.getcwd(),
@@ -3554,16 +3360,7 @@ def test_cell_sparkline_source_supports_pivot_summary_and_ag_grid_style_series()
         )
     ).read_text(encoding="utf-8")
     component_source = with_pivot_workspace_shell(component_source)
-    normalization_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "usePivotNormalization.js",
-        )
-    ).read_text(encoding="utf-8")
+    normalization_source = _hook_source("usePivotNormalization.ts")
     python_source = Path(
         os.path.join(
             os.getcwd(),
@@ -3633,21 +3430,12 @@ def test_cell_sparkline_source_supports_pivot_summary_and_ag_grid_style_series()
 
 
 def test_sparse_schema_row_totals_do_not_render_blank_placeholders():
-    column_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useColumnDefs.js",
-        )
-    ).read_text(encoding="utf-8")
+    column_source = _hook_source("useColumnDefs.tsx")
 
     row_total_guard = "if (isRowTotalColumnId(entryId))"
     placeholder_emit = "sparseDataCols.push(buildPlaceholderColumn(index, schemaSize));"
 
-    assert "const isRowTotalColumnId = (columnId) => (" in column_source
+    assert "const isRowTotalColumnId = (columnId: string) => (" in column_source
     assert ".filter(isRowTotalColumnId)" in column_source
     assert "Row totals are rendered as auxiliary columns after the pivot tree." in column_source
     assert row_total_guard in column_source
@@ -3688,16 +3476,7 @@ def test_frontend_sorting_source_preserves_multisort_priority_and_metadata():
 
 
 def test_frontend_editable_cells_flow_through_column_metadata_and_transaction_history():
-    column_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useColumnDefs.js",
-        )
-    ).read_text(encoding="utf-8")
+    column_source = _hook_source("useColumnDefs.tsx")
     editable_cell_source = Path(
         os.path.join(
             os.getcwd(),
@@ -3923,16 +3702,7 @@ def test_frontend_editable_cells_flow_through_column_metadata_and_transaction_hi
     assert "const statusAccessoryActions = useMemo(() => ({" in component_source
     assert "statusModel={statusAccessoryModel}" in component_source
     assert "statusActions={statusAccessoryActions}" in component_source
-    assert "data-rowid={row.id}" in Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useRenderHelpers.js",
-        )
-    ).read_text(encoding="utf-8")
+    assert "data-rowid={row.id}" in _hook_source("useRenderHelpers.tsx")
 
 
 def test_frontend_chart_surface_includes_inline_settings_sparkline_and_resize_reflow_hooks():
@@ -3958,26 +3728,8 @@ def test_frontend_chart_surface_includes_inline_settings_sparkline_and_resize_re
         )
     ).read_text(encoding="utf-8")
     component_source = with_pivot_workspace_shell(component_source)
-    normalization_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "usePivotNormalization.js",
-        )
-    ).read_text(encoding="utf-8")
-    column_virtualizer_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useColumnVirtualizer.js",
-        )
-    ).read_text(encoding="utf-8")
+    normalization_source = _hook_source("usePivotNormalization.ts")
+    column_virtualizer_source = _hook_source("useColumnVirtualizer.ts")
     renderer_source = Path(
         os.path.join(
             os.getcwd(),
@@ -4019,16 +3771,7 @@ def test_frontend_chart_surface_includes_inline_settings_sparkline_and_resize_re
     assert "const remeasure = () => {" in column_virtualizer_source
     assert "observer.observe(scrollEl);" in column_virtualizer_source
     assert "columnVirtualizer.measure();" in column_virtualizer_source
-    assert "data-colid={col.id}" in Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useRenderHelpers.js",
-        )
-    ).read_text(encoding="utf-8")
+    assert "data-colid={col.id}" in _hook_source("useRenderHelpers.tsx")
     app_bar_source = Path(
         os.path.join(
             os.getcwd(),
@@ -4039,16 +3782,7 @@ def test_frontend_chart_surface_includes_inline_settings_sparkline_and_resize_re
             "PivotAppBar.js",
         )
     ).read_text(encoding="utf-8")
-    render_helper_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useRenderHelpers.js",
-        )
-    ).read_text(encoding="utf-8")
+    render_helper_source = _hook_source("useRenderHelpers.tsx")
     formatting_source = Path(
         os.path.join(
             os.getcwd(),
@@ -4161,16 +3895,7 @@ def test_runtime_data_drop_resolves_pending_viewport_request():
             "useRuntimeResponseLifecycle.js",
         )
     ).read_text(encoding="utf-8")
-    runtime_data_commit_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useRuntimeDataCommit.js",
-        )
-    ).read_text(encoding="utf-8")
+    runtime_data_commit_source = _hook_source("useRuntimeDataCommit.ts")
 
     assert "useRuntimeDataCommit({" in transport_source
     assert "useRuntimeResponseLifecycle({" in transport_source
@@ -4195,16 +3920,7 @@ def test_expansion_requests_preserve_latest_horizontal_window():
         )
     ).read_text(encoding="utf-8")
     source = with_pivot_workspace_shell(source)
-    viewport_hook_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useServerSideViewportController.js",
-        )
-    ).read_text(encoding="utf-8")
+    viewport_hook_source = _hook_source("useServerSideViewportController.ts")
 
     assert "latestRequestedColumnWindowRef" in source
     assert "resolveStableRequestedColumnWindow" in source
@@ -4278,16 +3994,7 @@ def test_view_state_restore_rehydrates_server_side_runtime_requests():
 
 
 def test_layout_modes_and_subtotal_toggle_have_deterministic_runtime_contracts():
-    column_defs_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useColumnDefs.js",
-        )
-    ).read_text(encoding="utf-8")
+    column_defs_source = _hook_source("useColumnDefs.tsx")
     appbar_source = Path(
         os.path.join(
             os.getcwd(),
@@ -4309,16 +4016,7 @@ def test_layout_modes_and_subtotal_toggle_have_deterministic_runtime_contracts()
         )
     ).read_text(encoding="utf-8")
     component_source = with_pivot_workspace_shell(component_source)
-    render_helpers_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useRenderHelpers.js",
-        )
-    ).read_text(encoding="utf-8")
+    render_helpers_source = _hook_source("useRenderHelpers.tsx")
     layout_rows_source = Path(
         os.path.join(
             os.getcwd(),
@@ -4332,7 +4030,7 @@ def test_layout_modes_and_subtotal_toggle_have_deterministic_runtime_contracts()
 
     assert "rowSpan: false" in column_defs_source
     assert "rowSpan: effectiveLayoutMode === 'tabular'" not in column_defs_source
-    assert "accessorFn: (rowData) => getTabularRowFieldValue(rowData, field, i)" in column_defs_source
+    assert "=> getTabularRowFieldValue(rowData, field, i)" in column_defs_source
     assert "getTabularPathFieldValue" in column_defs_source
     assert "preserveAccessorDisplayValue: effectiveLayoutMode === 'tabular'" in column_defs_source
     assert "const preserveAccessorDisplayValue = Boolean" in render_helpers_source
@@ -4370,27 +4068,9 @@ def test_client_side_custom_categories_materialize_before_filtering():
         )
     ).read_text(encoding="utf-8")
     component_source = with_pivot_workspace_shell(component_source)
-    normalization_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "usePivotNormalization.js",
-        )
-    ).read_text(encoding="utf-8")
+    normalization_source = _hook_source("usePivotNormalization.ts")
 
-    field_interactions_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "usePivotFieldInteractions.js",
-        )
-    ).read_text(encoding="utf-8")
+    field_interactions_source = _hook_source("usePivotFieldInteractions.ts")
 
     assert "export const evaluateCustomCategoryDimension" in normalization_source
     assert "export const evaluateCustomCategoryCondition" in normalization_source
@@ -4424,16 +4104,7 @@ def test_custom_categories_are_selectable_report_dimensions():
 
 
 def test_report_rows_do_not_render_level_label_chips():
-    column_defs_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useColumnDefs.js",
-        )
-    ).read_text(encoding="utf-8")
+    column_defs_source = _hook_source("useColumnDefs.tsx")
 
     assert "Report mode: show level label badge" not in column_defs_source
     assert "row.original._levelLabel" not in column_defs_source
@@ -4514,16 +4185,7 @@ def test_custom_dimensions_support_date_and_number_grouping_workflows():
             "SidebarPanel.js",
         )
     ).read_text(encoding="utf-8")
-    normalization_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "usePivotNormalization.js",
-        )
-    ).read_text(encoding="utf-8")
+    normalization_source = _hook_source("usePivotNormalization.ts")
 
     assert "CUSTOM_DIMENSION_KINDS" in normalization_source
     assert "DATE_GROUP_GRANULARITIES" in normalization_source
@@ -4593,27 +4255,9 @@ def test_measure_axis_contract_is_wired_through_frontend_and_runtime():
             "request_factory.py",
         )
     ).read_text(encoding="utf-8")
-    column_defs_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useColumnDefs.js",
-        )
-    ).read_text(encoding="utf-8")
+    column_defs_source = _hook_source("useColumnDefs.tsx")
 
-    field_interactions_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "usePivotFieldInteractions.js",
-        )
-    ).read_text(encoding="utf-8")
+    field_interactions_source = _hook_source("usePivotFieldInteractions.ts")
 
     assert "normalizeMeasureAxisValue" in component_source
     assert "buildMeasureAxisRuntimeConfig" in component_source
@@ -4742,7 +4386,7 @@ def test_filter_open_requests_and_responses_are_idempotent():
     assert "export function markRuntimeResponseHandled" in component_source
     assert "if (responseProcessingKey && !markRuntimeResponseHandled(handledRuntimeResponseKeysRef, responseProcessingKey)) return;" in component_source
     assert "Object.prototype.hasOwnProperty.call(filterOptions || {}, columnId)" in component_source
-    assert "pendingServerFilterOptionsRef.current = requestKey;" in component_source
+    assert "takeFilterOptionResponse(pendingServerFilterOptionsRef.current" in component_source
     assert "const handleFilterClick = useCallback" in component_source
     assert "setFilterAnchorEl({" in component_source
     assert "getBoundingClientRect: () => ({" in component_source
@@ -4825,43 +4469,21 @@ def test_sidebar_group_selection_uses_leaf_selection_state():
 
 
 def test_row_cache_merges_rows_by_stable_identity_when_column_windows_shift():
-    source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useRowCache.js",
-        )
-    ).read_text(encoding="utf-8")
-
-    assert "getRowMergeKey" in source
-    assert "previousByKey" in source
-    assert "rows: mergedRows" in source
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is required for the frontend source regression")
+    result = subprocess.run(
+        [node, "--test", "--test-name-pattern=cache isolates equal display paths",
+         str(Path(__file__).with_name("frontend_runtime_recovery.cjs"))],
+        cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True, timeout=90,
+    )
+    assert result.returncode == 0, result.stderr or result.stdout
+    assert "cache isolates equal display paths" in result.stdout
 
 
 def test_frontend_resilience_source_handles_reset_jank_cell_errors_and_keyboard_dnd():
-    row_model_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useServerSideRowModel.js",
-        )
-    ).read_text(encoding="utf-8")
-    render_helpers_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "useRenderHelpers.js",
-        )
-    ).read_text(encoding="utf-8")
+    row_model_source = _hook_source("useServerSideRowModel.ts")
+    render_helpers_source = _hook_source("useRenderHelpers.tsx")
     safe_cell_content_source = Path(
         os.path.join(
             os.getcwd(),
@@ -4895,16 +4517,7 @@ def test_frontend_resilience_source_handles_reset_jank_cell_errors_and_keyboard_
     ).read_text(encoding="utf-8")
     component_source = with_pivot_workspace_shell(component_source)
 
-    field_interactions_source = Path(
-        os.path.join(
-            os.getcwd(),
-            "serverside_pivot",
-            "src",
-            "lib",
-            "hooks",
-            "usePivotFieldInteractions.js",
-        )
-    ).read_text(encoding="utf-8")
+    field_interactions_source = _hook_source("usePivotFieldInteractions.ts")
 
     assert "lifecycleResetRef" in row_model_source
     assert "resetViewportRequestState" in row_model_source
@@ -4917,7 +4530,7 @@ def test_frontend_resilience_source_handles_reset_jank_cell_errors_and_keyboard_
     assert "debugLog('skip-obsolete-viewport'" in row_model_source
     assert "blocksNeeded: dispatchBlocksNeeded" in row_model_source
 
-    assert "from '../presentation/safeCellContent'" in render_helpers_source
+    assert "from '../../presentation/safeCellContent'" in render_helpers_source
     assert "class CellErrorBoundary extends React.Component" in safe_cell_content_source
     assert "data-pivot-cell-error=\"true\"" in safe_cell_content_source
     assert "function SafeCellContent({ render })" in safe_cell_content_source

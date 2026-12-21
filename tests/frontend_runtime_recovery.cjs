@@ -50,6 +50,7 @@ function hooks() {
     const slots = [];
     let cursor = 0;
     let pending = [];
+    let layout = [];
     const same = (a, b) => a && b && a.length === b.length && b.every((v, i) => Object.is(v, a[i]));
     const api = {...React,
         forwardRef: render => props => render(props, null),
@@ -73,16 +74,265 @@ function hooks() {
             });
         },
     };
-    api.useLayoutEffect = api.useEffect;
+    api.useLayoutEffect = (fn, deps) => {
+        const index = cursor++;
+        if (!slots[index] || !same(slots[index].deps, deps)) layout.push(() => {
+            slots[index]?.cleanup?.();
+            slots[index] = {deps, cleanup: fn()};
+        });
+    };
     return {api, render(fn, effects = true) {
-        cursor = 0; pending = [];
+        cursor = 0; pending = []; layout = [];
         const result = fn();
+        if (effects) layout.forEach(run => run());
         if (effects) pending.forEach(run => run());
         return result;
     }, cleanup() {slots.forEach(slot => slot?.cleanup?.());}};
 }
 
 const noop = () => {};
+
+function detailPanel(refreshStrategy = 'rows') {
+    const scheduler = hooks();
+    const {useDetailDrillThrough} = loadSource(scheduler.api)('hooks/useDetailDrillThrough.ts');
+    const requests = [];
+    const args = {
+        rowFields: ['region', 'desk'], colFields: [], valConfigs: [], detailMode: 'drawer',
+        viewMode: 'pivot', detailConfig: {keepDetailRows: true, refreshStrategy},
+        stateEpoch: 1, abortGeneration: 0, requestVersionRef: {current: 1}, setPropsRef: {current: noop},
+        sessionIdRef: {current: 's'}, clientInstanceRef: {current: 'tab'}, profilingEnabledRef: {current: false},
+        emitRuntimeRequest: (_, request) => requests.push(request),
+    };
+    const render = (updates = {}) => {
+        Object.assign(args, updates);
+        const run = () => scheduler.render(() => useDetailDrillThrough(args));
+        run();
+        return run();
+    };
+    const respond = (request, value) => render({runtimeResponse: {
+        kind: 'detail', status: 'detail_data', requestId: request.requestId,
+        payload: {rowPath: request.rowPath, rows: [{value}], page: request.page},
+    }});
+    return {render, respond, requests};
+}
+
+test('detail pagination ignores out-of-order replies and close cancels delivery', () => {
+    const {render, respond, requests} = detailPanel();
+    render().fetchDetailData({rowPath: 'A'});
+    render().handleDetailPageChange(1);
+    assert.notEqual(requests[0].requestId, requests[1].requestId);
+    assert.equal(respond(requests[0], 'late').detailSurface.loading, true);
+    const current = respond(requests[1], 'current');
+    assert.equal(current.detailSurface.rows[0].value, 'current');
+    current.handleDetailFilter('test');
+    render().handleDetailClose();
+    assert.equal(respond(requests[2], 'closed').detailSurface, null);
+});
+
+test('detail cache distinguishes row keys and explicit page changes from reopening', () => {
+    const {render, respond, requests} = detailPanel('nothing');
+    const a = {rowPath: 'A|||', rowKey: 'null-key'};
+    render().fetchDetailData(a);
+    respond(requests[0], 'first').handleDetailClose();
+    render().fetchDetailData(a);
+    assert.equal(requests.length, 1);
+    assert.equal(render().detailSurface.rows[0].value, 'first');
+    render().handleDetailPageChange(1);
+    assert.equal(requests.length, 2);
+    respond(requests[1], 'second').handleDetailClose();
+    render().fetchDetailData({...a, rowKey: 'empty-key'});
+    assert.equal(requests.length, 3);
+    assert.deepEqual(render().detailSurface.rows, []);
+});
+
+test('detail reset prevents an obsolete response from reopening the panel', () => {
+    const {render, respond, requests} = detailPanel();
+    render().fetchDetailData({rowPath: 'A'});
+    render({stateEpoch: 2});
+    assert.equal(respond(requests[0], 'late').detailSurface, null);
+});
+
+function rowWindow() {
+    const scheduler = hooks();
+    const load = loadSource(scheduler.api, {getVirtualItems: () => [{index: 0}, {index: 7}], measure: noop});
+    const {useServerSideRowModel} = load('hooks/useServerSideRowModel.ts');
+    const args = {parentRef: {current: null}, serverSide: true, rowHeight: 32, rowCount: 8,
+        blockSize: 4, cacheKey: 'first', data: [], stateEpoch: 0, dataVersion: 1};
+    return (changes = {}) => {
+        Object.assign(args, changes);
+        const render = () => scheduler.render(() => useServerSideRowModel(args));
+        render();
+        return render();
+    };
+}
+
+test('cache reset precedes the first delivery and a simultaneous change of query and rows', () => {
+    const render = rowWindow();
+    const first = render({data: [{_path: 'A'}, {_path: 'B'}]});
+    assert.equal(first.getRow(0)?._path, 'A');
+    const next = render({cacheKey: 'second', data: [{_path: 'C'}], dataVersion: 2});
+    assert.equal(next.getRow(0)?._path, 'C');
+    assert.equal(next.getRow(1) ?? null, null);
+});
+
+test('partial row windows keep absolute positions across a block boundary', () => {
+    const render = rowWindow();
+    render();
+    const model = render({dataOffset: 2, data: [2, 3, 4].map(i => ({_path: String(i)}))});
+    assert.equal(model.getRow(0) ?? null, null);
+    for (const i of [2, 3, 4]) {
+        assert.equal(model.getRow(i)?._path, String(i));
+        assert.equal(model.renderedData[i]?._path, String(i));
+    }
+    assert.deepEqual(model.loadedRows.map(row => row.__virtualIndex), [2, 3, 4]);
+});
+
+test('disjoint and overlapping row slices preserve absolute positions and gaps', () => {
+    const render = rowWindow();
+    const deliver = (dataOffset, dataVersion, ...ids) =>
+        render({dataOffset, dataVersion, data: ids.map(_path => ({_path}))});
+    deliver(2, 1, 'C', 'D');
+    const gap = deliver(0, 2, 'A');
+    assert.equal(gap.getRow(1), null);
+    assert.equal(gap.renderedData[1], null);
+    assert.deepEqual(gap.loadedRows.map(r => r._path), ['A', 'C', 'D']);
+    const full = deliver(1, 3, 'B', 'C');
+    assert.deepEqual(full.renderedData.slice(0, 4).map(r => r._path), ['A', 'B', 'C', 'D']);
+    assert.ok(full.renderedData.slice(0, 4).every(r => !r.__colPending));
+    assert.equal(deliver(0, 2, 'late').getRow(0)._path, 'A');
+    const shorter = render({rowCount: 2, dataOffset: 0, dataVersion: 4, data: [{_path: 'A'}, {_path: 'B'}]});
+    assert.equal(shorter.getRow(2), null);
+});
+
+test('partial coverage survives loading but cannot cross invalidations, layouts or column windows', () => {
+    const scheduler = hooks();
+    const {useRowCache} = loadSource(scheduler.api)('hooks/useRowCache.ts');
+    const cache = scheduler.render(() => useRowCache({blockSize: 2}));
+    const first = {offset: 0, expectedRows: 2, generation: 1, colStart: 2, colEnd: 4};
+    const second = {...first, offset: 1};
+    cache.setBlockLoaded(0, [{_path: 'A'}], 1, first);
+    cache.setBlockLoading(0, 2);
+    cache.setBlockLoaded(0, [{_path: 'B'}], 2, second);
+    assert.equal(cache.getBlock(0).status, 'loaded');
+    cache.softInvalidateFromBlock(0);
+    cache.setBlockLoaded(0, [{_path: 'B'}], 3, second);
+    assert.equal(cache.getBlock(0).status, 'partial');
+    cache.setBlockLoaded(0, [{_path: 'A'}], 4, {...first, generation: 2});
+    assert.equal(cache.getBlock(0).status, 'partial');
+    cache.setBlockLoaded(0, [{_path: 'B'}], 5, {...second, generation: 2, colEnd: 8});
+    assert.equal(cache.getBlock(0).status, 'partial');
+});
+
+test('a cleared delivery cannot be rebound by a row count or block size change', () => {
+    const render = rowWindow();
+    render({data: [{_path: 'old'}, {_path: '__grand_total__'}], excludeGrandTotal: true});
+    assert.equal(render({cacheKey: 'second'}).getRow(0), null);
+    assert.equal(render({rowCount: 5}).getRow(0), null);
+    const waiting = render({blockSize: 2});
+    assert.equal(waiting.getRow(0), null);
+    assert.equal(waiting.grandTotalRow, null);
+    assert.equal(render({cacheKey: 'first'}).getRow(0), null);
+    assert.equal(render({data: [{_path: 'new'}]}).getRow(0)._path, 'new');
+});
+
+test('changing block size discards cached blocks addressed in old units', () => {
+    const render = rowWindow();
+    render({dataOffset: 4, data: [{_path: 'four'}]});
+    const resized = render({blockSize: 2});
+    assert.equal(resized.getRow(2), null);
+    assert.equal(resized.getRow(4)?._path, 'four');
+    assert.equal(resized.renderedData[2], null);
+});
+
+test('missing column bounds must not widen a distant viewport through column zero', () => {
+    const scheduler = hooks();
+    const load = loadSource(scheduler.api);
+    const {useServerSideViewportController} = load('hooks/useServerSideViewportController.ts');
+    const {coerceTransportNumber, deliveredSchemaWindow} = load('hooks/usePivotNormalization.ts');
+    const control = scheduler.render(() => useServerSideViewportController({
+        serverSide: true, coerceTransportNumber, responseColumns: [],
+    }), false);
+    assert.deepEqual(control.resolveStableRequestedColumnWindow(), {start: null, end: null});
+    control.markRequestPending({version: 1, colStart: 140, colEnd: 152, silent: true});
+    assert.deepEqual(control.resolveStableRequestedColumnWindow(), {start: 140, end: 152});
+    control.markRequestPending({version: 2, colStart: null, colEnd: null, silent: true});
+    assert.deepEqual(control.resolveStableRequestedColumnWindow(), {start: 140, end: 152});
+    assert.deepEqual(deliveredSchemaWindow([null, {index: null}, {index: 140}, {index: 141}]),
+        {start: 140, end: 141});
+});
+
+test('horizontal jumps use measured columns until the server supplies the schema', () => {
+    const scheduler = hooks();
+    const {useServerSideViewportController} = loadSource(scheduler.api)('hooks/useServerSideViewportController.ts');
+    let range;
+    const control = scheduler.render(() => useServerSideViewportController({
+        serverSide: true, requestUrgentColumnViewportRef: {current: (start, end) => {range = {start, end};}},
+    }), false);
+    control.handleHorizontalScrollMetrics({scrollLeft: 9000, clientWidth: 1000, scrollWidth: 10000,
+        centerColumnCount: 100, averageCenterColumnWidth: 100});
+    assert.equal(range?.end, 99);
+});
+
+test('a transaction patch targets one canonical row even if its display path collides', () => {
+    const {applyRuntimePatchEnvelope} = loadSource(React)('hooks/usePivotNormalization.ts');
+    const data = [{_rowKey: 'null-key', _path: 'A|||', price: 1}, {_rowKey: 'empty-key', _path: 'A|||', price: 2}];
+    const patched = applyRuntimePatchEnvelope({rows: [{...data[0], price: 11}]}, {data});
+    assert.deepEqual(patched.data, [{...data[0], price: 11}, data[1]]);
+    const ambiguous = applyRuntimePatchEnvelope({rows: [{_path: 'A|||', price: 59}]}, {data});
+    assert.deepEqual(ambiguous.data, data);
+    const legacy = applyRuntimePatchEnvelope({rows: [{_path: 'A|||', price: 59}]}, {data: [data[0]]});
+    assert.equal(legacy.data[0].price, 59);
+});
+
+test('untagged data uses the current epoch while explicit epoch zero stays stale', () => {
+    const render = rowWindow();
+    render({stateEpoch: 3});
+    const current = render({data: [{_path: 'current'}]});
+    assert.equal(current.getRow(0)?._path, 'current');
+    const stale = render({dataStateEpoch: 0, data: [{_path: 'old'}], dataVersion: 2});
+    assert.equal(stale.getRow(0)?._path, 'current');
+});
+
+test('a late response cannot roll back the pinned total or the latest committed version', () => {
+    const render = rowWindow();
+    const data = amount => [{_path: 'A', amount}, {_path: '__grand_total__', amount}];
+    render({data: data(75), dataVersion: 8, excludeGrandTotal: true});
+    const stale = render({data: data(50), dataVersion: 7});
+    assert.equal(stale.getRow(0).amount, 75);
+    assert.equal(stale.grandTotalRow.amount, 75);
+
+    const scheduler = hooks();
+    const {useServerSideViewportController} = loadSource(scheduler.api)('hooks/useServerSideViewportController.ts');
+    const latestDataVersionRef = {current: 8};
+    scheduler.render(() => useServerSideViewportController({
+        serverSide: true, dataVersion: 7, latestDataVersionRef,
+        structuralPendingVersionRef: {current: null}, requestVersionRef: {current: 8},
+    }));
+    assert.equal(latestDataVersionRef.current, 8);
+});
+
+test('changing epoch cannot relabel a previous untagged delivery as current', () => {
+    const render = rowWindow();
+    render({data: [{_path: 'old'}]});
+    const waiting = render({stateEpoch: 1, cacheKey: 'second'});
+    assert.equal(waiting.getRow(0), null);
+    assert.equal(render({data: [{_path: 'new'}]}).getRow(0)._path, 'new');
+});
+
+test('cache isolates equal display paths across column windows and live updates', () => {
+    const scheduler = hooks();
+    const {useRowCache} = loadSource(scheduler.api)('hooks/useRowCache.ts');
+    const cache = scheduler.render(() => useRowCache({blockSize: 2}));
+    const a = {_path: 'A|||', _rowKey: 'null-key'};
+    const b = {_path: 'A|||', _rowKey: 'empty-key'};
+    cache.setBlockLoaded(0, [{...a, price: 1, _sourceRow: {id: 5}}, {...b, price: 2}], 1);
+    cache.setBlockLoaded(0, [{...b, count: 10}, {...a, count: 20}], 2);
+    assert.deepEqual([cache.getRow(0).price, cache.getRow(1).price], [2, 1]);
+    assert.equal(cache.getRow(1)._sourceRow, undefined, 'a leaf may no longer represent one source row');
+    cache.patchRowsByKey(new Map([['null-key', {price: 5}]]));
+    assert.deepEqual([cache.getRow(0).price, cache.getRow(1).price], [2, 5]);
+});
+
 const failure = {
     schemaVersion: 1, kind: 'data', status: 'error', requestId: 'viewport:s:tab-a:7',
     clientInstance: 'tab-a', stateEpoch: 3, windowSeq: 7,
@@ -96,7 +346,7 @@ function lifecycle() {
     const scheduler = hooks();
     const load = loadSource(scheduler.api);
     const {useRuntimeResponseLifecycle} = load('runtime/useRuntimeResponseLifecycle.js');
-    const {useRuntimeDataCommit} = load('hooks/useRuntimeDataCommit.js');
+    const {useRuntimeDataCommit} = load('hooks/useRuntimeDataCommit.ts');
     let error = null;
     const committed = [], resolved = [], notifications = [];
     let refreshes = 0;
@@ -127,6 +377,145 @@ function lifecycle() {
 const success = (windowSeq, value = 'current') => ({...failure, status: 'data',
     requestId: `viewport:s:tab-a:${windowSeq}`, windowSeq,
     payload: {data: [{id: value, amount: 42}], dataVersion: windowSeq, rowCount: 1},
+});
+
+test('an old transaction patch cannot change the active filtered result', () => {
+    const run = lifecycle();
+    run.render({...success(7), kind: 'transaction', status: 'patched', stateEpoch: 2,
+        payload: {dataVersion: 7, patch: {rows: [{_path: 'A', price: 99}]}}});
+    assert.equal(run.committed.length, 0);
+});
+
+function filterHarness(activeFilterCol = null, initialOptions = {}) {
+    const scheduler = hooks();
+    const {useRuntimeFilterPopover} = loadSource(scheduler.api)('runtime/useRuntimeFilterPopover.js');
+    const run = lifecycle();
+    const requests = [];
+    const pendingServerFilterOptionsRef = {current: null};
+    let filterOptionMeta = {}, filterOptions = initialOptions;
+    const shared = {
+        pendingServerFilterOptionsRef,
+        setTransportFilterOptionMetaState: update => {filterOptionMeta = update(filterOptionMeta);},
+        setTransportFilterOptionsState: update => {filterOptions = update(filterOptions);},
+        setEditorOptionsLoadingState: noop, emitEditLifecycleEvent: noop,
+    };
+    const dispatch = props => requests.push(props.runtimeRequest);
+    const render = () => scheduler.render(() => useRuntimeFilterPopover({
+        ...shared, filterOptionMeta, filterOptions, activeFilterCol, serverSide: true,
+        dispatchServerSideRuntimeSetProps: dispatch,
+    }));
+    const respond = (request, status = 'ok', payload = {...request.payload, options: [request.payload.search]}) =>
+        run.render({kind: 'filter_options', status, requestId: request.requestId, payload}, shared);
+    return {render, requests, respond, get options() {return filterOptions;}, get meta() {return filterOptionMeta;}};
+}
+
+test('sidebar filters load independently of the header and of other columns', () => {
+    const f = filterHarness();
+    f.render().requestFilterOptions('desk', {search: 'rates'});
+    f.render().requestFilterOptions('region', {search: 'east'});
+    f.render();
+    f.respond(f.requests[1]);
+    f.respond(f.requests[0]);
+    assert.deepEqual(f.options, {desk: ['rates'], region: ['east']});
+    assert.equal(f.meta.desk.loading, false);
+    assert.equal(f.meta.region.loading, false);
+});
+
+test('an empty transport error ends filter loading and permits an explicit retry', () => {
+    const f = filterHarness('desk');
+    f.render();
+    f.render();
+    f.respond(f.requests[0], 'error', {});
+    assert.equal(f.meta.desk.loading, false);
+    assert.equal(f.meta.desk.failed, true);
+    const current = f.render();
+    assert.equal(f.requests.length, 1);
+    current.requestFilterOptions('desk');
+    f.respond(f.requests[1]);
+    assert.equal(f.meta.desk.failed, false);
+});
+
+test('filter retry repeats the failed page without restarting a successful first page', () => {
+    const scheduler = hooks();
+    const Filter = loadSource(scheduler.api)('components/Filters/MultiSelectFilter.js').default;
+    const calls = [];
+    const tree = scheduler.render(() => Filter({
+        theme: {}, options: ['A'], optionMeta: {search: '', offset: 1, failed: true, hasMore: true},
+        onSearchOptions: search => calls.push([search, 0]),
+        onLoadMoreOptions: (search, offset) => calls.push([search, offset]),
+    }));
+    const retry = elements(tree).find(el => el.type === 'button' && el.props.children === 'Retry');
+    retry.props.onClick();
+    assert.deepEqual(calls, [['', 1]]);
+    scheduler.cleanup();
+});
+
+test('a late filter error cannot interrupt a newer search', () => {
+    const f = filterHarness();
+    f.render().requestFilterOptions('desk', {search: 'a'});
+    f.render().requestFilterOptions('desk', {search: 'ab'});
+    f.respond(f.requests[0], 'error', {});
+    assert.equal(f.meta.desk.loading, true);
+    f.respond(f.requests[1]);
+    assert.deepEqual(f.options.desk, ['ab']);
+});
+
+test('filter responses arriving out of order cannot overwrite the latest search', () => {
+    const f = filterHarness('desk', {desk: ['before']});
+    const {render, requests, respond} = f;
+    render().requestFilterOptions('desk', {search: 'a'});
+    render().requestFilterOptions('desk', {search: 'ab'});
+    render();
+    respond(requests[1]);
+    respond(requests[0]);
+    assert.deepEqual(f.options.desk, ['ab']);
+    assert.equal(f.meta.desk.search, 'ab');
+});
+
+test('superseded layout and retained responses cannot start new work', () => {
+    const run = lifecycle();
+    let fetches = 0;
+    run.args.requestVersionRef.current = 8;
+    run.render({...failure, status: 'stale'});
+    run.render({...failure, status: 'layout_required', payload: {}});
+    run.render({...success(7), payload: {payloadRef: {url: '/payload/old'}}}, {
+        payloadTransport: {fetchPayload: async () => { fetches++; return {}; }},
+    });
+    assert.equal(run.refreshes, 0);
+    assert.equal(run.args.layoutAcknowledgedManifestRef.current, '');
+    assert.equal(fetches, 0);
+});
+
+test('null performance options preserve automatic sizing while explicit zero disables prefetch', () => {
+    const {normalizePerformanceConfigValue} = loadSource(React)('hooks/usePivotNormalization.ts');
+    const settings = normalizePerformanceConfigValue({cacheBlockSize: null, columnOverscan: '', prefetchColumns: 0});
+    assert.equal(settings.cacheBlockSize, null);
+    assert.equal(settings.columnOverscan, null);
+    assert.equal(settings.prefetchColumns, 0);
+});
+
+test('retained payload failure after a filter change stays silent', async () => {
+    const run = lifecycle();
+    let reject;
+    run.render({...success(7), payload: {payloadRef: {url: '/payload/old'}}}, {
+        payloadTransport: {fetchPayload: () => new Promise((_, fail) => { reject = fail; })},
+    });
+    run.args.stateEpochRef.current++;
+    reject(new Error('expired'));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(run.notifications.length, 0);
+    assert.equal(run.refreshes, 0);
+});
+
+test('conflicting payload identities never override a current envelope', async () => {
+    for (const mismatch of [{clientInstance: 'other'}, {state_epoch: 2}, {windowSeq: 6}]) {
+        const run = lifecycle();
+        run.render({...success(7), payload: {payloadRef: {url: '/payload/ref'}}}, {
+            payloadTransport: {fetchPayload: async () => ({...success(7).payload, ...mismatch})},
+        });
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(run.committed.length, 0, JSON.stringify(mismatch));
+    }
 });
 
 test('an admission response cannot attach to a newer window', () => {
@@ -378,7 +767,7 @@ test('Retry immediately creates a fresh current viewport request despite failed 
     const scheduler = hooks();
     const virtualizer = {getVirtualItems: () => [], measure: noop};
     const load = loadSource(scheduler.api, virtualizer);
-    const {useServerSideRowModel} = load('hooks/useServerSideRowModel.js');
+    const {useServerSideRowModel} = load('hooks/useServerSideRowModel.ts');
     const requests = [], pending = [];
     const scroll = {scrollTop: 0, clientHeight: 320};
     const args = {parentRef: {current: scroll}, serverSide: true, rowCount: 1000, rowHeight: 32,
@@ -409,7 +798,7 @@ test('the rendered Retry action drives real viewport generation, pending UI and 
     const scheduler = hooks();
     const virtualizer = {getVirtualItems: () => [], measure: noop};
     const load = loadSource(scheduler.api, virtualizer);
-    const {useServerSideRowModel} = load('hooks/useServerSideRowModel.js');
+    const {useServerSideRowModel} = load('hooks/useServerSideRowModel.ts');
     const {useRuntimeDataRetry} = load('runtime/useRuntimeDataRetry.js');
     const {RuntimeDataError} = load('components/RuntimeDataError.js');
     const run = lifecycle();
@@ -453,8 +842,8 @@ test('canonical and Dash error envelopes clear their real pending viewport loadi
     for (const response of [failure, {...failure, windowSeq: undefined, window_seq: 7}]) {
         const scheduler = hooks();
         const load = loadSource(scheduler.api);
-        const {useServerSideViewportController} = load('hooks/useServerSideViewportController.js');
-        const {coerceTransportNumber} = load('hooks/usePivotNormalization.js');
+        const {useServerSideViewportController} = load('hooks/useServerSideViewportController.ts');
+        const {coerceTransportNumber} = load('hooks/usePivotNormalization.ts');
         const args = {serverSide: true, effectiveRowCount: 10, responseColumns: [], dataVersion: 6,
             stateEpoch: 3, filteredData: [], rowFields: [], colFields: [],
             structuralPendingVersionRef: {current: null}, requestVersionRef: {current: 7},
@@ -485,7 +874,7 @@ test('an error without optional request identity remains stable across response 
 test('explicit error recovery can retry a failed structural request before its loading timeout', () => {
     const scheduler = hooks();
     const load = loadSource(scheduler.api, {getVirtualItems: () => [], measure: noop});
-    const {useServerSideRowModel} = load('hooks/useServerSideRowModel.js');
+    const {useServerSideRowModel} = load('hooks/useServerSideRowModel.ts');
     const requests = [];
     const model = scheduler.render(() => useServerSideRowModel({
         parentRef: {current: {scrollTop: 640, clientHeight: 320}}, serverSide: true,
@@ -543,7 +932,7 @@ test('direct HTTP overload and thrown failures reach shared safe recovery while 
 test('an old alert cannot retire a newer active viewport request but the current failure remains retryable', () => {
     const scheduler = hooks();
     const load = loadSource(scheduler.api, {getVirtualItems: () => [], measure: noop});
-    const {useServerSideRowModel} = load('hooks/useServerSideRowModel.js');
+    const {useServerSideRowModel} = load('hooks/useServerSideRowModel.ts');
     const {useRuntimeDataRetry} = load('runtime/useRuntimeDataRetry.js');
     const {RuntimeDataError} = load('components/RuntimeDataError.js');
     const run = lifecycle();
@@ -597,7 +986,7 @@ test('the viewport recovery boundary rejects stale generation, epoch, client and
     for (const retry of [retryIdentity(6), retryIdentity(7, 2), {...retryIdentity(7), clientInstance: 'other-tab'}, true]) {
         const scheduler = hooks();
         const load = loadSource(scheduler.api, {getVirtualItems: () => [], measure: noop});
-        const {useServerSideRowModel} = load('hooks/useServerSideRowModel.js');
+        const {useServerSideRowModel} = load('hooks/useServerSideRowModel.ts');
         const requests = [];
         const model = scheduler.render(() => useServerSideRowModel({
             parentRef: {current: {scrollTop: 0, clientHeight: 320}}, serverSide: true,
@@ -615,7 +1004,7 @@ test('the viewport recovery boundary rejects stale generation, epoch, client and
 test('an unkeyed error keeps its received generation across callback reruns and distinct later errors remain retryable', () => {
     const scheduler = hooks();
     const load = loadSource(scheduler.api, {getVirtualItems: () => [], measure: noop});
-    const {useServerSideRowModel} = load('hooks/useServerSideRowModel.js');
+    const {useServerSideRowModel} = load('hooks/useServerSideRowModel.ts');
     const {useRuntimeDataRetry} = load('runtime/useRuntimeDataRetry.js');
     const {RuntimeDataError} = load('components/RuntimeDataError.js');
     const run = lifecycle();

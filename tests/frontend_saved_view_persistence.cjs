@@ -8,14 +8,19 @@ const babel = req('@babel/core');
 function load(relative) {
   const filename = path.join(root, 'src/lib', relative);
   const code = babel.transformSync(fs.readFileSync(filename, 'utf8'), {filename,
-    presets:[[req('@babel/preset-env'),{targets:{node:'current'},modules:'commonjs'}],req('@babel/preset-react')]}).code;
+    presets:[[req('@babel/preset-env'),{targets:{node:'current'},modules:'commonjs'}],req('@babel/preset-react'),req('@babel/preset-typescript')]}).code;
   const module = {exports:{}};
   new Function('module','exports','require',code)(module,module.exports,name=> {
-    if (name === '../runtime/rowIdentity') return require('./support/rowIdentity.cjs');
+    if (name.endsWith('/runtime/rowIdentity')) return require('./support/rowIdentity.cjs');
     if(name==='react' && relative==='runtime/useRuntimeViewRestoreScroll.js') return {useEffect:fn=>{global.restoreCleanup=fn();}};
     if(name==='react') return {useCallback:fn=>fn,useMemo:fn=>fn(),useRef:value=>({current:value}),useEffect:()=>{}};
     if(name.includes('sparklines')) return {normalizeSparklineValConfigsForView:value=>value};
-    if(name.startsWith('.')) return load(path.relative(path.join(root,'src/lib'),path.resolve(path.dirname(filename),name))+'.js');
+    if (name.startsWith('.')) {
+      const base = path.resolve(path.dirname(filename), name);
+      const source = ['.ts', '.tsx', '.js'].map(ext => base + ext).find(file => fs.existsSync(file));
+      if (!source) throw new Error('Missing source: ' + base);
+      return load(path.relative(path.join(root, 'src/lib'), source));
+    }
     return req(name);
   });
   return module.exports;
@@ -23,9 +28,9 @@ function load(relative) {
 const storage = new Map();
 global.window = {localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},
   sessionStorage:{getItem:key=>storage.get('session:'+key)??null,setItem:(key,value)=>storage.set('session:'+key,value)}};
-const {usePersistence,resolvePersistedViewState} = load('hooks/usePersistence.js');
+const {usePersistence,resolvePersistedViewState} = load('hooks/usePersistence.ts');
 const {useRuntimeViewSnapshot} = load('runtime/useRuntimeViewSnapshot.js');
-const {isValidChartMeasureIds} = load('hooks/usePivotNormalization.js');
+const {isValidChartMeasureIds} = load('hooks/usePivotNormalization.ts');
 const persistence = usePersistence('first',true,'local');
 const state={rowFields:['period'],colFields:['region','account'],columnSizing:{sales:173},spacingMode:0,colorScaleMode:'col',colorScaleColumns:['sales'],dataBarMaximums:{sales:200}};
 const saved={version:1,table:'revenue',state};
@@ -114,7 +119,7 @@ assert.equal(displayedDecimals,2,'initial prop sync must not overwrite restored 
 // A full saved view is applied after the persisted manifest initialized state.
 // Reapplying identical content must not invalidate the in-flight request token.
 const {normalizeColumnOrderValue,areStringArraysEqual}=load('utils/columnOrder.js');
-const {useRuntimeDataCommit}=load('hooks/useRuntimeDataCommit.js');
+const {useRuntimeDataCommit}=load('hooks/useRuntimeDataCommit.ts');
 const initialManifest=['p:A','p:B'], manifest={current:initialManifest}, sent={current:initialManifest};
 let pins, widths;
 const layoutStage=new Proxy({viewState:{state:{pivotLayoutOrder:['p:A','p:B'],

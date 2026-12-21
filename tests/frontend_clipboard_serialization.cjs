@@ -6,26 +6,8 @@ const {createRequire} = require('node:module');
 
 const frontend = path.resolve(__dirname, '../serverside_pivot');
 const localRequire = createRequire(path.join(frontend, 'package.json'));
-const babel = localRequire('@babel/core');
-const sourceCache = new Map();
-function loadSource(filename) {
-    if (sourceCache.has(filename)) return sourceCache.get(filename).exports;
-    const sourceModule = {exports: {}};
-    sourceCache.set(filename, sourceModule);
-    const code = babel.transformSync(fs.readFileSync(filename, 'utf8'), {
-        filename,
-        presets: [
-            [localRequire('@babel/preset-env'), {targets: {node: 'current'}, modules: 'commonjs'}],
-            localRequire('@babel/preset-react'),
-        ],
-    }).code;
-    const requireSource = specifier => specifier === '../runtime/rowIdentity'
-        ? require('./support/rowIdentity.cjs') : specifier.startsWith('.')
-        ? loadSource(path.resolve(path.dirname(filename), `${specifier}.js`))
-        : localRequire(specifier);
-    new Function('module', 'exports', 'require', code)(sourceModule, sourceModule.exports, requireSource);
-    return sourceModule.exports;
-}
+const {createSourceLoader} = require('./support/frontendSource.cjs');
+const loadSource = createSourceLoader();
 const {buildStyledHtmlTableExport, escapeTsv} = loadSource(path.join(frontend, 'src/lib/utils/exportUtils.js'));
 const {useRuntimeClipboardExportPresentation} = loadSource(path.join(frontend, 'src/lib/runtime/useRuntimeClipboardExportPresentation.js'));
 const {formatDisplayLabel} = loadSource(path.join(frontend, 'src/lib/utils/helpers.js'));

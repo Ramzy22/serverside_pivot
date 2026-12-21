@@ -58,7 +58,7 @@ function composeChartStage(relative, stage) {
     new Function('stage', ...Object.keys(ports), code)(stage, ...Object.values(ports));
     return stage;
 }
-const {normalizeChartCanvasPane} = load('hooks/usePivotNormalization.js');
+const {normalizeChartCanvasPane} = load('hooks/usePivotNormalization.ts');
 const {useChartWorkspacePresentation} = load('runtime/useChartWorkspacePresentation.js');
 const noop = () => {};
 const ref = current => ({current});
@@ -143,7 +143,7 @@ test('floating drag and resize update the same pane through its command owner', 
 });
 
 test('a docked chart covers every pivot value of its measure and names them as the grid does', () => {
-    const {resolveChartModelColumns} = load('hooks/usePivotNormalization.js');
+    const {resolveChartModelColumns} = load('hooks/usePivotNormalization.ts');
     const {buildPivotChartModel} = load('utils/chartModelBuilders.js');
     const quarters = ['2026 Q1', '2026 Q2', '2026 Q3'];
     const id = quarter => `${quarter}_revenue_sum`;

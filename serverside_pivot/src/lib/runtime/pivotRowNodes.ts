@@ -193,6 +193,10 @@ export function buildPivotRowIndex(
     const dimensionFields = new Set(rowFields);
     const seen = new Map<string, PivotRowNode>();
     const byPath = new Map<string, PivotRowNode>();
+    // Ragged groups are keyed by compacted values. An ancestor may have
+    // chosen a different representative field than one of its children.
+    const pathKey = (fields: string[], parts: (string | null)[]) =>
+        JSON.stringify(groupAllowUnbalanced ? parts : [fields, parts]);
     const ordered = entries.map(entry => {
         const { row } = entry;
         const total = Boolean(row._isTotal || row.__isGrandTotal__ || row.__isSubtotal__);
@@ -217,7 +221,7 @@ export function buildPivotRowIndex(
             ? rowFields.slice(0, fieldIndex + 1).map(name => parts[fields.indexOf(name)] ?? null)
             : parts;
         const parent = fields.length > 1
-            ? byPath.get(JSON.stringify([fields.slice(0, -1), parts.slice(0, -1)])) ?? null
+            ? byPath.get(pathKey(fields.slice(0, -1), parts.slice(0, -1))) ?? null
             : null;
         const source = !group && !total && isRecord(row._sourceRow) ? row._sourceRow : undefined;
         const node: PivotRowNode = Object.freeze({
@@ -228,7 +232,7 @@ export function buildPivotRowIndex(
             ...(isRecord(row._rowMeta) ? { meta: { ...row._rowMeta } as JsonObject } : {}),
         });
         seen.set(entry.id, node);
-        if (!total) byPath.set(JSON.stringify([fields, parts]), node);
+        if (!total) byPath.set(pathKey(fields, parts), node);
     }
     return new Map(ordered.map(({ entry }) => [entry.id, seen.get(entry.id)!]));
 }

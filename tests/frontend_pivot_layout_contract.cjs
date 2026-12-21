@@ -8,16 +8,20 @@ function load(relativePath) {
   const file = path.join(root, relativePath);
   const transformed = babel.transformSync(fs.readFileSync(file, 'utf8'), {
     filename: file,
-    presets: [[require(path.join(root, 'node_modules', '@babel/preset-env')), {
+    presets: [require(path.join(root, "node_modules", "@babel/preset-typescript")), [require(path.join(root, 'node_modules', '@babel/preset-env')), {
       targets: {node: 'current'}, modules: 'commonjs',
     }]],
   }).code;
   const module = {exports: {}};
   const localRequire = name => {
+    if (name.startsWith('./normalization/') || relativePath.includes('/normalization/') && name.startsWith('./')) {
+      return load('src/lib/hooks/normalization/' + path.basename(name) + '.ts');
+    }
+    if (name.startsWith('../../')) name = name.slice(3);
     if (name === '../utils/helpers') return {formatDisplayLabel: value => value, formatAggLabel: value => value};
     if (name === '../runtime/rowIdentity') return require('./support/rowIdentity.cjs');
     if (name === 'react') return {useCallback: callback => callback};
-    if (name === './usePivotNormalization') return load('src/lib/hooks/usePivotNormalization.js');
+    if (name === './usePivotNormalization') return load('src/lib/hooks/usePivotNormalization.ts');
     return require(name);
   };
   new Function('module', 'exports', 'require', transformed)(module, module.exports, localRequire);
@@ -25,7 +29,7 @@ function load(relativePath) {
 }
 
 const {reconcilePivotLayoutOrder, pivotLayoutRequestFields} = load('src/lib/utils/columnOrder.js');
-const {mergeSparseColSchema, deliveredSchemaWindow} = load('src/lib/hooks/usePivotNormalization.js');
+const {mergeSparseColSchema, deliveredSchemaWindow} = load('src/lib/hooks/usePivotNormalization.ts');
 const schema = {layoutRevision: 'a'.repeat(64), total_center_cols: 3, columns: [
   {index: 0, id: 'A_sales', layoutId: 'p:A'},
   {index: 1, id: 'B_sales', layoutId: 'p:B'},
@@ -61,7 +65,7 @@ assert.deepEqual(windowOf([5, 6, 7]), {start: 5, end: 7});
 assert.deepEqual(deliveredSchemaWindow([]), {start: null, end: null});
 assert.deepEqual(deliveredSchemaWindow(undefined), {start: null, end: null});
 
-const {useRuntimeDataCommit} = load('src/lib/hooks/useRuntimeDataCommit.js');
+const {useRuntimeDataCommit} = load('src/lib/hooks/useRuntimeDataCommit.ts');
 const savedManifest = ['p:A', 'p:B'];
 const currentManifest = {current: savedManifest};
 const latestSent = {current: savedManifest};

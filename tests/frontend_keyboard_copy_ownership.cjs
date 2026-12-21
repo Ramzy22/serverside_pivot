@@ -1,17 +1,12 @@
 // Source regression only, never installed-artifact/browser qualification.
 const assert = require('node:assert/strict');
 const {test} = require('node:test');
-const fs = require('node:fs');
 const path = require('node:path');
-const {createRequire} = require('node:module');
 const frontend = path.resolve(__dirname, '../serverside_pivot');
-const dependencies = createRequire(path.join(process.env.PIVOT_FRONTEND_TEST_DEPENDENCIES || frontend, 'package.json'));
-const babel = dependencies('@babel/core');
-const presetEnv = dependencies('@babel/preset-env');
-const presetReact = dependencies('@babel/preset-react');
+const {createSourceLoader} = require('./support/frontendSource.cjs');
 
 function harness({serverAll = false, columns = ['A']} = {}) {
-    const writes = [], cache = new Map(), slots = [];
+    const writes = [], slots = [];
     const previousWindow = Object.getOwnPropertyDescriptor(global, 'window');
     let cursor = 0, pending = [], dirty = false, selection;
     const sameDeps = (a, b) => a && b && a.length === b.length && a.every((value, i) => Object.is(value, b[i]));
@@ -41,21 +36,7 @@ function harness({serverAll = false, columns = ['A']} = {}) {
             }
         },
     };
-    function load(filename) {
-        if (cache.has(filename)) return cache.get(filename);
-        const module = {exports: {}};
-        cache.set(filename, module.exports);
-        const code = babel.transformSync(fs.readFileSync(filename, 'utf8'), {
-            filename, presets: [[presetEnv, {targets: {node: 'current'}, modules: 'commonjs'}], presetReact],
-        }).code;
-        new Function('module', 'exports', 'require', code)(module, module.exports, request => {
-            if (request === '../runtime/rowIdentity') return require('./support/rowIdentity.cjs');
-            if (request === 'react') return hooks;
-            if (request.startsWith('.')) return load(path.resolve(path.dirname(filename), request + '.js'));
-            return dependencies(request);
-        });
-        return module.exports;
-    }
+    const load = createSourceLoader(hooks);
     const {useRuntimeCellSelection} = load(path.join(frontend, 'src/lib/runtime/useRuntimeCellSelection.js'));
     const row = {id:'0', original:{__virtualIndex:0}, getValue:col => ({A:42,B:84,C:126}[col])};
     const table = {getVisibleLeafColumns:() => columns.map(id => ({id})), getRow:() => row};

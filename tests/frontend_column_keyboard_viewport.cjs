@@ -7,9 +7,9 @@ const frontend = path.resolve(__dirname, '../serverside_pivot');
 const deps = createRequire(path.join(frontend, 'package.json'));
 const core = deps('@tanstack/virtual-core');
 global.window = {addEventListener() {}, removeEventListener() {}};
-const filename = path.join(frontend, 'src/lib/hooks/useColumnVirtualizer.js');
+const filename = path.join(frontend, 'src/lib/hooks/useColumnVirtualizer.ts');
 const code = deps('@babel/core').transformSync(fs.readFileSync(filename, 'utf8'), {
-    filename, presets: [[deps('@babel/preset-env'), {targets: {node: 'current'}, modules: 'commonjs'}]],
+    filename, presets: [deps("@babel/preset-typescript"), [deps('@babel/preset-env'), {targets: {node: 'current'}, modules: 'commonjs'}]],
 }).code;
 
 // Only React's hook scheduling is a harness. Sizing, measurement, auto alignment,
