@@ -111,12 +111,22 @@ st.html("""<style>
 .st-key-features h3 { font-size: 1.2rem; padding-bottom: .25rem; }
 .st-key-features h3 [data-testid="stIconMaterial"] { font-size: 1.5rem; margin-right: .35rem; }
 [class*="st-key-section-"] { padding-top: 2.5rem; }
-/* The links to each section sit at the right of the badges, so the pivot starts no lower. */
-.st-key-sections { flex: 0 0 auto !important; width: auto !important; margin-left: auto; }
-.st-key-sections p { display: flex; flex-wrap: wrap; gap: .5rem; }
-.st-key-sections a { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .95rem;
-    border-radius: 999px; font-weight: 600; text-decoration: none; }
-.st-key-sections a [data-testid="stIconMaterial"] { font-size: 1.15rem; }
+/* The top row: the links to each section in its middle, what the library works with on its right. */
+.st-key-top { display: grid !important; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.st-key-top > :has(.st-key-sections) { grid-column: 2; width: auto !important; }
+.st-key-top > :has(.st-key-works-with) { grid-column: 3; justify-self: end; width: auto !important; }
+.st-key-sections p { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+.st-key-sections a { display: inline-flex; align-items: center; gap: .5rem; padding: .6rem 1.35rem;
+    border-radius: 999px; font-size: 1.15rem; font-weight: 600; text-decoration: none; }
+.st-key-sections a [data-testid="stIconMaterial"] { font-size: 1.4rem; }
+.st-key-works-with p { font-size: .95rem; text-align: right; }
+.st-key-works-with-start p { font-size: 1.4rem; line-height: 1.45; }
+/* Where the row is too narrow for both, the links stay centred and the rest goes under them. */
+@media (max-width: 1180px) {
+    .st-key-top { grid-template-columns: 1fr; row-gap: .5rem; }
+    .st-key-top > * { grid-column: 1 !important; justify-self: center !important; }
+    .st-key-works-with p { text-align: center; }
+}
 /* The sections' places, below Streamlit's own header. */
 :is(#demo, #why, #add-it) { scroll-margin-top: 5rem; }
 .st-key-choice { position: relative; }
@@ -138,14 +148,13 @@ on_accent = "#0F172A" if .299 * red + .587 * green + .114 * blue > 160 else "#FF
 
 with st.container(key="hero"):
     with st.container(horizontal=True, vertical_alignment="center", key="top"):
-        st.markdown(
-            ":blue-badge[:material/lock_open: Open source] :blue-badge[:material/balance: MIT license] "
-            ":blue-badge[:material/widgets: Streamlit, Dash and React]"
-        )
-        st.container(horizontal=True, gap="small", key="sections").markdown(
+        st.container(key="sections").markdown(
             "[:material/table_chart: Demo](#demo) "
             "[:material/lightbulb: Why serverside-pivot](#why) "
             "[:material/code: Add it to your app](#add-it)"
+        )
+        st.container(key="works-with").markdown(
+            "Works with **Streamlit**, **Dash**, **React** and **AG Grid**"
         )
     words, start = st.columns([3, 2], gap="large", vertical_alignment="bottom")
     words.title("Pivot half a million rows in Streamlit", anchor=False)
@@ -184,8 +193,6 @@ a[data-testid="stBaseLinkButton-primary"] {{ background: {accent}; border-color:
 .stApp .st-key-sections a:hover, .stApp .st-key-sections a:hover :is(p, span, [data-testid="stIconMaterial"]) {{
     color: {accent}; }}
 a[data-testid="stBaseLinkButton-primary"] :is(p, [data-testid="stIconMaterial"]) {{ color: {on_accent}; }}
-.st-key-hero span[style*="background-color"] {{
-    background-color: color-mix(in srgb, {accent} 16%, transparent) !important; color: {accent} !important; }}
 .st-key-features [data-testid="stIconMaterial"] {{ color: {accent}; }}
 """
 colours = PALETTES["light" if view.get("light") else "dark"]
@@ -202,6 +209,8 @@ style += """
 .stApp .st-key-stage-head p {{ color: {muted}; }}
 .stApp .st-key-sections a {{ background: {surface}; border: 1px solid {border}; box-shadow: {shadow}; }}
 .stApp .st-key-sections a, .stApp .st-key-sections a :is(p, span, [data-testid="stIconMaterial"]) {{ color: {text}; }}
+.stApp [class*="st-key-works-with"] p {{ color: {muted}; }}
+.stApp [class*="st-key-works-with"] strong {{ color: {text}; }}
 .stApp .st-key-stage-head :is(strong, [data-testid="stIconMaterial"]) {{ color: {text}; }}
 """.format(accent=accent, **colours)
 if view.get("light"):
@@ -264,6 +273,8 @@ with st.container(key="features"):
 
 with st.container(key="section-start"):
     st.header("Add it to your app", anchor="add-it")
+    st.container(key="works-with-start").markdown("Works with **Streamlit**, **Dash**, **React** and **AG Grid**.")
+    st.caption(f"The steps below are for Streamlit. [The README]({REPOSITORY}#readme) shows the others.")
 st.markdown("**1.** Install the package.")
 st.code('pip install "serverside-pivot[streamlit]"', language="bash")
 start, page = st.columns(2)
