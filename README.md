@@ -1,5 +1,9 @@
 <div align="center">
 
+<a href="https://ramzy22.github.io/serverside_pivot/"><img alt="Website: ramzy22.github.io/serverside_pivot" src="https://img.shields.io/badge/Website-ramzy22.github.io%2Fserverside__pivot-e4002b?style=for-the-badge&logo=googlechrome&logoColor=white"></a>
+
+**[ramzy22.github.io/serverside_pivot](https://ramzy22.github.io/serverside_pivot/)**: interactive benchmark, connection code for each database and quickstarts for every host
+
 <h1><a href="https://ramzy22.github.io/serverside_pivot/"><img src="docs/assets/banner.svg" width="100%" alt="serverside-pivot: server-side pivot tables for Python and AG Grid. 63 of 63 benchmark scenarios won against an AG Grid SSRM datasource, up to 29.4× faster at 10M rows, 192,978 result cells checked with no mismatch, 207 browser test cases."></a></h1>
 
 ### Turnkey Server-Side Pivot Table & Analytical Engine for Python, Dash, Streamlit, React & AG Grid SSRM
