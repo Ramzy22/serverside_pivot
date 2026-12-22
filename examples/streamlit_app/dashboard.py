@@ -1,14 +1,21 @@
 """The landing page of serverside-pivot: three analytics workspaces over half a million rows each."""
 
+import importlib
 import os
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import duckdb
+import showcases
 import streamlit as st
-from showcases import MACROS, SHOWCASES
 
 from pivot_engine import create_tanstack_adapter
 from streamlit_serverside_pivot import st_serverside_pivot
+
+# Streamlit Cloud updates the files of a running app, which keeps the modules it has imported.
+if getattr(showcases, "LOADED", None) != Path(showcases.__file__).stat().st_mtime_ns:
+    importlib.reload(showcases)
+MACROS, SHOWCASES = showcases.MACROS, showcases.SHOWCASES
 
 REPOSITORY = "https://github.com/Ramzy22/serverside_pivot"
 WEBSITE = os.environ.get("PIVOT_SITE_URL", "https://ramzy22.github.io/serverside_pivot/")
@@ -91,9 +98,9 @@ def load(name):
     return adapter, rows.num_rows, database, previous, keep_live, pivot
 
 
-@st.cache_resource(show_spinner=False)
-def simulate():
-    """Simulate every view once, in the background and in the order of the buttons."""
+@st.cache_resource(show_spinner=False, max_entries=1)
+def simulate(loaded):
+    """Simulate every view once per version of ``showcases``, in the background and in the order of the buttons."""
     pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="simulate")
     return {name: pool.submit(load, name) for name in SHOWCASES}
 
@@ -206,7 +213,7 @@ choice.segmented_control(
     + (" :red-badge[:material/fiber_manual_record: Live]" if "live" in SHOWCASES[name] else ""),
 )
 with st.spinner("Simulating half a million rows…"):
-    adapter, row_count, database, previous, keep_live, pivot = simulate()[name].result()
+    adapter, row_count, database, previous, keep_live, pivot = simulate(showcases.LOADED)[name].result()
 
 # The chosen view's colour marks the page. Streamlit's own rules are more
 # specific, and the button's attributes differ across Streamlit versions.

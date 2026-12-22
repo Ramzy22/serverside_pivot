@@ -7,6 +7,10 @@ same values, so the repository holds no data file.
 import random
 import threading
 import time
+from pathlib import Path
+
+# Which version of this file is loaded: the dashboard reloads it after an update.
+LOADED = Path(__file__).stat().st_mtime_ns
 
 # Standard normal draws made from a row number, so the data never changes.
 MACROS = """
