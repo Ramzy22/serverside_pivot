@@ -105,6 +105,8 @@ def _has_case_variant_siblings(rows: Any) -> bool:
 class TanStackPivotAdapter(TransactionAdapterMixin, FormulaEngineMixin):
     """Direct TanStack adapter that bypasses REST API and connects to controller"""
 
+    # Flat exports page native Arrow results before converting them to grid rows.
+    bounded_flat_export_capable = True
     bounded_pivot_export_capable = True
 
     def __init__(self, controller: ScalablePivotController, debug: bool = False):

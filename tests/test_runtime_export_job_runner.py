@@ -35,6 +35,14 @@ class Adapter:
     handle_virtual_scroll_request = handle_request
 
 
+class DelegatingAdapter:
+    def __init__(self, target):
+        self.target = target
+
+    def __getattr__(self, name):
+        return getattr(self.target, name)
+
+
 def setup_runner(tmp_path, adapter=None, store=None, export_slots=1, governor=None, lease_seconds=5.0, **options):
     cls = importlib.import_module("pivot_engine.runtime.export_job_runner").ExportJobRunner
     governor = governor or ResourceGovernor(ResourceLimits.for_testing(max_exports=export_slots, export_bytes=100_000,
@@ -746,11 +754,6 @@ def test_real_pivot_xlsx_export_job_pages_all_rows_with_group_headers(tmp_path, 
         windows.append((start, end))
         return await original_window(request, start, end, *args, **kwargs)
     monkeypatch.setattr(adapter, "handle_virtual_scroll_request", checked_window)
-    class DelegatingAdapter:
-        def __init__(self, target):
-            self.target = target
-        def __getattr__(self, name):
-            return getattr(self.target, name)
 
     runner, store, payloads, _, _, context, job = setup_runner(
         tmp_path, DelegatingAdapter(adapter) if wrapped else adapter,
@@ -793,8 +796,9 @@ def test_real_pivot_xlsx_export_job_pages_all_rows_with_group_headers(tmp_path, 
         adapter.controller.close()
 
 
+@pytest.mark.parametrize("wrapped", [False, True])
 @pytest.mark.parametrize("all_rows", [False, True])
-def test_overwide_arrow_page_rejected_before_to_pylist(tmp_path, monkeypatch, all_rows):
+def test_overwide_arrow_page_rejected_before_to_pylist(tmp_path, monkeypatch, all_rows, wrapped):
     import pyarrow as pa
     from pivot_engine import create_tanstack_adapter
     adapter = create_tanstack_adapter(backend_uri=":memory:")
@@ -805,7 +809,8 @@ def test_overwide_arrow_page_rejected_before_to_pylist(tmp_path, monkeypatch, al
         conversions.append(True)
         return original(*args, **kwargs)
     monkeypatch.setattr(adapter, "convert_pivot_result_to_tanstack_format", convert)
-    runner, store, payloads, governor, service, context, job = setup_runner(tmp_path, adapter, governor=adapter.controller.resource_governor)
+    runner, store, payloads, governor, service, context, job = setup_runner(
+        tmp_path, DelegatingAdapter(adapter) if wrapped else adapter, governor=adapter.controller.resource_governor)
     from pivot_engine.runtime.export_service import RuntimeExportService
     service._router.export_service = RuntimeExportService(max_bytes=6250)
     try:
@@ -821,15 +826,17 @@ def test_overwide_arrow_page_rejected_before_to_pylist(tmp_path, monkeypatch, al
         adapter.controller.close()
 
 
+@pytest.mark.parametrize("wrapped", [False, True])
 @pytest.mark.parametrize("part", [False, True])
-def test_real_bounded_export_preserves_sort_filter_totals_and_part_range(tmp_path, part):
+def test_real_bounded_export_preserves_sort_filter_totals_and_part_range(tmp_path, part, wrapped):
     import pyarrow as pa
     from pivot_engine import create_tanstack_adapter
     adapter = create_tanstack_adapter(backend_uri=":memory:")
     adapter.controller.load_data_from_arrow("sales", pa.table({
         "region": ["Zürich", "東京", "Éclair", "Excluded"], "sales": [7.5, 8.25, 9.75, 1000.0],
     }))
-    runner, store, payloads, governor, service, context, job = setup_runner(tmp_path, adapter, governor=adapter.controller.resource_governor)
+    runner, store, payloads, governor, service, context, job = setup_runner(
+        tmp_path, DelegatingAdapter(adapter) if wrapped else adapter, governor=adapter.controller.resource_governor)
     state = PivotViewState(row_fields=["region"], val_configs=[{"field": "sales", "agg": "sum"}],
                            filters={"region": {"type": "in", "value": ["Zürich", "東京", "Éclair"]}},
                            sorting=[{"id": "region", "desc": True}], layout_mode="tabular", show_subtotals=False,

@@ -9,7 +9,6 @@ from typing import Any, Callable, Dict, List, Optional
 
 from ..backends.execution import CancellationUnavailableError, DatabaseExecutionError
 from ..resource_governor import ResourceExhaustedError, ResourceKind, ResourceLease
-from ..tanstack_adapter import TanStackPivotAdapter
 from ..types.tanstack import TanStackRequest, TanStackResponse
 from ..column_layout import UnknownLayoutRevision
 from ..column_layout import MAX_LAYOUT_MANIFEST_IDS
@@ -295,9 +294,7 @@ class RuntimeRequestRouter:
             execution_started_at = time.perf_counter()
 
             async def execute_export():
-                bounded_flat_part = (isinstance(adapter, TanStackPivotAdapter) and not state.col_fields
-                                     and (not state.row_fields or state.layout_mode == "tabular" and not state.show_subtotals))
-                if export_lease is not None and (export_all_rows or bounded_flat_part):
+                if export_lease is not None and (export_all_rows or self._supports_bounded_flat_export(adapter, state)):
                     if export_all_rows and state.col_fields and getattr(adapter, "bounded_pivot_export_capable", False) is True:
                         payload = await self._execute_bounded_pivot_export(
                             adapter, export_request, state, export_context, export_lease)
@@ -1041,13 +1038,20 @@ class RuntimeRequestRouter:
 
         return await self.export_service.build_paged_export(pages(), state, state.export_request)
 
+    @staticmethod
+    def _supports_bounded_flat_export(adapter: Any, state: PivotViewState) -> bool:
+        return (
+            getattr(adapter, "bounded_flat_export_capable", False) is True
+            and not state.col_fields
+            and (not state.row_fields or (state.layout_mode == "tabular" and not state.show_subtotals))
+        )
+
     async def _execute_bounded_flat_export(self, adapter, request, state, context, lease):
         """Page native Arrow results before response mapping can call to_pylist."""
         import pyarrow as pa
         from ..export_executor import iter_bounded_record_batches
 
-        flat = not state.row_fields or (state.layout_mode == "tabular" and not state.show_subtotals)
-        if (not isinstance(adapter, TanStackPivotAdapter) or not flat or state.col_fields
+        if (not self._supports_bounded_flat_export(adapter, state)
                 or state.view_mode not in {"pivot", "table"}
                 or (state.measure_axis and state.measure_axis.get("placement", "none") != "none")
                 or any(config.get("agg") == "formula" or config.get("showAs") or config.get("show_as")
