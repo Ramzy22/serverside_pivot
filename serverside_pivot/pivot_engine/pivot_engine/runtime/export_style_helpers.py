@@ -7,6 +7,7 @@ import math
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
+from .measure_identity import measure_id, with_unique_measure_ids
 from .models import PivotViewState, first_present
 
 
@@ -411,6 +412,18 @@ def matching_value_config_for_export(
     state_configs = getattr(state, "val_configs", None) if state is not None else None
     configs = profile.get("valConfigs") if isinstance(profile.get("valConfigs"), list) else state_configs
     normalized_key = str(key or "").lower()
+    # A column belongs to the measure with the longest identifier it ends with. The looser matches
+    # below serve columns that no measure names.
+    owner: Optional[Dict[str, Any]] = None
+    owner_id = ""
+    for config in with_unique_measure_ids(configs):
+        config_id = measure_id(config).lower()
+        if len(config_id) > len(owner_id) and (
+            normalized_key == config_id or normalized_key.endswith(f"_{config_id}")
+        ):
+            owner, owner_id = config, config_id
+    if owner is not None:
+        return owner
     for config in configs or []:
         if not isinstance(config, dict):
             continue

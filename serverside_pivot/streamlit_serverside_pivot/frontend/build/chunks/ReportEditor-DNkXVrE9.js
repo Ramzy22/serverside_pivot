@@ -1,6 +1,6 @@
-import { ak as gl, aC as vl, j as l, I as S, aD as jl, T as X, am as Sl, a5 as T, aE as Cl } from "./index-GwbuQ9pv.js";
+import { ak as vl, aE as jl, j as l, I as S, aF as Sl, T as X, ap as Je, am as Cl, a5 as T, aG as wl } from "./index-CNjwnX_E.js";
 import { a as f } from "./charts-DthW1Q8W.js";
-const ne = () => `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, Ge = [
+const ne = () => `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, Ye = [
   { value: "eq", label: "Equals" },
   { value: "not_eq", label: "Not equals" },
   { value: "in", label: "In list" },
@@ -11,7 +11,7 @@ const ne = () => `r${Date.now().toString(36)}${Math.random().toString(36).slice(
   { value: "gte", label: "Greater or equal" },
   { value: "lt", label: "Less than" },
   { value: "lte", label: "Less or equal" }
-], de = /* @__PURE__ */ new Set(["in", "not_in"]), wl = {
+], de = /* @__PURE__ */ new Set(["in", "not_in"]), kl = {
   eq: "=",
   not_eq: "!=",
   in: "in",
@@ -22,7 +22,7 @@ const ne = () => `r${Date.now().toString(36)}${Math.random().toString(36).slice(
   gte: ">=",
   lt: "<",
   lte: "<="
-}, kl = /* @__PURE__ */ new Set([
+}, Al = /* @__PURE__ */ new Set([
   "depth",
   "_id",
   "_path",
@@ -32,8 +32,8 @@ const ne = () => `r${Date.now().toString(36)}${Math.random().toString(36).slice(
   "_has_children",
   "_is_expanded",
   "__col_schema"
-]), _ = "default", me = "branch:", Ye = ["", "solid", "dashed", "dotted", "double"], Ze = (e = "") => ({ _id: ne(), field: e, operator: "eq", value: "", values: [] }), Re = () => ({ op: "AND", clauses: [] }), Al = () => ({ _id: ne(), label: "", condition: Re(), child: null }), ve = (e = {}) => {
-  const t = e && typeof e == "object" ? e : {}, n = Number(t.indent), i = Number(t.borderWidth), r = typeof t.borderStyle == "string" && Ye.includes(t.borderStyle) ? t.borderStyle : "";
+]), _ = "default", me = "branch:", Ze = ["", "solid", "dashed", "dotted", "double"], Xe = (e = "") => ({ _id: ne(), field: e, operator: "eq", value: "", values: [] }), Re = () => ({ op: "AND", clauses: [] }), ml = () => ({ _id: ne(), label: "", condition: Re(), child: null }), ve = (e = {}) => {
+  const t = e && typeof e == "object" ? e : {}, n = Number(t.indent), i = Number(t.borderWidth), r = typeof t.borderStyle == "string" && Ze.includes(t.borderStyle) ? t.borderStyle : "";
   return {
     indent: Number.isFinite(n) && n >= 0 ? Math.floor(n) : "",
     bold: t.bold === !0,
@@ -46,7 +46,7 @@ const ne = () => `r${Date.now().toString(36)}${Math.random().toString(36).slice(
     borderColor: typeof t.borderColor == "string" ? t.borderColor : "",
     borderWidth: Number.isFinite(i) && i > 0 ? Math.floor(i) : ""
   };
-}, J = (e = "") => ({
+}, G = (e = "") => ({
   _id: ne(),
   field: e,
   label: "",
@@ -58,15 +58,15 @@ const ne = () => `r${Date.now().toString(36)}${Math.random().toString(36).slice(
   format: ve(),
   defaultChild: null,
   branches: []
-}), ml = (e) => !e || typeof e.field != "string" || !e.field ? null : {
+}), $l = (e) => !e || typeof e.field != "string" || !e.field ? null : {
   _id: typeof e._id == "string" ? e._id : ne(),
   field: e.field,
-  operator: Ge.some((t) => t.value === e.operator) ? e.operator : "eq",
+  operator: Ye.some((t) => t.value === e.operator) ? e.operator : "eq",
   value: e.value !== void 0 && e.value !== null ? String(e.value) : "",
   values: Array.isArray(e.values) ? e.values.map(String).filter(Boolean) : []
 }, Ne = (e) => ({
   op: e && e.op === "OR" ? "OR" : "AND",
-  clauses: Array.isArray(e && e.clauses) ? e.clauses.map(ml).filter(Boolean) : []
+  clauses: Array.isArray(e && e.clauses) ? e.clauses.map($l).filter(Boolean) : []
 }), $e = (e) => !e || typeof e != "object" ? null : {
   _id: typeof e._id == "string" ? e._id : ne(),
   label: typeof e.label == "string" ? e.label : "",
@@ -102,21 +102,21 @@ const Ie = (e) => `${me}${e}`, Se = (e) => {
   if (typeof e != "string" || !e.startsWith(me)) return -1;
   const t = parseInt(e.slice(me.length), 10);
   return Number.isFinite(t) ? t : -1;
-}, $l = (e, t) => {
+}, Fl = (e, t) => {
   const n = new Set(
     (t || []).filter(
       /** @param {any} [config] @returns {any} */
       (i) => i && i.field && i.agg
-    ).map(
+    ).flatMap(
       /** @param {any} [config] @returns {any} */
-      (i) => i.agg === "formula" ? i.field : `${i.field}_${i.agg}`
+      (i) => i.agg === "formula" ? [i.field] : [`${i.field}_${i.agg}`, Je(i)]
     )
   );
   return (e || []).filter(
     /** @param {any} [field] @returns {any} */
-    (i) => i && typeof i == "string" && !kl.has(i) && (!i.startsWith("_") || Sl(i)) && !n.has(i)
+    (i) => i && typeof i == "string" && !Al.has(i) && (!i.startsWith("_") || Cl(i)) && !n.has(i)
   );
-}, Fl = (e) => {
+}, Bl = (e) => {
   const t = [
     { value: "", label: "(default)" },
     { value: "__field__", label: "Field value (A→Z / Z→A)" }
@@ -125,28 +125,28 @@ const Ie = (e) => `${me}${e}`, Se = (e) => {
     /** @param {any} [config] @returns {any} */
     (n) => {
       if (!n || !n.field || !n.agg) return;
-      const i = n.agg === "formula" ? n.field : `${n.field}_${n.agg}`, r = n.agg === "formula" ? n.label || T(n.field) : `${T(n.field)} (${Cl(n.agg, n.weightField)})`;
-      t.push({ value: i, label: r });
+      const i = n.agg === "formula" ? n.field : `${n.field}_${n.agg}`, r = t.some((a) => a.value === i) ? Je(n) : i, s = n.agg === "formula" ? n.label || T(n.field) : `${T(n.field)} (${wl(n.agg, n.weightField)})`;
+      t.push({ value: r, label: s });
     }
   ), t;
 }, Ce = (e) => !e || !e.clauses || e.clauses.length === 0 ? "No filter" : e.clauses.map(
   /** @param {any} [clause] @returns {any} */
   (t) => {
-    const n = T(t.field), i = wl[t.operator] || t.operator;
+    const n = T(t.field), i = kl[t.operator] || t.operator;
     if (de.has(t.operator)) {
       const r = t.values.slice(0, 3), s = t.values.length > 3 ? ` +${t.values.length - 3}` : "";
       return `${n} ${i} [${r.join(", ")}${s}]`;
     }
     return `${n} ${i} ${t.value || "..."}`;
   }
-).join(` ${e.op} `), Xe = (e, t) => {
+).join(` ${e.op} `), Qe = (e, t) => {
   if (!e) return "";
   const n = (t || []).find(
     /** @param {any} [item] @returns {any} */
     (i) => i.value === e
   );
   return n ? n.label : T(e);
-}, Qe = (e) => e ? e.label && e.label.trim() ? e.label.trim() : e.field ? T(e.field) : "Select field" : "Select field", Bl = (e) => !e || !e.field ? !1 : de.has(e.operator) ? Array.isArray(e.values) && e.values.length > 0 : e.value !== void 0 && e.value !== null && String(e.value).trim() !== "", Fe = (e) => !!(e && Array.isArray(e.clauses) && e.clauses.length > 0) && e.clauses.every(Bl), Ve = (e, t) => {
+}, Ue = (e) => e ? e.label && e.label.trim() ? e.label.trim() : e.field ? T(e.field) : "Select field" : "Select field", Dl = (e) => !e || !e.field ? !1 : de.has(e.operator) ? Array.isArray(e.values) && e.values.length > 0 : e.value !== void 0 && e.value !== null && String(e.value).trim() !== "", Fe = (e) => !!(e && Array.isArray(e.clauses) && e.clauses.length > 0) && e.clauses.every(Dl), Ve = (e, t) => {
   if (!e || !t || typeof t != "object") return !1;
   const n = t[e.field], i = n == null ? "" : String(n), r = e.value === void 0 || e.value === null ? "" : String(e.value), s = Array.isArray(e.values) ? e.values.map(String) : [], a = Number(i), p = Number(r);
   switch (e.operator) {
@@ -191,7 +191,7 @@ const Ie = (e) => `${me}${e}`, Se = (e) => {
       (s) => Ve(s, r)
     )
   ) : !0;
-}, Dl = (e, t) => {
+}, Rl = (e, t) => {
   if (!Array.isArray(e) || e.length === 0 || !Array.isArray(t) || t.length === 0) return !0;
   const n = e.map(String).join("|||");
   return t.some((i) => i && typeof i == "object" && i._path === n);
@@ -220,16 +220,16 @@ const Ie = (e) => `${me}${e}`, Se = (e) => {
       return;
     }
     const j = new Set(d);
-    j.add(v), h.field ? p.size > 0 && !p.has(h.field) && r.push(`Field "${T(h.field)}" at ${A} is no longer available.`) : r.push(`Missing field at ${A}.`), B(Qe(h), A), h.topN && !a && r.push(`Top-N at ${A} needs at least one measure selected.`), h.filters && !Fe(h.filters) ? r.push(`Level filter at ${A} has incomplete rules.`) : h.filters && !qe(h.filters, b) && r.push(`Level filter at ${A} does not match any loaded rows.`), h.defaultChild && N(h.defaultChild, `${A} > Default children`, j), (h.branches || []).forEach(
+    j.add(v), h.field ? p.size > 0 && !p.has(h.field) && r.push(`Field "${T(h.field)}" at ${A} is no longer available.`) : r.push(`Missing field at ${A}.`), B(Ue(h), A), h.topN && !a && r.push(`Top-N at ${A} needs at least one measure selected.`), h.filters && !Fe(h.filters) ? r.push(`Level filter at ${A} has incomplete rules.`) : h.filters && !qe(h.filters, b) && r.push(`Level filter at ${A} does not match any loaded rows.`), h.defaultChild && N(h.defaultChild, `${A} > Default children`, j), (h.branches || []).forEach(
       /** @param {any} [branch] @param {any} [index] @returns {any} */
       (x, D) => {
         const R = x.label && x.label.trim() ? x.label.trim() : `Row override ${D + 1}`, y = `${A} > ${R}`;
-        Fe(x.condition) ? qe(x.condition, b) || r.push(`Row override "${R}" does not match any loaded rows.`) : r.push(`Row override "${R}" needs a complete row rule.`), Array.isArray(x.sourcePathFields) && x.sourcePathFields.length > 0 && x.sourcePathFields[x.sourcePathFields.length - 1] !== h.field && r.push(`Row override "${R}" was created for another level and no longer points to this row path.`), Dl(x.sourceRowPath, b) || s.push(`Row override "${R}" points to a row path that is not in the current loaded rows.`), x.child && N(x.child, `${y} > Custom children`, j), x.child || s.push(`Row override "${R}" has no Custom children; it only renames the matching row.`);
+        Fe(x.condition) ? qe(x.condition, b) || r.push(`Row override "${R}" does not match any loaded rows.`) : r.push(`Row override "${R}" needs a complete row rule.`), Array.isArray(x.sourcePathFields) && x.sourcePathFields.length > 0 && x.sourcePathFields[x.sourcePathFields.length - 1] !== h.field && r.push(`Row override "${R}" was created for another level and no longer points to this row path.`), Rl(x.sourceRowPath, b) || s.push(`Row override "${R}" points to a row path that is not in the current loaded rows.`), x.child && N(x.child, `${y} > Custom children`, j), x.child || s.push(`Row override "${R}" has no Custom children; it only renames the matching row.`);
       }
     );
   };
   return e ? N(e, "Level 1") : r.push("Report needs at least Level 1."), { errors: r, warnings: s, valid: r.length === 0 };
-}, Rl = (e) => !e || !e.branchBadge ? `Level ${e ? e.levelNumber : 1}` : e.branchDepth === 0 ? `Override children ${e.branchBadge}` : `Override child level ${e.branchBadge}.${e.branchDepth + 1}`, re = (e, t) => {
+}, Nl = (e) => !e || !e.branchBadge ? `Level ${e ? e.levelNumber : 1}` : e.branchDepth === 0 ? `Override children ${e.branchBadge}` : `Override child level ${e.branchBadge}.${e.branchDepth + 1}`, re = (e, t) => {
   let n = e;
   for (let i = 0; n && i < t.length; i += 1) {
     const r = t[i];
@@ -276,7 +276,7 @@ const Ie = (e) => `${me}${e}`, Se = (e) => {
       (s, a) => a === n ? $e(i(s)) : s
     )
   }
-), Nl = (e) => {
+), Il = (e) => {
   if (!e) return [];
   const t = [], n = (i, r) => {
     i && (t.push({
@@ -321,32 +321,32 @@ const Ie = (e) => `${me}${e}`, Se = (e) => {
     branchBadge: null,
     branchDepth: 0
   }), t;
-}, le = (e = []) => e.join(">"), we = (e = [], t = []) => le(e) === le(t), Z = (e) => e == null ? "" : String(e), G = (e) => e ? e.type === "node" ? `node:${le(e.path)}` : e.type === "branch" ? `branch:${le(e.nodePath)}:${e.branchIndex}` : e.type === "rowPath" ? `rowPath:${le(e.nodePath)}:${e.field}:${Z(e.value)}` : "" : "", je = (e, t) => (e || []).find(
+}, le = (e = []) => e.join(">"), we = (e = [], t = []) => le(e) === le(t), Z = (e) => e == null ? "" : String(e), J = (e) => e ? e.type === "node" ? `node:${le(e.path)}` : e.type === "branch" ? `branch:${le(e.nodePath)}:${e.branchIndex}` : e.type === "rowPath" ? `rowPath:${le(e.nodePath)}:${e.field}:${Z(e.value)}` : "" : "", je = (e, t) => (e || []).find(
   /** @param {any} [item] @returns {any} */
   (n) => n.kind === "node" && we(n.nodePath, t)
-) || null, Ue = (e, t, n) => (e || []).find(
+) || null, el = (e, t, n) => (e || []).find(
   /** @param {any} [item] @returns {any} */
   (i) => i.kind === "branch" && we(i.nodePath, t) && i.branchIndex === n
-) || null, Je = (e, t, n) => {
+) || null, Ge = (e, t, n) => {
   if (!e || !t) return !1;
   const i = Z(n);
   return (e.condition && Array.isArray(e.condition.clauses) ? e.condition.clauses : []).some(
     /** @param {any} [clause] @returns {any} */
     (s) => !s || s.field !== t ? !1 : s.operator === "eq" || s.operator === "=" ? Z(s.value) === i : s.operator === "in" ? Array.isArray(s.values) && s.values.map(Z).includes(i) : !1
   );
-}, Il = (e, t, n, i = "") => ({
-  ...Al(),
+}, Pl = (e, t, n, i = "") => ({
+  ...ml(),
   label: Z(n || t),
   condition: {
     op: "AND",
     clauses: [{
-      ...Ze(e),
+      ...Xe(e),
       operator: "eq",
       value: Z(t),
       values: []
     }]
   },
-  child: J(i)
+  child: G(i)
 }), Pe = (e) => {
   if (!e) return null;
   try {
@@ -365,16 +365,16 @@ const Ie = (e) => `${me}${e}`, Se = (e) => {
       levelNumber: t + s
     }), r = r.defaultChild || null, a = [...a, _], s += 1;
   return i;
-}, Pl = (e) => e ? { ...Pe(e), defaultChild: null } : null, El = (e) => {
+}, El = (e) => e ? { ...Pe(e), defaultChild: null } : null, Ll = (e) => {
   if (!Array.isArray(e) || e.length === 0) return null;
   let t = null;
   for (let n = e.length - 1; n >= 0; n -= 1)
     t = M({
-      ...Pl(e[n]),
+      ...El(e[n]),
       defaultChild: t
     });
   return t;
-}, el = (e, t, n) => {
+}, ll = (e, t, n) => {
   const i = Ee(e).map(
     /** @param {any} [item] @returns {any} */
     (a) => a.node
@@ -382,17 +382,17 @@ const Ie = (e) => `${me}${e}`, Se = (e) => {
   if (t < 0 || n < 0 || t >= i.length || n >= i.length || t === n)
     return e;
   const r = [...i], [s] = r.splice(t, 1);
-  return r.splice(n, 0, s), El(r);
-}, Ll = (e) => {
+  return r.splice(n, 0, s), Ll(r);
+}, zl = (e) => {
   const t = Pe(e);
   return !t || !t.field ? null : t;
-}, zl = (e, t) => t ? t.type === "node" ? je(e, t.path) : t.type === "branch" ? Ue(e, t.nodePath, t.branchIndex) : null : null, Ol = (e, t) => {
+}, Ol = (e, t) => t ? t.type === "node" ? je(e, t.path) : t.type === "branch" ? el(e, t.nodePath, t.branchIndex) : null : null, _l = (e, t) => {
   if (!t) return [];
   const n = [], i = (a) => {
     const p = je(e, a);
     p && n.push(p);
   }, r = (a, p) => {
-    const C = Ue(e, a, p);
+    const C = el(e, a, p);
     C && n.push(C);
   }, s = (a) => {
     if (i([]), !Array.isArray(a) || a.length === 0) return;
@@ -407,7 +407,7 @@ const Ie = (e) => `${me}${e}`, Se = (e) => {
     });
   };
   return t.type === "node" ? (s(t.path), n) : (s(t.nodePath), r(t.nodePath, t.branchIndex), n);
-}, _l = (e, t) => {
+}, Wl = (e, t) => {
   if (!t) return [];
   if (t.type === "node") {
     const i = [], r = je(e, [...t.path, _]);
@@ -465,13 +465,13 @@ const Ie = (e) => `${me}${e}`, Se = (e) => {
   display: "flex",
   flexDirection: "column",
   gap: "12px"
-}), Wl = (e) => ({
+}), Tl = (e) => ({
   borderTop: `2px solid ${e.textSec || "#334155"}`,
   paddingTop: "14px",
   display: "flex",
   flexDirection: "column",
   gap: "12px"
-}), ll = (e, t, n) => ({
+}), tl = (e, t, n) => ({
   width: `calc(100% - ${n * 14}px)`,
   marginLeft: `${n * 14}px`,
   border: `1px solid ${t ? e.primary || "#2563EB" : e.border}`,
@@ -514,7 +514,7 @@ function te({
   sectionId: s,
   children: a
 }) {
-  return /* @__PURE__ */ l.jsxs("section", { "data-report-section": s || t, style: Wl(e), children: [
+  return /* @__PURE__ */ l.jsxs("section", { "data-report-section": s || t, style: Tl(e), children: [
     /* @__PURE__ */ l.jsxs("div", { style: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px" }, children: [
       /* @__PURE__ */ l.jsxs("div", { style: { display: "flex", alignItems: "flex-start", gap: "8px", minWidth: 0 }, children: [
         /* @__PURE__ */ l.jsx("div", { style: { color: e.textSec, display: "flex", alignItems: "center", paddingTop: "1px", flexShrink: 0 }, children: i }),
@@ -532,7 +532,7 @@ function De({ condition: e, allFields: t, getFieldLabel: n = T, onSave: i, onClo
   const [C, b] = f.useState(() => Ne(e)), B = H(s), N = f.useCallback(() => {
     b(
       /** @param {any} [prev] @returns {any} */
-      (d) => ({ ...d, clauses: [...d.clauses, Ze(t[0] || "")] })
+      (d) => ({ ...d, clauses: [...d.clauses, Xe(t[0] || "")] })
     );
   }, [t]), h = f.useCallback((d, v) => {
     b(
@@ -674,7 +674,7 @@ function De({ condition: e, allFields: t, getFieldLabel: n = T, onSave: i, onClo
                                 });
                               },
                               style: { ...B, width: "160px", flexShrink: 0 },
-                              children: Ge.map((j) => /* @__PURE__ */ l.jsx("option", { value: j.value, children: j.label }, j.value))
+                              children: Ye.map((j) => /* @__PURE__ */ l.jsx("option", { value: j.value, children: j.label }, j.value))
                             }
                           )
                         ] }),
@@ -783,7 +783,7 @@ function De({ condition: e, allFields: t, getFieldLabel: n = T, onSave: i, onClo
     }
   );
 }
-function tl({ value: e, onChange: t, theme: n }) {
+function rl({ value: e, onChange: t, theme: n }) {
   const i = ve(e), r = H(n), s = (a) => t(ve({ ...i, ...a }));
   return /* @__PURE__ */ l.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: "10px" }, children: [
     /* @__PURE__ */ l.jsx("div", { style: E(n), children: "Presentation" }),
@@ -812,7 +812,7 @@ function tl({ value: e, onChange: t, theme: n }) {
     /* @__PURE__ */ l.jsxs("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px" }, children: [
       /* @__PURE__ */ l.jsxs("label", { style: { display: "flex", flexDirection: "column", gap: "5px", fontSize: "11px", color: n.textSec }, children: [
         "Border",
-        /* @__PURE__ */ l.jsx(X, { size: "sm", "aria-label": "Border", value: i.borderStyle, onChange: (a) => s({ borderStyle: a.target.value }), style: { ...r, width: "100%" }, children: Ye.map((a) => /* @__PURE__ */ l.jsx("option", { value: a, children: a || "None" }, a || "none")) })
+        /* @__PURE__ */ l.jsx(X, { size: "sm", "aria-label": "Border", value: i.borderStyle, onChange: (a) => s({ borderStyle: a.target.value }), style: { ...r, width: "100%" }, children: Ze.map((a) => /* @__PURE__ */ l.jsx("option", { value: a, children: a || "None" }, a || "none")) })
       ] }),
       /* @__PURE__ */ l.jsxs("label", { style: { display: "flex", flexDirection: "column", gap: "5px", fontSize: "11px", color: n.textSec }, children: [
         "Border color",
@@ -835,7 +835,7 @@ function tl({ value: e, onChange: t, theme: n }) {
     ] })
   ] });
 }
-function Tl({ validation: e, theme: t, empty: n = !1 }) {
+function Ml({ validation: e, theme: t, empty: n = !1 }) {
   const i = e && Array.isArray(e.errors) ? e.errors : [], r = e && Array.isArray(e.warnings) ? e.warnings : [];
   if (i.length === 0 && r.length === 0) return null;
   const s = !!(t && t.isDark);
@@ -859,7 +859,7 @@ function Tl({ validation: e, theme: t, empty: n = !1 }) {
     ] })
   ] });
 }
-function Ml({ debug: e, theme: t }) {
+function Hl({ debug: e, theme: t }) {
   if (!e || typeof e != "object") return null;
   const n = [
     ["Matched level", e.matchedLevel || e.levelLabel || ""],
@@ -879,7 +879,7 @@ function Ml({ debug: e, theme: t }) {
     )
   ] });
 }
-function rl({
+function nl({
   title: e,
   summary: t,
   theme: n,
@@ -934,9 +934,9 @@ function rl({
     }
   );
 }
-function Hl({ item: e, selected: t, theme: n, sortByOptions: i, getFieldLabel: r = T, onSelect: s }) {
-  const a = e.node, p = Rl(e), C = a.field ? r(a.field) : "Select field", b = Qe(a), B = Xe(a.sortBy, i);
-  return /* @__PURE__ */ l.jsx("button", { type: "button", onClick: s, style: ll(n, t, e.depth), children: /* @__PURE__ */ l.jsxs("div", { style: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px" }, children: [
+function Vl({ item: e, selected: t, theme: n, sortByOptions: i, getFieldLabel: r = T, onSelect: s }) {
+  const a = e.node, p = Nl(e), C = a.field ? r(a.field) : "Select field", b = Ue(a), B = Qe(a.sortBy, i);
+  return /* @__PURE__ */ l.jsx("button", { type: "button", onClick: s, style: tl(n, t, e.depth), children: /* @__PURE__ */ l.jsxs("div", { style: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px" }, children: [
     /* @__PURE__ */ l.jsxs("div", { style: { minWidth: 0, display: "flex", flexDirection: "column", gap: "7px" }, children: [
       /* @__PURE__ */ l.jsxs("div", { style: { display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }, children: [
         /* @__PURE__ */ l.jsx(Y, { theme: n, tone: e.branchBadge ? "primary" : "neutral", children: p }),
@@ -960,9 +960,9 @@ function Hl({ item: e, selected: t, theme: n, sortByOptions: i, getFieldLabel: r
     /* @__PURE__ */ l.jsx("span", { style: { color: t ? n.primary || "#2563EB" : n.textSec, flexShrink: 0 }, children: /* @__PURE__ */ l.jsx(S.ChevronRight, {}) })
   ] }) });
 }
-function Vl({ item: e, selected: t, theme: n, onSelect: i }) {
+function ql({ item: e, selected: t, theme: n, onSelect: i }) {
   const r = e.branch, s = r.label && r.label.trim() ? r.label.trim() : "Display original label";
-  return /* @__PURE__ */ l.jsx("button", { type: "button", onClick: i, style: ll(n, t, e.depth), children: /* @__PURE__ */ l.jsxs("div", { style: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px" }, children: [
+  return /* @__PURE__ */ l.jsx("button", { type: "button", onClick: i, style: tl(n, t, e.depth), children: /* @__PURE__ */ l.jsxs("div", { style: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px" }, children: [
     /* @__PURE__ */ l.jsxs("div", { style: { minWidth: 0, display: "flex", flexDirection: "column", gap: "7px" }, children: [
       /* @__PURE__ */ l.jsxs("div", { style: { display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }, children: [
         /* @__PURE__ */ l.jsx(Y, { theme: n, tone: "primary", children: `Row override ${e.badge}` }),
@@ -974,7 +974,7 @@ function Vl({ item: e, selected: t, theme: n, onSelect: i }) {
     /* @__PURE__ */ l.jsx("span", { style: { color: t ? n.primary || "#2563EB" : n.textSec, flexShrink: 0 }, children: /* @__PURE__ */ l.jsx(S.ChevronRight, {}) })
   ] }) });
 }
-function nl({
+function il({
   item: e,
   selected: t,
   theme: n,
@@ -985,7 +985,7 @@ function nl({
   onDragOver: p,
   onDrop: C
 }) {
-  const b = e.node, B = b.field ? r(b.field) : "Select field", N = b.label && b.label.trim() ? b.label.trim() : B, h = Xe(b.sortBy, i);
+  const b = e.node, B = b.field ? r(b.field) : "Select field", N = b.label && b.label.trim() ? b.label.trim() : B, h = Qe(b.sortBy, i);
   return /* @__PURE__ */ l.jsxs(
     "button",
     {
@@ -1029,7 +1029,7 @@ function nl({
     }
   );
 }
-function ql({
+function Kl({
   item: e,
   node: t,
   allFields: n,
@@ -1079,7 +1079,7 @@ function ql({
       ] })
     ] }),
     /* @__PURE__ */ l.jsxs(
-      rl,
+      nl,
       {
         title: `${A} settings`,
         summary: j.join(" · "),
@@ -1240,7 +1240,7 @@ function ql({
             /* @__PURE__ */ l.jsx("div", { style: { fontSize: "11px", color: s.textSec, marginTop: "6px", lineHeight: 1.4 }, children: `Rows that don't match the filter are grouped into "Others" to keep totals intact.` })
           ] }),
           /* @__PURE__ */ l.jsx(
-            tl,
+            rl,
             {
               value: t.format,
               theme: s,
@@ -1255,7 +1255,7 @@ function ql({
     )
   ] });
 }
-function Kl({
+function Gl({
   draft: e,
   allFields: t,
   getFieldLabel: n = T,
@@ -1265,7 +1265,7 @@ function Kl({
   onApply: a,
   onCancel: p
 }) {
-  const [C, b] = f.useState(null), [B, N] = f.useState(!1), h = e && e.child ? e.child : J(""), A = Array.isArray(e && e.selectedPath) ? e.selectedPath : [], d = re(h, A) || h, v = !!(d.filters && d.filters.clauses && d.filters.clauses.length > 0), j = Ee(h, e.childLevelNumber || 2), x = Math.max(0, A.length), D = (e && Number.isFinite(Number(e.childLevelNumber)) ? Number(e.childLevelNumber) : 2) + A.length, R = H(r), y = [
+  const [C, b] = f.useState(null), [B, N] = f.useState(!1), h = e && e.child ? e.child : G(""), A = Array.isArray(e && e.selectedPath) ? e.selectedPath : [], d = re(h, A) || h, v = !!(d.filters && d.filters.clauses && d.filters.clauses.length > 0), j = Ee(h, e.childLevelNumber || 2), x = Math.max(0, A.length), D = (e && Number.isFinite(Number(e.childLevelNumber)) ? Number(e.childLevelNumber) : 2) + A.length, R = H(r), y = [
     d.field ? n(d.field) : "Select field",
     e.title && e.title.trim() ? `Title: ${e.title.trim()}` : null,
     d.topN ? `Top ${d.topN}` : null,
@@ -1290,7 +1290,7 @@ function Kl({
         /** @param {any} [node] @returns {any} */
         ($) => ({
           ...$,
-          defaultChild: $.defaultChild || J("")
+          defaultChild: $.defaultChild || G("")
         })
       ),
       selectedPath: c
@@ -1311,7 +1311,7 @@ function Kl({
   }, ue = (c, $) => {
     c === null || c === $ || (s({
       ...e,
-      child: el(h, c, $),
+      child: ll(h, c, $),
       selectedPath: Be($)
     }), b(null));
   };
@@ -1351,11 +1351,11 @@ function Kl({
         /* @__PURE__ */ l.jsx("div", { style: E(r), children: "Level" }),
         /* @__PURE__ */ l.jsx("div", { style: { fontSize: "12px", fontWeight: 800, color: r.text }, children: `Level ${D}` })
       ] }),
-      /* @__PURE__ */ l.jsx(Ml, { debug: e.request && e.request.debug, theme: r }),
+      /* @__PURE__ */ l.jsx(Hl, { debug: e.request && e.request.debug, theme: r }),
       j.length > 1 && /* @__PURE__ */ l.jsx("div", { style: { display: "flex", flexDirection: "column", gap: "8px" }, children: j.map(
         /** @param {any} [item] @returns {any} */
         (c) => /* @__PURE__ */ l.jsx(
-          nl,
+          il,
           {
             item: c,
             selected: x === c.index,
@@ -1384,7 +1384,7 @@ function Kl({
         )
       ) }),
       /* @__PURE__ */ l.jsxs(
-        rl,
+        nl,
         {
           title: `Level ${D} settings`,
           summary: y.join(" · "),
@@ -1545,7 +1545,7 @@ function Kl({
               /* @__PURE__ */ l.jsx("div", { style: { fontSize: "11px", color: r.textSec, marginTop: "6px", lineHeight: 1.4 }, children: 'Filtered-out children are grouped into "Others" to keep totals intact.' })
             ] }),
             /* @__PURE__ */ l.jsx(
-              tl,
+              rl,
               {
                 value: d.format,
                 theme: r,
@@ -1687,7 +1687,7 @@ function Jl({
     )
   ] });
 }
-function Zl({
+function Xl({
   reportDef: e,
   setReportDef: t,
   availableFields: n,
@@ -1707,17 +1707,17 @@ function Zl({
   showReportConfigColumn: j = !0,
   setShowReportConfigColumn: x
 }) {
-  const [D, R] = f.useState(""), [y, k] = f.useState(null), [V, pe] = f.useState(null), [ie, ue] = f.useState(null), [c, $] = f.useState(null), [il, Le] = f.useState(null), xe = f.useRef(null), se = f.useRef(!1), ze = f.useRef(null), g = f.useMemo(
+  const [D, R] = f.useState(""), [y, k] = f.useState(null), [V, pe] = f.useState(null), [ie, ue] = f.useState(null), [c, $] = f.useState(null), [sl, Le] = f.useState(null), xe = f.useRef(null), se = f.useRef(!1), ze = f.useRef(null), g = f.useMemo(
     () => e && e.root ? M(e.root) : null,
     [e]
   ), O = f.useMemo(
-    () => $l(n, a),
+    () => Fl(n, a),
     [n, a]
   ), Q = f.useCallback(
-    (o) => gl(o, i),
+    (o) => vl(o, i),
     [i]
   ), fe = f.useMemo(
-    () => Fl(a),
+    () => Bl(a),
     [a]
   ), q = f.useMemo(
     () => Ke(g, { allFields: O, valConfigs: a, data: s }),
@@ -1730,15 +1730,15 @@ function Zl({
         return { ...w, root: P };
       }
     );
-  }, [t]), U = f.useMemo(() => Nl(g), [g]), I = f.useMemo(() => Ee(g), [g]), oe = f.useMemo(
-    () => zl(U, y),
+  }, [t]), U = f.useMemo(() => Il(g), [g]), I = f.useMemo(() => Ee(g), [g]), oe = f.useMemo(
+    () => Ol(U, y),
     [U, y]
   );
   f.useMemo(
-    () => Ol(U, y),
+    () => _l(U, y),
     [U, y]
   ), f.useMemo(
-    () => _l(U, y),
+    () => Wl(U, y),
     [U, y]
   );
   const ee = f.useMemo(() => {
@@ -1758,15 +1758,15 @@ function Zl({
     if (!w) return !1;
     const m = Array.isArray(w.branches) ? w.branches : [], P = m.findIndex(
       /** @param {any} [branch] @returns {any} */
-      (ae) => Je(ae, o.field, o.value)
-    ), L = P >= 0 ? m[P] : null, ye = L && L.child ? L.child : w.defaultChild || J(""), K = Z(o.label || o.value);
+      (ae) => Ge(ae, o.field, o.value)
+    ), L = P >= 0 ? m[P] : null, ye = L && L.child ? L.child : w.defaultChild || G(""), K = Z(o.label || o.value);
     return $({
       request: o,
       nodePath: u,
       branchIndex: P,
       rowLabel: K,
       title: L && L.label ? L.label : K,
-      child: Pe(ye) || J(""),
+      child: Pe(ye) || G(""),
       selectedPath: [],
       childLevelNumber: Number.isFinite(Number(o.levelNumber)) ? Number(o.levelNumber) + 1 : 2
     }), k({ type: "node", path: u }), !0;
@@ -1797,7 +1797,7 @@ function Zl({
         Oe(v) || (se.current = !1);
         return;
       }
-      if (G(v) === G(y)) {
+      if (J(v) === J(y)) {
         se.current = !1, he();
         return;
       }
@@ -1816,8 +1816,8 @@ function Zl({
       /** @param {any} [prevRoot] @returns {any} */
       (m) => ge(m, o, u, () => w)
     );
-  }, [F]), sl = f.useCallback((o) => {
-    const u = J(o);
+  }, [F]), ol = f.useCallback((o) => {
+    const u = G(o);
     F(u), $(null), k({ type: "node", path: [] });
   }, [F]);
   f.useCallback((o, u) => {
@@ -1829,7 +1829,7 @@ function Zl({
         /** @param {any} [node] @returns {any} */
         (m) => ({
           ...m,
-          defaultChild: J("")
+          defaultChild: G("")
         })
       )
     ), k({ type: "node", path: [...o, _] });
@@ -1847,7 +1847,7 @@ function Zl({
       )
     ), k({ type: "node", path: o });
   }, [F]);
-  const ol = f.useCallback((o, u, w) => {
+  const al = f.useCallback((o, u, w) => {
     w || F(
       /** @param {any} [prevRoot] @returns {any} */
       (m) => ge(
@@ -1857,11 +1857,11 @@ function Zl({
         /** @param {any} [branch] @returns {any} */
         (P) => ({
           ...P,
-          child: J(O[0] || "")
+          child: G(O[0] || "")
         })
       )
     ), k({ type: "node", path: [...o, Ie(u)] });
-  }, [O, F]), al = f.useCallback((o, u) => {
+  }, [O, F]), dl = f.useCallback((o, u) => {
     F(
       /** @param {any} [prevRoot] @returns {any} */
       (w) => ge(
@@ -1875,7 +1875,7 @@ function Zl({
         })
       )
     ), k({ type: "branch", nodePath: o, branchIndex: u });
-  }, [F]), dl = f.useCallback((o) => {
+  }, [F]), cl = f.useCallback((o) => {
     if (o.length === 0) {
       F(null), $(null), k(null);
       return;
@@ -1910,7 +1910,7 @@ function Zl({
         })
       )
     ), k({ type: "branch", nodePath: u, branchIndex: m }));
-  }, [F]), cl = f.useCallback((o, u) => {
+  }, [F]), pl = f.useCallback((o, u) => {
     F(
       /** @param {any} [prevRoot] @returns {any} */
       (w) => z(
@@ -1926,7 +1926,7 @@ function Zl({
         })
       )
     ), k({ type: "node", path: o });
-  }, [F]), pl = f.useCallback((o) => {
+  }, [F]), ul = f.useCallback((o) => {
     $(null), k({ type: "node", path: o });
   }, []), Te = f.useCallback((o) => {
     if (o) {
@@ -1936,7 +1936,7 @@ function Zl({
       }
       k({ type: "node", path: o.nodePath });
     }
-  }, []), ul = f.useCallback(() => {
+  }, []), xl = f.useCallback(() => {
     if (!g || !I.length) return;
     const o = I[I.length - 1];
     if (!o || !o.node || !o.node.field) return;
@@ -1949,27 +1949,27 @@ function Zl({
         /** @param {any} [node] @returns {any} */
         (m) => ({
           ...m,
-          defaultChild: m.defaultChild || J("")
+          defaultChild: m.defaultChild || G("")
         })
       )
     ), k({ type: "node", path: u });
-  }, [I, g, F]), xl = f.useCallback((o, u) => {
+  }, [I, g, F]), fl = f.useCallback((o, u) => {
     o === null || o === u || (F(
       /** @param {any} [prevRoot] @returns {any} */
-      (w) => el(w, o, u)
+      (w) => ll(w, o, u)
     ), k({ type: "node", path: Be(u) }), Le(null));
-  }, [F]), fl = f.useCallback(() => {
+  }, [F]), hl = f.useCallback(() => {
     $(null), k(null);
-  }, []), hl = f.useCallback(() => {
+  }, []), yl = f.useCallback(() => {
     if (!q.valid) {
       d && d(q.errors[0] || "Fix report validation errors before applying.", "error");
       return;
     }
     k(null);
-  }, [q, d]), yl = f.useCallback(() => {
+  }, [q, d]), bl = f.useCallback(() => {
     if (!c || !c.request) return;
-    const o = c.request, u = Array.isArray(c.nodePath) ? c.nodePath : [], w = Ll(c.child), m = {
-      ...Il(o.field, o.value, c.title || c.rowLabel, ""),
+    const o = c.request, u = Array.isArray(c.nodePath) ? c.nodePath : [], w = zl(c.child), m = {
+      ...Pl(o.field, o.value, c.title || c.rowLabel, ""),
       label: Z(c.title || c.rowLabel || o.value),
       sourceRowPath: Array.isArray(o.pathValues) ? o.pathValues.map(String).filter(Boolean) : [],
       sourcePathFields: Array.isArray(o.pathFields) ? o.pathFields.map(String).filter(Boolean) : [],
@@ -1977,13 +1977,13 @@ function Zl({
     }, P = (K) => {
       const ae = Array.isArray(K.branches) ? K.branches : [], He = ae.findIndex(
         /** @param {any} [branch] @returns {any} */
-        (be) => Je(be, o.field, o.value)
+        (be) => Ge(be, o.field, o.value)
       );
       return He >= 0 ? {
         ...K,
         branches: ae.map(
           /** @param {any} [branch] @param {any} [index] @returns {any} */
-          (be, bl) => bl === He ? { ...m, _id: be._id || m._id } : be
+          (be, gl) => gl === He ? { ...m, _id: be._id || m._id } : be
         )
       } : {
         ...K,
@@ -2011,7 +2011,7 @@ function Zl({
         id: o,
         name: u,
         reportDef: JSON.parse(JSON.stringify(e)),
-        layout: vl(p, a),
+        layout: jl(p, a),
         createdAt: (/* @__PURE__ */ new Date()).toISOString()
       }
     ]), A(o), R(""), d && d(`Report "${u}" saved`, "info");
@@ -2028,7 +2028,7 @@ function Zl({
           "div",
           {
             onClick: () => {
-              jl(o, { setReportDef: t, setActiveReportId: A, setColFields: C, setValConfigs: b }), $(null), k({ type: "node", path: [] });
+              Sl(o, { setReportDef: t, setActiveReportId: A, setColFields: C, setValConfigs: b }), $(null), k({ type: "node", path: [] });
             },
             style: {
               display: "flex",
@@ -2093,7 +2093,7 @@ function Zl({
             "button",
             {
               type: "button",
-              onClick: ul,
+              onClick: xl,
               disabled: !I.length || !I[I.length - 1].node.field,
               style: {
                 ...W(r, !1, !1),
@@ -2110,14 +2110,14 @@ function Zl({
         children: g ? /* @__PURE__ */ l.jsx("div", { style: { display: "flex", flexDirection: "column", gap: "8px" }, children: I.map(
           /** @param {any} [item] @returns {any} */
           (o) => /* @__PURE__ */ l.jsx(
-            nl,
+            il,
             {
               item: o,
-              selected: !c && G(y) === G({ type: "node", path: o.path }),
+              selected: !c && J(y) === J({ type: "node", path: o.path }),
               theme: r,
               sortByOptions: fe,
               getFieldLabel: Q,
-              onSelect: () => pl(o.path),
+              onSelect: () => ul(o.path),
               onDragStart: (
                 /** @param {any} [event] @returns {any} */
                 ((u) => {
@@ -2131,7 +2131,7 @@ function Zl({
               onDrop: (
                 /** @param {any} [event] @returns {any} */
                 ((u) => {
-                  u.preventDefault(), xl(il, o.index);
+                  u.preventDefault(), fl(sl, o.index);
                 })
               )
             },
@@ -2148,7 +2148,7 @@ function Zl({
                 "aria-label": "Level 1 field",
                 value: "",
                 onChange: (o) => {
-                  o.target.value && sl(o.target.value);
+                  o.target.value && ol(o.target.value);
                 },
                 style: { ...H(r), width: "100%" },
                 children: [
@@ -2175,10 +2175,10 @@ function Zl({
         children: /* @__PURE__ */ l.jsx("div", { style: { display: "flex", flexDirection: "column", gap: "8px" }, children: U.map(
           /** @param {any} [item] @returns {any} */
           (o) => o.kind === "branch" ? /* @__PURE__ */ l.jsx(
-            Vl,
+            ql,
             {
               item: o,
-              selected: !c && G(y) === G({
+              selected: !c && J(y) === J({
                 type: "branch",
                 nodePath: o.nodePath,
                 branchIndex: o.branchIndex
@@ -2188,10 +2188,10 @@ function Zl({
             },
             `outline-branch:${le(o.nodePath)}:${o.branchIndex}:${o.branch._id}`
           ) : /* @__PURE__ */ l.jsx(
-            Hl,
+            Vl,
             {
               item: o,
-              selected: !c && G(y) === G({ type: "node", path: o.nodePath }),
+              selected: !c && J(y) === J({ type: "node", path: o.nodePath }),
               theme: r,
               sortByOptions: fe,
               getFieldLabel: Q,
@@ -2211,7 +2211,7 @@ function Zl({
         description: "Configure Custom children for the row gear you clicked.",
         icon: /* @__PURE__ */ l.jsx(S.Settings, {}),
         children: /* @__PURE__ */ l.jsx(
-          Kl,
+          Gl,
           {
             draft: c,
             allFields: O,
@@ -2219,8 +2219,8 @@ function Zl({
             sortByOptions: fe,
             theme: r,
             onChange: $,
-            onApply: yl,
-            onCancel: fl
+            onApply: bl,
+            onCancel: hl
           }
         )
       }
@@ -2234,7 +2234,7 @@ function Zl({
         description: "Edit the selected default level or override child level.",
         icon: /* @__PURE__ */ l.jsx(S.Edit, {}),
         children: /* @__PURE__ */ l.jsx(
-          ql,
+          Kl,
           {
             item: I.find(
               /** @param {any} [item] @returns {any} */
@@ -2249,8 +2249,8 @@ function Zl({
               /** @param {any} [nextNode] @returns {any} */
               ((o) => _e(y.path, o))
             ),
-            onApply: hl,
-            onRemove: () => dl(y.path),
+            onApply: yl,
+            onRemove: () => cl(y.path),
             onEditFilter: () => ue(y.path),
             titleLabel: "Title"
           }
@@ -2276,9 +2276,9 @@ function Zl({
               ((o) => We(y.nodePath, y.branchIndex, o))
             ),
             onEditCondition: () => pe({ nodePath: y.nodePath, branchIndex: y.branchIndex }),
-            onOpenCustomChildren: () => ol(y.nodePath, y.branchIndex, !!ee.branch.child),
-            onRemoveCustomChildren: () => al(y.nodePath, y.branchIndex),
-            onRemove: () => cl(y.nodePath, y.branchIndex)
+            onOpenCustomChildren: () => al(y.nodePath, y.branchIndex, !!ee.branch.child),
+            onRemoveCustomChildren: () => dl(y.nodePath, y.branchIndex),
+            onRemove: () => pl(y.nodePath, y.branchIndex)
           }
         )
       }
@@ -2292,7 +2292,7 @@ function Zl({
         description: "Store the current report levels and row overrides.",
         icon: /* @__PURE__ */ l.jsx(S.Save, {}),
         children: [
-          /* @__PURE__ */ l.jsx(Tl, { validation: q, theme: r, empty: !g }),
+          /* @__PURE__ */ l.jsx(Ml, { validation: q, theme: r, empty: !g }),
           /* @__PURE__ */ l.jsxs("div", { style: { display: "flex", gap: "8px" }, children: [
             /* @__PURE__ */ l.jsx(
               "input",
@@ -2382,5 +2382,5 @@ function Zl({
   ] });
 }
 export {
-  Zl as ReportEditor
+  Xl as ReportEditor
 };

@@ -1,0 +1,11 @@
+[
+  {"measures": [{"field": "v", "agg": "sum"}, {"field": "v", "agg": "avg"}], "ids": ["v_sum", "v_avg"]},
+  {"measures": [{"field": "v", "agg": "sum"}, {"field": "v", "agg": "sum", "windowFn": "percent_of_row"}, {"field": "v", "agg": "sum"}], "ids": ["v_sum", "v_sum_2", "v_sum_3"]},
+  {"measures": [{"field": "v", "agg": "sum"}, {"field": "v", "agg": "sum"}, {"field": "x", "agg": "sum", "alias": "v_sum_2"}], "ids": ["v_sum", "v_sum_3", "v_sum_2"]},
+  {"measures": [{"field": "a", "agg": "sum", "alias": "Total"}, {"field": "b", "agg": "sum", "alias": "total"}], "ids": ["Total", "total_2"]},
+  {"measures": [{"field": "v", "agg": "sum"}, {"field": "v", "agg": "sum", "id": "share"}], "ids": ["v_sum", "share"]},
+  {"measures": [{"field": "f", "agg": "formula", "formula": "[v]"}, {"field": "f", "agg": "formula", "formula": "[v]*2"}], "ids": ["f", "f_2"]},
+  {"measures": [{"field": "v", "agg": "sum", "id": "mine"}], "ids": ["mine"], "serverIds": ["v_sum"]},
+  {"measures": [{"field": "v", "agg": "sum", "id": "m1"}, {"field": "v", "agg": "sum", "id": "m2"}], "ids": ["m1", "m2"]},
+  {"measures": [], "ids": []}
+]

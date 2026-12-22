@@ -220,6 +220,19 @@ function evaluateClause(rawVal: unknown, clause: NormalizedFilterClause): boolea
     return true;
 }
 
+/** The pivot column members present in the rows, in display order. */
+export function collectColumnCombinations(rows: Array<{ [key: string]: unknown }>, colFields: string[]): string[] {
+    if (colFields.length === 0) return [];
+    const members = new Set<string>();
+    for (const row of rows) {
+        members.add(colFields.map((field) => {
+            const value = row[field];
+            return value === null || value === undefined ? 'null' : String(value);
+        }).join('_'));
+    }
+    return Array.from(members).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+}
+
 export function filterDatasetRows(
     rows: Array<{ [key: string]: unknown }>,
     filters: NormalizedFieldFilter[],
@@ -683,26 +696,7 @@ export class DuckDbWasmExecutor {
             ) {
                 colCombinations = cached.colCombinations;
             } else {
-                const colSet = new Set<string>();
-                if (plan.colFields.length === 1) {
-                    const cf = plan.colFields[0];
-                    for (const row of filteredRows) {
-                        const val = row[cf];
-                        colSet.add(val === null || val === undefined ? 'null' : String(val));
-                    }
-                } else if (plan.colFields.length > 1) {
-                    for (const row of filteredRows) {
-                        const parts: string[] = [];
-                        for (let i = 0; i < plan.colFields.length; i += 1) {
-                            const val = row[plan.colFields[i]];
-                            parts.push(val === null || val === undefined ? 'null' : String(val));
-                        }
-                        colSet.add(parts.join('_'));
-                    }
-                }
-                colCombinations = Array.from(colSet).sort((a, b) =>
-                    a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
-                );
+                colCombinations = collectColumnCombinations(filteredRows, plan.colFields);
             }
 
             this.preparedCache = {

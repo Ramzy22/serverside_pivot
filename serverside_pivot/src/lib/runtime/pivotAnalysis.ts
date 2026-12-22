@@ -1,6 +1,7 @@
 import type { PayloadReference, PivotTransport, RuntimeTransportRequestOptions } from './httpTransport';
 import type { PivotAggregateFilter, PivotAggregateQuery, PivotAggregateResult, PivotCellHistory, PivotCellHistoryOptions, PivotExpansion, PivotRowPath } from './pivotRowNodes';
 import { encodedGridRowId, readGridPathKey } from './rowIdentity';
+import { getMeasureId } from '../utils/measureIdentity';
 import { decodeWireNumeric, isWireDecimal } from './streamingTypes';
 import { createRuntimeRequest, type JsonObject, type JsonValue, type PivotViewStateSnapshot, type RuntimeRequestV1 } from './runtimeContract';
 
@@ -230,8 +231,7 @@ export class PivotAnalysis {
         const budget = new AnalysisBudget();
         const groups = [...(query.groupBy ?? [])];
         const measures = [...query.measures];
-        const aliases = new Set((state.valConfigs ?? []).map(config => config.alias || config.id
-            || (config.agg === 'formula' ? config.field : `${config.field}_${config.agg}`)));
+        const aliases = new Set((state.valConfigs ?? []).map(getMeasureId));
         if (!measures.length || measures.some(measure => !aliases.has(measure))) {
             throw new Error('Pivot aggregate measures must use configured measure IDs.');
         }

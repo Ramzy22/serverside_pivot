@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import decimal
+from decimal import Decimal
 import math
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -41,7 +41,7 @@ def is_missing_hierarchy_value(value: Any) -> bool:
         return True
     if isinstance(value, float) and math.isnan(value):
         return True
-    if isinstance(value, decimal.Decimal) and value.is_nan():
+    if isinstance(value, Decimal) and value.is_nan():
         return True
     return False
 
@@ -408,8 +408,8 @@ def compute_hierarchy_color_scale_stats(rows: Any, row_fields: Any, col_fields: 
             elif vt is float:
                 if value != value:
                     continue
-            elif isinstance(value, (int, float)):
-                if isinstance(value, float) and math.isnan(value):
+            elif isinstance(value, (int, float, Decimal)):
+                if math.isnan(value):
                     continue
             else:
                 continue
@@ -454,9 +454,9 @@ def _accumulate_hierarchy_color_stats(
     if not isinstance(row, dict) or is_hierarchy_grand_total(row):
         return table_min, table_max
     for key, value in row.items():
-        if key in meta_keys or not isinstance(value, (int, float)):
+        if key in meta_keys or not isinstance(value, (int, float, Decimal)):
             continue
-        if isinstance(value, float) and math.isnan(value):
+        if not isinstance(value, int) and math.isnan(value):
             continue
         existing = by_col.get(key)
         if existing is None:
@@ -478,10 +478,18 @@ def _hierarchy_color_stats_result(
     table_min: float,
     table_max: float,
 ) -> Dict[str, Any]:
-    table_stats = None
-    if table_min != float("inf") and table_max != float("-inf"):
-        table_stats = {"min": table_min, "max": table_max}
-    return {"byCol": by_col, "table": table_stats}
+    def bounds(low: Any, high: Any) -> Dict[str, float]:
+        # A range only positions a colour: plain numbers survive every copy, cache and JSON encoder.
+        return {
+            "min": float(low) if isinstance(low, Decimal) else low,
+            "max": float(high) if isinstance(high, Decimal) else high,
+        }
+
+    has_table = table_min != float("inf") and table_max != float("-inf")
+    return {
+        "byCol": {key: bounds(stats["min"], stats["max"]) for key, stats in by_col.items()},
+        "table": bounds(table_min, table_max) if has_table else None,
+    }
 
 
 def build_hierarchy_row_window(

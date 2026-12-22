@@ -346,7 +346,7 @@ export const useRowCache = ({ blockSize = 100, maxBlocks = 500, rowOverlayRef = 
      * Patch matching rows in-place across loaded blocks (Single Value Truth) and mark
      * unpatched out-of-viewport blocks with older `dataRevision` as `softStale`.
      */
-    const patchRowsByKey = useCallback((patchesByRowKey: ReadonlyMap<string, PivotRuntimeRow>, sourceRevision: number | null = null, visibleRowKeys: Set<string> | null = null, epoch = currentEpochRef.current) => {
+    const patchRowsByKey = useCallback((patchesByRowKey: ReadonlyMap<string, PivotRuntimeRow>, sourceRevision: number | null = null, visibleRowKeys: Set<string> | null = null, epoch = currentEpochRef.current, rowKeyOf = canonicalRowKey) => {
         if (!patchesByRowKey || typeof patchesByRowKey.get !== 'function' || patchesByRowKey.size === 0) {
             return false;
         }
@@ -359,7 +359,7 @@ export const useRowCache = ({ blockSize = 100, maxBlocks = 500, rowOverlayRef = 
             let blockInViewport = false;
             const nextRows = block.rows.map(row => {
                 if (!row || typeof row !== 'object') return row;
-                const canonical = canonicalRowKey(row);
+                const canonical = rowKeyOf(row);
                 const candidates = canonical ? [canonical] : [row._path, row._id, row.id].filter(Boolean).map(String);
                 if (visibleRowKeys && candidates.some((c) => visibleRowKeys.has(c))) {
                     blockInViewport = true;

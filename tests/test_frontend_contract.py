@@ -892,7 +892,7 @@ def test_value_formula_editor_brackets_field_names_that_are_not_identifiers():
     assert "function extractValueFormulaReferences" in sidebar_source
     assert "knownReferenceList" in sidebar_source
     assert "extractValueFormulaReferences(trimmed, knownReferences)" in sidebar_source
-    assert "insertAtCursor(formatValueFormulaReference(config.field))" in sidebar_source
+    assert "insertAtCursor(formatValueFormulaReference(getMeasureReference(config, measureReferences)))" in sidebar_source
     assert "insertAtCursor(formatValueFormulaReference(f))" in sidebar_source
 
 
@@ -4268,7 +4268,7 @@ def test_measure_axis_contract_is_wired_through_frontend_and_runtime():
     assert "measureAxis: runtimeMeasureAxis" in component_source
     assert "isValueMeasureDragToAxis" in field_interactions_source
     assert "placeMeasureAxisLabel" in field_interactions_source
-    assert "valueConfig.alias || valueConfig.id" in field_interactions_source
+    assert "findMeasureConfig(columnId, valConfigs)" in field_interactions_source
     assert "MeasureAxisControls" in sidebar_source
     assert "Values as" in sidebar_source
     assert "showMeasureAxisAvailableField" in sidebar_source
@@ -4277,7 +4277,7 @@ def test_measure_axis_contract_is_wired_through_frontend_and_runtime():
     assert 'State(pivot_id, "measureAxis")' in callbacks_source
     assert 'Input(pivot_id, "measureAxis")' not in callbacks_source
     assert "measure_axis=state.measure_axis or None" in request_factory_source
-    assert "c.alias || c.id || getKey('', c.field, c.agg)" in column_defs_source
+    assert "const getValKey = (c: InteropValue) => getMeasureId(c);" in column_defs_source
     assert "getMeasureAxisRowValueConfig" in column_defs_source
 
 

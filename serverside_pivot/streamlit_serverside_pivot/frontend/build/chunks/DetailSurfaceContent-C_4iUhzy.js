@@ -1,4 +1,4 @@
-import { j as e, I as a } from "./index-GwbuQ9pv.js";
+import { j as e, I as a } from "./index-CNjwnX_E.js";
 import { a as B } from "./charts-DthW1Q8W.js";
 function R({
   detailState: i,

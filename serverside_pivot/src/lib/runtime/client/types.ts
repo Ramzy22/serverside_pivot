@@ -161,9 +161,14 @@ export interface LogicalPivotPlan {
 export interface AggregatedCellMetrics {
     sum: number;
     count: number;
+    /** Rows whose value is not blank, as SQL's COUNT(field). */
+    nonNullCount: number;
     numericCount: number;
     min: number | null;
     max: number | null;
+    /** The bounds of values that are not numbers, such as text and dates. */
+    otherMin: unknown;
+    otherMax: unknown;
     weightedNumer: number;
     weightedDenom: number;
     values: unknown[];

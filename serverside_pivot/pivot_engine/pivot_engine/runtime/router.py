@@ -523,9 +523,16 @@ class RuntimeRequestRouter:
                 execution_finished_at = time.perf_counter()
                 if self.debug:
                     print(f"Drill through failed: {exc}")
-                drill_result = {"rows": [], "total_rows": 0}
-            else:
-                execution_finished_at = time.perf_counter()
+                return PivotServiceResponse(
+                    status="error",
+                    message=self._safe_backend_error_code(exc),
+                    drill_records=[],
+                    profile=build_profile(
+                        execution_started_at=execution_started_at,
+                        execution_finished_at=execution_finished_at,
+                    ),
+                )
+            execution_finished_at = time.perf_counter()
 
             if isinstance(drill_result, dict):
                 records = list(drill_result.get("rows") or [])

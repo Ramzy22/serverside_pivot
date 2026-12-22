@@ -1,6 +1,5 @@
 import type { InteropValue } from '../interop';
 import { useCallback } from 'react';
-import { rowIdentity } from '../../runtime/rowIdentity';
 import React from 'react';
 import { flexRender } from '@tanstack/react-table';
 import { buildEditedCellVisualStyle, mergeStateStyles, withAlpha, resolveDepthToken } from '../../utils/styles';
@@ -287,7 +286,7 @@ export function useCellRenderers(
                     && col.id !== '__row_number__'
                     && col.id !== '__row_checkbox__'
                 ) {
-                    const liveRowKey = String(rowIdentity(rowData) || row.id || '');
+                    const liveRowKey = String(liveSubscriptionStore.getRowKey(rowData) || row.id || '');
                     if (liveRowKey) {
                         const liveRowLabel = String(rowData._path || rowData._id || row.id || '').replace(/\|\|\|/g, ' › ');
                         const liveColLabel = typeof col.columnDef?.header === 'string' && col.columnDef.header.trim()

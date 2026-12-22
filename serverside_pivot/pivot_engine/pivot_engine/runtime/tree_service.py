@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from decimal import Decimal
 import math
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
@@ -24,7 +25,7 @@ def _stringify_path(parts: Iterable[Any]) -> str:
 def _sort_value(value: Any) -> Tuple[int, Any]:
     if value is None:
         return (2, "")
-    if isinstance(value, (int, float)) and not isinstance(value, bool):
+    if isinstance(value, (int, float, Decimal)) and not isinstance(value, bool):
         return (0, float(value))
     return (1, str(value).lower())
 
@@ -1013,7 +1014,7 @@ class TreeRuntimeService:
                     for key, val in root_node.items():
                         if key in seen_val_fields or key in ignore_keys or str(key).startswith("_") or key == "depth":
                             continue
-                        if isinstance(val, (int, float)) and not isinstance(val, bool) and not math.isnan(val):
+                        if isinstance(val, (int, float, Decimal)) and not isinstance(val, bool) and not math.isnan(val):
                             seen_val_fields.add(key)
                             value_fields.append(key)
             aggregated_totals: Dict[str, Any] = {}
@@ -1022,7 +1023,7 @@ class TreeRuntimeService:
                 has_numeric = False
                 for root_path in roots:
                     val = nodes[root_path].get(vf)
-                    if isinstance(val, (int, float)) and not isinstance(val, bool) and not math.isnan(val):
+                    if isinstance(val, (int, float, Decimal)) and not isinstance(val, bool) and not math.isnan(val):
                         total_sum += float(val)
                         has_numeric = True
                 if has_numeric:
@@ -1129,14 +1130,14 @@ class TreeRuntimeService:
             for path in paths:
                 node = nodes[path]
                 value = node.get("_label") if sort_field in {"hierarchy", "_id"} else node.get(sort_field)
-                if value is None or (isinstance(value, float) and math.isnan(value)):
+                if value is None or (isinstance(value, (float, Decimal)) and math.isnan(value)):
                     missing.append(path)
                 else:
                     present.append((value, path))
 
             def _key(item):
                 val = item[0]
-                if isinstance(val, (int, float)) and not isinstance(val, bool):
+                if isinstance(val, (int, float, Decimal)) and not isinstance(val, bool):
                     return (0, abs(float(val)) if absolute_sort else float(val), "")
                 return (1, 0.0, str(val).lower())
 

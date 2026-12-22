@@ -13,7 +13,8 @@ import os
 import threading
 import time
 from dataclasses import replace
-from typing import Any, Callable, Dict, Optional
+from decimal import Decimal
+from typing import Any, Callable, Dict, Iterable, List, Optional
 
 from ..types.tanstack import TanStackOperation, TanStackRequest
 from ..security import MutationAuthorizationError
@@ -80,6 +81,27 @@ def _inline_limit_bytes() -> int:
 def _json_safe(value: Any) -> Any:
     """Return a JSON-native copy before schema validation or HTTP encoding."""
     return json.loads(json.dumps(value, default=str, separators=(",", ":")))
+
+
+def _number(value: Decimal) -> Optional[float]:
+    return float(value) if value.is_finite() else None
+
+
+def _numeric_rows(rows: Optional[Iterable[Any]], label_fields: Iterable[str] = ()) -> List[Any]:
+    """Send decimal measures as JSON numbers, so that formats and charts apply to them.
+
+    A decimal group label stays exact text: it is the text of the row's path.
+    """
+    labels = set(label_fields)
+    return [
+        {
+            key: (str(value) if key in labels else _number(value)) if isinstance(value, Decimal) else value
+            for key, value in row.items()
+        }
+        if isinstance(row, dict) and any(isinstance(value, Decimal) for value in row.values())
+        else row
+        for row in rows or []
+    ]
 
 
 class RuntimeHttpGateway:
@@ -525,6 +547,7 @@ class RuntimeHttpGateway:
         *,
         request: Dict[str, Any],
         context: PivotRequestContext,
+        row_fields: Iterable[str] = (),
     ) -> Dict[str, Any]:
         kind = str(request["kind"])
         status = result.status
@@ -533,7 +556,7 @@ class RuntimeHttpGateway:
         if status == "data":
             kind = "transaction" if kind == "transaction" and result.transaction_result else kind
             payload = {
-                "data": list(result.data or []),
+                "data": _numeric_rows(result.data, row_fields),
                 "rowCount": result.total_rows if result.total_rows is not None else 0,
                 "columns": result.columns,
                 "colSchema": result.col_schema,
@@ -560,7 +583,8 @@ class RuntimeHttpGateway:
         elif status == "detail_data":
             kind, payload = "detail", result.detail_payload or {}
         elif status == "chart_data":
-            kind, payload = "chart", result.chart_data or {}
+            chart = result.chart_data or {}
+            kind, payload = "chart", {**chart, "rows": _numeric_rows(chart.get("rows"), row_fields)} if chart else {}
         elif status == "export":
             kind, status = "export", "ok"
             payload = self._externalize_export_payload(
@@ -571,8 +595,11 @@ class RuntimeHttpGateway:
         elif status == "transaction_applied":
             kind, payload = "transaction", {"transaction": result.transaction_result or {}}
         elif status == "patched":
+            patch = dict(result.patch_payload or {})
+            if patch.get("rows"):
+                patch["rows"] = _numeric_rows(patch["rows"], row_fields)
             kind, payload = "transaction", {
-                "patch": result.patch_payload or {},
+                "patch": patch,
                 "dataOffset": result.data_offset,
                 "dataVersion": result.data_version,
                 "transaction": result.transaction_result or {},
@@ -704,7 +731,9 @@ class RuntimeHttpGateway:
             else:
                 result = service.process(state, context)
                 result = await result if inspect.isawaitable(result) else result
-        response = self._response_from_service(result, request=request, context=context)
+        response = self._response_from_service(
+            result, request=request, context=context, row_fields=state.row_fields
+        )
         profile = _object(response.get("profile"))
         profile["transport"] = {
             "protocol": "v1",

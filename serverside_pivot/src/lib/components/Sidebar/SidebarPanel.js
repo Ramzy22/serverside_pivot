@@ -19,7 +19,8 @@ import {
     normalizeCustomCategoryId,
     normalizeCustomDimensionsValue,
 } from '../../hooks/usePivotNormalization';
-import { normalizeSparklineConfig } from '../../utils/sparklines';
+import { getMeasureId } from '../../utils/measureIdentity';
+import { getSparklineValueConfigIdentity, normalizeSparklineConfig } from '../../utils/sparklines';
 import { normalizeMeasureAxisValue as normalizeMeasureAxisPanelValue } from '../../utils/measureAxis';
 import { usePivotRenderCounter } from '../../hooks/usePivotRenderCounter';
 import {
@@ -796,6 +797,15 @@ import {
     return SIMPLE_FORMULA_REFERENCE_RE.test(token) ? token : `[${token}]`;
 }
 
+/**
+ * How a formula names a measure: by its field, or by its identifier when an earlier measure has that field.
+ * @param {any} [config] @param {any} [valConfigs] @returns {any}
+ */
+function getMeasureReference(config, valConfigs) {
+    /** @type {any} */ const first = (valConfigs || []).find((/** @type {any} */ value) => value && value.agg !== 'formula' && value.field === config.field);
+    return !first || first === config ? config.field : getMeasureId(config);
+}
+
 /** @param {any} [label] @param {any} [valConfigs] @param {any} [fallback] @returns {any} */ function buildFormulaReferenceKey(label, valConfigs, fallback = 'formula') {
     /** @type {any} */ const base = normalizeFormulaReferenceKey(label, fallback);
     /** @type {any} */ const taken = new Set(
@@ -848,13 +858,6 @@ import {
 /** @param {any} [target] @returns {any} */ function isKeyboardControlTarget(target) {
     if (!target || typeof target.closest !== 'function') return false;
     return Boolean(target.closest('button, input, select, textarea, [contenteditable="true"]'));
-}
-
-/** @param {any} [config] @returns {any} */ function getValueConfigSparklineIdentity(config) {
-    if (!config || typeof config !== 'object') return '';
-    /** @type {any} */ const field = config.field === undefined || config.field === null ? '' : String(config.field);
-    /** @type {any} */ const agg = config.agg === undefined || config.agg === null ? '' : String(config.agg);
-    return `${field}::${agg}`;
 }
 
 /** @param {any} [value] @returns {any} */ function normalizeValueSparklineDraft(value) {
@@ -1049,7 +1052,7 @@ import {
     });
     /** @type {any} */ const measureTokens = allConfigs
         .filter(/** @param {any} [config] @returns {any} */ (config) => config.agg !== 'formula')
-        .map(/** @param {any} [config] @returns {any} */ (config) => config.field)
+        .flatMap(/** @param {any} [config] @returns {any} */ (config) => [config.field, getMeasureId(config)])
         .filter(Boolean);
     /** @type {any} */ const measureTokenSet = new Set(measureTokens);
     /** @type {any} */ const availableTokens = new Set([...measureTokens, ...formulaConfigs.map(/** @param {any} [config] @returns {any} */ (config) => (
@@ -1253,7 +1256,7 @@ import {
                     <div style={{ fontSize: '9px', color: theme.textSec, textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '4px' }}>Fields — click to insert</div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
                         {nonFormulaVals.map(/** @param {any} [v] @returns {any} */ v => (
-                            <button key={v.field} type="button" onClick={() => insertAtCursor(formatValueFormulaReference(v.field))} style={{
+                            <button key={getMeasureId(v)} type="button" onClick={() => insertAtCursor(formatValueFormulaReference(getMeasureReference(v, nonFormulaVals)))} style={{
                                 border: `1px solid ${theme.primary}88`,
                                 background: `${theme.primary}14`,
                                 color: theme.primary,
@@ -1263,8 +1266,8 @@ import {
                                 fontSize: '11px',
                                 fontFamily: 'monospace',
                                 lineHeight: '18px',
-                            }} title={`Insert: ${v.field}`}>
-                                {formatDisplayLabel(v.field)}
+                            }} title={`Insert: ${getMeasureReference(v, nonFormulaVals)}`}>
+                                {formatDisplayLabel(getMeasureReference(v, nonFormulaVals))}
                             </button>
                         ))}
                     </div>
@@ -1738,7 +1741,7 @@ import {
 /** @param {any} p0 @returns {any} */ function ValueSparklineControls({ item, idx, setValConfigs, theme, colFields = [], fixedSparklineValueKeySet = new Set(), showNotification }) {
     /** @type {[any, (...args: any[]) => any]} */ const [modalOpen, setModalOpen] = React.useState(false);
     /** @type {any} */ const currentDraft = normalizeValueSparklineDraft(item && item.sparkline);
-    /** @type {any} */ const sparklineIdentity = getValueConfigSparklineIdentity(item);
+    /** @type {any} */ const sparklineIdentity = getSparklineValueConfigIdentity(item);
     /** @type {any} */ const isFixedSparkline = Boolean(sparklineIdentity && fixedSparklineValueKeySet && fixedSparklineValueKeySet.has(sparklineIdentity));
     /** @type {any} */ const capabilities = React.useMemo(
         () => getValueSparklineCapabilities(item, colFields),
@@ -2394,14 +2397,14 @@ import {
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
                             {nonFormulaVals.map(/** @param {any} [valueConfig] @returns {any} */ (valueConfig) => (
                                 <button
-                                    key={valueConfig.field}
+                                    key={getMeasureId(valueConfig)}
                                     type="button"
                                     onMouseDown={(event) => event.preventDefault()}
-                                    onClick={() => insertAtCursor(formatValueFormulaReference(valueConfig.field))}
+                                    onClick={() => insertAtCursor(formatValueFormulaReference(getMeasureReference(valueConfig, nonFormulaVals)))}
                                     style={chipButtonStyle}
-                                    title={`Insert: ${valueConfig.field}`}
+                                    title={`Insert: ${getMeasureReference(valueConfig, nonFormulaVals)}`}
                                 >
-                                    {formatDisplayLabel(valueConfig.field)}
+                                    {formatDisplayLabel(getMeasureReference(valueConfig, nonFormulaVals))}
                                 </button>
                             ))}
                         </div>
@@ -2833,14 +2836,14 @@ import {
                             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                                 {measureReferences.map(/** @param {any} [config] @returns {any} */ (config) => (
                                     <button
-                                        key={config.field}
+                                        key={getMeasureId(config)}
                                         type="button"
                                         onMouseDown={(event) => event.preventDefault()}
-                                        onClick={() => insertAtCursor(formatValueFormulaReference(config.field))}
+                                        onClick={() => insertAtCursor(formatValueFormulaReference(getMeasureReference(config, measureReferences)))}
                                         style={tokenButtonStyle}
-                                        title={`Insert ${config.field}`}
+                                        title={`Insert ${getMeasureReference(config, measureReferences)}`}
                                     >
-                                        {config.field}
+                                        {getMeasureReference(config, measureReferences)}
                                     </button>
                                 ))}
                             </div>
@@ -2852,7 +2855,7 @@ import {
                             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                                 {formulaReferences.map(/** @param {any} [config] @returns {any} */ (config) => (
                                     <button
-                                        key={config.field}
+                                        key={getMeasureId(config)}
                                         type="button"
                                         onMouseDown={(event) => event.preventDefault()}
                                         onClick={() => insertAtCursor(formatValueFormulaReference(getFormulaReferenceKey(config)))}
@@ -3854,7 +3857,7 @@ function writeModelingOpen(open) {
                                 /** @type {any} */ const isDragOver = reportFieldsDragOver === idx;
                                 return (
                                     <div
-                                        key={item.field || idx}
+                                        key={getMeasureId(item) || idx}
                                         draggable
                                         onDragStart={() => { reportFieldsDragIdx.current = idx; }}
                                         onDragOver={(e) => { e.preventDefault(); setReportFieldsDragOver(idx); }}

@@ -1,6 +1,7 @@
 import type { ColumnPinningState } from '@tanstack/react-table';
 import type { ValConfig } from '../runtime/runtimeDomains';
 import type { InteropValue } from './interop';
+import { findMeasureConfig } from '../utils/measureIdentity';
 import { useCallback, useRef, useState } from 'react';
 
 type PinSide = 'left' | 'right' | false;
@@ -30,16 +31,9 @@ export function usePivotFieldInteractions() {
         contextRef.current = context && typeof context === 'object' ? context : {};
     }, []);
 
-    const matchesValueConfigId = useCallback((columnId: string, valueConfig: ValConfig & { alias?: string }) => {
-        if (!columnId || !valueConfig || !valueConfig.field) return false;
-        if (valueConfig.agg === 'formula') {
-            return columnId === valueConfig.field || columnId.endsWith(`_${valueConfig.field}`);
-        }
-
-        const flatMeasureId = valueConfig.alias || valueConfig.id || `${valueConfig.field}_${valueConfig.agg}`;
-        return columnId === flatMeasureId
-            || columnId.endsWith(`_${flatMeasureId}`)
-            || columnId.endsWith(`_${valueConfig.field}_${valueConfig.agg}`);
+    const findValueConfigIndex = useCallback((columnId: string, valConfigs: ValConfig[] | undefined) => {
+        const config = findMeasureConfig(columnId, valConfigs);
+        return config && valConfigs ? valConfigs.indexOf(config) : -1;
     }, []);
 
     const getFieldZone = useCallback((id: string) => {
@@ -47,21 +41,19 @@ export function usePivotFieldInteractions() {
         if (id === 'hierarchy') return 'rows';
         if (Array.isArray(rowFields) && rowFields.includes(id)) return 'rows';
         if (Array.isArray(colFields) && colFields.includes(id)) return 'cols';
-        if (Array.isArray(valConfigs) && valConfigs.some((config) => matchesValueConfigId(id, config))) return 'vals';
+        if (findValueConfigIndex(id, valConfigs) >= 0) return 'vals';
         return null;
-    }, [matchesValueConfigId]);
+    }, [findValueConfigIndex]);
 
     const getFieldIndex = useCallback((id: string, zone: string) => {
         const { rowFields, colFields, valConfigs } = contextRef.current;
         if (zone === 'rows') return Array.isArray(rowFields) ? rowFields.indexOf(id) : -1;
         if (zone === 'cols') return Array.isArray(colFields) ? colFields.indexOf(id) : -1;
         if (zone === 'vals') {
-            return Array.isArray(valConfigs)
-                ? valConfigs.findIndex((config) => matchesValueConfigId(id, config))
-                : -1;
+            return findValueConfigIndex(id, valConfigs);
         }
         return -1;
-    }, [matchesValueConfigId]);
+    }, [findValueConfigIndex]);
 
     const clearDragState = useCallback(() => {
         dragItemRef.current = null;
@@ -199,7 +191,7 @@ export function usePivotFieldInteractions() {
         const measureAxisLabelField = normalizedAxis.labelField || 'Measure Name';
         const draggedValueIndex = Number.isInteger(srcIdx) && srcIdx >= 0
             ? srcIdx
-            : (Array.isArray(valConfigs) ? valConfigs.findIndex((config) => matchesValueConfigId(fieldName, config)) : -1);
+            : findValueConfigIndex(fieldName, valConfigs);
 
         const sourceValueConfig = draggedValueConfig || (draggedValueIndex >= 0 ? valConfigs[draggedValueIndex] : null);
         const isMeasureAxisLabelField = fieldName === measureAxisLabelField
@@ -279,7 +271,7 @@ export function usePivotFieldInteractions() {
         if (targetZone === 'cols' && typeof setColFieldsWithHistory === 'function') return moveItem(colFields, srcIdx, safeTargetIdx,  next => setColFieldsWithHistory(next, source));
         if (targetZone === 'vals' && typeof setValConfigsWithHistory === 'function') return moveItem(valConfigs, srcIdx, safeTargetIdx,  next => setValConfigsWithHistory(next, source));
         return false;
-    }, [matchesValueConfigId]);
+    }, [findValueConfigIndex]);
 
     const resolveDraggedHeaderItem = useCallback((event: React.DragEvent<HTMLElement>) => {
         if (dragItem) return dragItem;

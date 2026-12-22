@@ -6,6 +6,7 @@ and pivot window functions (percent_of_grand_total, percent_of_row, etc.).
 """
 from __future__ import annotations
 from typing import Any, Dict, List, Optional, TYPE_CHECKING
+from decimal import Decimal
 from functools import cmp_to_key
 import math
 import re
@@ -65,8 +66,8 @@ class FormulaEngineMixin:
     def _numeric_or_none(value: Any) -> Optional[float]:
         if isinstance(value, bool):
             return None
-        if isinstance(value, (int, float)):
-            if isinstance(value, float) and math.isnan(value):
+        if isinstance(value, (int, float, Decimal)):
+            if not isinstance(value, int) and math.isnan(value):
                 return None
             return float(value)
         return None

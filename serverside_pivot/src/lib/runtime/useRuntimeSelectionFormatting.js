@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 
 import { formatAggLabel, formatDisplayLabel } from '../utils/helpers';
+import { findMeasureConfig, isMeasureColumn } from '../utils/measureIdentity';
 import { normalizeSparklineValConfigsForView } from '../utils/sparklines';
 import { getDisplayOrderedLeafColumns, isSelectableDisplayColumn } from './displayColumnOrder';
 
@@ -105,6 +106,8 @@ export function useRuntimeSelectionFormatting({
   /** @type {(...args: any[]) => any} */
   const matchesSelectedColumnToValueConfig = useCallback((colId, config) => {
     if (!config || typeof colId !== 'string') return false;
+    // A column belongs to one measure. The looser matches below serve columns that no measure names.
+    if (findMeasureConfig(colId, valConfigs)) return isMeasureColumn(colId, config, valConfigs);
     /** @type {any} */
     const normalizedColId = colId.toLowerCase();
     if (config.agg === 'formula') {
@@ -126,7 +129,7 @@ export function useRuntimeSelectionFormatting({
       || normalizedColId === String(config.field).toLowerCase()
       || normalizedColId.endsWith(suffix)
       || normalizedColId.includes(`_${String(config.field).toLowerCase()}_`);
-  }, []);
+  }, [valConfigs]);
 
   /** @type {(...args: any[]) => any} */
   const getSelectedMeasureIndexes = useCallback(selectedColumnIds => {
