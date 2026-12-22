@@ -120,7 +120,8 @@ app.layout = html.Div(
     ],
 )
 
-register_pivot_app(app, adapter_getter=lambda: adapter, pivot_id="pivot")
+# Local development only: use runtime_dataset_authorizer in production
+register_pivot_app(app, adapter_getter=lambda: adapter, pivot_id="pivot", dev_unauthenticated=True)
 
 if __name__ == "__main__":
     app.run(debug=True, port=8050)

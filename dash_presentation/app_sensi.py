@@ -100,60 +100,35 @@ def _generate_wide(n: int = 2000) -> pa.Table:
 
 
 # ---------------------------------------------------------------------------
-# Wide → Long transform
+# One row per position and period
 # ---------------------------------------------------------------------------
 
-# Maps each wide column → (measure label shown in the table, period label)
-_MEASURE_PERIOD_MAP = [
-    ("delta_explain_today", "Delta Explain", "Today"),
-    ("delta_explain_mtd",   "Delta Explain", "MTD"),
-    ("delta_explain_ytd",   "Delta Explain", "YTD"),
-    ("gamma_explain_today", "Gamma Explain", "Today"),
-    ("gamma_explain_mtd",   "Gamma Explain", "MTD"),
-    ("gamma_explain_ytd",   "Gamma Explain", "YTD"),
-    ("theta_explain_today", "Theta Explain", "Today"),
-    ("theta_explain_mtd",   "Theta Explain", "MTD"),
-    ("theta_explain_ytd",   "Theta Explain", "YTD"),
-    ("vega_explain_today",  "Vega Explain",  "Today"),
-    ("vega_explain_mtd",    "Vega Explain",  "MTD"),
-    ("vega_explain_ytd",    "Vega Explain",  "YTD"),
-    ("total_explain_today", "Total Explain", "Today"),
-    ("total_explain_mtd",   "Total Explain", "MTD"),
-    ("total_explain_ytd",   "Total Explain", "YTD"),
-    ("sensi_pnl_today",     "Sensi PnL",     "Today"),
-    ("sensi_pnl_mtd",       "Sensi PnL",     "MTD"),
-    ("sensi_pnl_ytd",       "Sensi PnL",     "YTD"),
+# Each measure is one column, and each period one set of rows. The pivot's
+# measure axis stacks the measures, so labels must not reuse a column name.
+_MEASURES = [
+    ("delta_explain", "Delta Explain"),
+    ("gamma_explain", "Gamma Explain"),
+    ("theta_explain", "Theta Explain"),
+    ("vega_explain",  "Vega Explain"),
+    ("total_explain", "Total Explain"),
+    ("sensi_pnl",     "Sensi PnL"),
 ]
+_PERIODS = [("today", "Today"), ("mtd", "MTD"), ("ytd", "YTD")]
 
 _DIM_COLS = ["desk", "strategy", "book", "sector", "currency"]
 
-# Preserve a stable display order for measures in the table
-_MEASURE_ORDER = {
-    "Delta Explain": 0,
-    "Gamma Explain": 1,
-    "Theta Explain": 2,
-    "Vega Explain":  3,
-    "Total Explain": 4,
-    "Sensi PnL":     5,
-}
 
-_PERIOD_ORDER = {"Today": 0, "MTD": 1, "YTD": 2}
-
-
-def wide_to_long(wide: pa.Table) -> pa.Table:
+def periods_to_rows(wide: pa.Table) -> pa.Table:
     df = wide.to_pandas()
     chunks = []
-    for col_name, measure_label, period_label in _MEASURE_PERIOD_MAP:
+    for suffix, period_label in _PERIODS:
         chunk = df[_DIM_COLS].copy()
-        chunk["measure"]        = measure_label
-        chunk["period"]         = period_label
-        chunk["measure_order"]  = _MEASURE_ORDER[measure_label]
-        chunk["period_order"]   = _PERIOD_ORDER[period_label]
-        chunk["value"]          = df[col_name]
+        chunk["period"] = period_label
+        for measure, _ in _MEASURES:
+            chunk[measure] = df[f"{measure}_{suffix}"]
         chunks.append(chunk)
 
-    long_df = pd.concat(chunks, ignore_index=True)
-    return pa.Table.from_pandas(long_df, preserve_index=False)
+    return pa.Table.from_pandas(pd.concat(chunks, ignore_index=True), preserve_index=False)
 
 
 # ---------------------------------------------------------------------------
@@ -172,8 +147,7 @@ def get_adapter():
         if _adapter is None:
             a = create_tanstack_adapter(backend_uri=":memory:")
             wide = _generate_wide(2000)
-            long = wide_to_long(wide)
-            a.controller.load_data_from_arrow("sensi", long)
+            a.controller.load_data_from_arrow("sensi", periods_to_rows(wide))
             _adapter = a
     return _adapter
 
@@ -236,7 +210,7 @@ _CARD_HEADER = {
     "gap": "2px",
 }
 
-_ALL_DIMS = ["desk", "strategy", "book", "sector", "currency", "measure", "period"]
+_ALL_FIELDS = [*_DIM_COLS, "period", *(field for field, _ in _MEASURES)]
 
 app.layout = html.Div(
     style=_PAGE,
@@ -276,7 +250,7 @@ app.layout = html.Div(
                             serverSide=True,
 
                             # Row dimensions
-                            rowFields=["desk", "strategy"],
+                            rowFields=["desk", "strategy", "Explain Line"],
 
                             # Period becomes the column pivot — Today | MTD | YTD
                             colFields=["period"],
@@ -284,13 +258,13 @@ app.layout = html.Div(
                             # Measures stack as sub-rows under each desk/strategy
                             measureAxis={
                                 "placement": "rows",
-                                "labelField": "measure",
-                                "valueField": "value",
+                                "labelField": "Explain Line",
+                                "valueField": "Amount",
                             },
 
-                            # Single valConfig — the engine UNIONs per measure internally
                             valConfigs=[
-                                {"field": "value", "agg": "sum", "format": "fixed:0", "label": ""},
+                                {"field": field, "agg": "sum", "format": "fixed:0", "label": label}
+                                for field, label in _MEASURES
                             ],
 
                             filters={},
@@ -298,7 +272,7 @@ app.layout = html.Div(
                             expanded={},
                             showRowTotals=True,
                             showColTotals=False,
-                            availableFieldList=_ALL_DIMS,
+                            availableFieldList=_ALL_FIELDS,
                             defaultTheme="bloomberg",
                             data=[],
                         ),
@@ -309,7 +283,8 @@ app.layout = html.Div(
     ],
 )
 
-register_pivot_app(app, adapter_getter=get_adapter, pivot_id="pivot-sensi")
+# Local development only: use runtime_dataset_authorizer in production
+register_pivot_app(app, adapter_getter=get_adapter, pivot_id="pivot-sensi", dev_unauthenticated=True)
 
 if __name__ == "__main__":
     print("Preloading sensi data...")

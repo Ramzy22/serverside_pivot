@@ -4,6 +4,10 @@ Dash:      http://127.0.0.1:8050
 React:     http://127.0.0.1:5174
 Streamlit: http://127.0.0.1:8502
 Runtime:   http://127.0.0.1:8765/health
+
+Build the React package once first:
+  npm --prefix serverside_pivot ci
+  npm --prefix serverside_pivot run build:react
 #>
 
 $demoRoot = Split-Path -Parent $PSScriptRoot

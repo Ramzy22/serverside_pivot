@@ -3,8 +3,9 @@ example_dash_basic.py
 ---------------------
 Single-instance DataFrame quickstart for serverside-pivot.
 
-Run:
-    python examples/example_dash_basic.py
+Run (reads are denied by default; this variable allows them on your own machine):
+    PIVOT_DEV_UNAUTHENTICATED=1 python examples/example_dash_basic.py
+    (PowerShell: $env:PIVOT_DEV_UNAUTHENTICATED=1; python examples/example_dash_basic.py)
 Then open http://127.0.0.1:8050 in your browser.
 """
 

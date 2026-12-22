@@ -12,8 +12,9 @@ Each instance has distinct:
 The SessionRequestGate tracks each (session_id, client_instance) composite key
 independently so that interleaved requests from the two grids never cross-contaminate.
 
-Run:
-    python examples/example_dash_sql_multi_instance.py
+Run (reads are denied by default; this variable allows them on your own machine):
+    PIVOT_DEV_UNAUTHENTICATED=1 python examples/example_dash_sql_multi_instance.py
+    (PowerShell: $env:PIVOT_DEV_UNAUTHENTICATED=1; python examples/example_dash_sql_multi_instance.py)
 Then open http://127.0.0.1:8050 in your browser.
 """
 
@@ -87,6 +88,7 @@ app.layout = html.Div(
         DashTanstackPivot(
             id="pivot-sales",
             table=SALES_TABLE,
+            serverSide=True,
             rowFields=["region", "product"],
             colFields=["quarter"],
             valConfigs=[
@@ -101,6 +103,7 @@ app.layout = html.Div(
         DashTanstackPivot(
             id="pivot-inventory",
             table=INVENTORY_TABLE,
+            serverSide=True,
             rowFields=["warehouse", "sku"],
             colFields=["category"],
             valConfigs=[

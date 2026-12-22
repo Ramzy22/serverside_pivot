@@ -625,8 +625,7 @@
      {
       "name": "arrayOf",
       "value": {
-       "name": "shape",
-       "value": {}
+       "name": "any"
       }
      }
     ]
@@ -1163,8 +1162,7 @@
      {
       "name": "arrayOf",
       "value": {
-       "name": "shape",
-       "value": {}
+       "name": "any"
       }
      }
     ]
@@ -1402,8 +1400,7 @@
      {
       "name": "arrayOf",
       "value": {
-       "name": "shape",
-       "value": {}
+       "name": "any"
       }
      }
     ]
@@ -1516,8 +1513,7 @@
      {
       "name": "arrayOf",
       "value": {
-       "name": "shape",
-       "value": {}
+       "name": "any"
       }
      }
     ]

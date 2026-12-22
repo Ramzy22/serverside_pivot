@@ -127,6 +127,31 @@ LEGACY_EDITING_PROP_DESCRIPTIONS = {
 }
 
 
+def normalize_typescript_types(node: object) -> object:
+    """Restore the types that TypeScript splits and Dash's extractor cannot name.
+
+    TypeScript represents ``boolean`` as the union ``false | true``, and the
+    extractor describes each half, and ``unknown``, as an object shape. Dash
+    checks props against these types when an app runs with ``debug=True``, so a
+    wrong type makes it reject valid values and leave the grid blank.
+    """
+    if isinstance(node, list):
+        return [normalize_typescript_types(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+    if node.get("name") == "shape" and node.get("raw") == "unknown":
+        return {key: value for key, value in node.items() if key != "value"} | {"name": "any"}
+    if node.get("name") == "union" and isinstance(node.get("value"), list):
+        members: list[object] = []
+        for member in node["value"]:
+            if isinstance(member, dict) and member.get("raw") in {"true", "false"}:
+                member = {"name": "bool", "raw": "boolean"}
+            if member not in members:
+                members.append(member)
+        node = {**node, "value": members}
+    return {key: normalize_typescript_types(value) for key, value in node.items()}
+
+
 def apply_public_contract_descriptions(metadata: dict[str, object]) -> None:
     """Annotate legacy no-op inputs that TS docgen cannot describe itself."""
     for component in metadata.values():
@@ -293,7 +318,7 @@ def main() -> int:
         return 1
 
     try:
-        metadata = extract_typescript_metadata(package_root, public_component)
+        metadata = normalize_typescript_types(extract_typescript_metadata(package_root, public_component))
         apply_public_contract_descriptions(metadata)
         generate_components(
             str(public_component),
