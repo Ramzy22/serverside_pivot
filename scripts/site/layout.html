@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<link rel="canonical" href="{{URL}}">
+<link rel="icon" href="{{ROOT}}assets/logo-mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0e0e0e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ServerSide Pivot">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:image" content="{{CARD}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{TITLE}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/plain" title="llms.txt" href="{{ROOT}}llms.txt">
+<link rel="preload" href="{{ROOT}}assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ROOT}}assets/site.css?{{HASH}}">
+<script type="application/ld+json">{{JSONLD}}</script>
+</head>
+<body id="top" data-root="{{ROOT}}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="{{HOME}}">{{MARK}}ServerSide Pivot</a>
+    <a class="compact-docs" href="{{ROOT}}docs/">Docs</a>
+    <details class="compact"><summary aria-label="Menu"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 5h18M2 11h18M2 17h18" stroke="currentColor" stroke-width="2"/></svg></summary>
+      <nav aria-label="Mobile navigation">{{COMPACT}}</nav>
+    </details>
+    <nav aria-label="Main">{{NAV}}</nav>
+    <a class="btn line" href="{{GH}}">GitHub</a>
+  </div>
+</header>
+<main id="main">
+{{BODY}}
+</main>
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="{{HOME}}">{{MARK}}ServerSide Pivot</a>
+      <small>MIT licensed. Python 3.10 to 3.12. Version {{VERSION}}. <a href="{{BLOB}}scripts/site">Source of this website</a>.<br>AG Grid is a trademark of AG Grid Ltd. Other product names and logos belong to their owners and are shown to indicate compatibility. ServerSide Pivot is not affiliated with them.</small>
+    </div>
+    {{FOOTER}}
+  </div>
+</footer>
+<script type="module" src="{{ROOT}}assets/site.js?{{HASH}}"></script>
+</body>
+</html>

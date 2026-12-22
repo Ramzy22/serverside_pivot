@@ -112,6 +112,19 @@ WHERE joined < .5 + .125 * (year - 2022) * CASE department WHEN 'Engineering' TH
 
 
 ROSE = "#FB7185"
+# The trading view's colours: red surfaces and bars, with losses in amber so red never reads as a loss.
+RED = {
+    "primary": "#FF2E48",
+    "border": "rgba(255,255,255,0.10)", "borderStrong": "rgba(255,255,255,0.17)",
+    "headerBg": "#141213", "headerSubtleBg": "#1A1718", "pageBg": "#0B0A0B", "surfaceBg": "#0C0B0C",
+    "surfaceMuted": "#121011", "surfaceInset": "#181516", "hierarchyBg": "#131112", "background": "#100E0F", "sidebarBg": "#121011",
+    "hover": "#231A1C", "hoverStrong": "#2E1F23", "select": "rgba(255,46,72,0.18)",
+    "sortedHeaderBg": "#2C1218", "sortedHeaderBorder": "#FF2E48", "sortedHeaderText": "#FFC9D0",
+    "totalBg": "#2A1016", "totalBgStrong": "#3A141D", "totalText": "#FFE3E7", "totalTextStrong": "#FFF1F3", "totalBorder": "1px solid rgba(255,46,72,0.45)",
+    "text": "#FAF7F7", "textSec": "#D6CFD0", "textSoft": "#A39A9C",
+    "negativeText": "#FFAE42",
+    "dataBarPositive": "#FF2E48", "dataBarNegative": "#FFAE42", "dataBarOpacity": 0.3,
+}
 
 
 def _sparkline(kind, color):
@@ -140,14 +153,15 @@ def _pivot(*, rows, values, fields, expanded, look, accent, column=None, chart=N
         }] if chart else [],
         "tableCanvasSize": 2.3,
         "style": {"height": "760px", "width": "100%"},
+        # Not in viewState, which the pivot restores after its first paint: its default purple would show first.
+        "themeOverrides": {
+            "primary": accent, "dataBarPositive": accent, "dataBarNegative": negative, "dataBarOpacity": 0.3,
+            "negativeText": negative,
+        },
         **options,
         "viewState": {
             # The fields panel is open, so visitors see that they can pivot.
             "sidebarOpen": True, "columnSizing": {"hierarchy": 200},
-            "themeOverrides": {
-                "primary": accent, "dataBarPositive": accent, "dataBarNegative": negative, "dataBarOpacity": 0.3,
-                "negativeText": negative,
-            },
             **look,
         },
     }
@@ -172,7 +186,11 @@ def start_live_trades(adapter, table, history, rows):
     # Taken before the first live trade, so the explain panel can show what they
     # changed and which rows changed most. Every visitor shares it. It keeps the
     # loaded rows rather than a copy of them, and the server adds up its totals once.
-    adapter.get_streaming_stack()["source_adapter"].register_immutable_arrow_source(table, rows)
+    stack = adapter.get_streaming_stack()
+    stack["source_adapter"].register_immutable_arrow_source(table, rows)
+    # serverside-pivot 0.4.4 deletes the comparison once the last visitor has left, and the
+    # next one sees the pivot Offline. Remove this line when the app requires 0.4.5.
+    stack["snapshot_provider"].close = lambda: None
     before = adapter.capture_baseline(table, label="Before live trades", ttl_seconds=365 * 24 * 3600)
     month = history.execute("SELECT max(month) FROM rows").fetchone()[0]
     instruments = history.execute(
@@ -301,7 +319,7 @@ SHOWCASES = {
             ],
             fields=["asset_class", "desk", "instrument", "trader", "month", "pnl", "notional", "trades"],
             expanded={"Equities": True, "Equities|||US technology": True},
-            accent="#F59E0B",
+            accent=RED["primary"], themeOverrides=RED,
             look={"dataBarsColumns": ["pnl_sum"], "columnDecimalOverrides": {"notional_sum": 1}},
             # Three columns fill the table's width.
             fitToWidth=True,

@@ -466,6 +466,93 @@ def test_live_updates_reach_a_pivot_through_its_route(client):
     assert json.loads(frame[len("data: "):])["type"] == "SNAPSHOT"
 
 
+def _subscribe_and_leave(client, token, baseline_id):
+    """Subscribe, then unsubscribe as the browser does when its page closes."""
+    snapshot = _subscribe(client, token, baseline_id)
+    assert snapshot.status_code == 200, snapshot.text
+    client.post(
+        f"{app_runtime.ROUTE_PREFIX}/v1/runtime/subscription", headers={app_runtime.GRANT_HEADER: token},
+        json={"table": "sales", "action": "unsubscribe",
+              "payload": {"subscriptionId": snapshot.json()["subscriptionId"]}},
+    ).raise_for_status()
+
+
+def _subscribe(client, token, baseline_id):
+    return client.post(
+        f"{app_runtime.ROUTE_PREFIX}/v1/runtime/subscription", headers={app_runtime.GRANT_HEADER: token},
+        json={
+            "table": "sales", "action": "subscribe",
+            "state": {"rowFields": ["region"], "valConfigs": [{"field": "revenue", "agg": "sum"}]},
+            "payload": {"start": 0, "end": 10, "baselineId": baseline_id},
+        },
+    )
+
+
+@pytest.mark.parametrize("captured", ["before the first visitor", "while a visitor is there"])
+def test_a_baseline_outlives_the_visitors_of_its_pivot(client, shown, monkeypatch, captured):
+    """The app captures it once and shows it to everyone, so the last visitor to leave must not end it."""
+    monkeypatch.setattr(app_runtime, "_close", lambda gateway: gateway.close())  # Close at once, not in a thread.
+    adapter = _adapter()
+    if captured == "before the first visitor":
+        baseline = adapter.capture_baseline("sales", ttl_seconds=3600).snapshot_id
+        token = _grant(adapter).token
+    else:
+        token = _grant(adapter).token
+        _subscribe_and_leave(client, token, None)
+        baseline = adapter.capture_baseline("sales", ttl_seconds=3600).snapshot_id
+    _subscribe_and_leave(client, token, baseline)
+
+    shown.discard(("session-a", "pivot"))
+    app_runtime._sweep()
+    app_runtime._sweep()
+    gc.collect()
+    assert id(adapter) not in app_runtime._hosts
+
+    shown.add(("session-a", "pivot"))
+    token = _grant(adapter).token
+    snapshot = _subscribe(client, token, baseline)
+    assert snapshot.status_code == 200, snapshot.text
+    # The next visitor also gets live updates again.
+    adapter.push_stream_changes("sales", [{"region": "North", "revenue": 300}], mode="update", key_fields=["region"])
+    patch = client.post(
+        f"{app_runtime.ROUTE_PREFIX}/v1/runtime/subscription", headers={app_runtime.GRANT_HEADER: token},
+        json={"table": "sales", "action": "poll", "payload": {
+            "subscriptionId": snapshot.json()["subscriptionId"], "ackSeq": snapshot.json()["seq"]}},
+    )
+    assert "300" in patch.text
+
+
+@pytest.mark.parametrize("visited", [False, True])
+def test_an_adapter_that_goes_away_closes_its_baselines(client, shown, monkeypatch, visited):
+    monkeypatch.setattr(app_runtime, "_close", lambda gateway: gateway.close())
+    adapter = _adapter()
+    if visited:
+        _subscribe_and_leave(client, _grant(adapter).token, None)
+        shown.discard(("session-a", "pivot"))
+    adapter.capture_baseline("sales", ttl_seconds=3600)
+    snapshots = adapter.get_streaming_stack()["snapshot_provider"]
+    assert snapshots.list_snapshots("sales")
+    del adapter
+    app_runtime._sweep()
+    app_runtime._sweep()
+    gc.collect()  # The host, which kept the adapter,
+    gc.collect()  # then the adapter.
+    assert not snapshots.list_snapshots("sales")
+
+
+def test_a_stream_with_an_expired_baseline_says_so(client):
+    token = _grant(_adapter()).token
+    response = client.post(
+        f"{app_runtime.ROUTE_PREFIX}/v1/runtime/stream", headers={app_runtime.GRANT_HEADER: token},
+        json={
+            "table": "sales", "payload": {"start": 0, "end": 10, "baselineId": "snap_gone"},
+            "state": {"rowFields": ["region"], "valConfigs": [{"field": "revenue", "agg": "sum"}]},
+        },
+    )
+    assert response.status_code == 410
+    assert response.json()["code"] == "snapshot_expired"
+
+
 def test_a_view_keeps_its_grant_while_it_renders_for_the_first_time(client, shown):
     shown.clear()
     with app_runtime.view_grant("session-a", adapter=_adapter(), table="sales", key="pivot") as grant:

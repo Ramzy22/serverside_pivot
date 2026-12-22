@@ -323,31 +323,57 @@ def banner() -> str:
     W, H = 1280, 672
     o = [BANNER_STYLE, f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="20" fill="{BAND["bg"]}" stroke="#30363d"/>',
          mark_at(64, 60, 48, BAND["accent"]),
-         f'<text x="128" y="96" font-size="30" font-weight="800" fill="{BAND["ink"]}">serverside-pivot</text>']
-    for k, line in enumerate(("Server-side pivot", "tables for Python", "and AG Grid")):
-        o.append(f'<text x="64" y="{196 + k * 68}" font-size="60" font-weight="800" letter-spacing="-1" fill="{BAND["ink"]}">{line}</text>')
+         f'<text x="128" y="96" font-size="30" font-weight="800" fill="{BAND["ink"]}">ServerSide Pivot</text>']
+    for k, line in enumerate(("Millions of rows.", "Real-time analytics.", "One open-source engine.")):
+        o.append(f'<text x="64" y="{192 + k * 58}" font-size="48" font-weight="800" letter-spacing="-1" fill="{BAND["ink"]}">{line}</text>')
     o += _host_chips(64, 372)
     o += _grid(736, 76)
     o.append(f'<path d="M64 470H{W - 64}" stroke="{BAND["line"]}"/>')
     o += _figures(f, 64, 496, W - 128, 50)
-    label = (f"serverside-pivot: server-side pivot tables for Python and AG Grid, with Dash, Streamlit, React and AG Grid SSRM. "
+    label = (f"ServerSide Pivot: millions of rows, real-time analytics, one open-source engine for Dash, Streamlit, React and AG Grid SSRM. "
              f"{f['wins']} benchmark scenarios won against an AG Grid SSRM datasource, up to {f['best']} faster at 10M rows, "
              f"{f['cells']} result cells checked with no mismatch, {f['cases']} browser test cases.")
     return svg(W, H, label, "\n".join(o))
 
 
-def social_card() -> str:
+def _wrap(text: str, width: int) -> list[str]:
+    """Break after each sentence where the headline has several, otherwise between words."""
+    lines: list[str] = []
+    for part in re.split(r"(?<=\.) ", text):
+        lines.append("")
+        for word in part.split():
+            if lines[-1] and len(lines[-1]) + 1 + len(word) > width:
+                lines.append("")
+            lines[-1] = f"{lines[-1]} {word}".strip()
+    return lines
+
+
+def social_card(headline: str, *, home: bool = False) -> str:
     f = load_figures()
     W, H = 1200, 630
+    size, lines = next((size, lines) for size, width in ((62, 30), (56, 35), (48, 42)) if len(lines := _wrap(headline, width)) <= 3)
+    if home:
+        size, lines = 76, [headline.removesuffix(" One pivot table."), "One pivot table."]
     o = [f'<rect width="{W}" height="{H}" fill="{BAND["bg"]}"/>',
-         mark_at(64, 58, 52, BAND["accent"]),
-         f'<text x="132" y="96" font-size="32" font-weight="800" fill="{BAND["ink"]}">serverside-pivot</text>']
-    for k, line in enumerate(("Server-side pivot tables", "for Python and AG Grid")):
-        o.append(f'<text x="64" y="{208 + k * 80}" font-size="70" font-weight="800" letter-spacing="-1.5" fill="{BAND["ink"]}">{line}</text>')
-    o += _host_chips(64, 340)
-    o.append(f'<path d="M64 438H{W - 64}" stroke="{BAND["line"]}"/>')
-    o += _figures(f, 64, 462, W - 128, 46)
-    return svg(W, H, "serverside-pivot: server-side pivot tables for Python and AG Grid", "\n".join(o))
+         mark_at(64, 52, 52, BAND["accent"]),
+         f'<text x="132" y="90" font-size="32" font-weight="800" fill="{BAND["ink"]}">ServerSide Pivot</text>']
+    top = 184 if len(lines) == 3 else 214
+    for k, line in enumerate(lines):
+        color = "#ff4055" if line == "One pivot table." else BAND["ink"]
+        o.append(f'<text x="64" y="{top + k * size * 1.1:.0f}" font-size="{size}" font-weight="800" letter-spacing="-1.5" fill="{color}">{escape(line)}</text>')
+    o += _host_chips(64, 366)
+    if home:
+        # The 100M study predates the separate v0.1.0 comparison.
+        wave = (ROOT / "scripts/site/signal.svg").read_text(encoding="utf-8")
+        o.append('<g transform="translate(1200 74) scale(-0.74 0.95)">' + wave.partition(">")[2].rpartition("</svg>")[0] + "</g>")
+        o.append(f'<path d="M64 462H1136" stroke="{BAND["line"]}"/>')
+        o.append(f'<text x="64" y="523" font-size="27" font-weight="700" fill="{BAND["ink"]}">Open source · MIT licensed</text>')
+        o.append(f'<text x="64" y="570" font-size="21" fill="{BAND["muted"]}">100M rows tested on the server in the November 2026 DuckDB scaling study.</text>')
+        return svg(W, H, headline, "\n".join(o))
+    o.append(f'<text x="1136" y="394" text-anchor="end" font-size="17" fill="{BAND["muted"]}">Interactive queries · DuckDB · v0.1.0</text>')
+    o.append(f'<path d="M64 442H{W - 64}" stroke="{BAND["line"]}"/>')
+    o += _figures(f, 64, 464, W - 128, 46)
+    return svg(W, H, headline, "\n".join(o))
 
 
 def logo_mark() -> str:

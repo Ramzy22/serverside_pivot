@@ -1,0 +1,252 @@
+{
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+  // Keep links to sections of the former single-page site working.
+  if ($('.home')) {
+    const pages = new Map(Object.entries({
+      databases: 'databases/', browser: 'run-anywhere/', performance: 'benchmarks/#results',
+      examples: 'examples/', products: 'docs/#start', more: 'docs/#start', quickstart: 'docs/#start',
+      live: 'live-analytics/', users: 'enterprise/', production: 'enterprise/', aggrid: 'ag-grid/', faq: 'docs/#faq'
+    }));
+    const followSection = () => {
+      const target = pages.get(location.hash.slice(1));
+      if (target) location.replace(target);
+    };
+    followSection();
+    window.addEventListener('hashchange', followSection);
+  }
+
+  const menus = $$('.top details');
+  document.addEventListener('click', e => {
+    for (const menu of menus) {
+      if (!menu.contains(e.target) || e.target.closest('a')) menu.open = false;
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    for (const menu of menus) {
+      if (menu.open) {
+        menu.open = false;
+        $('summary', menu).focus();
+      }
+    }
+  });
+
+  const video = $('.shot video');
+  if (video) {
+    const play = $('#play'), expand = $('#expand');
+    video.controls = false;
+    $('.media-tools').hidden = false;
+    const start = () => video.play().catch(error => {
+      if (error.name !== 'AbortError') video.controls = true;
+    });
+    const sync = () => { play.textContent = video.paused ? 'Play' : 'Pause'; };
+    // Some browsers pick the first format and then fail to decode it, so try the other one.
+    video.addEventListener('error', () => {
+      const other = $$('source', video).find(s => s.src !== video.currentSrc && !s.dataset.tried);
+      if (!other) return;
+      other.dataset.tried = 'yes';
+      video.src = other.src;
+      start();
+    });
+    video.addEventListener('play', sync);
+    video.addEventListener('pause', sync);
+    play.addEventListener('click', () => video.paused ? start() : video.pause());
+    expand.hidden = !(document.fullscreenEnabled || video.webkitEnterFullscreen);
+    expand.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenEnabled) await video.requestFullscreen();
+        else video.webkitEnterFullscreen();
+      } catch { video.controls = true; }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      video.controls = document.fullscreenElement === video;
+    });
+    // The recording plays and loops from the start. Its Pause button stops it.
+    let resume = true;
+    start();
+    const preview = $('.preview-tabs');
+    // The whole page takes the light theme while the light view is shown.
+    const setLight = light => {
+      const root = document.documentElement;
+      if (light === root.classList.contains('light-view')) return;
+      const change = () => {
+        root.classList.toggle('light-view', light);
+        $('meta[name=theme-color]').content = light ? '#ffffff' : '#0e0e0e';
+      };
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(change);
+      else change();
+    };
+    const caption = $('.sample-caption');
+    const tradingCaption = caption.textContent;
+    const launch = $('.launch');
+    const tradingUrl = launch.getAttribute('href');
+    preview.hidden = false;
+    preview.addEventListener('selection', ({detail: index}) => {
+      const panel = document.getElementById('p-preview-' + index);
+      const sample = $('.sample', panel);
+      const label = document.getElementById(panel.getAttribute('aria-labelledby')).textContent;
+      launch.setAttribute('aria-label', 'Open the ' + label + ' view in the live demo');
+      if (sample) {
+        if (!video.paused) resume = true;
+        else if ($('.media-tools').hidden === false) resume = false;
+        video.pause();
+        launch.href = sample.href;
+        caption.textContent = $('img', sample).alt;
+      } else {
+        launch.href = tradingUrl;
+        caption.textContent = tradingCaption;
+        if (resume && video.paused) start();
+      }
+      $('.media-tools').hidden = Boolean(sample);
+      setLight(Boolean(sample?.hasAttribute('data-light')));
+    });
+  }
+
+  const makeTabs = list => {
+    const tabs = $$('[role=tab]', list);
+    const select = tab => {
+      if (tab.getAttribute('aria-selected') === 'true') return;
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', on);
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls'));
+        panel.hidden = !on;
+        const img = on && panel.querySelector('img[data-src]');
+        if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+      }
+      list.dispatchEvent(new CustomEvent('selection', {detail: tabs.indexOf(tab)}));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', e => {
+        const step = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const next = tabs[(i + step + tabs.length) % tabs.length];
+        select(next);
+        next.focus();
+      });
+    });
+  };
+  for (const list of $$('[role=tablist]')) makeTabs(list);
+
+  if ($('#db-tabs')) {
+    const showConnection = () => {
+      const tab = document.getElementById(location.hash.slice(1))?.closest('#db-tabs button');
+      if (tab) {
+        tab.click();
+        tab.scrollIntoView({block: 'start', inline: 'nearest'});
+      }
+    };
+    showConnection();
+    window.addEventListener('hashchange', showConnection);
+  }
+
+  for (const b of $$('.seg button')) b.addEventListener('click', () => {
+    for (const o of $$('.seg button')) o.setAttribute('aria-pressed', o === b);
+    $('#install-cmd').textContent = b.dataset.cmd;
+    $('#install-copy').dataset.text = b.dataset.cmd;
+  });
+
+  document.addEventListener('click', e => {
+    const run = e.target.closest('[data-run]');
+    if (run) document.getElementById(run.dataset.run).showModal();
+    // A click on the close button, or outside the window, closes it. So does Escape.
+    else if (e.target.closest('.run-close') || e.target.matches('dialog.run-window')) e.target.closest('dialog').close();
+  });
+
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('.copy');
+    if (!b) return;
+    const box = b.closest('.code, .cmd, .install');
+    const text = b.dataset.text ?? box.querySelector('code').innerText;
+    try {
+      await navigator.clipboard.writeText(text);
+      b.textContent = 'Copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(box.querySelector('code'));
+      const sel = getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      b.textContent = 'Selected';
+    }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  });
+
+  // The live pivots load when they come near the screen. On phones and with data saving on, a button starts them.
+  const pivots = $$('[data-playground]');
+  if (pivots.length) {
+    let loading = false;
+    const load = () => {
+      if (loading) return;
+      loading = true;
+      for (const p of pivots) p.classList.add('pg-loading');
+      import(new URL(document.body.dataset.root + 'playground/playground.js', location.href)).catch(() => {
+        for (const p of pivots) { p.classList.remove('pg-loading'); p.classList.add('pg-idle'); }
+        loading = false;
+      });
+    };
+    const ask = matchMedia('(max-width: 760px)').matches || navigator.connection?.saveData;
+    for (const p of pivots) $('.pg-start', p)?.addEventListener('click', load);
+    if (ask && pivots.every(p => $('.pg-start', p))) {
+      for (const p of pivots) p.classList.add('pg-idle');
+    } else {
+      const near = new IntersectionObserver(seen => {
+        if (seen.some(e => e.isIntersecting)) { near.disconnect(); load(); }
+      }, {rootMargin: '300px'});
+      for (const p of pivots) near.observe(p);
+    }
+  }
+
+  const benchData = $('#bench-data');
+  if (benchData) {
+  const bench = JSON.parse(benchData.textContent);
+  const state = {tier: '10M', wl: 'wide'};
+  const ms = x => x.toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' ms';
+  const speed = r => {
+    if (state.tier === '10M') return r.s10;
+    const v = r[state.tier][0] / r[state.tier][1];
+    return (v < 1.1 ? v.toFixed(2) : v.toFixed(1)) + '×';
+  };
+  const draw = () => {
+    const rows = bench[state.wl].rows;
+    const max = Math.max(...rows.map(r => r[state.tier][0]));
+    $('#bench-rows').innerHTML = rows.map(r => {
+      const [ag, sp] = r[state.tier];
+      return `<div class="br"><div class="bn">${esc(r.n)}</div><div>` +
+        `<div class="track ag"><i style="--w:${(ag / max).toFixed(4)}"></i>${ms(ag)}</div>` +
+        `<div class="track sp"><i style="--w:${(sp / max).toFixed(4)}"></i>${ms(sp)}</div></div>` +
+        `<div class="bx">${esc(speed(r))}</div></div>`;
+    }).join('');
+    const best = rows.map(speed).sort((a, b) => parseFloat(b) - parseFloat(a))[0];
+    $('#bench-max').textContent = best;
+    $('#bench-sum').textContent = `peak speedup across ${rows.length} interactive tests at ${state.tier} rows`;
+    $('#bench-desc').textContent = `${state.wl === 'wide' ? 'Wide' : 'Hierarchy'} workload: ${bench[state.wl].desc}.`;
+  };
+  for (const b of $$('.ctrl button')) b.addEventListener('click', () => {
+    const key = b.dataset.tier ? 'tier' : 'wl';
+    state[key] = b.dataset.tier || b.dataset.wl;
+    for (const o of $$(`.ctrl button[data-${key === 'tier' ? 'tier' : 'wl'}]`)) o.setAttribute('aria-pressed', o === b);
+    draw();
+  });
+  draw();
+  }
+
+  const steps = $$('#states li');
+  if (steps.length) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let at = 0;
+  const tick = () => {
+    if (still.matches) { steps.forEach(s => s.classList.add('on')); return; }
+    steps.forEach((s, i) => s.classList.toggle('on', i <= at));
+    at = at >= steps.length + 2 ? 0 : at + 1;
+  };
+  tick();
+  setInterval(tick, 900);
+  }
+}

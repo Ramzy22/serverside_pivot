@@ -8,15 +8,27 @@ on:
     branches: [master]
     paths:
       - "docs/BENCHMARK.md"
+      - "docs/OPERATIONS.md"
+      - "docs/architecture/AG_GRID_SSRM.md"
       - "docs/assets/**"
+      - "README.md"
       - "scripts/site/**"
+      - "serverside_pivot/pyproject.toml"
+      - "serverside_pivot/pivot_engine/**/*.py"
+      - "serverside_pivot/streamlit_serverside_pivot/**/*.py"
       - "tests/flagship_requirements.json"
       - ".github/workflows/pages.yml"
   pull_request:
     paths:
       - "docs/BENCHMARK.md"
+      - "docs/OPERATIONS.md"
+      - "docs/architecture/AG_GRID_SSRM.md"
       - "docs/assets/**"
+      - "README.md"
       - "scripts/site/**"
+      - "serverside_pivot/pyproject.toml"
+      - "serverside_pivot/pivot_engine/**/*.py"
+      - "serverside_pivot/streamlit_serverside_pivot/**/*.py"
       - "tests/flagship_requirements.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -34,6 +46,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: scripts/site/playground/package-lock.json
+
+      - name: Build the live pivots
+        working-directory: scripts/site/playground
+        run: |
+          npm ci
+          npm run build
 
       - name: Install the page builder's only dependency
         run: python -m pip install "pygments==2.19.2"
