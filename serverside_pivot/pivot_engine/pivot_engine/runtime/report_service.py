@@ -948,7 +948,7 @@ class RuntimeReportService:
     def _report_sort_key(value: Any, abs_sort: bool = False) -> Any:
         if value is None:
             return (2, "", 0)
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if isinstance(value, (int, float, Decimal)) and not isinstance(value, bool):
             if value != value:
                 return (2, "", 0)
             numeric = abs(float(value)) if abs_sort else float(value)

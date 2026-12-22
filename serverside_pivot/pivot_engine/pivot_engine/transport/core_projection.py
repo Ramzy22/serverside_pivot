@@ -1,6 +1,8 @@
 """Project core frames into legacy rows with canonical keys and color bounds."""
 from __future__ import annotations
 
+from decimal import Decimal
+
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from ..core.identity import GRAND_TOTAL_DISPLAY_PATH, CanonicalPathCodec
@@ -231,8 +233,8 @@ def _color_stats(
                         continue
                 elif v is None:
                     continue
-                elif isinstance(v, (int, float)):
-                    if isinstance(v, float) and math.isnan(v):
+                elif isinstance(v, (int, float, Decimal)):
+                    if not isinstance(v, int) and math.isnan(v):
                         has_nan = True
                         continue
                     if in_meta:
@@ -257,8 +259,8 @@ def _color_stats(
                     continue
                 if vt is int or vt is float:
                     pass
-                elif isinstance(v, (int, float)):
-                    if isinstance(v, float) and math.isnan(v):
+                elif isinstance(v, (int, float, Decimal)):
+                    if not isinstance(v, int) and math.isnan(v):
                         has_nan = True
                         continue
                 else:

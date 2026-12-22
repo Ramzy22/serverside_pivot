@@ -1,5 +1,6 @@
 import type { InteropValue } from '../interop';
-import { formatValue, formatAggLabel, getKey } from '../../utils/helpers';
+import { formatValue, formatAggLabel } from '../../utils/helpers';
+import { findMeasureConfig, getMeasureId, isMeasureColumn } from '../../utils/measureIdentity';
 import { normalizeSparklineConfig } from '../../utils/sparklines';
 import { formatCustomAwareFieldLabel } from '../usePivotNormalization';
 import { resolveTabularPathFieldValue, resolveTabularRowFieldValue } from '../../utils/layoutRows';
@@ -134,7 +135,7 @@ export function createMeasureConfig(
     };
 
     // Helper: return the data key for a valConfig
-    const getValKey = (c: InteropValue) => (c && c.agg === 'formula' ? (c.alias || c.id || c.field) : (c.alias || c.id || getKey('', c.field, c.agg)));
+    const getValKey = (c: InteropValue) => getMeasureId(c);
     // Helper: return display header for a valConfig
     const getValHeader = (c: InteropValue) => {
         if (c && c.label) return String(c.label);
@@ -143,27 +144,9 @@ export function createMeasureConfig(
             : `${getFieldLabel(c.field)} (${formatAggLabel(c.agg, c.weightField)})`;
     };
 
-    const matchesValueConfigColumnId = (columnId: string, config: InteropValue) => {
-        if (!config || typeof columnId !== 'string') return false;
-
-        const normalizedId = columnId.toLowerCase();
-        if (config.agg === 'formula') {
-            const candidates = [
-                config.alias,
-                config.id,
-                config.field,
-                config.field ? `${config.field}_formula` : null,
-            ].filter(Boolean).map((entry) => String(entry).toLowerCase());
-            return candidates.some((candidate) => (
-                normalizedId === candidate || normalizedId.endsWith(`_${candidate}`)
-            ));
-        }
-        if (!config.field) return false;
-
-        const measureId = getValKey(config).toLowerCase();
-        const measureSuffix = `_${config.field}_${config.agg}`.toLowerCase();
-        return normalizedId === measureId || normalizedId.endsWith(`_${measureId}`) || normalizedId.endsWith(measureSuffix);
-    };
+    const matchesValueConfigColumnId = (columnId: string, config: InteropValue) => (
+        isMeasureColumn(columnId, config, valConfigs)
+    );
 
     const resolveMeasureHeaderGroupLabel = (config: InteropValue, colId: string | null = null) => {
         if (config && typeof config.headerGroup === 'string' && config.headerGroup.trim()) {
@@ -222,7 +205,7 @@ export function createMeasureConfig(
     const getConfigForColumnId = (columnId: string) => {
         if (!Array.isArray(valConfigs)) return null;
 
-        const byAgg = valConfigs.find(config => matchesValueConfigColumnId(columnId, config));
+        const byAgg = findMeasureConfig(columnId, valConfigs);
         if (byAgg) return byAgg;
         // Field-source sparklines: match by exact field name (no agg suffix)
         const sparkMatch = fieldSparklineConfigs.find(c => c.field === columnId);

@@ -26,6 +26,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The quickstarts run as written. The React examples with a server lacked `serverSide` and showed no values, the PyPI Dash example lacked its access setting, and the AG Grid example showed a raw key for blank groups.
 - `/api/drill-through` no longer returns a parent's rows when `row_path` has an empty part, has more parts than `row_fields`, or uses a field name it does not accept. An ambiguous or invalid request now gets status 400 with a `code`. Send `row_key` for NULL and empty labels. Field names with spaces now work.
 - Numbers on colour-scale cells are readable in every theme. Their text colour depended on the palette colour alone, not on the cell surface under the tint. Mid-tone cells in dark themes therefore got near-black text on dark green or red, and light themes kept grey text on strong tints. The pivot now judges the colour the cell actually shows. It keeps the theme's text where that meets WCAG AA (4.5:1). Otherwise it uses near-black or white, or black on the few mid-tones where neither does.
+- Decimal measures reach the browser as numbers. A SQL `DECIMAL` column arrived as text, so its format was ignored, charts showed "No visible numeric columns", and colour scales skipped it. Row and column labels, filter options and source records keep the exact decimal text, such as `10.50`.
+- Two measures on the same field and aggregation each keep their own column, such as `revenue_sum` and `revenue_sum_2`. In client-side mode they overwrote each other without a message, and a server answered with an error. The first keeps its name, so saved sorts, views and formulas still work. A formula that names the field uses the first one.
+- In client-side mode, `streamUpdates` changes the figures. The updates were ignored. New groups and pivot columns now appear too, and rendering the page again with the same `data` no longer undoes the updates.
+- In client-side mode, live figures match the grid with filters, formulas, percentages, custom categories, row totals and every aggregation. The live engine had its own arithmetic, which ignored filters and showed sums for several aggregations.
+- In client-side mode, the PnL Explain panel lists its top drivers for the grand total and every group, and updates them as the data changes.
+- The in-memory engine of client-side mode computes `count_distinct`, `median`, `stddev` and `var`, which returned the sum. `count` no longer counts blanks, `min` and `max` work on text and dates, and the sum of a group with only blanks is blank instead of 0, as on a server.
+- In client-side mode, `p95` and similar aggregations return that percentile. They returned the median.
+- In client-side mode, a `streamUpdates` batch that updates or deletes rows needs `keyFields`, or rows with an `id`, as on a server. Without them it is refused with a console error. It used to add the rows again.
+- In client-side mode, percentages are right when row totals or the grand total are hidden. They showed 0, blanks or plain sums.
+- A drill-through request that fails returns an error instead of an empty list.
 
 ### Changed
 

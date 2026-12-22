@@ -1,3 +1,4 @@
+import { withUniqueMeasureIds } from '../../utils/measureIdentity';
 import type { RuntimeRequestV1 } from '../runtimeContract';
 import type {
     LogicalPivotPlan,
@@ -85,12 +86,12 @@ function normalizeValConfigs(value: unknown): NormalizedValConfig[] {
             windowFn: windowFnRaw,
             formula: typeof item.formula === 'string' ? item.formula : undefined,
             formulaScope: item.formulaScope === 'columns' ? 'columns' : 'measures',
-            percentile: Number.isFinite(Number(item.percentile)) ? Number(item.percentile) : undefined,
+            percentile: percentileOf(item.percentile, agg),
             separator: typeof item.separator === 'string' ? item.separator : undefined,
             format: typeof item.format === 'string' ? item.format : undefined,
         });
     }
-    return result;
+    return withUniqueMeasureIds(result);
 }
 
 function normalizeCustomDimensions(value: unknown): NormalizedCustomDimension[] {
@@ -480,6 +481,13 @@ function buildMeasureAggSql(vc: NormalizedValConfig, alias?: string): string | n
     return `SUM(TRY_CAST(${col} AS DOUBLE)) AS ${outAlias}`;
 }
 
+/** The fraction asked for: `percentile`, or the number in an aggregation such as `p95`. */
+function percentileOf(value: unknown, agg: string): number | undefined {
+    if (value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))) return Number(value);
+    const named = /^p(\d{1,2}(?:\.\d+)?)$/i.exec(agg);
+    return named ? Number(named[1]) / 100 : undefined;
+}
+
 export class ClientSqlPlanner {
     public static compile(request: RuntimeRequestV1, defaultTable = 'client_data'): LogicalPivotPlan {
         const payload = (request && typeof request.payload === 'object' && request.payload)
@@ -545,7 +553,7 @@ export class ClientSqlPlanner {
 
         const groupDims = [...rowFields, ...colFields];
         const aggSelects = valConfigs
-            .map((vc) => buildMeasureAggSql(vc))
+            .map((vc) => buildMeasureAggSql(vc, vc.id))
             .filter((expr): expr is string => Boolean(expr));
         const dimSelects = groupDims.map((d) => quoteIdent(d));
         const allSelects = [...dimSelects, ...(aggSelects.length > 0 ? aggSelects : ['COUNT(*) AS "__row_count"'])];

@@ -15,6 +15,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from ..diff.baseline_comparison_service import BaselineComparisonService
 from .dataset_authorization import RuntimeDatasetAuthorizationError
+from .measure_identity import with_unique_measure_ids
 from ..diff.snapshot_provider import (
     SnapshotAuthorizationError,
     SnapshotDescriptor,
@@ -38,9 +39,10 @@ from ..types.pivot_spec import Measure, PivotSpec
 
 def _coerce_measures(val_configs: Sequence[Mapping[str, Any]]) -> List[Measure]:
     measures: List[Measure] = []
-    for cfg in val_configs or []:
-        if not isinstance(cfg, Mapping):
-            continue
+    named = [
+        {**cfg, "alias": cfg.get("alias") or cfg.get("id")} for cfg in val_configs or [] if isinstance(cfg, Mapping)
+    ]
+    for cfg in with_unique_measure_ids(named):
         field = str(cfg.get("field") or "")
         agg = str(cfg.get("agg") or ("formula" if cfg.get("formula") else "sum")).strip().lower()
         alias = str(cfg.get("alias") or cfg.get("id") or (field if agg == "formula" else f"{field}_{agg}"))

@@ -3,6 +3,7 @@ import Icons from '../../utils/Icons';
 import ThemedSelect from '../ThemedSelect';
 import { formatAggLabel, formatDisplayLabel } from '../../utils/helpers';
 import { formatCustomAwareFieldLabel, isCustomCategoryField } from '../../hooks/usePivotNormalization';
+import { getMeasureId } from '../../utils/measureIdentity';
 import { applySavedReport, captureReportLayout } from '../../utils/savedReports';
 
 /** @returns {any} */
@@ -200,7 +201,7 @@ const getSelectableFields = (availableFields, valConfigs) => {
     const aggIds = new Set(
         (valConfigs || [])
             .filter(/** @param {any} [config] @returns {any} */ (config) => config && config.field && config.agg)
-            .map(/** @param {any} [config] @returns {any} */ (config) => (config.agg === 'formula' ? config.field : `${config.field}_${config.agg}`))
+            .flatMap(/** @param {any} [config] @returns {any} */ (config) => (config.agg === 'formula' ? [config.field] : [`${config.field}_${config.agg}`, getMeasureId(config)]))
     );
 
     return (availableFields || []).filter(/** @param {any} [field] @returns {any} */ (field) => (
@@ -222,7 +223,10 @@ const buildSortOptions = (valConfigs) => {
     (valConfigs || []).forEach(/** @param {any} [config] @returns {any} */ (config) => {
         if (!config || !config.field || !config.agg) return;
         /** @type {any} */
-        const value = config.agg === 'formula' ? config.field : `${config.field}_${config.agg}`;
+        const defaultId = config.agg === 'formula' ? config.field : `${config.field}_${config.agg}`;
+        // Saved reports name a measure by its field and aggregation; a second one there needs its own id.
+        /** @type {any} */
+        const value = options.some((option) => option.value === defaultId) ? getMeasureId(config) : defaultId;
         /** @type {any} */
         const label = config.agg === 'formula'
             ? (config.label || formatDisplayLabel(config.field))

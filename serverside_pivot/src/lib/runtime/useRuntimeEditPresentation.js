@@ -1,12 +1,12 @@
 import { useCallback } from 'react';
 
 import { GRAND_TOTAL_ROW_ID } from '../hooks/usePivotNormalization';
+import { findMeasureConfig } from '../utils/measureIdentity';
 
 /** Supplies editable-column metadata and editor presentation from grid state.  @param {any} p0 @returns {any} */
 export function useRuntimeEditPresentation({
   editorOptionsLoadingRef,
   filterOptions,
-  getKey,
   normalizedEditingConfig,
   resolveCellEditOwnershipState,
   resolveColumnEditSpec,
@@ -40,22 +40,7 @@ export function useRuntimeEditPresentation({
   const resolveAggregationConfigForColumnId = useCallback(columnId => {
     if (!Array.isArray(valConfigs) || !columnId) return null;
     /** @type {any} */
-    const normalizedId = String(columnId).trim().toLowerCase();
-    if (!normalizedId) return null;
-    /** @type {any} */
-    const matchedConfig = valConfigs.find(config => {
-      if (!config || typeof config !== 'object' || !config.field) return false;
-      if (config.agg === 'formula') {
-        /** @type {any} */
-        const formulaId = String(config.field).trim().toLowerCase();
-        return normalizedId === formulaId || normalizedId.endsWith(`_${formulaId}`);
-      }
-      /** @type {any} */
-      const measureId = String(config.alias || config.id || getKey('', config.field, config.agg)).trim().toLowerCase();
-      /** @type {any} */
-      const measureSuffix = `_${config.field}_${config.agg}`.toLowerCase();
-      return normalizedId === measureId || normalizedId.endsWith(`_${measureId}`) || normalizedId.endsWith(measureSuffix);
-    }) || null;
+    const matchedConfig = findMeasureConfig(String(columnId).trim(), valConfigs.filter(config => config && config.field));
     if (!matchedConfig) return null;
     return {
       field: matchedConfig.field || null,
@@ -63,7 +48,7 @@ export function useRuntimeEditPresentation({
       weightField: matchedConfig.weightField || null,
       windowFn: matchedConfig.windowFn || null,
     };
-  }, [getKey, valConfigs]);
+  }, [valConfigs]);
 
   /** @type {(...args: any[]) => any} */
   const isEditableAggregationColumn = useCallback((config, columnId) => {

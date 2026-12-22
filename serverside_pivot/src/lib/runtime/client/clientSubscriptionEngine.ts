@@ -22,6 +22,10 @@ import type {
     StreamUpdateBatch,
     VarianceDriver,
 } from '../streamingTypes';
+import type { RuntimeRequestV1 } from '../runtimeContract';
+import { computePivotGroups } from './clientResponsePostProcessor';
+import { ClientSqlPlanner } from './clientSqlPlanner';
+import { applyCustomDimensionsToDataset, collectColumnCombinations, filterDatasetRows } from './duckdbWasmExecutor';
 import type { NormalizedValConfig } from './types';
 
 export interface ClientQueryShape {
@@ -30,26 +34,30 @@ export interface ClientQueryShape {
     readonly colFields: readonly string[];
     readonly valConfigs: readonly NormalizedValConfig[];
     readonly sorting?: readonly { id: string; desc?: boolean }[];
-}
-
-interface SufficientAcc {
-    rowCount: number;
-    nnCount: number;
-    sum: number;
-    wsum: number;
-    weight: number;
-    min: number | null;
-    max: number | null;
+    readonly filters?: Record<string, unknown>;
+    readonly customDimensions?: readonly unknown[];
+    readonly showRowTotals?: boolean;
+    readonly groupAllowUnbalanced?: boolean;
+    readonly unbalancedValues?: readonly unknown[] | null;
+    /** The grid shows other rows than groups by `rowFields`: only tell it when the data changes. */
+    readonly refreshOnly?: boolean;
 }
 
 interface GroupAggRecord {
     readonly rowKey: string;
     readonly displayPath: string;
     readonly depth: number;
-    readonly pathValues: readonly unknown[];
+    readonly labels: { readonly [field: string]: string };
     readonly label: string;
     readonly values: Record<string, number | null>;
-    readonly rowCount: number;
+}
+
+interface AggregatedShape {
+    readonly groups: Map<string, GroupAggRecord>;
+    readonly grandTotal: Record<string, number | null>;
+    readonly measureByColId: Map<string, NormalizedValConfig>;
+    /** Some of the grid's figures are not in `groups`, so the grid must read them again. */
+    readonly partial: boolean;
 }
 
 interface RetainedSnapshot {
@@ -73,6 +81,11 @@ export interface ClientSubscriptionState {
     lastRowsByKey: Map<string, Record<string, unknown>>;
     lastGrandTotal: Record<string, unknown> | null;
     listener?: (frame: ProtocolV2Frame) => void;
+    /** Called when the grid must read its rows again: new or removed groups, or figures not sent as patches. */
+    onRefreshNeeded?: () => void;
+    /** The groups and columns of the last frame. */
+    lastStructure: string | null;
+    lastRevision: number | null;
 }
 
 const GRAND_TOTAL_KEY = '__GRAND_TOTAL__';
@@ -91,20 +104,11 @@ function encodeCanonicalPath(values: readonly unknown[]): string {
     return JSON.stringify(typed);
 }
 
-function displayPath(values: readonly unknown[]): string {
-    if (values.length === 0) return GRAND_TOTAL_KEY;
-    return values.map((v) => (v === null || v === undefined ? '' : String(v))).join('|||');
-}
-
 function toFinite(v: unknown): number | null {
     if (v === null || v === undefined || v === '') return null;
     if (typeof v === 'number') return Number.isFinite(v) ? v : null;
     const n = Number(v);
     return Number.isFinite(n) ? n : null;
-}
-
-function makeEmptyAcc(): SufficientAcc {
-    return { rowCount: 0, nnCount: 0, sum: 0, wsum: 0, weight: 0, min: null, max: null };
 }
 
 function isAdditiveZeroOnDelete(agg: string): boolean {
@@ -118,156 +122,77 @@ function isRatioMeasure(vc: NormalizedValConfig): boolean {
     return Boolean(vc.windowFn) || fmt.includes('percent') || agg === 'formula';
 }
 
-function computeCellValue(acc: SufficientAcc, vc: NormalizedValConfig): number | null {
-    const agg = (vc.agg || 'sum').trim().toLowerCase();
-    if (agg === 'count') return acc.nnCount;
-    if (agg === 'sum') return acc.nnCount > 0 ? acc.sum : null;
-    if (agg === 'avg' || agg === 'mean') return acc.nnCount > 0 ? acc.sum / acc.nnCount : null;
-    if (agg === 'wavg' || agg === 'weighted_avg' || agg === 'weighted_mean') {
-        if (acc.nnCount === 0 || acc.weight === 0) return null;
-        return acc.wsum / acc.weight;
-    }
-    if (agg === 'min') return acc.min;
-    if (agg === 'max') return acc.max;
-    return acc.nnCount > 0 ? acc.sum : null;
+const PATCHABLE_WINDOWS = new Set(['percent_of_row', 'percent_of_col', 'percent_of_grand_total', 'percent_of_total']);
+const ORDERED_AGGS = new Set(['first', 'last', 'array_agg']);
+
+/** Whether a measure depends on nothing but the source rows of its group and the totals. */
+function isPatchable(vc: NormalizedValConfig): boolean {
+    const windowFn = (vc.windowFn || '').trim().toLowerCase();
+    return !ORDERED_AGGS.has(vc.agg.toLowerCase()) && (!windowFn || PATCHABLE_WINDOWS.has(windowFn));
 }
 
-function measureColumnId(colKey: string, vc: NormalizedValConfig): string {
-    const alias = vc.id || `${vc.field}_${vc.agg || 'sum'}`;
-    return colKey ? `${colKey}_${alias}` : alias;
-}
-
-function extractColKey(row: Record<string, unknown>, colFields: readonly string[]): string {
-    if (colFields.length === 0) return '';
-    return colFields.map((f) => {
-        const v = row[f];
-        return v === null || v === undefined ? '' : String(v);
-    }).join('_');
-}
-
-function aggregateRowsHierarchy(
-    rawRows: readonly Record<string, unknown>[],
-    shape: ClientQueryShape,
-): {
-    groups: Map<string, GroupAggRecord>;
-    grandTotal: Record<string, unknown>;
-    colIds: string[];
-    measureByColId: Map<string, NormalizedValConfig>;
-} {
-    const rowFields = shape.rowFields || [];
-    const colFields = shape.colFields || [];
-    const valConfigs = shape.valConfigs || [];
-    const accMap = new Map<string, {
-        pathValues: unknown[];
-        depth: number;
-        rowCount: number;
-        cells: Map<string, SufficientAcc>;
-    }>();
-    const colIdSet = new Set<string>();
-    const measureByColId = new Map<string, NormalizedValConfig>();
-
-    const ensureNode = (pathValues: unknown[], depth: number) => {
-        const key = pathValues.length === 0 ? GRAND_TOTAL_KEY : encodeCanonicalPath(pathValues);
-        let node = accMap.get(key);
-        if (!node) {
-            node = { pathValues, depth, rowCount: 0, cells: new Map() };
-            accMap.set(key, node);
-        }
-        return node;
-    };
-
-    ensureNode([], 0);
-
-    for (let rIdx = 0; rIdx < rawRows.length; rIdx += 1) {
-        const row = rawRows[rIdx];
-        if (!row || typeof row !== 'object') continue;
-        const colKey = extractColKey(row, colFields);
-
-        // Update Grand Total (depth 0) + every ancestor depth 1..rowFields.length
-        for (let depth = 0; depth <= rowFields.length; depth += 1) {
-            const pathValues: unknown[] = [];
-            for (let d = 0; d < depth; d += 1) {
-                pathValues.push(row[rowFields[d]] ?? null);
-            }
-            const node = ensureNode(pathValues, depth);
-            node.rowCount += 1;
-
-            for (let mIdx = 0; mIdx < valConfigs.length; mIdx += 1) {
-                const vc = valConfigs[mIdx];
-                const colId = measureColumnId(colKey, vc);
-                colIdSet.add(colId);
-                measureByColId.set(colId, vc);
-
-                let acc = node.cells.get(colId);
-                if (!acc) {
-                    acc = makeEmptyAcc();
-                    node.cells.set(colId, acc);
-                }
-                acc.rowCount += 1;
-                const agg = (vc.agg || 'sum').trim().toLowerCase();
-                if (agg === 'count') {
-                    const rawVal = vc.field ? row[vc.field] : 1;
-                    if (rawVal !== null && rawVal !== undefined) {
-                        acc.nnCount += 1;
-                    }
-                } else if (agg === 'wavg' || agg === 'weighted_avg' || agg === 'weighted_mean') {
-                    // Correction 1A: BOTH numerator AND denominator MUST share valid predicate (x != null && w != null).
-                    const x = toFinite(row[vc.field]);
-                    const w = vc.weightField ? toFinite(row[vc.weightField]) : null;
-                    if (x !== null && w !== null) {
-                        acc.nnCount += 1;
-                        acc.wsum += x * w;
-                        acc.weight += w;
-                    }
-                } else {
-                    const x = toFinite(row[vc.field]);
-                    if (x !== null) {
-                        acc.nnCount += 1;
-                        acc.sum += x;
-                        if (acc.min === null || x < acc.min) acc.min = x;
-                        if (acc.max === null || x > acc.max) acc.max = x;
-                    }
-                }
-            }
-        }
-    }
-
-    const colIds = Array.from(colIdSet);
+/** Compute every group with the grid's own arithmetic, so a live figure is the one a reload shows. */
+function aggregateShape(rawRows: readonly Record<string, unknown>[], shape: ClientQueryShape): AggregatedShape {
     const groups = new Map<string, GroupAggRecord>();
-    const grandTotal: Record<string, unknown> = {
-        _id: GRAND_TOTAL_KEY,
-        _path: GRAND_TOTAL_KEY,
-        _canonicalPath: GRAND_TOTAL_KEY,
-        _isTotal: true,
-        depth: 0,
+    const measureByColId = new Map<string, NormalizedValConfig>();
+    if (shape.refreshOnly) return { groups, grandTotal: {}, measureByColId, partial: true };
+
+    const { refreshOnly: _refreshOnly, table, ...state } = shape;
+    const compiled = ClientSqlPlanner.compile({
+        kind: 'data', table, state: { ...state, viewMode: 'pivot' }, payload: {},
+    } as unknown as RuntimeRequestV1, table);
+    // A formula may refer to any measure, so one that cannot be patched holds back the formulas too.
+    const complete = compiled.valConfigs.every(isPatchable);
+    const plan = {
+        ...compiled,
+        valConfigs: complete ? compiled.valConfigs : compiled.valConfigs.filter((vc) => vc.agg !== 'formula' && isPatchable(vc)),
     };
+    const sourceRows = rawRows.filter((row) => row && typeof row === 'object');
+    const rows = filterDatasetRows(applyCustomDimensionsToDataset(sourceRows, plan.customDimensions), plan.filters);
+    const combinations = collectColumnCombinations(rows, plan.colFields);
+    const computed = computePivotGroups(rows, plan, combinations);
 
-    accMap.forEach((node, key) => {
-        const values: Record<string, number | null> = {};
-        colIds.forEach((colId) => {
-            const vc = measureByColId.get(colId);
-            const acc = node.cells.get(colId);
-            values[colId] = vc && acc ? computeCellValue(acc, vc) : null;
-        });
-
-        if (key === GRAND_TOTAL_KEY) {
-            Object.assign(grandTotal, values);
-            return;
-        }
-        const dPath = displayPath(node.pathValues);
-        const lastVal = node.pathValues[node.pathValues.length - 1];
-        groups.set(key, {
-            rowKey: key,
-            displayPath: dPath,
-            depth: node.depth,
-            pathValues: node.pathValues,
-            label: lastVal === null || lastVal === undefined ? '(Blank)' : String(lastVal),
-            values,
-            rowCount: node.rowCount,
-        });
+    const columnFormulas = plan.colFields.length > 0
+        ? plan.valConfigs.filter((vc) => vc.agg === 'formula' && vc.formulaScope === 'columns')
+        : [];
+    const prefixes = plan.colFields.length > 0
+        ? [...combinations.map((member) => `${member}_`), ...(plan.showRowTotals ? ['__RowTotal__'] : [])]
+        : [''];
+    plan.valConfigs.forEach((vc) => {
+        (columnFormulas.includes(vc) ? [''] : prefixes).forEach((prefix) => measureByColId.set(`${prefix}${vc.id}`, vc));
     });
 
-    return { groups, grandTotal, colIds, measureByColId };
+    let partial = !complete;
+    const numeric = (values: { readonly [columnId: string]: unknown }): Record<string, number | null> => {
+        const out: Record<string, number | null> = {};
+        measureByColId.forEach((_vc, colId) => {
+            const value = values[colId];
+            if (value === null || value === undefined) out[colId] = null;
+            else if (typeof value === 'number') out[colId] = Number.isFinite(value) ? value : null;
+            else partial = true; // the smallest text or date: the grid reads and formats it itself
+        });
+        return out;
+    };
+
+    const paths = new Set<string>();
+    computed.groups.forEach((group) => {
+        // Two groups with one display path cannot be told apart by it.
+        if (paths.has(group.path)) partial = true;
+        paths.add(group.path);
+        const rowKey = encodeCanonicalPath(group.members);
+        groups.set(rowKey, {
+            rowKey,
+            displayPath: group.path,
+            depth: group.depth + 1,
+            labels: group.labels,
+            label: group.members[group.members.length - 1] == null ? '(Blank)' : group.label,
+            values: numeric(group.values),
+        });
+    });
+    if (plan.rowFields.length === 0 && rows.length > 0) {
+        groups.set('All', { rowKey: 'All', displayPath: 'All', depth: 1, labels: {}, label: 'All', values: numeric(computed.grandTotal) });
+    }
+    return { groups, grandTotal: numeric(computed.grandTotal), measureByColId, partial };
 }
 
 function buildBaselineDiff(
@@ -358,6 +283,12 @@ export class ClientSubscriptionEngine {
             ? batch.keyFields
             : (Object.prototype.hasOwnProperty.call(incoming[0] || {}, 'id') ? ['id'] : []);
 
+        // Like the servers: without a key, no row can be found, so only an insert has a meaning.
+        if (keyFields.length === 0 && mode !== 'insert') {
+            console.error(`[serverside-pivot] A stream update in '${mode}' mode requires explicit keyFields, or rows with an 'id'.`);
+            return this.sourceRevision;
+        }
+
         const makePk = (row: Record<string, unknown>): string | null => {
             if (keyFields.length === 0) return null;
             return JSON.stringify(keyFields.map((k) => row[k] ?? null));
@@ -403,7 +334,6 @@ export class ClientSubscriptionEngine {
             }
             this.rows = nextRows.filter(Boolean);
         } else {
-            // Append-only fallback if no keyFields exist
             for (let i = 0; i < incoming.length; i += 1) {
                 if (incoming[i] && typeof incoming[i] === 'object') {
                     nextRows.push({ ...incoming[i] });
@@ -460,6 +390,7 @@ export class ClientSubscriptionEngine {
             sortLock?: SortLockMode;
             changedOnly?: boolean;
             listener?: (frame: ProtocolV2Frame) => void;
+            onRefreshNeeded?: () => void;
         } = {},
     ): { subscription: ClientSubscriptionState; initialFrame: ProtocolV2Frame } {
         const subscriptionId = makeId('csub');
@@ -479,6 +410,9 @@ export class ClientSubscriptionEngine {
             lastRowsByKey: new Map(),
             lastGrandTotal: null,
             listener: options.listener,
+            onRefreshNeeded: options.onRefreshNeeded,
+            lastStructure: null,
+            lastRevision: null,
         };
         this.subscriptions.set(subscriptionId, sub);
         const initialFrame = this.buildSnapshotFrame(sub);
@@ -555,37 +489,30 @@ export class ClientSubscriptionEngine {
         rows: Record<string, unknown>[];
         grandTotal: Record<string, unknown>;
         sourceRevision: number;
+        structure: string;
+        partial: boolean;
     } {
         const frozenSnap = sub.frozenSnapshotId ? this.snapshots.get(sub.frozenSnapshotId) : undefined;
-        const currentRows = frozenSnap ? frozenSnap.rows : this.rows;
         const currentRev = frozenSnap ? frozenSnap.descriptor.sourceRevision : this.sourceRevision;
-        const liveAgg = aggregateRowsHierarchy(currentRows, sub.shape);
-
+        const live = aggregateShape(frozenSnap ? frozenSnap.rows : this.rows, sub.shape);
         const baselineSnap = sub.baselineId ? this.snapshots.get(sub.baselineId) : undefined;
-        const baseAgg = baselineSnap ? aggregateRowsHierarchy(baselineSnap.rows, sub.shape) : null;
+        const base = baselineSnap ? aggregateShape(baselineSnap.rows, sub.shape) : null;
+        const measureByColId = new Map([...(base ? base.measureByColId : []), ...live.measureByColId]);
 
-        // Union of live + baseline row keys (so deleted baseline groups appear as REMOVED)
-        const allKeys = new Set<string>();
-        liveAgg.groups.forEach((_v, k) => allKeys.add(k));
-        if (baseAgg) {
-            baseAgg.groups.forEach((_v, k) => allKeys.add(k));
-        }
-        const allColIds = Array.from(new Set<string>([
-            ...liveAgg.colIds,
-            ...(baseAgg ? baseAgg.colIds : []),
-        ]));
-
+        // Union of live + baseline groups, so that groups deleted since the baseline appear as removed
+        const allKeys = new Set<string>([...live.groups.keys(), ...(base ? base.groups.keys() : [])]);
         const assembled: Record<string, unknown>[] = [];
-        const deltasByPathAndCol = new Map<string, number>();
+        const changedKeys = new Set<string>();
 
         allKeys.forEach((rowKey) => {
-            const liveRec = liveAgg.groups.get(rowKey);
-            const baseRec = baseAgg ? baseAgg.groups.get(rowKey) : undefined;
+            const liveRec = live.groups.get(rowKey);
+            const baseRec = base ? base.groups.get(rowKey) : undefined;
             const ref = liveRec || baseRec;
             if (!ref) return;
 
-            const isRemoved = !liveRec && Boolean(baseRec);
-            const isNew = Boolean(liveRec) && Boolean(baseAgg) && !baseRec;
+            const isRemoved = !liveRec;
+            const isNew = Boolean(liveRec && base && !baseRec);
+            if (isRemoved || isNew) changedKeys.add(rowKey);
             const outRow: Record<string, unknown> = {
                 _id: ref.displayPath,
                 _path: ref.displayPath,
@@ -593,89 +520,50 @@ export class ClientSubscriptionEngine {
                 depth: ref.depth,
                 _label: ref.label,
                 _lifecycle: isRemoved ? 'removed' : (isNew ? 'new' : 'normal'),
+                ...ref.labels,
             };
-            // Populate row dimension fields for TanStack accessors
-            for (let d = 0; d < sub.shape.rowFields.length; d += 1) {
-                outRow[sub.shape.rowFields[d]] = ref.pathValues[d] ?? null;
-            }
-
             const baselineDiffs: Record<string, BaselineCellDiff> = {};
-            let anyChanged = isNew || isRemoved;
-
-            allColIds.forEach((colId) => {
-                const vc = liveAgg.measureByColId.get(colId) || (baseAgg ? baseAgg.measureByColId.get(colId) : undefined);
-                const currVal = liveRec ? (liveRec.values[colId] ?? null) : (vc && isAdditiveZeroOnDelete(vc.agg) ? 0 : null);
-                outRow[colId] = currVal;
-                if (baseAgg) {
-                    const bVal = baseRec ? (baseRec.values[colId] ?? null) : null;
-                    const diff = buildBaselineDiff(currVal, bVal, vc, isRemoved);
-                    baselineDiffs[colId] = diff;
-                    if (typeof diff.delta === 'number' && Math.abs(diff.delta) > 1e-12) {
-                        anyChanged = true;
-                        deltasByPathAndCol.set(`${rowKey}::${colId}`, diff.delta);
-                    }
-                }
+            measureByColId.forEach((vc, colId) => {
+                // Figures that the grid reads itself are left out rather than sent as blank.
+                if (ref.values[colId] === undefined && (liveRec ? live : base)?.measureByColId.has(colId)) return;
+                const value = liveRec ? (liveRec.values[colId] ?? null) : (isAdditiveZeroOnDelete(vc.agg) ? 0 : null);
+                outRow[colId] = value;
+                if (!base) return;
+                const diff = buildBaselineDiff(value, baseRec ? (baseRec.values[colId] ?? null) : null, vc, isRemoved);
+                baselineDiffs[colId] = diff;
+                if (typeof diff.delta === 'number' && Math.abs(diff.delta) > 1e-12) changedKeys.add(rowKey);
             });
-
-            if (baseAgg) {
-                outRow._baselineDiff = baselineDiffs;
-            }
-            if (!sub.changedOnly || !baseAgg || anyChanged) {
-                assembled.push(outRow);
-            }
+            if (base) outRow._baselineDiff = baselineDiffs;
+            assembled.push(outRow);
         });
 
-        // Compute Top-3 child variance drivers (PnL Explain) for parent rows when baseline is active
-        if (baseAgg && sub.shape.rowFields.length > 1) {
-            const childrenByParent = new Map<string, Record<string, unknown>[]>();
-            assembled.forEach((row) => {
-                const depth = Number(row.depth) || 0;
-                if (depth <= 1) return;
-                const dPath = String(row._path || '');
-                const sepIdx = dPath.lastIndexOf('|||');
-                if (sepIdx <= 0) return;
-                const parentDisplay = dPath.slice(0, sepIdx);
-                const list = childrenByParent.get(parentDisplay) || [];
-                list.push(row);
-                childrenByParent.set(parentDisplay, list);
+        const grandTotal: Record<string, unknown> = {
+            _id: GRAND_TOTAL_KEY,
+            _path: GRAND_TOTAL_KEY,
+            _canonicalPath: GRAND_TOTAL_KEY,
+            _isTotal: true,
+            depth: 0,
+            ...live.grandTotal,
+        };
+        if (base) {
+            const diffs: Record<string, BaselineCellDiff> = {};
+            measureByColId.forEach((vc, colId) => {
+                diffs[colId] = buildBaselineDiff(live.grandTotal[colId] ?? null, base.grandTotal[colId] ?? null, vc, false);
             });
-
-            assembled.forEach((row) => {
-                const kids = childrenByParent.get(String(row._path || ''));
-                if (!kids || kids.length === 0) return;
-                const driversByCol: Record<string, VarianceDriver[]> = {};
-                allColIds.forEach((colId) => {
-                    const ranked = kids
-                        .map((k) => {
-                            const bd = (k._baselineDiff as Record<string, BaselineCellDiff> | undefined)?.[colId];
-                            const deltaNum = typeof bd?.delta === 'number' ? bd.delta : null;
-                            return deltaNum !== null && Math.abs(deltaNum) > 1e-12
-                                ? {
-                                    path: String(k._path || ''),
-                                    label: String(k._label || k._id || ''),
-                                    delta: deltaNum,
-                                    pctDelta: bd?.pctDelta ?? null,
-                                }
-                                : null;
-                        })
-                        .filter((x): x is NonNullable<typeof x> => x !== null)
-                        .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
-                        .slice(0, 3);
-                    if (ranked.length > 0) {
-                        driversByCol[colId] = ranked;
-                    }
-                });
-                if (Object.keys(driversByCol).length > 0) {
-                    row._varianceDrivers = driversByCol;
-                }
-            });
+            grandTotal._baselineDiff = diffs;
+            this.attachVarianceDrivers(assembled, grandTotal, Array.from(measureByColId.keys()));
         }
+
+        // The drivers above count every child, also those that "changed only" hides.
+        const visible = base && sub.changedOnly
+            ? assembled.filter((row) => changedKeys.has(String(row._canonicalPath)))
+            : assembled;
 
         // Apply Sort Lock (`in_place` preserves pinned row order; `live_rank` re-sorts dynamically)
         if (sub.sortLock === 'in_place' && sub.pinnedRowOrder.length > 0) {
             const rankMap = new Map<string, number>();
             sub.pinnedRowOrder.forEach((k, idx) => rankMap.set(k, idx));
-            assembled.sort((a, b) => {
+            visible.sort((a, b) => {
                 const ra = rankMap.get(String(a._canonicalPath)) ?? Number.MAX_SAFE_INTEGER;
                 const rb = rankMap.get(String(b._canonicalPath)) ?? Number.MAX_SAFE_INTEGER;
                 if (ra !== rb) return ra - rb;
@@ -683,7 +571,7 @@ export class ClientSubscriptionEngine {
             });
         } else {
             const primarySort = sub.shape.sorting && sub.shape.sorting[0];
-            assembled.sort((a, b) => {
+            visible.sort((a, b) => {
                 if (primarySort && primarySort.id) {
                     const va = toFinite(a[primarySort.id]) ?? -Infinity;
                     const vb = toFinite(b[primarySort.id]) ?? -Infinity;
@@ -691,26 +579,73 @@ export class ClientSubscriptionEngine {
                 }
                 return String(a._path || '').localeCompare(String(b._path || ''));
             });
-            sub.pinnedRowOrder = assembled.map((r) => String(r._canonicalPath));
+            sub.pinnedRowOrder = visible.map((r) => String(r._canonicalPath));
         }
 
-        // Grand Total baseline diff
-        if (baseAgg) {
-            const gtDiffs: Record<string, BaselineCellDiff> = {};
-            allColIds.forEach((colId) => {
-                const vc = liveAgg.measureByColId.get(colId) || baseAgg.measureByColId.get(colId);
-                const cVal = toFinite(liveAgg.grandTotal[colId]);
-                const bVal = toFinite(baseAgg.grandTotal[colId]);
-                gtDiffs[colId] = buildBaselineDiff(cVal, bVal, vc, false);
-            });
-            liveAgg.grandTotal._baselineDiff = gtDiffs;
-        }
-
-        return { rows: assembled, grandTotal: liveAgg.grandTotal, sourceRevision: currentRev };
+        return {
+            rows: visible,
+            grandTotal,
+            sourceRevision: currentRev,
+            structure: JSON.stringify([Array.from(live.groups.keys()).sort(), Array.from(live.measureByColId.keys()).sort()]),
+            partial: live.partial,
+        };
     }
 
-    private buildSnapshotFrame(sub: ClientSubscriptionState): ProtocolV2Frame {
-        const { rows, grandTotal, sourceRevision } = this.materializeRows(sub);
+    /** The three children that moved each parent the most, for PnL Explain; the grand total's are the first level. */
+    private attachVarianceDrivers(
+        rows: readonly Record<string, unknown>[],
+        grandTotal: Record<string, unknown>,
+        colIds: readonly string[],
+    ): void {
+        const childrenByParent = new Map<string, Record<string, unknown>[]>();
+        rows.forEach((row) => {
+            const key = String(row._canonicalPath);
+            const parent = row.depth === 1
+                ? GRAND_TOTAL_KEY
+                : JSON.stringify((JSON.parse(key) as unknown[]).slice(0, -1));
+            const siblings = childrenByParent.get(parent);
+            if (siblings) siblings.push(row);
+            else childrenByParent.set(parent, [row]);
+        });
+        [grandTotal, ...rows].forEach((row) => {
+            const kids = childrenByParent.get(String(row._canonicalPath));
+            // Without row fields the only "child" is the total itself.
+            if (!kids || (row === grandTotal && kids[0]._canonicalPath === 'All')) return;
+            const driversByCol: Record<string, VarianceDriver[]> = {};
+            colIds.forEach((colId) => {
+                const drivers: Array<VarianceDriver & { readonly delta: number }> = [];
+                kids.forEach((kid) => {
+                    const diff = (kid._baselineDiff as Record<string, BaselineCellDiff>)[colId];
+                    if (typeof diff?.delta !== 'number' || Math.abs(diff.delta) <= 1e-12) return;
+                    drivers.push({
+                        path: String(kid._path),
+                        label: String(kid._label),
+                        delta: diff.delta,
+                        pctDelta: diff.pctDelta,
+                    });
+                });
+                if (drivers.length > 0) {
+                    driversByCol[colId] = drivers.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 3);
+                }
+            });
+            row._varianceDrivers = driversByCol;
+        });
+    }
+
+    /** Ask the grid to read its rows again when the frame alone cannot bring it up to date. */
+    private requestRefresh(sub: ClientSubscriptionState, structure: string, partial: boolean, dataChanged: boolean): void {
+        const structureChanged = sub.lastStructure !== null && sub.lastStructure !== structure;
+        sub.lastStructure = structure;
+        if (sub.onRefreshNeeded && !sub.frozenSnapshotId && (structureChanged || (partial && dataChanged))) {
+            sub.onRefreshNeeded();
+        }
+    }
+
+    private buildSnapshotFrame(sub: ClientSubscriptionState, materialized = this.materializeRows(sub)): ProtocolV2Frame {
+        const { rows, grandTotal, sourceRevision, structure, partial } = materialized;
+        const dataChanged = sub.lastRevision !== null && sub.lastRevision !== sourceRevision;
+        sub.lastRevision = sourceRevision;
+        this.requestRefresh(sub, structure, partial, dataChanged);
         sub.seq += 1;
         sub.lastRowsByKey = new Map(rows.map((r) => [String(r._canonicalPath), r]));
         sub.lastGrandTotal = grandTotal;
@@ -726,7 +661,7 @@ export class ClientSubscriptionEngine {
             seq: sub.seq,
             totalRows: rows.length,
             rows,
-            grandTotal,
+            grandTotal: sub.shape.refreshOnly ? null : grandTotal,
             paused: sub.paused,
             bufferedUpdates: sub.bufferedUpdates,
             frozenSnapshotId: sub.frozenSnapshotId,
@@ -779,7 +714,8 @@ export class ClientSubscriptionEngine {
                 return;
             }
 
-            const { rows, grandTotal, sourceRevision } = this.materializeRows(sub);
+            const materialized = this.materializeRows(sub);
+            const { rows, grandTotal, sourceRevision } = materialized;
             const prevKeys = Array.from(sub.lastRowsByKey.keys());
             const nextKeys = rows.map((r) => String(r._canonicalPath));
             const structuralChanged = prevKeys.length !== nextKeys.length
@@ -787,9 +723,11 @@ export class ClientSubscriptionEngine {
 
             if (structuralChanged) {
                 // Structural add/remove/reorder -> emit authoritative SNAPSHOT (or rowPatches)
-                sub.listener(this.buildSnapshotFrame(sub));
+                sub.listener(this.buildSnapshotFrame(sub, materialized));
                 return;
             }
+            sub.lastRevision = sourceRevision;
+            this.requestRefresh(sub, materialized.structure, materialized.partial, true);
 
             const cellPatches: StreamCellPatch[] = [];
             const rowPatches: StreamRowPatch[] = [];
@@ -798,12 +736,17 @@ export class ClientSubscriptionEngine {
                 const rowKey = String(nextRow._canonicalPath || nextRow._path || '');
                 const dPath = String(nextRow._path || nextRow._id || '');
                 const baselineMap = (nextRow._baselineDiff as Record<string, BaselineCellDiff> | undefined) || undefined;
+                const driversMap = nextRow._varianceDrivers as Record<string, VarianceDriver[]> | undefined;
+                const prevDriversMap = prevRow?._varianceDrivers as Record<string, VarianceDriver[]> | undefined;
                 Object.keys(nextRow).forEach((colId) => {
-                    if (colId.startsWith('_') || colId === 'depth') return;
+                    if ((colId.startsWith('_') && !colId.startsWith('__RowTotal__')) || colId === 'depth') return;
                     if (sub.shape.rowFields.includes(colId)) return;
                     const nextVal = nextRow[colId];
                     const prevVal = prevRow ? prevRow[colId] : undefined;
-                    if (nextVal !== prevVal) {
+                    const drivers = driversMap ? (driversMap[colId] || []) : undefined;
+                    const driversChanged = drivers !== undefined
+                        && JSON.stringify(drivers) !== JSON.stringify(prevDriversMap?.[colId] || []);
+                    if (nextVal !== prevVal || driversChanged) {
                         const nNum = toFinite(nextVal);
                         const pNum = toFinite(prevVal);
                         const delta = nNum !== null && pNum !== null ? nNum - pNum : null;
@@ -823,6 +766,7 @@ export class ClientSubscriptionEngine {
                             pctDelta,
                             direction,
                             baseline: baselineMap ? (baselineMap[colId] ?? null) : null,
+                            ...(drivers !== undefined ? { varianceDrivers: drivers } : {}),
                         });
                     }
                 });
@@ -833,7 +777,7 @@ export class ClientSubscriptionEngine {
                 const prevRow = sub.lastRowsByKey.get(key) || null;
                 diffSingleRow(prevRow, nextRow);
             });
-            if (grandTotal) {
+            if (!sub.shape.refreshOnly) {
                 diffSingleRow(sub.lastGrandTotal, grandTotal);
             }
 
@@ -860,7 +804,7 @@ export class ClientSubscriptionEngine {
                 totalRows: rows.length,
                 cellPatches,
                 rowPatches,
-                grandTotal,
+                grandTotal: sub.shape.refreshOnly ? null : grandTotal,
                 paused: sub.paused,
                 bufferedUpdates: sub.bufferedUpdates,
                 frozenSnapshotId: sub.frozenSnapshotId,

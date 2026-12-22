@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from ..export_limits import EXPORT_ROW_LIMIT_CODE, ExportLimitError
 from ..types.tanstack import TanStackOperation, TanStackRequest
 from .contracts import RuntimeContractError
+from .measure_identity import with_unique_measure_ids
 from .models import PivotRequestContext, PivotViewState, first_present, safe_int
 
 
@@ -87,6 +88,7 @@ class RuntimeRequestFactory:
         col_fields: Optional[List[str]],
         val_configs: Optional[List[Dict[str, Any]]],
     ) -> List[Dict[str, Any]]:
+        val_configs = with_unique_measure_ids(val_configs)
         columns: List[Dict[str, Any]] = []
         columns.extend({"id": field} for field in (row_fields or []))
         columns.extend({"id": field} for field in (col_fields or []))

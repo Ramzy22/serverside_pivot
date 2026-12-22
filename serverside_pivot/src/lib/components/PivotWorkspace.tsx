@@ -10,8 +10,10 @@ import {
 } from '../runtime/runtimeContract';
 import type { PivotTransport } from '../runtime/httpTransport';
 import { ClientPivotTransport, resolveExecutionMode } from '../runtime/client/index';
+import { loadHostData } from '../runtime/client/hostData';
 import type { PivotRuntimeProps } from '../runtime/runtimeDomains';
 import { PivotAnalysis } from '../runtime/pivotAnalysis';
+import { getMeasureId, withUniqueMeasureIds } from '../utils/measureIdentity';
 import type { PivotApi, PivotMeasureRenderer, PivotRowEvents, PivotRowExpansionDefaults, PivotRowPresentationOptions, PivotSidePanelOptions } from '../runtime/pivotRowNodes';
 
 /**
@@ -108,10 +110,9 @@ export const PivotWorkspace = React.forwardRef<PivotApi, PivotWorkspaceProps>(fu
     const { measures, cellRenderers } = React.useMemo(() => {
         if (!valConfigs?.some(config => typeof config.cellRenderer === 'function')) return { measures: valConfigs };
         const cellRenderers = new Map<string, PivotMeasureRenderer>();
-        const measures = valConfigs.map(({ cellRenderer, ...config }) => {
+        const measures = withUniqueMeasureIds(valConfigs).map(({ cellRenderer, ...config }) => {
             if (typeof cellRenderer === 'function') {
-                const measureId = config.alias || config.id || (config.agg === 'formula' ? config.field : `${config.field}_${config.agg}`);
-                cellRenderers.set(String(measureId), cellRenderer);
+                cellRenderers.set(getMeasureId(config), cellRenderer);
             }
             return config;
         });
@@ -160,11 +161,7 @@ export const PivotWorkspace = React.forwardRef<PivotApi, PivotWorkspaceProps>(fu
     const analysis = React.useMemo(() => new PivotAnalysis(activeTransport), [activeTransport]);
     useEffect(() => {
         if (Array.isArray(runtimeProps.data) && typeof (activeTransport as { setData?: unknown }).setData === 'function') {
-            const clientTransport = activeTransport as ClientPivotTransport & { getData?: () => unknown };
-            if (typeof clientTransport.getData === 'function' && clientTransport.getData() === runtimeProps.data) {
-                return;
-            }
-            clientTransport.setData(runtimeProps.data as Array<Record<string, unknown>>);
+            loadHostData(activeTransport as ClientPivotTransport, runtimeProps.data as Array<Record<string, unknown>>);
         }
     }, [activeTransport, runtimeProps.data]);
     useEffect(() => {

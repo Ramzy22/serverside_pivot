@@ -1,5 +1,6 @@
 // @ts-nocheck -- composed leaf hooks are progressively typed at their owners.
 // Core-stage composition. Focused sub-hooks own individual state groups.
+import { loadHostData } from './client/hostData';
 import { useExternalConfig, useViewModeController } from './useViewModeController';
 import React, { useMemo, useState, useRef, useEffect, useCallback } from 'react';
 import { useResponseQueue } from './responseQueue';
@@ -1739,13 +1740,7 @@ export function useCoreRuntimeStage(props: any, payloadTransport?: any) {
           tableName: stage.tableName || 'client_data'
         });
       }
-      const nextData = Array.isArray(stage.inputData) ? stage.inputData : [];
-      const currentData = typeof stage.clientTransportRef.current.getData === 'function'
-        ? stage.clientTransportRef.current.getData()
-        : undefined;
-      if (currentData !== nextData) {
-        stage.clientTransportRef.current.setData(nextData);
-      }
+      loadHostData(stage.clientTransportRef.current, Array.isArray(stage.inputData) ? stage.inputData : EMPTY_DATA);
       return;
     }
     if (typeof stage.clientTransportRef.current.updateConfig === 'function') {
@@ -1764,13 +1759,7 @@ export function useCoreRuntimeStage(props: any, payloadTransport?: any) {
       }
     }
     if (stage.props.data !== undefined && typeof stage.clientTransportRef.current.setData === 'function') {
-      const nextData = Array.isArray(stage.inputData) ? stage.inputData : [];
-      const currentData = typeof stage.clientTransportRef.current.getData === 'function'
-        ? stage.clientTransportRef.current.getData()
-        : undefined;
-      if (currentData !== nextData) {
-        stage.clientTransportRef.current.setData(nextData);
-      }
+      loadHostData(stage.clientTransportRef.current, Array.isArray(stage.inputData) ? stage.inputData : EMPTY_DATA);
     }
   }, [payloadTransport, stage.clientRuntimeActive, stage.duckdbBundleUrl, stage.externalPerformanceConfig, stage.inputData, stage.normalizedPerformanceConfig, stage.props.data, stage.tableName]);
   // Extract color scale stats sentinel injected by the server, strip it from rows.

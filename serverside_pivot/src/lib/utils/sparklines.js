@@ -1,4 +1,5 @@
 import { formatDisplayLabel } from './helpers';
+import { getMeasureId, withUniqueMeasureIds } from './measureIdentity';
 
 /** @type {any} */
 const VALID_SPARKLINE_TYPES = new Set(['line', 'area', 'column', 'bar']);
@@ -459,7 +460,10 @@ export const getSparklineValueConfigIdentity = (config) => {
     const field = config.field === undefined || config.field === null ? '' : String(config.field);
     /** @type {any} */
     const agg = config.agg === undefined || config.agg === null ? '' : String(config.agg);
-    return `${field}::${agg}`;
+    /** @type {any} */
+    const id = getMeasureId(config);
+    // Two measures on one field and aggregation differ by their identifier.
+    return id && id !== `${field}_${agg}` && id !== field ? `${field}::${agg}::${id}` : `${field}::${agg}`;
 };
 
 /** @param {any} [fixedConfigs] @returns {any} */
@@ -486,7 +490,7 @@ export const normalizeSparklineValConfigsForView = (configs, fixedConfigs = []) 
     /** @type {any} */
     const fixedMap = getFixedSparklineConfigMap(fixedConfigs);
     return Array.isArray(configs)
-        ? configs.map((config) => {
+        ? withUniqueMeasureIds(configs).map((config) => {
             if (!config || typeof config !== 'object') return config;
             /** @type {any} */
             const fixedSparkline = fixedMap.get(getSparklineValueConfigIdentity(config));

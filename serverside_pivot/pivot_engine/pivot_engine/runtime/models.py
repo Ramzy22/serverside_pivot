@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional
 
 from ..resource_governor import SYSTEM_ACCOUNT, WorkloadAccount
 from ..column_layout import parse_layout_metadata
+from .measure_identity import with_unique_measure_ids
 
 
 def safe_int(value: Any, default: int = 0) -> int:
@@ -61,6 +62,9 @@ class PivotViewState:
     tree_config: Optional[Dict[str, Any]] = None
     detail_config: Optional[Dict[str, Any]] = None
     report_def: Optional[Dict[str, Any]] = None
+
+    def __post_init__(self) -> None:
+        self.val_configs = with_unique_measure_ids(self.val_configs)
 
 
 @dataclass

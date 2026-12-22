@@ -20,6 +20,7 @@ from ..export_limits import (
     ExportLimitError,
     ExportLimits,
 )
+from .measure_identity import measure_id
 from .models import PivotViewState, first_present
 from . import export_style_helpers
 # Re-export writer controls for existing runner/router import paths.
@@ -974,7 +975,7 @@ class RuntimeExportService:
                 continue
             field = config.get("field", "")
             agg = config.get("agg", "sum")
-            key = f"{field}_{agg}" if agg != "formula" else field
+            key = measure_id(config)
             if key and key not in header_map:
                 label = config.get("label") or f"{str(field).replace('_', ' ').title()} ({agg_labels.get(agg, agg)})"
                 header_map[key] = str(label)

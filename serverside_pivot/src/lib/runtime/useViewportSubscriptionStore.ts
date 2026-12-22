@@ -15,7 +15,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ambiguousDisplayKeys, canonicalRowKey } from './rowIdentity';
+import { ambiguousDisplayKeys, canonicalRowKey, displayRowKey } from './rowIdentity';
 import {
     decodeWireNumeric,
     type BaselineCellDiff,
@@ -35,10 +35,17 @@ import {
     type SubscriptionStatusSnapshot,
     type VarianceDriver,
 } from './streamingTypes';
+import { getMeasureId, getServerMeasureIds } from '../utils/measureIdentity';
 import type { ClientPivotTransport } from './client/clientPivotTransport';
 import type { NormalizedValConfig } from './client/types';
 
 const MAX_SPARKLINE_POINTS = 30;
+
+/** The keys under which grids and transports know the grand total. */
+const GRAND_TOTAL_KEYS = ['__grand_total__', '__GRAND_TOTAL__', 'Grand Total', '[]'];
+
+/** Whether a row property is a figure: internal properties start with "_", but so do the row totals. */
+const isFigure = (colId: string): boolean => colId !== 'depth' && (!colId.startsWith('_') || colId.startsWith('__RowTotal__'));
 
 export function makeLiveCellKey(rowKey: string, colId: string): string {
     return `${rowKey}::${colId}`;
@@ -90,6 +97,12 @@ export interface SubscriptionQueryContext {
     readonly valConfigs: readonly NormalizedValConfig[];
     readonly filters?: Record<string, unknown>;
     readonly sorting?: readonly { id: string; desc?: boolean }[];
+    readonly customDimensions?: readonly unknown[];
+    readonly showRowTotals?: boolean;
+    readonly groupAllowUnbalanced?: boolean;
+    readonly unbalancedValues?: readonly unknown[] | null;
+    /** False when the grid's rows are not the groups of `rowFields` (trees, reports, tables, measures on rows). */
+    readonly rowsAreGroups?: boolean;
     readonly expanded?: boolean | Record<string, unknown>;
     readonly viewportStart?: number;
     readonly viewportEnd?: number;
@@ -287,6 +300,27 @@ export class ViewportSubscriptionStore {
         }
     }
 
+    /** The browser engine knows every group, so there an unshared display path identifies a row. */
+    private displayKeyed = false;
+
+    public setDisplayKeyed(enabled: boolean): void {
+        this.displayKeyed = enabled;
+    }
+
+    /** The key under which the live figures of a grid row are kept. */
+    public getRowKey(row: Record<string, unknown> | null | undefined): string {
+        const canonical = canonicalRowKey(row);
+        const display = displayRowKey(row);
+        return this.displayKeyed && display && !this.ambiguousDisplay.has(display)
+            ? display
+            : canonical || display || '';
+    }
+
+    /** Ask the grid to read its visible rows again. */
+    public requestRefresh(): void {
+        if (this.callbacks.onTriggerViewportRefresh) this.callbacks.onTriggerViewportRefresh();
+    }
+
     /** True while the view is frozen on a snapshot or paused. */
     public isHeld(): boolean {
         return Boolean(this.status.active && (this.status.frozenSnapshotId || this.status.paused));
@@ -299,7 +333,7 @@ export class ViewportSubscriptionStore {
     public overlayHeldRow = <T>(row: T): T => {
         if (!row || typeof row !== 'object' || this.streamRowValues.size === 0 || !this.isHeld()) return row;
         const r = row as unknown as Record<string, unknown>;
-        const canonical = canonicalRowKey(r);
+        const canonical = this.displayKeyed ? this.getRowKey(r) : canonicalRowKey(r);
         const candidates = canonical ? [canonical] : [r._path, r._id, r.id];
         for (let i = 0; i < candidates.length; i += 1) {
             const key = candidates[i];
@@ -552,7 +586,7 @@ export class ViewportSubscriptionStore {
                 let rowHasNonZeroDelta = lifecycle === 'new' || lifecycle === 'removed';
                 const rowPatchObj: Record<string, unknown> = {};
                 Object.keys(row).forEach((colId) => {
-                    if (colId.startsWith('_') || colId === 'depth') return;
+                    if (!isFigure(colId)) return;
                     const val = row[colId];
                     const numericVal = decodeWireNumeric(val);
                     rowPatchObj[colId] = numericVal !== null ? numericVal : val;
@@ -616,7 +650,7 @@ export class ViewportSubscriptionStore {
                 const gt = frame.grandTotal;
                 ingestRow(gt);
                 // Ensure Grand Total is also indexed under all canonical/display aliases
-                ['__grand_total__', '__GRAND_TOTAL__', 'Grand Total', '[]'].forEach((alias) => {
+                GRAND_TOTAL_KEYS.forEach((alias) => {
                     ingestRow({ ...gt, _path: alias, _canonicalPath: alias });
                     nextChangedKeys.add(alias);
                 });
@@ -667,7 +701,7 @@ export class ViewportSubscriptionStore {
                 const rawP = patch as unknown as Record<string, unknown>;
                 const resolvedColId = patch.colId || (typeof rawP.columnId === 'string' ? rawP.columnId : '');
                 const patchCanonical = patch.rowKey || (typeof rawP.canonicalPath === 'string' ? rawP.canonicalPath : '');
-                const keysToIndex = Array.from(new Set([
+                const keysToIndex = patchCanonical === '__GRAND_TOTAL__' ? GRAND_TOTAL_KEYS : Array.from(new Set([
                     patch.displayPath || (typeof rawP.rowId === 'string' ? rawP.rowId : ''),
                     patchCanonical,
                 ].filter((k) => Boolean(k) && (k === patchCanonical || !this.ambiguousDisplay.has(k)))));
@@ -761,9 +795,9 @@ export class ViewportSubscriptionStore {
                             deltaUnit: (entry.deltaUnit === 'pp' ? 'pp' : 'abs') as 'abs' | 'pp',
                         }
                         : null;
-                    ['__grand_total__', '__GRAND_TOTAL__', 'Grand Total', '[]'].forEach((alias) => {
+                    GRAND_TOTAL_KEYS.forEach((alias) => {
                         // applyCellPatch reads the drivers from the wire fields, as for any row.
-                        const gtCellPatch: StreamCellPatch & { readonly varianceDrivers?: unknown } = {
+                        const gtCellPatch: StreamCellPatch = {
                             rowKey: alias,
                             displayPath: alias,
                             colId,
@@ -773,7 +807,7 @@ export class ViewportSubscriptionStore {
                             pctDelta: typeof entry.tickPct === 'number' ? entry.tickPct : null,
                             direction: (entry.tickDir === 'up' || entry.tickDir === 'down' ? entry.tickDir : null),
                             baseline: baseObj,
-                            varianceDrivers: entry.varianceDrivers,
+                            varianceDrivers: entry.varianceDrivers as readonly VarianceDriver[] | undefined,
                         };
                         applyCellPatch(gtCellPatch);
                     });
@@ -785,7 +819,7 @@ export class ViewportSubscriptionStore {
                 const gt = frame.grandTotal;
                 const gtValues: Record<string, unknown> = {};
                 Object.keys(gt).forEach((colId) => {
-                    if (colId.startsWith('_') || colId === 'depth') return;
+                    if (!isFigure(colId)) return;
                     const gNum = decodeWireNumeric(gt[colId]);
                     gtValues[colId] = gNum !== null ? gNum : gt[colId];
                 });
@@ -793,10 +827,7 @@ export class ViewportSubscriptionStore {
                     String(gt._path || ''),
                     String(gt._canonicalPath || ''),
                     String(gt._id || ''),
-                    '__grand_total__',
-                    '__GRAND_TOTAL__',
-                    'Grand Total',
-                    '[]',
+                    ...GRAND_TOTAL_KEYS,
                 ].filter(Boolean)));
                 gtAliases.forEach((alias) => {
                     const rowObj = { ...(patchesByRowKey.get(alias) || {}), ...gtValues };
@@ -930,6 +961,7 @@ export function useViewportSubscriptionStore(
     }, [store, explainRow, explainColumn, explainRowLabel, explainColumnLabel]);
 
     // Apply declarative `streamUpdates` prop batches in client-side mode
+    const clientSubscriptionOpenRef = useRef(false);
     const lastBatchRef = useRef<StreamUpdateBatch | null>(null);
     useEffect(() => {
         if (!streamUpdates || streamUpdates === lastBatchRef.current) return;
@@ -939,8 +971,10 @@ export function useViewportSubscriptionStore(
                 ...streamUpdates,
                 keyFields: streamUpdates.keyFields || streamingConfig?.keyFields,
             });
+            // Without an open subscription nobody else tells the grid that its data changed.
+            if (!clientSubscriptionOpenRef.current) store.requestRefresh();
         }
-    }, [streamUpdates, serverSide, clientTransport, streamingConfig?.keyFields]);
+    }, [store, streamUpdates, serverSide, clientTransport, streamingConfig?.keyFields]);
 
     // Query shape signature so we re-subscribe cleanly on structural changes
     const querySignature = JSON.stringify({
@@ -948,15 +982,21 @@ export function useViewportSubscriptionStore(
         rowFields: queryContext.rowFields,
         colFields: queryContext.colFields,
         valConfigs: queryContext.valConfigs.map((v) => ({
-            id: v.id,
+            id: getMeasureId(v),
             field: v.field,
             agg: v.agg,
             weightField: v.weightField,
             windowFn: v.windowFn,
             formula: v.formula,
+            percentile: v.percentile,
         })),
         filters: queryContext.filters || {},
         sorting: queryContext.sorting || [],
+        customDimensions: queryContext.customDimensions || [],
+        showRowTotals: queryContext.showRowTotals !== false,
+        groupAllowUnbalanced: Boolean(queryContext.groupAllowUnbalanced),
+        unbalancedValues: queryContext.unbalancedValues || null,
+        rowsAreGroups: queryContext.rowsAreGroups !== false,
     });
 
     // Viewport & expansion signature so expand/collapse/scroll updates the active subscription via modify_viewport
@@ -994,8 +1034,16 @@ export function useViewportSubscriptionStore(
                 colFields: queryContext.colFields,
                 valConfigs: queryContext.valConfigs,
                 sorting: queryContext.sorting,
+                filters: queryContext.filters,
+                customDimensions: queryContext.customDimensions,
+                showRowTotals: queryContext.showRowTotals,
+                groupAllowUnbalanced: queryContext.groupAllowUnbalanced,
+                unbalancedValues: queryContext.unbalancedValues,
+                refreshOnly: queryContext.rowsAreGroups === false,
             };
+            store.setDisplayKeyed(true);
             const cur = store.getStatus();
+            let shownRevision: number | undefined = engine.getSourceRevision();
             const { subscription, initialFrame } = engine.subscribe(shape, {
                 baselineId: cur.activeBaselineId,
                 sortLock: cur.sortLock,
@@ -1005,8 +1053,16 @@ export function useViewportSubscriptionStore(
                     if (typeof frame.seq === 'number') {
                         engine.acknowledge(subscription.subscriptionId, frame.seq);
                     }
+                    // DuckDB may spell a member (a date, a NULL) otherwise than its source row, so such
+                    // a row takes no patch: let the grid read its rows again.
+                    if (frame.sourceRevision !== shownRevision && frame.type !== 'HEARTBEAT') {
+                        shownRevision = frame.sourceRevision;
+                        if (clientTransport.getTelemetry().coreServed) store.requestRefresh();
+                    }
                 },
+                onRefreshNeeded: () => store.requestRefresh(),
             });
+            clientSubscriptionOpenRef.current = true;
             store.ingestFrame(initialFrame);
             store.patchStatus({ baselines: engine.listBaselines() });
 
@@ -1057,11 +1113,13 @@ export function useViewportSubscriptionStore(
             });
 
             return () => {
+                clientSubscriptionOpenRef.current = false;
                 engine.unsubscribe(subscription.subscriptionId);
             };
         }
 
         // --- Mode 2 & 3: Server-Side FastAPI SSE or Dash Fast-Lane ---
+        store.setDisplayKeyed(false);
         if (typeof fetch !== 'function') return undefined;
 
         const abortController = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -1105,11 +1163,12 @@ export function useViewportSubscriptionStore(
 
         const buildStatePayload = () => {
             const ctx = latestQueryContextRef.current;
+            const measureIds = getServerMeasureIds(ctx.valConfigs);
             return {
                 rowFields: ctx.rowFields,
                 colFields: ctx.colFields,
-                valConfigs: ctx.valConfigs.map((v) => ({
-                    id: v.id || `${v.field}_${v.agg || 'sum'}`,
+                valConfigs: ctx.valConfigs.map((v, index) => ({
+                    id: measureIds[index],
                     field: v.field,
                     agg: v.agg || 'sum',
                     weightField: v.weightField || null,

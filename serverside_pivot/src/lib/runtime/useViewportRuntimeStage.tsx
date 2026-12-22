@@ -1069,7 +1069,8 @@ export function useViewportRuntimeStage(input, transport, rowEvents?: PivotRowOp
   const liveSubscriptionCallbacks = useMemo(() => ({
     onPatchRows: (patchesByRowKey, sourceRevision, visibleRowKeys) => {
       if (typeof stage.patchRowsByKey === 'function') {
-        stage.patchRowsByKey(patchesByRowKey, sourceRevision, visibleRowKeys);
+        stage.patchRowsByKey(patchesByRowKey, sourceRevision, visibleRowKeys, undefined,
+          stage.clientRuntimeActive ? stage.liveSubscriptionStore?.getRowKey.bind(stage.liveSubscriptionStore) : undefined);
       }
     },
     onTriggerViewportRefresh: () => {
@@ -1087,7 +1088,8 @@ export function useViewportRuntimeStage(input, transport, rowEvents?: PivotRowOp
     streamingConfig: stage.streamingConfig,
     diffConfig: stage.diffConfig,
     streamUpdates: stage.streamUpdates,
-    serverSide: stage.serverSide,
+    // The browser engine answers the grid's requests like a server, but applies its own updates.
+    serverSide: stage.serverSide && !stage.clientRuntimeActive,
     clientTransport: stage.clientTransportRef ? stage.clientTransportRef.current : null,
     transitionInFlight: liveTransitionInFlight,
     queryContext: {
@@ -1097,6 +1099,11 @@ export function useViewportRuntimeStage(input, transport, rowEvents?: PivotRowOp
       valConfigs: stage.valConfigs || [],
       filters: stage.filters || {},
       sorting: stage.sorting || [],
+      customDimensions: stage.customDimensions || [],
+      showRowTotals: stage.showRowTotals !== false,
+      groupAllowUnbalanced: Boolean(stage.groupAllowUnbalanced),
+      unbalancedValues: stage.unbalancedValues || null,
+      rowsAreGroups: (stage.viewMode || 'pivot') === 'pivot' && stage.runtimeMeasureAxis?.placement !== 'rows',
       expanded: stage.expanded || {},
       viewportStart: stage.latestViewportRef?.current?.start ?? 0,
       viewportEnd: stage.latestViewportRef?.current?.end ?? 100,

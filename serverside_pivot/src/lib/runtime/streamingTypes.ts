@@ -153,6 +153,8 @@ export interface StreamCellPatch {
     readonly pctDelta?: number | null;
     readonly direction?: 'up' | 'down' | 'flat' | null;
     readonly baseline?: BaselineCellDiff | null;
+    /** The children that moved this cell the most since the baseline, for PnL Explain. */
+    readonly varianceDrivers?: readonly VarianceDriver[];
 }
 
 export interface StreamRowPatch {
