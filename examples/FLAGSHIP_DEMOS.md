@@ -36,6 +36,13 @@ React and the first Streamlit example share the host-neutral V1 service:
 python -m uvicorn examples.flagship_runtime_server:app --port 8765
 ```
 
+The React page uses the package from this repository. Build it once after cloning, and again after changing its source:
+
+```bash
+npm --prefix serverside_pivot ci
+npm --prefix serverside_pivot run build:react
+```
+
 For an automated local launch of all flagship pages, run:
 ```powershell
 powershell -File examples/launch_flagship_demos.ps1

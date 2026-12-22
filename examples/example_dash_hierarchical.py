@@ -9,8 +9,9 @@ Demonstrates:
 - Expand/collapse of nested rows
 - Row and column totals
 
-Run:
-    python examples/example_dash_hierarchical.py
+Run (reads are denied by default; this variable allows them on your own machine):
+    PIVOT_DEV_UNAUTHENTICATED=1 python examples/example_dash_hierarchical.py
+    (PowerShell: $env:PIVOT_DEV_UNAUTHENTICATED=1; python examples/example_dash_hierarchical.py)
 Then open http://127.0.0.1:8050 in your browser.
 """
 
@@ -69,6 +70,7 @@ app.layout = html.Div(
         DashTanstackPivot(
             id="pivot-hierarchical",
             table=TABLE_NAME,
+            serverSide=True,
             # Three-level row hierarchy
             rowFields=["region", "country", "city"],
             # Pivot columns by year

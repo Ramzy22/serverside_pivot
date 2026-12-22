@@ -185,7 +185,7 @@ def load_initial_data(adapter):
     if not _TRADER_HISTORY_PATH.exists() or not _TRADER_SNAPSHOT_PATH.exists():
         raise FileNotFoundError(
             "Missing trader presentation datasets. Run "
-            "`python scripts/generate_nasdaq_trader_demo_dataset.py` first."
+            "`pip install yfinance` and `python scripts/generate_nasdaq_trader_demo_dataset.py` first."
         )
 
     trader_history_table = pq.read_table(_TRADER_HISTORY_PATH)
@@ -1122,12 +1122,13 @@ app.validation_layout = html.Div(
 )
 
 
-register_pivot_app(app, adapter_getter=get_adapter, pivot_id="pivot-grid")
-register_pivot_app(app, adapter_getter=get_adapter, pivot_id="perf-baseline-grid")
-register_pivot_app(app, adapter_getter=get_adapter, pivot_id="sparkline-modes-pivot-grid")
-register_pivot_app(app, adapter_getter=get_adapter, pivot_id="curve-pivot-grid")
-register_pivot_app(app, adapter_getter=get_adapter, pivot_id="tenor-pivot-grid")
-register_pivot_app(app, adapter_getter=get_adapter, pivot_id="field-sparkline-pivot")
+# Local development only: use runtime_dataset_authorizer in production
+register_pivot_app(app, adapter_getter=get_adapter, pivot_id="pivot-grid", dev_unauthenticated=True)
+register_pivot_app(app, adapter_getter=get_adapter, pivot_id="perf-baseline-grid", dev_unauthenticated=True)
+register_pivot_app(app, adapter_getter=get_adapter, pivot_id="sparkline-modes-pivot-grid", dev_unauthenticated=True)
+register_pivot_app(app, adapter_getter=get_adapter, pivot_id="curve-pivot-grid", dev_unauthenticated=True)
+register_pivot_app(app, adapter_getter=get_adapter, pivot_id="tenor-pivot-grid", dev_unauthenticated=True)
+register_pivot_app(app, adapter_getter=get_adapter, pivot_id="field-sparkline-pivot", dev_unauthenticated=True)
 
 if __name__ == "__main__":
     if _EAGER_LOAD_ON_START:

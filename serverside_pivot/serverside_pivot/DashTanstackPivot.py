@@ -78,19 +78,7 @@ Keyword arguments:
 
     - size (number; optional)
 
-    - floating (dict; optional)
-
-        `floating` is a dict with keys:
-
-        - valueOf (optional):
-
-            Returns the primitive value of the specified object.
-
-              Or dict with keys:
-
-        - valueOf (optional):
-
-            Returns the primitive value of the specified object.
+    - floating (boolean; optional)
 
     - settingsPanelWidth (number; optional)
 
@@ -118,19 +106,7 @@ Keyword arguments:
 
         - valueFormat (string; optional)
 
-        - showDataLabels (dict; optional)
-
-            `showDataLabels` is a dict with keys:
-
-            - valueOf (optional):
-
-                Returns the primitive value of the specified object.
-
-                  Or dict with keys:
-
-            - valueOf (optional):
-
-                Returns the primitive value of the specified object.
+        - showDataLabels (boolean; optional)
 
         - decimalPlaces (number; optional)
 
@@ -142,65 +118,17 @@ Keyword arguments:
 
         - markerSize (number; optional)
 
-        - showGradient (dict; optional)
-
-            `showGradient` is a dict with keys:
-
-            - valueOf (optional):
-
-                Returns the primitive value of the specified object.
-
-                  Or dict with keys:
-
-            - valueOf (optional):
-
-                Returns the primitive value of the specified object.
+        - showGradient (boolean; optional)
 
         - gradientDirection (string; optional)
 
         - gradientOpacity (number; optional)
 
-        - showAnimations (dict; optional)
+        - showAnimations (boolean; optional)
 
-            `showAnimations` is a dict with keys:
+        - showCalloutLabels (boolean; optional)
 
-            - valueOf (optional):
-
-                Returns the primitive value of the specified object.
-
-                  Or dict with keys:
-
-            - valueOf (optional):
-
-                Returns the primitive value of the specified object.
-
-        - showCalloutLabels (dict; optional)
-
-            `showCalloutLabels` is a dict with keys:
-
-            - valueOf (optional):
-
-                Returns the primitive value of the specified object.
-
-                  Or dict with keys:
-
-            - valueOf (optional):
-
-                Returns the primitive value of the specified object.
-
-        - showTrendline (dict; optional)
-
-            `showTrendline` is a dict with keys:
-
-            - valueOf (optional):
-
-                Returns the primitive value of the specified object.
-
-                  Or dict with keys:
-
-            - valueOf (optional):
-
-                Returns the primitive value of the specified object.
+        - showTrendline (boolean; optional)
 
         - trendlineMode (string; optional)
 
@@ -228,10 +156,7 @@ Keyword arguments:
 
 - chartServerWindow (dict; default PropTypes.shape({    enabled: PropTypes.bool,    rows: PropTypes.number,    columns: PropTypes.number,    scope: PropTypes.oneOf(['viewport', 'root'])  }))
 
-- colFields (list of dicts; default PropTypes.array)
-
-    `colFields` is a list of dicts with keys:
-
+- colFields (list of boolean | number | string | dict | lists; default PropTypes.array)
 
 - columnOrder (list of strings; default PropTypes.arrayOf(PropTypes.string))
 
@@ -281,75 +206,25 @@ Keyword arguments:
     Deprecated compatibility input. Editing is unsupported and this
     value is ignored.
 
-- expanded (dict; default PropTypes.oneOfType([PropTypes.object, PropTypes.bool]))
-
-    `expanded` is a dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-      Or dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object. | dict
+- expanded (boolean | dict; default PropTypes.oneOfType([PropTypes.object, PropTypes.bool]))
 
 - fieldPanelSizes (dict; default PropTypes.object)
 
 - filters (dict; default PropTypes.object)
 
-- fitToWidth (dict; default PropTypes.bool)
-
-    `fitToWidth` is a dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-      Or dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
+- fitToWidth (boolean; default PropTypes.bool)
 
 - grandTotalPosition (string; default PropTypes.oneOf(['top', 'bottom']))
 
-- groupAllowUnbalanced (dict; default PropTypes.bool)
-
-    `groupAllowUnbalanced` is a dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-      Or dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
+- groupAllowUnbalanced (boolean; default PropTypes.bool)
 
 - headerFormatting (dict | list of dicts; default PropTypes.oneOfType([PropTypes.object, PropTypes.arrayOf(PropTypes.object)]))
 
 - immersiveExitPosition (string; default PropTypes.oneOf(['top-right', 'bottom-right', 'hidden']))
 
-- immersiveMode (dict; default PropTypes.bool)
+- immersiveMode (boolean; default PropTypes.bool)
 
-    `immersiveMode` is a dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-      Or dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-- loadWebFonts (dict; default PropTypes.bool)
-
-    `loadWebFonts` is a dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-      Or dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
+- loadWebFonts (boolean; default PropTypes.bool)
 
 - localeText (dict; default PropTypes.object)
 
@@ -365,17 +240,7 @@ Keyword arguments:
 
 - performanceConfig (dict; default PropTypes.shape({    cacheBlockSize: PropTypes.number,    maxBlocksInCache: PropTypes.number,    blockLoadDebounceMs: PropTypes.number,    rowOverscan: PropTypes.number,    columnOverscan: PropTypes.number,    prefetchColumns: PropTypes.number,    executionMode: PropTypes.oneOf(['auto', 'client', 'server']),    clientEngine: PropTypes.oneOf(['auto', 'duckdb-wasm', 'memory']),    duckdbWasmThreshold: PropTypes.number,    clientRowThreshold: PropTypes.number,    dataUrl: PropTypes.string,    duckdbWasmCdnUrl: PropTypes.string,    legacyClientTable: PropTypes.bool  }))
 
-- persistence (dict; default PropTypes.oneOfType([PropTypes.bool, PropTypes.string, PropTypes.number]))
-
-    `persistence` is a string | number | dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-      Or dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
+- persistence (string | number | boolean; default PropTypes.oneOfType([PropTypes.bool, PropTypes.string, PropTypes.number]))
 
 - persistence_type (string; default PropTypes.oneOf(['local', 'session', 'memory']))
 
@@ -389,10 +254,7 @@ Keyword arguments:
 
 - reset (boolean | number | string | dict | list; default PropTypes.any)
 
-- rowFields (list of dicts; default PropTypes.array)
-
-    `rowFields` is a list of dicts with keys:
-
+- rowFields (list of boolean | number | string | dict | lists; default PropTypes.array)
 
 - rowHeaderLabel (string; default PropTypes.string)
 
@@ -402,17 +264,7 @@ Keyword arguments:
 
 - rowPinning (dict; default PropTypes.shape({    top: PropTypes.arrayOf(PropTypes.string),    bottom: PropTypes.arrayOf(PropTypes.string)  }))
 
-- rowSelection (dict; default PropTypes.oneOfType([PropTypes.oneOf(['single', 'multiple']), PropTypes.bool]))
-
-    `rowSelection` is a string | dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-      Or dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
+- rowSelection (string | boolean; default PropTypes.oneOfType([PropTypes.oneOf(['single', 'multiple']), PropTypes.bool]))
 
 - runtimeRequest (dict; default PropTypes.object)
 
@@ -426,88 +278,25 @@ Keyword arguments:
 
 - selectedRows (list of strings; default PropTypes.arrayOf(PropTypes.string))
 
-- serverSide (dict; default PropTypes.bool)
-
-    `serverSide` is a dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-      Or dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
+- serverSide (boolean; default PropTypes.bool)
 
 - setProps (default PropTypes.func)
 
-- showColTotals (dict; default PropTypes.bool)
+- showColTotals (boolean; default PropTypes.bool)
 
-    `showColTotals` is a dict with keys:
+- showGrandTotal (boolean; default PropTypes.bool)
 
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
+- showRowTotals (boolean; default PropTypes.bool)
 
-      Or dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-- showGrandTotal (dict; default PropTypes.bool)
-
-    `showGrandTotal` is a dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-      Or dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-- showRowTotals (dict; default PropTypes.bool)
-
-    `showRowTotals` is a dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-      Or dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-- showSubtotals (dict; default PropTypes.bool)
-
-    `showSubtotals` is a dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-      Or dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
+- showSubtotals (boolean; default PropTypes.bool)
 
 - sortEvent (dict; default PropTypes.object)
 
-- sortLock (dict; default PropTypes.bool)
-
-    `sortLock` is a dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
-
-      Or dict with keys:
-
-    - valueOf (optional):
-        Returns the primitive value of the specified object.
+- sortLock (boolean; default PropTypes.bool)
 
 - sortOptions (dict; default PropTypes.shape({    naturalSort: PropTypes.bool,    caseSensitive: PropTypes.bool,    columnOptions: PropTypes.object  }))
 
-- sorting (list of dicts; default PropTypes.array)
-
-    `sorting` is a list of dicts with keys:
-
+- sorting (list of boolean | number | string | dict | lists; default PropTypes.array)
 
 - sparklineFields (dict; default PropTypes.object)
 
@@ -525,10 +314,7 @@ Keyword arguments:
 
 - uiConfig (dict; default PropTypes.object)
 
-- unbalancedValues (list of dicts; default PropTypes.array)
-
-    `unbalancedValues` is a list of dicts with keys:
-
+- unbalancedValues (list of boolean | number | string | dict | lists; default PropTypes.array)
 
 - unitSuffix (string; default PropTypes.string)
 
@@ -578,33 +364,9 @@ Keyword arguments:
 
     - displayVariant (string; optional)
 
-    - dataBars (dict; optional)
+    - dataBars (boolean; optional)
 
-        `dataBars` is a dict with keys:
-
-        - valueOf (optional):
-
-            Returns the primitive value of the specified object.
-
-              Or dict with keys:
-
-        - valueOf (optional):
-
-            Returns the primitive value of the specified object.
-
-    - sparkline (dict; optional)
-
-        `sparkline` is a dict with keys:
-
-        - valueOf (optional):
-
-            Returns the primitive value of the specified object.
-
-              Or dict with keys:
-
-        - valueOf (optional):
-
-            Returns the primitive value of the specified object. | dict
+    - sparkline (boolean | dict; optional)
 
 - validationRules (dict; default PropTypes.object)
 
@@ -617,41 +379,6 @@ Keyword arguments:
     _base_nodes = ['children']
     _namespace = 'serverside_pivot'
     _type = 'DashTanstackPivot'
-    ServerSide = TypedDict(
-        "ServerSide",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    RowFields = TypedDict(
-        "RowFields",
-            {
-
-        }
-    )
-
-    ColFields = TypedDict(
-        "ColFields",
-            {
-
-        }
-    )
-
-    ValConfigsDataBars = TypedDict(
-        "ValConfigsDataBars",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    ValConfigsSparkline = TypedDict(
-        "ValConfigsSparkline",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
     ValConfigs = TypedDict(
         "ValConfigs",
             {
@@ -676,92 +403,8 @@ Keyword arguments:
             "headerColor": NotRequired[typing.Union[str]],
             "headerTextColor": NotRequired[typing.Union[str]],
             "displayVariant": NotRequired[typing.Union[str]],
-            "dataBars": NotRequired[typing.Union["ValConfigsDataBars"]],
-            "sparkline": NotRequired[typing.Union["ValConfigsSparkline", dict]]
-        }
-    )
-
-    Sorting = TypedDict(
-        "Sorting",
-            {
-
-        }
-    )
-
-    Expanded = TypedDict(
-        "Expanded",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    ImmersiveMode = TypedDict(
-        "ImmersiveMode",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    ShowRowTotals = TypedDict(
-        "ShowRowTotals",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    ShowColTotals = TypedDict(
-        "ShowColTotals",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    ShowSubtotals = TypedDict(
-        "ShowSubtotals",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    ChartCanvasPanesFloating = TypedDict(
-        "ChartCanvasPanesFloating",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    ChartCanvasPanesChartSettingsShowDataLabels = TypedDict(
-        "ChartCanvasPanesChartSettingsShowDataLabels",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    ChartCanvasPanesChartSettingsShowGradient = TypedDict(
-        "ChartCanvasPanesChartSettingsShowGradient",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    ChartCanvasPanesChartSettingsShowAnimations = TypedDict(
-        "ChartCanvasPanesChartSettingsShowAnimations",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    ChartCanvasPanesChartSettingsShowCalloutLabels = TypedDict(
-        "ChartCanvasPanesChartSettingsShowCalloutLabels",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    ChartCanvasPanesChartSettingsShowTrendline = TypedDict(
-        "ChartCanvasPanesChartSettingsShowTrendline",
-            {
-            "valueOf": NotRequired[typing.Any]
+            "dataBars": NotRequired[typing.Union[bool]],
+            "sparkline": NotRequired[typing.Union[bool, dict]]
         }
     )
 
@@ -778,18 +421,18 @@ Keyword arguments:
             "labelAngle": NotRequired[typing.Union[NumberType]],
             "colorPalette": NotRequired[typing.Union[str]],
             "valueFormat": NotRequired[typing.Union[str]],
-            "showDataLabels": NotRequired[typing.Union["ChartCanvasPanesChartSettingsShowDataLabels"]],
+            "showDataLabels": NotRequired[typing.Union[bool]],
             "decimalPlaces": NotRequired[typing.Union[NumberType]],
             "labelPosition": NotRequired[typing.Union[str]],
             "legendPosition": NotRequired[typing.Union[str]],
             "markerShape": NotRequired[typing.Union[str]],
             "markerSize": NotRequired[typing.Union[NumberType]],
-            "showGradient": NotRequired[typing.Union["ChartCanvasPanesChartSettingsShowGradient"]],
+            "showGradient": NotRequired[typing.Union[bool]],
             "gradientDirection": NotRequired[typing.Union[str]],
             "gradientOpacity": NotRequired[typing.Union[NumberType]],
-            "showAnimations": NotRequired[typing.Union["ChartCanvasPanesChartSettingsShowAnimations"]],
-            "showCalloutLabels": NotRequired[typing.Union["ChartCanvasPanesChartSettingsShowCalloutLabels"]],
-            "showTrendline": NotRequired[typing.Union["ChartCanvasPanesChartSettingsShowTrendline"]],
+            "showAnimations": NotRequired[typing.Union[bool]],
+            "showCalloutLabels": NotRequired[typing.Union[bool]],
+            "showTrendline": NotRequired[typing.Union[bool]],
             "trendlineMode": NotRequired[typing.Union[str]],
             "trendlinePeriod": NotRequired[typing.Union[NumberType]],
             "trendlineColor": NotRequired[typing.Union[str]],
@@ -822,65 +465,9 @@ Keyword arguments:
             "interactionMode": NotRequired[typing.Union[str]],
             "serverScope": NotRequired[typing.Union[str]],
             "size": NotRequired[typing.Union[NumberType]],
-            "floating": NotRequired[typing.Union["ChartCanvasPanesFloating"]],
+            "floating": NotRequired[typing.Union[bool]],
             "settingsPanelWidth": NotRequired[typing.Union[NumberType]],
             "chartSettings": NotRequired[typing.Union["ChartCanvasPanesChartSettings"]]
-        }
-    )
-
-    Persistence = TypedDict(
-        "Persistence",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    SortLock = TypedDict(
-        "SortLock",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    LoadWebFonts = TypedDict(
-        "LoadWebFonts",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    GroupAllowUnbalanced = TypedDict(
-        "GroupAllowUnbalanced",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    UnbalancedValues = TypedDict(
-        "UnbalancedValues",
-            {
-
-        }
-    )
-
-    ShowGrandTotal = TypedDict(
-        "ShowGrandTotal",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    FitToWidth = TypedDict(
-        "FitToWidth",
-            {
-            "valueOf": NotRequired[typing.Any]
-        }
-    )
-
-    RowSelection = TypedDict(
-        "RowSelection",
-            {
-            "valueOf": NotRequired[typing.Any]
         }
     )
 
@@ -892,18 +479,18 @@ Keyword arguments:
         pivotTitle: typing.Optional[typing.Union[str]] = None,
         data: typing.Optional[typing.Union[typing.Sequence[dict]]] = None,
         style: typing.Optional[typing.Any] = None,
-        serverSide: typing.Optional[typing.Union["ServerSide"]] = None,
-        rowFields: typing.Optional[typing.Union[typing.Sequence["RowFields"]]] = None,
-        colFields: typing.Optional[typing.Union[typing.Sequence["ColFields"]]] = None,
+        serverSide: typing.Optional[typing.Union[bool]] = None,
+        rowFields: typing.Optional[typing.Union[typing.Sequence[typing.Any]]] = None,
+        colFields: typing.Optional[typing.Union[typing.Sequence[typing.Any]]] = None,
         valConfigs: typing.Optional[typing.Union[typing.Sequence["ValConfigs"]]] = None,
         measureAxis: typing.Optional[typing.Union[dict]] = None,
         filters: typing.Optional[typing.Union[dict]] = None,
-        sorting: typing.Optional[typing.Union[typing.Sequence["Sorting"]]] = None,
-        expanded: typing.Optional[typing.Union["Expanded", dict]] = None,
-        immersiveMode: typing.Optional[typing.Union["ImmersiveMode"]] = None,
-        showRowTotals: typing.Optional[typing.Union["ShowRowTotals"]] = None,
-        showColTotals: typing.Optional[typing.Union["ShowColTotals"]] = None,
-        showSubtotals: typing.Optional[typing.Union["ShowSubtotals"]] = None,
+        sorting: typing.Optional[typing.Union[typing.Sequence[typing.Any]]] = None,
+        expanded: typing.Optional[typing.Union[bool, dict]] = None,
+        immersiveMode: typing.Optional[typing.Union[bool]] = None,
+        showRowTotals: typing.Optional[typing.Union[bool]] = None,
+        showColTotals: typing.Optional[typing.Union[bool]] = None,
+        showSubtotals: typing.Optional[typing.Union[bool]] = None,
         grandTotalPosition: typing.Optional[typing.Union[str]] = None,
         runtimeRequest: typing.Optional[typing.Union[dict]] = None,
         runtimeResponse: typing.Optional[typing.Union[dict]] = None,
@@ -947,25 +534,25 @@ Keyword arguments:
         fieldPanelSizes: typing.Optional[typing.Union[dict]] = None,
         numberGroupSeparator: typing.Optional[typing.Union[str]] = None,
         reset: typing.Optional[typing.Any] = None,
-        persistence: typing.Optional[typing.Union[str, NumberType, "Persistence"]] = None,
+        persistence: typing.Optional[typing.Union[str, NumberType, bool]] = None,
         persistence_type: typing.Optional[typing.Union[str]] = None,
         pinningOptions: typing.Optional[typing.Union[dict]] = None,
         pinningPresets: typing.Optional[typing.Union[typing.Sequence[dict]]] = None,
         sortOptions: typing.Optional[typing.Union[dict]] = None,
-        sortLock: typing.Optional[typing.Union["SortLock"]] = None,
+        sortLock: typing.Optional[typing.Union[bool]] = None,
         defaultTheme: typing.Optional[typing.Union[str]] = None,
         themeOverrides: typing.Optional[typing.Union[dict]] = None,
-        loadWebFonts: typing.Optional[typing.Union["LoadWebFonts"]] = None,
+        loadWebFonts: typing.Optional[typing.Union[bool]] = None,
         immersiveExitPosition: typing.Optional[typing.Union[str]] = None,
-        groupAllowUnbalanced: typing.Optional[typing.Union["GroupAllowUnbalanced"]] = None,
-        unbalancedValues: typing.Optional[typing.Union[typing.Sequence["UnbalancedValues"]]] = None,
+        groupAllowUnbalanced: typing.Optional[typing.Union[bool]] = None,
+        unbalancedValues: typing.Optional[typing.Union[typing.Sequence[typing.Any]]] = None,
         datasetParameters: typing.Optional[typing.Union[dict]] = None,
-        showGrandTotal: typing.Optional[typing.Union["ShowGrandTotal"]] = None,
+        showGrandTotal: typing.Optional[typing.Union[bool]] = None,
         measureGroups: typing.Optional[typing.Union[typing.Sequence[dict]]] = None,
         rowHeaderLabel: typing.Optional[typing.Union[str]] = None,
         valueScale: typing.Optional[typing.Union[NumberType]] = None,
         unitSuffix: typing.Optional[typing.Union[str]] = None,
-        fitToWidth: typing.Optional[typing.Union["FitToWidth"]] = None,
+        fitToWidth: typing.Optional[typing.Union[bool]] = None,
         autoSizeStrategy: typing.Optional[typing.Union[str]] = None,
         duckdbBundleUrl: typing.Optional[typing.Union[str]] = None,
         sortEvent: typing.Optional[typing.Union[dict]] = None,
@@ -975,7 +562,7 @@ Keyword arguments:
         reportDef: typing.Optional[typing.Union[dict]] = None,
         savedReports: typing.Optional[typing.Union[typing.Sequence[dict]]] = None,
         activeReportId: typing.Optional[typing.Union[str]] = None,
-        rowSelection: typing.Optional[typing.Union[str, "RowSelection"]] = None,
+        rowSelection: typing.Optional[typing.Union[str, bool]] = None,
         selectedRows: typing.Optional[typing.Union[typing.Sequence[str]]] = None,
         streamingConfig: typing.Optional[typing.Union[dict]] = None,
         streamUpdates: typing.Optional[typing.Union[dict]] = None,
