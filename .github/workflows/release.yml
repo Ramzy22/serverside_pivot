@@ -206,6 +206,8 @@ jobs:
         run: |
           WHEEL="$(find "$GITHUB_WORKSPACE/$PIVOT_PYPI_DIST" -maxdepth 1 -name '*.whl' -print -quit)"
           NPM_PACKAGE="$(find "$RUNNER_TEMP/serverside-pivot-npm" -maxdepth 1 -name '*.tgz' -print -quit)"
+          # The runtime smoke above runs without Dash. The API check reads the Dash component too.
+          "$RUNNER_TEMP/serverside-pivot-wheel-smoke/bin/python" -m pip install "${WHEEL}[dash]"
           "$RUNNER_TEMP/serverside-pivot-wheel-smoke/bin/python" "$GITHUB_WORKSPACE/scripts/ci/check_api_compatibility.py" --wheel "$WHEEL" --npm-package "$NPM_PACKAGE"
 
       - name: Require npm publish credentials before publishing
