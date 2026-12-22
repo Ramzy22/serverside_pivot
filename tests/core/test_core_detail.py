@@ -7,7 +7,7 @@ from decimal import Decimal
 import ibis
 import pyarrow as pa
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from pivot_engine.core.exec import detail, distinct_values
@@ -185,6 +185,7 @@ _NUMBERS = st.one_of(
 
 
 @settings(max_examples=400, deadline=None, suppress_health_check=list(HealthCheck))
+@example(table="f64", op="<", a=Decimal("0.1"), b=0)  # asks for 0.09999999999999999, which DuckDB read as 0.1
 @given(table=st.sampled_from(sorted(_FIT_TYPES)),
        op=st.sampled_from(["=", "!=", "<", "<=", ">", ">=", "in", "not_in", "between"]), a=_NUMBERS, b=_NUMBERS)
 def test_filter_values_beyond_the_column_type_compare_exactly(table, op, a, b):
@@ -209,6 +210,27 @@ def test_filter_values_beyond_the_column_type_compare_exactly(table, op, a, b):
     page, total = detail(DetailQuery(table, filters=(Predicate("amount", op, value),), sort=(SortKey("id"),)),
                          con.table)
     assert [r["id"] for r in page.to_pylist()] == expected and total == len(expected)
+
+
+@pytest.mark.parametrize("scoped", [False, True])
+def test_a_float_value_selects_the_double_it_names(scoped):
+    """REQ-TOT-009: DuckDB reads ``0.09999999999999999`` as a DECIMAL and casts it to the double 0.1."""
+    from pivot_engine.core.authority.scope import compile_scope_predicate
+    from pivot_engine.runtime.dataset_authorization import RowScopeGrant
+
+    values = [0.09999999999999999, 0.1, -0.0016643773624362074, -0.9999999999999999, -1.0, 5e-324, 1e300]
+    table = ibis.duckdb.connect().create_table(
+        "t", pa.table({"id": range(len(values)), "amount": pa.array(values, pa.float64())}))
+    for i, value in enumerate(values):
+        for chosen in ([value], [value, 12.5]):
+            if scoped:
+                grant = RowScopeGrant(table="t", subject="u", field_values={"amount": tuple(chosen)},
+                                      scope_fingerprint="u")
+                hit = table.filter(compile_scope_predicate(table, grant)).id.execute().tolist()
+            else:
+                query = DetailQuery("t", filters=(Predicate("amount", "in", tuple(chosen)),))
+                hit = detail(query, lambda _: table)[0].column("id").to_pylist()
+            assert hit == [i], value
 
 
 @pytest.mark.parametrize("text", [

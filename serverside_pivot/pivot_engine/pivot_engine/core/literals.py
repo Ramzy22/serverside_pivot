@@ -24,9 +24,11 @@ from datetime import date, datetime
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal, localcontext
 from typing import Any, Dict, Iterator, Mapping, Optional, Sequence, Tuple, TypeVar, Union
 
+import ibis
+
 from .ir import DetailQuery, DistinctQuery, IRValidationError, PivotQuery, Predicate, PredicateGroup
 
-__all__ = ["exact_decimals", "fit_literals", "parse_float"]
+__all__ = ["exact_decimals", "fit_literals", "float_literal", "parse_float"]
 
 Q = TypeVar("Q", PivotQuery, DetailQuery, DistinctQuery)
 
@@ -42,6 +44,15 @@ def exact_decimals() -> Iterator[None]:
     with localcontext() as ctx:
         ctx.prec = 1000  # beyond any column type; an exact operation costs only the digits it has
         yield
+
+
+def float_literal(value: float, dtype: Any = "float64") -> Any:
+    """The finite ``value`` as an expression, exactly.
+
+    Ibis writes ``0.09999999999999999`` as it is. DuckDB reads that as a DECIMAL, and its cast to DOUBLE can
+    miss the nearest double: here it gives 0.1. A cast from text is correctly rounded.
+    """
+    return ibis.literal(repr(value)).cast(dtype)
 
 
 @dataclass(frozen=True)

@@ -16,6 +16,7 @@ import ibis.expr.operations as ops
 from ibis.backends.sql.compilers.oracle import OracleCompiler
 from sqlglot import exp, parse_one
 
+from ..literals import float_literal
 from ..temporal import parse_date, parse_timestamp
 
 binding: ContextVar[bool] = ContextVar("pivot_bind_oracle_values", default=False)
@@ -213,6 +214,8 @@ def literal(value: Any, dtype: Any = None, *, slot: str = "") -> Any:
     op = expr.op()
     if binding.get() and value is not None and (op.dtype.is_string() or op.dtype.is_numeric()):
         return OracleBind(value=op.value, dtype=op.dtype, slot=slot).to_expr()
+    if isinstance(value, float) and isfinite(value) and op.dtype.is_floating():
+        return float_literal(value, op.dtype)
     return expr
 
 

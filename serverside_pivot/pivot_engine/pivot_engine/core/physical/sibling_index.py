@@ -139,7 +139,7 @@ def sql(query: PivotQuery, depth: int, tables: Dict[int, str], block_schema: Any
         grand = f"(SELECT {{of}} FROM {tables[1]} g WHERE g.{quote(DEPTH)} = 0 AND NOT g.{quote(lf.CELL)})"  # nosec B608
         parent_of = sorted({d.of for d in q.derived if d.func == "percent_of_parent"})
         derived_join = ""
-        if parent_of and depth >= 2:
+        if parent_of and depth >= 2 and not flat:
             ctes.append("pp AS (SELECT " + ", ".join([*(f"p.{quote(k)}" for k in parent_keys),  # nosec B608
                                                       *(f"p.{quote(f)} AS {quote('__pp_' + f)}" for f in parent_of)])
                         + f" FROM {tables[depth - 1]} p WHERE p.{quote(DEPTH)} = {depth - 1}"
@@ -159,7 +159,7 @@ def sql(query: PivotQuery, depth: int, tables: Dict[int, str], block_schema: Any
                 den = grand.format(of=f"g.{quote(d.of)}")
                 val = f"CASE WHEN {den} IS NULL OR {den} = 0 THEN NULL ELSE {v}::DOUBLE / {den}::DOUBLE END"
             elif d.func == "percent_of_parent":
-                if depth == 0:
+                if depth == 0 or (flat and depth >= 2):  # no visible parent (REQ-AGG-007)
                     val = "NULL"
                 else:
                     den = (grand.format(of=f"g.{quote(d.of)}") if depth == 1

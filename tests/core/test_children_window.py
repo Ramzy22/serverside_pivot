@@ -14,7 +14,7 @@ from hypothesis import strategies as st
 
 from pivot_engine.core.exec import compile_query, execute
 from pivot_engine.core.ir import (
-    DetailQuery, IRValidationError, MeasureRef, PivotQuery, SortKey, Window, from_wire, to_wire,
+    DerivedMeasure, DetailQuery, IRValidationError, MeasureRef, PivotQuery, SortKey, Window, from_wire, to_wire,
 )
 
 from ..oracle.ir_adapter import oracle_children, oracle_rows
@@ -71,6 +71,20 @@ def test_children_window_reads_one_parent_and_ignores_expansion():  # REQ-PAGE-0
     assert [p for p, _ in rows] == [("A", "z"), ("A", "x")]
     assert rows[0][1]["s"] == 4 and grand["s"] == 37
     assert _read(con, replace(Q, collapsed=frozenset({("A",)}), window=Window(1, 2, ("A",))))[0] == rows
+
+
+@pytest.mark.parametrize("strategy", [None, "union_all"])
+@pytest.mark.parametrize("window", [Window(), Window(0, 10, ())])
+@pytest.mark.parametrize("rows", [("r",), ("r", "c")])
+def test_percent_of_parent_needs_a_visible_parent(strategy, window, rows):  # REQ-AGG-007
+    """Without subtotals the leaves of a deeper tree have no parent row; those of one level have the grand total."""
+    con = _con(_table(R))
+    query = replace(Q, rows=rows, columns=(), column_members=(), expanded=None, subtotals="none", window=window,
+                    derived=(DerivedMeasure("p", "percent_of_parent", "s"),))
+    expected = oracle_rows(query, R) if window.parent is None else oracle_children(query, R, ())[0]
+    _assert_equal(_read(con, query, strategy=strategy)[0], expected)
+    shares = {v["p"] for path, v in expected if path}
+    assert shares == {None} if len(rows) == 2 else None not in shares
 
 
 def test_children_of_a_leaf_or_unknown_node_are_empty():  # REQ-PAGE-006

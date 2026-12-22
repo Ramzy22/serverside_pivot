@@ -27,12 +27,15 @@ from __future__ import annotations
 import contextlib
 import contextvars
 import functools
+import math
 import re
 import threading
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from types import MappingProxyType
 from typing import Any, Callable, Dict, FrozenSet, Iterable, Iterator, List, Mapping, Optional, Tuple
+
+from ..literals import float_literal
 
 __all__ = [
     "bind_request_scope",
@@ -154,6 +157,8 @@ def compile_scope_predicate(relation: Any, grant: Any) -> Any:
     fields = _grant_fields(grant)
     if not fields:
         return None
+    from ..physical.capabilities import backend_name
+
     columns = set(relation.columns)
     schema = relation.schema()
     predicate = None
@@ -170,6 +175,9 @@ def compile_scope_predicate(relation: Any, grant: Any) -> Any:
         non_null = [_coerce_exact(v, dtype, field_name) for v in values if v is not None]
         terms = []
         if non_null:
+            # Oracle converts text to a number by the session's locale; its literals are read exactly.
+            if dtype.is_floating() and backend_name(relation) != "oracle":
+                non_null = [float_literal(v) if math.isfinite(v) else v for v in non_null]
             terms.append(column == non_null[0] if len(non_null) == 1 else column.isin(non_null))
         if any(v is None for v in values):
             terms.append(column.isnull())
