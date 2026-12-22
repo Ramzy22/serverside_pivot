@@ -4,11 +4,14 @@ This folder builds the project website, https://ramzy22.github.io/serverside_piv
 
 ```bash
 python -m pip install pygments                    # the only dependency
-python scripts/site/build.py site --out _site     # the website: _site/index.html and _site/assets/
+(cd scripts/site/playground && npm ci && npm run build)   # the live pivots
+python scripts/site/build.py site --out _site     # the website
 python scripts/site/build.py readme               # rewrite the SVG files in docs/assets
 python scripts/site/build.py readme --check       # fail if those files are out of date
-python scripts/site/build.py social-card          # redraw docs/assets/social-card.png (needs Chrome)
+python scripts/site/build.py social-cards         # redraw the link previews in docs/assets/social (needs Chrome)
 ```
+
+The build fails on a broken internal link or anchor, a repeated title or description, or a missing image text. It also writes `sitemap.xml`, `llms.txt`, `llms-full.txt` and `skill/SKILL.md`.
 
 To preview the website, serve `_site` with `python -m http.server --directory _site` and open http://localhost:8000.
 
@@ -22,6 +25,10 @@ The benchmark chart, the banner and the website read every figure from the repos
 
 After the benchmark report changes, run `build.py readme` and commit the updated SVG files. The website workflow runs `readme --check` and fails until you do.
 
+## Adding a page
+
+Add a `Page` to `PAGES` in `pages.py`, run `build.py social-cards`, then link to it from another page. The sitemap, `llms.txt` and structured data follow.
+
 ## Publishing
 
 `.github/workflows/pages.yml` builds the site on every pull request that touches these inputs, and publishes it when they change on `master`. It needs a one-time switch in the repository settings: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
@@ -30,9 +37,14 @@ After the benchmark report changes, run `build.py readme` and commit the updated
 
 | File | Purpose |
 | :--- | :--- |
-| `build.py` | Command line, page content and code samples (copied from the tested README) |
+| `pages.py` | Every page: address, search title, description and content |
+| `samples.py` | Code samples, shared by the pages and the skill |
+| `api.py` | The API reference, with signatures read from the source code |
+| `parts.py`, `layout.html` | Shared HTML |
+| `site.css`, `site.js` | Styles and script |
+| `playground/` | The live pivots, built with the published npm package |
 | `visuals.py` | The SVG images and the readers for the benchmark report |
-| `template.html` | The page layout, styles and script |
+| `build.py` | Command line, search files and checks |
 | `icons/` | Brand icons |
 
 The brand icons in `icons/` come from [Simple Icons](https://simpleicons.org) 16.38.0, released under CC0 1.0. The trademarks belong to their owners, and the website says that serverside-pivot is not affiliated with them. Products without an open icon (Oracle, SQL Server, Athena, MotherDuck and AG Grid) use a generic glyph.

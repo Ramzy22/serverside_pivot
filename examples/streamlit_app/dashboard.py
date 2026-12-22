@@ -1,5 +1,6 @@
 """The landing page of serverside-pivot: three analytics workspaces over half a million rows each."""
 
+import os
 from concurrent.futures import ThreadPoolExecutor
 
 import duckdb
@@ -10,7 +11,7 @@ from pivot_engine import create_tanstack_adapter
 from streamlit_serverside_pivot import st_serverside_pivot
 
 REPOSITORY = "https://github.com/Ramzy22/serverside_pivot"
-WEBSITE = "https://ramzy22.github.io/serverside_pivot/"
+WEBSITE = os.environ.get("PIVOT_SITE_URL", "https://ramzy22.github.io/serverside_pivot/")
 PYPI = "https://pypi.org/project/serverside-pivot/"
 
 FEATURES = [
@@ -159,9 +160,12 @@ if (!window.repositoryLink) {{
 </script>""", unsafe_allow_javascript=True)
 
 # The chosen view is read before its buttons are drawn, so the page above them takes its colour.
-name = st.session_state.get("view") or next(iter(SHOWCASES))
+# The website links to a view with ?view=trading.
+asked = st.query_params.get("view", "").lower()
+first = next((name for name in SHOWCASES if name.lower() == asked), next(iter(SHOWCASES)))
+name = st.session_state.get("view") or first
 view = SHOWCASES[name]
-accent = view["pivot"]["viewState"]["themeOverrides"]["primary"]
+accent = view["pivot"]["themeOverrides"]["primary"]
 red, green, blue = (int(accent[place:place + 2], 16) for place in (1, 3, 5))
 # Dark text on a bright accent, white text on a deep one.
 on_accent = "#0F172A" if .299 * red + .587 * green + .114 * blue > 160 else "#FFFFFF"
@@ -197,7 +201,7 @@ with st.container(key="hero"):
 choice = st.container(horizontal=True, vertical_alignment="center", gap="medium", key="choice")
 choice.html('<span id="demo"></span>')
 choice.segmented_control(
-    "View", list(SHOWCASES), default=next(iter(SHOWCASES)), required=True, label_visibility="collapsed", key="view",
+    "View", list(SHOWCASES), default=first, required=True, label_visibility="collapsed", key="view",
     format_func=lambda name: f"{SHOWCASES[name]['icon']} {name}"
     + (" :red-badge[:material/fiber_manual_record: Live]" if "live" in SHOWCASES[name] else ""),
 )
