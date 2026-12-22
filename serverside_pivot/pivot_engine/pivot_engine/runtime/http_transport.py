@@ -1014,6 +1014,7 @@ def register_runtime_http_transport(
         user: Any = Depends(current_user_dependency),
     ):
         from starlette.responses import StreamingResponse
+        from ..diff.snapshot_provider import SnapshotExpiredError
         from .subscription_service import (
             build_pivot_spec_from_subscription_state,
             build_viewport_window_from_payload,
@@ -1053,14 +1054,20 @@ def register_runtime_http_transport(
         known_rev = payload.get("knownRevision")
         poll_interval_ms = max(25, min(5000, int(payload.get("intervalMs") or 100)))
 
-        sub, initial_snapshot = gateway.subscription_service.broker.subscribe(
-            spec=spec,
-            viewport=viewport,
-            principal=user,
-            row_scope=row_scope,
-            baseline_id=str(baseline_id) if baseline_id else None,
-            known_revision=int(known_rev) if known_rev is not None else None,
-        )
+        try:
+            sub, initial_snapshot = gateway.subscription_service.broker.subscribe(
+                spec=spec,
+                viewport=viewport,
+                principal=user,
+                row_scope=row_scope,
+                baseline_id=str(baseline_id) if baseline_id else None,
+                known_revision=int(known_rev) if known_rev is not None else None,
+            )
+        except SnapshotExpiredError as exc:
+            return JSONResponse(
+                status_code=410,
+                content={"type": "ERROR", "code": SnapshotExpiredError.code, "message": str(exc)},
+            )
 
         def _format_sse(frame: Dict[str, Any]) -> str:
             event_name = "control" if frame.get("type") in {"AUTH_REVOKED", "INVALIDATE", "HEARTBEAT"} else "frame"

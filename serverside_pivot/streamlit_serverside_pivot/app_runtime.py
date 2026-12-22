@@ -85,7 +85,8 @@ class _AdapterHost:
 
     def __init__(self, adapter: Any) -> None:
         self.adapter = adapter
-        service = PivotRuntimeService(adapter_getter=lambda: adapter)
+        # FastAPI caches route functions for the whole process, so they must not keep the adapter.
+        service = PivotRuntimeService(adapter_getter=weakref.ref(adapter))
         self.app = FastAPI(openapi_url=None)
         gateway = register_runtime_http_transport(
             self.app,

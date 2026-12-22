@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- A Streamlit pivot that compares with a baseline stays live after its visitors leave. About two minutes after the last one left, the baseline was deleted, and everyone who came later saw the pivot Offline. A baseline that the app captures now lives as long as its adapter. A live stream that asks for an expired baseline gets status 410 with the code `snapshot_expired`, not a server error.
 - In client-side mode, detail and `drill` requests use the row's typed key. They returned other rows' records when several rows shared a display label, such as NULL and an empty string. A key that is malformed or does not match the row fields is now an error with the code `invalid_row_key`, and a path that cannot name one row is an error with the code `ambiguous_row_path`.
 - In client-side mode, row keys compare decimals and large integers exactly. `9007199254740992.00` and `9007199254740993.00` no longer match the same request.
 - Exporting all rows of a flat table works when the adapter is wrapped in another object that forwards to it. It failed before.

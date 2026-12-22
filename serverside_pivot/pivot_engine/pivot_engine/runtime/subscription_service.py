@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import threading
 import time
+import weakref
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from ..diff.baseline_comparison_service import BaselineComparisonService
@@ -230,6 +231,7 @@ class RuntimeSubscriptionService:
         self._authorizer = authorizer
         self._lock = threading.RLock()
         self._bound_controller_id: Optional[int] = None
+        self._bound_adapter: Callable[[], Any] = lambda: None
         self._source_adapter: Optional[VersionedSourceAdapter] = None
         self._snapshot_provider: Optional[SnapshotProvider] = None
         self._comparison_service: Optional[BaselineComparisonService] = None
@@ -266,6 +268,7 @@ class RuntimeSubscriptionService:
                     self._broker,
                 )
 
+            self._bound_adapter = weakref.ref(adapter)
             # Reuse adapter-owned streaming stack if already initialized on the adapter.
             existing_stack = getattr(adapter, "_streaming_stack", None)
             if existing_stack is not None:
@@ -539,6 +542,15 @@ class RuntimeSubscriptionService:
         with self._lock:
             if self._broker is not None:
                 self._broker.close()
+            adapter = self._bound_adapter()
+            stack = getattr(adapter, "_streaming_stack", None)
+            if stack is not None and getattr(adapter, "_owned_streaming_stack", None) is stack:
+                # The application uses this stack too, for its baselines and live pushes.
+                # The adapter closes it when it goes away itself.
+                return
+            if stack is not None and stack["source_adapter"] is self._source_adapter:
+                # The next service must not reuse a closed stack.
+                adapter._streaming_stack = None
             if self._coordinator is not None:
                 self._coordinator.close()
             if self._snapshot_provider is not None:

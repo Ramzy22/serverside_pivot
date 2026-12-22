@@ -11,6 +11,7 @@ import os
 import re
 import time
 import json
+import weakref
 from collections import Counter, OrderedDict
 from dataclasses import replace
 import hashlib
@@ -100,6 +101,11 @@ def _has_case_variant_siblings(rows: Any) -> bool:
             return True
         seen[key] = path[-1]
     return False
+
+
+def _close_all(*resources: Any) -> None:
+    for resource in resources:
+        resource.close()
 
 
 class TanStackPivotAdapter(TransactionAdapterMixin, FormulaEngineMixin):
@@ -2931,10 +2937,23 @@ class TanStackPivotAdapter(TransactionAdapterMixin, FormulaEngineMixin):
     # ========== Live Streaming & Baseline Diff Facade ==========
 
     def get_streaming_stack(self) -> Dict[str, Any]:
-        """Lazily initialize and return the 5-component streaming & diff stack."""
+        """Lazily initialize and return the 5-component streaming & diff stack.
+
+        Once the application has asked for it, the stack and its baselines live as long
+        as this adapter. Runtime services that share it close only their own subscriptions.
+        """
         stack = getattr(self, "_streaming_stack", None)
-        if stack is not None:
-            return stack
+        if stack is None:
+            stack = self._create_streaming_stack()
+        if getattr(self, "_owned_streaming_stack", None) is not stack:
+            self._owned_streaming_stack = stack
+            # Not the broker: a runtime service may have made it, and it leads back to this adapter.
+            weakref.finalize(
+                self, _close_all, stack["coordinator"], stack["snapshot_provider"], stack["source_adapter"]
+            )
+        return stack
+
+    def _create_streaming_stack(self) -> Dict[str, Any]:
         from .diff.baseline_comparison_service import BaselineComparisonService
         from .diff.snapshot_provider import SnapshotProvider
         from .streaming.reactive_query_coordinator import ReactiveQueryCoordinator
