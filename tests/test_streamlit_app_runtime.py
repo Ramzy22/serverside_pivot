@@ -2,6 +2,7 @@
 
 import asyncio
 import gc
+import json
 import pickle
 import sys
 import threading
@@ -389,6 +390,80 @@ def test_a_pivot_loads_through_community_cloud(mounted_app, client, connected, m
     received = {name: value for name, value in sent.items() if name.lower() in forwarded}
 
     assert _post(client, None, headers=received).status_code == 200
+
+
+def _first_stream_frame(client, url, *, headers, body):
+    """Status, content type and first ``data:`` frame of an endless SSE response, then disconnect.
+
+    It drives the ASGI application itself. Starlette's TestClient before 1.0 collects the whole response before
+    it returns, so it would wait for ever on a stream that ends only when the client leaves.
+    """
+    async def read():
+        sent, start, text = asyncio.Queue(), {}, ""
+        finished = asyncio.Event()
+        await sent.put({"type": "http.request", "body": json.dumps(body).encode(), "more_body": False})
+
+        async def send(message):
+            nonlocal text
+            if message["type"] == "http.response.start":
+                start.update(message)
+            elif not finished.is_set():
+                text += message.get("body", b"").decode()
+                if any(line.startswith("data: ") for line in text.split("\n")[:-1]) or not message.get("more_body"):
+                    finished.set()
+
+        scope = {
+            "type": "http", "asgi": {"version": "3.0", "spec_version": "2.3"}, "http_version": "1.1",
+            "method": "POST", "scheme": "http", "path": url, "raw_path": url.encode(), "root_path": "",
+            "query_string": b"", "client": ("testclient", 1), "server": ("testserver", 80),
+            "headers": [(name.lower().encode(), value.encode()) for name, value in
+                        {"host": "testserver", "content-type": "application/json", **headers}.items()],
+        }
+        task = asyncio.create_task(client.app(scope, sent.get, send))
+        try:
+            waiting = asyncio.create_task(finished.wait())
+            await asyncio.wait({task, waiting}, timeout=30, return_when=asyncio.FIRST_COMPLETED)
+            waiting.cancel()
+            assert finished.is_set(), f"no frame arrived: {start} {text!r}"
+            await sent.put({"type": "http.disconnect"})
+            await asyncio.wait_for(task, 30)  # the stream must end when its client leaves
+        finally:
+            task.cancel()
+        response_headers = {name.decode(): value.decode() for name, value in start["headers"]}
+        frame = next((line for line in text.split("\n") if line.startswith("data: ")), None)
+        return start["status"], response_headers["content-type"], frame
+
+    return asyncio.run(read())
+
+
+def test_live_updates_reach_a_pivot_through_its_route(client):
+    """The front end asks for live updates at the pivot's route, with its grant."""
+    adapter = _adapter()
+    token = _grant(adapter).token
+    endpoint = f"{app_runtime.ROUTE_PREFIX}/v1/runtime"
+    subscribe = {
+        "table": "sales", "action": "subscribe",
+        "state": {"rowFields": ["region"], "valConfigs": [{"field": "revenue", "agg": "sum"}]},
+        "payload": {"start": 0, "end": 10},
+    }
+
+    assert client.post(f"{endpoint}/subscription", json=subscribe).status_code == 401
+    assert client.post(f"{endpoint}/stream", json=subscribe).status_code == 401
+
+    granted = {app_runtime.GRANT_HEADER: token}
+    snapshot = client.post(f"{endpoint}/subscription", headers=granted, json=subscribe)
+    assert snapshot.status_code == 200
+    assert snapshot.json()["type"] == "SNAPSHOT"
+    adapter.push_stream_changes("sales", [{"region": "North", "revenue": 300}], mode="update", key_fields=["region"])
+    poll = {"subscriptionId": snapshot.json()["subscriptionId"], "ackSeq": snapshot.json()["seq"]}
+    patch = client.post(f"{endpoint}/subscription", headers=granted, json={"table": "sales", "action": "poll", "payload": poll})
+    assert patch.status_code == 200
+    assert patch.json()["type"] == "PATCH"
+
+    status, content_type, frame = _first_stream_frame(client, f"{endpoint}/stream", headers=granted, body=subscribe)
+    assert status == 200
+    assert content_type.startswith("text/event-stream")
+    assert json.loads(frame[len("data: "):])["type"] == "SNAPSHOT"
 
 
 def test_a_view_keeps_its_grant_while_it_renders_for_the_first_time(client, shown):

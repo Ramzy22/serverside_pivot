@@ -2,7 +2,7 @@ import { RUNTIME_SCHEMA_VERSION, type JsonObject as WireJsonObject, type Runtime
 import type { ClientCoreResult } from '../core/clientCoreRuntime';
 type JsonObject = { [key: string]: unknown };
 import { filterDatasetRows } from './duckdbWasmExecutor';
-import { gridPathKey, readGridPathKey } from '../rowIdentity';
+import { gridPathKey, readGridPathKey, readRowKey, type RowKeyMember } from '../rowIdentity';
 import type {
     AggregatedCellMetrics,
     ClientExecutedDataset,
@@ -1438,6 +1438,40 @@ function buildEnvelope(
     } as RuntimeResponseV1;
 }
 
+/** A drill request does not identify one row of its fields. The codes are those of `/api/drill-through`. */
+export class InvalidRowIdentityError extends Error {
+    constructor(readonly code: 'invalid_row_key' | 'ambiguous_row_path', message: string) {
+        super(message);
+    }
+}
+
+/** The clicked row as one test per hierarchy level: its typed key when it has one, else its display path. */
+function drillMembers(query: DrillThroughQuery, fieldCount: number, ragged: boolean): RowKeyMember[] {
+    const path = String(query.rowPath ?? '');
+    let members: RowKeyMember[] | undefined;
+    if (query.rowKey && query.rowKey !== path) {
+        members = readRowKey(query.rowKey);
+    } else {
+        const typedPath = query.pathValues ?? readGridPathKey(path);
+        members = typedPath?.map(text => raw => (raw == null ? null : String(raw)) === text);
+    }
+    if (query.rowKey && query.rowKey !== path || members) {
+        // One member per field, as on the server. Fewer would select every row of a group, and none the whole table.
+        // A ragged hierarchy skips its missing levels, so its rows have fewer members than fields.
+        const fits = members && (ragged ? members.length <= fieldCount && (members.length > 0 || fieldCount === 0)
+            : members.length === fieldCount);
+        if (!members || !fits) throw new InvalidRowIdentityError('invalid_row_key', 'The row key does not match the row fields.');
+        return members;
+    }
+    const parts = path && path !== '__grand_total__' ? path.split('|||') : [];
+    if (parts.length > fieldCount && parts[parts.length - 1] === '__subtotal__') parts.pop();
+    // Extra parts name another layout's row, and an empty part can be NULL or "".
+    if (parts.length > fieldCount || parts.includes('')) {
+        throw new InvalidRowIdentityError('ambiguous_row_path', 'The row path does not identify one row; send its row key.');
+    }
+    return parts.map(text => raw => (raw == null ? 'null' : String(raw)) === text);
+}
+
 export type ClientVisibleTree = Pick<ClientCoreResult, 'rows' | 'grandTotalRow'> & {
     formulaErrors?: Record<string, string>;
 };
@@ -1453,11 +1487,15 @@ export class ClientResponsePostProcessor {
         if (plan.kind === 'chart') {
             return ClientResponsePostProcessor.buildChartResponse(plan, executed);
         }
-        if (plan.kind === 'detail') {
-            return ClientResponsePostProcessor.buildDetailResponse(plan, executed);
-        }
-        if (plan.kind === 'drill') {
-            return ClientResponsePostProcessor.buildDrillResponse(plan, executed);
+        if (plan.kind === 'detail' || plan.kind === 'drill') {
+            try {
+                return plan.kind === 'detail'
+                    ? ClientResponsePostProcessor.buildDetailResponse(plan, executed)
+                    : ClientResponsePostProcessor.buildDrillResponse(plan, executed);
+            } catch (error) {
+                if (!(error instanceof InvalidRowIdentityError)) throw error;
+                return buildEnvelope(plan, plan.kind, 'error', { code: error.code, rows: [] }, { message: error.message });
+            }
         }
         if (plan.kind === 'export') {
             return ClientResponsePostProcessor.buildExportResponse(plan, executed);
@@ -1695,28 +1733,21 @@ export class ClientResponsePostProcessor {
         query: DrillThroughQuery
     ): DrillThroughResult {
         const filtered = filterDatasetRows(allRows, plan.filters);
-        const path = String(query.rowPath ?? '');
-        const typedPath = query.pathValues ?? readGridPathKey(path);
-        const pathParts = typedPath ?? (path && path !== '__grand_total__' ? path.split('|||') : []);
-        if (!typedPath && pathParts.length > query.rowFields.length && pathParts[pathParts.length - 1] === '__subtotal__') {
-            pathParts.pop();
-        }
         const ragged = plan.viewMode === 'pivot' && plan.groupAllowUnbalanced;
         // A detail request may contain only the representative fields of
         // the selected group. Match the same compacted path as the pivot.
         const fields = ragged && plan.rawRequest.state?.rowFields?.length
             ? plan.rawRequest.state.rowFields : query.rowFields;
+        const members = drillMembers(query, fields.length, Boolean(ragged));
         const matched = filtered.filter((row) => {
             let position = 0;
             for (const field of fields) {
-                if (position === pathParts.length) break;
+                if (position === members.length) break;
                 const raw = row[field];
                 if (ragged && isUnbalancedMissingValue(raw, plan.unbalancedValues)) continue;
-                const expected = pathParts[position++];
-                const actual = raw == null ? (typedPath ? null : 'null') : String(raw);
-                if (actual !== expected) return false;
+                if (!members[position++](raw)) return false;
             }
-            if (ragged && position < pathParts.length) return false;
+            if (ragged && position < members.length) return false;
             if (query.colField && query.colVal !== undefined && query.colVal !== '') {
                 const colFields = query.colField.split('_').filter(Boolean);
                 const colVals = String(query.colVal).split('_');
@@ -1784,9 +1815,8 @@ export class ClientResponsePostProcessor {
 
         const gridId = String(detailReq.anchorRowId ?? '');
         const rowKey = String(detailReq.rowKey ?? detailReq.row_key ?? '');
-        const pathValues = readGridPathKey(gridId) ?? readGridPathKey(rowKey);
         const result = ClientResponsePostProcessor.executeDrillThroughQuery(executed.allRows, plan, {
-            rowPath, pathValues,
+            rowPath, rowKey, pathValues: readGridPathKey(gridId),
             rowFields: plan.rowFields,
             page,
             pageSize,
@@ -1825,6 +1855,7 @@ export class ClientResponsePostProcessor {
             : (typeof reqPayload.rowPath === 'string' ? reqPayload.rowPath : '');
         const result = ClientResponsePostProcessor.executeDrillThroughQuery(executed.allRows, plan, {
             rowPath,
+            rowKey: String(reqPayload.rowKey ?? reqPayload.row_key ?? ''),
             rowFields: plan.rowFields,
             colField: typeof reqPayload.col_field === 'string' ? reqPayload.col_field : undefined,
             colVal: typeof reqPayload.col_val === 'string' ? reqPayload.col_val : undefined,

@@ -99,6 +99,12 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: python scripts/ci/verify_bundle_contract.py
 
+      - name: Verify the generated Dash props against the public API snapshot
+        working-directory: ${{ github.workspace }}
+        run: |
+          pip install pytest
+          python -m pytest -q --noconftest tests/contract/test_public_api.py -k dash_snapshot
+
       - name: Verify React and Streamlit build contract
         working-directory: ${{ github.workspace }}
         run: python scripts/ci/verify_host_build_contract.py --package-dir serverside_pivot
@@ -204,7 +210,7 @@ jobs:
           "$RUNNER_TEMP/serverside-pivot-wheel-smoke/bin/python" -m pip install --upgrade pip
           WHEEL="$(find "$GITHUB_WORKSPACE/serverside_pivot/dist" -maxdepth 1 -name '*.whl' -print -quit)"
           test -n "$WHEEL"
-          "$RUNNER_TEMP/serverside-pivot-wheel-smoke/bin/python" -m pip install "${WHEEL}[api,redis,qualification]" httpx
+          "$RUNNER_TEMP/serverside-pivot-wheel-smoke/bin/python" -m pip install "${WHEEL}[api,redis,qualification,streamlit]" httpx
           cd "$RUNNER_TEMP/serverside-pivot-wheel-smoke"
           "$RUNNER_TEMP/serverside-pivot-wheel-smoke/bin/python" "$GITHUB_WORKSPACE/scripts/ci/smoke_installed_python_runtime.py"
 
@@ -217,3 +223,11 @@ jobs:
           npm init --yes
           npm install --ignore-scripts "$RUNNER_TEMP/serverside-pivot-npm"/*.tgz
           node smoke_installed_react_runtime.mjs
+
+      - name: Verify the public API of the packages against the published release
+        run: |
+          WHEEL="$(find "$GITHUB_WORKSPACE/serverside_pivot/dist" -maxdepth 1 -name '*.whl' -print -quit)"
+          NPM_PACKAGE="$(find "$RUNNER_TEMP/serverside-pivot-npm" -maxdepth 1 -name '*.tgz' -print -quit)"
+          # The runtime smoke above runs without Dash. The API check reads the Dash component too.
+          "$RUNNER_TEMP/serverside-pivot-wheel-smoke/bin/python" -m pip install "${WHEEL}[dash]"
+          "$RUNNER_TEMP/serverside-pivot-wheel-smoke/bin/python" "$GITHUB_WORKSPACE/scripts/ci/check_api_compatibility.py" --wheel "$WHEEL" --npm-package "$NPM_PACKAGE"

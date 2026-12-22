@@ -3,6 +3,8 @@ pivot_engine package - enhanced with scalable capabilities
 
 Exposes the pivot controller (``ScalablePivotController``; ``PivotController`` is
 the same class under its historical name) and the edges built on it.
+
+``__all__`` is the public API (docs/PUBLIC_API.md). Modules it does not list are private.
 """
 from .scalable_pivot_controller import ScalablePivotController
 
@@ -27,10 +29,12 @@ from .runtime import (
     RuntimeMutationAuthorizer,
     RuntimeHttpGateway,
     SessionRequestGate,
+    SsrmOptions,
     register_dash_callbacks_for_instances,
     register_dash_drill_modal_callback,
     register_dash_pivot_transport_callback,
     register_runtime_http_transport,
+    register_ssrm_api,
 )
 
 __all__ = [
@@ -55,6 +59,8 @@ __all__ = [
     "register_dash_drill_modal_callback",
     "register_dash_callbacks_for_instances",
     "register_runtime_http_transport",
+    "register_ssrm_api",
+    "SsrmOptions",
     "resolve_execution_mode",
     "resolve_client_engine_kind",
     "configure_pivot_execution",

@@ -1,4 +1,7 @@
-"""Transport-agnostic runtime API for multi-instance pivot serving."""
+"""Transport-agnostic runtime API for multi-instance pivot serving.
+
+``__all__`` is the public API (docs/PUBLIC_API.md). The submodules are private.
+"""
 
 from .dash_callbacks import (
     DashPivotInstanceConfig,
@@ -29,6 +32,7 @@ from .distributed import (
 )
 from .http_transport import RuntimeHttpGateway, register_runtime_http_transport
 from .ssrm_service import SsrmRuntimeService, register_ssrm_api
+from ..transport.ssrm import SsrmOptions
 from .mutation_authorization import (
     MutationGrant,
     MutationTableAccess,
@@ -52,6 +56,7 @@ from ..production_security import (
 )
 
 __all__ = [
+    "SsrmOptions",
     "DashPivotInstanceConfig",
     "PivotRequestContext",
     "PivotServiceResponse",

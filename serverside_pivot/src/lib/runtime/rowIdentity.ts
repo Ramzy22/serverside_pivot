@@ -33,6 +33,84 @@ export function readGridPathKey(key: string): (string | null)[] | undefined {
     }
 }
 
+/** Whether a raw source value is one member of a row key. */
+export type RowKeyMember = (raw: unknown) => boolean;
+
+/** An instant as text without the spellings that do not change it ("T" or " ", "Z", trailing zeros). */
+function instantText(value: unknown): string {
+    const text = value instanceof Date && Number.isFinite(value.getTime()) ? value.toISOString() : String(value);
+    const plain = text.trim().replace(' ', 'T').replace(/(Z|\+00:00)$/, '').replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+    return plain.includes('T') ? plain : `${plain}T00:00:00`;
+}
+
+/**
+ * A number as its significant digits and exponent, or undefined when the text is no finite number. "1.10", "1.1"
+ * and "11E-1" are one number. Never through a double, which would join 2^53 and 2^53 + 1.
+ */
+function exactNumber(value: unknown): string | undefined {
+    const match = /^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(String(value).trim());
+    if (!match || !(match[2] || match[3])) return undefined;
+    const fraction = match[3] ?? '';
+    const digits = `${match[2]}${fraction}`.replace(/^0+/, '');
+    const significant = digits.replace(/0+$/, '');
+    if (!significant) return '0';
+    const exponent = BigInt(match[4] ?? 0) - BigInt(fraction.length) + BigInt(digits.length - significant.length);
+    return `${match[1] === '-' ? '-' : ''}${significant}e${exponent}`;
+}
+
+const floatNames: { [name: string]: number } = { inf: Infinity, '-inf': -Infinity };
+
+/** One `CanonicalScalarCodec` payload, or undefined when it is malformed. */
+function readScalar(encoded: unknown): RowKeyMember | undefined {
+    if (typeof encoded !== 'string') return undefined;
+    const payload = JSON.parse(encoded) as { type?: unknown; value?: unknown; version?: unknown } | null;
+    if (!payload || typeof payload !== 'object' || payload.version !== 1) return undefined;
+    const { type, value } = payload;
+    if (type === 'none') return value === null ? raw => raw === null || raw === undefined : undefined;
+    if (type === 'bool') return typeof value === 'boolean' ? raw => raw === value : undefined;
+    if (typeof value !== 'string') return undefined;
+    if (type === 'str') return raw => raw === value;
+    if (type === 'date' || type === 'datetime') {
+        const expected = instantText(value);
+        return raw => (typeof raw === 'string' || raw instanceof Date) && instantText(raw) === expected;
+    }
+    if (type === 'int') {
+        if (!/^-?\d+$/.test(value)) return undefined;
+        const expected = exactNumber(value);
+        return raw => (typeof raw === 'bigint' || typeof raw === 'number') && exactNumber(raw) === expected;
+    }
+    if (type === 'decimal') {
+        const expected = exactNumber(value);
+        if (expected === undefined) return undefined;
+        return raw => (typeof raw === 'bigint' || typeof raw === 'number' || typeof raw === 'string') && exactNumber(raw) === expected;
+    }
+    if (type === 'float') {
+        const exact = exactNumber(value);
+        const expected = floatNames[value] ?? (exact === undefined ? NaN : Number(value));
+        if (Number.isNaN(expected)) return undefined;
+        return raw => (typeof raw === 'number' ? raw === expected : typeof raw === 'bigint' && exactNumber(raw) === exact);
+    }
+    return undefined;
+}
+
+/**
+ * The members of a row key: `CanonicalPathCodec`, or an escaped grid ID, whose members are text.
+ * Undefined means that the key is malformed: it names no row, so never fall back to a wider selection.
+ */
+export function readRowKey(key: string): RowKeyMember[] | undefined {
+    if (key.startsWith(GRID_PATH_PREFIX)) {
+        return readGridPathKey(key)?.map(text => raw => (raw === null || raw === undefined ? text === null : String(raw) === text));
+    }
+    try {
+        const path: unknown = JSON.parse(key);
+        if (!Array.isArray(path)) return undefined;
+        const members = path.map(readScalar);
+        return members.every((member): member is RowKeyMember => member !== undefined) ? members : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
 /** Grid transports may add layout rows with their own IDs, such as subtotal footers. */
 export function encodedGridRowId(row: RowLike): string | undefined {
     if (!row || !Array.isArray(row._pathFields) || !row._pathFields.length || row._isTotal || row._measureId) return undefined;

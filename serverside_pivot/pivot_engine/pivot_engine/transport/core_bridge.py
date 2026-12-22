@@ -22,6 +22,7 @@ import re
 import time
 from contextlib import nullcontext
 from dataclasses import is_dataclass, replace
+from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any, Callable, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
 from urllib.parse import unquote
@@ -1419,21 +1420,65 @@ def _capture(capture: Dict[str, Any], query: PivotQuery, relation: Any) -> None:
 # --------------------------------------------------------------------- drill-through
 
 
+def row_key_members(key: str) -> Tuple[Any, ...]:
+    """The members of a row key: typed for a canonical key, text (or None) for an escaped grid id."""
+    try:
+        return tuple(_grid_path(key)) if key.startswith(GRID_PATH_PREFIX) else CanonicalPathCodec.decode(key)
+    except (ValueError, ExactCDCStateError, RecursionError):
+        raise CoreUnsupported(["malformed canonical row key"]) from None
+
+
+def _spells(text: str, member: Any) -> bool:
+    """Whether ``text`` is a spelling of the typed ``member`` ("1", "1.0" and "1.00" all spell 1)."""
+    try:
+        if isinstance(member, bool):
+            return text.strip().lower() == str(member).lower()
+        if isinstance(member, (int, Decimal)):
+            return Decimal(text) == member
+        if isinstance(member, float):
+            return float(text) == member
+        if isinstance(member, datetime):
+            return parse_timestamp(text) == member
+        if isinstance(member, date):
+            return parse_date(text) == member
+    except (ValueError, InvalidOperation, TypeError):
+        return False
+    return text == str(member)
+
+
+def row_key_shows(members: Sequence[Any], display: str) -> bool:
+    """Whether ``display`` can be the display path of ``members``.
+
+    NULL shows as "" or "null" and a text member may contain the separator, so a prefix can match in several
+    places. Only the distinct end positions are kept: never more than the length of ``display``.
+    """
+    ends = {0}
+    for index, member in enumerate(members):
+        starts = {end + 3 for end in ends if display.startswith("|||", end)} if index else ends
+        ends = set()
+        for start in starts:
+            if member is None or isinstance(member, str):
+                labels = ("", "null") if member is None else (member,)
+                ends.update(start + len(label) for label in labels if display.startswith(label, start))
+            else:
+                stop = display.find("|||", start)
+                stop = len(display) if stop < 0 else stop
+                if _spells(display[start:stop], member):
+                    ends.add(stop)
+    return len(display) in ends
+
+
 def _node_path(payload: Mapping[str, Any], fields: Sequence[str], families: Mapping[str, str]) -> Tuple[Any, ...]:
     """Resolve canonical keys, escaped grid IDs and legacy display paths in one place."""
     key = payload.get("rowKey") or payload.get("row_key")
     display = payload.get("row_path") or payload.get("rowPath") or ""
-    if isinstance(key, str) and key.startswith(GRID_PATH_PREFIX):
-        parts = _grid_path(key)
-    elif key and key != display:
-        # Older detail clients copied the display path into both fields.
-        try:
-            path = CanonicalPathCodec.decode(str(key))
-        except (ValueError, ExactCDCStateError):
-            raise CoreUnsupported(["malformed canonical row key"]) from None
-        if len(path) != len(fields):
+    # Older detail clients copied the display path into both fields.
+    if key and (key != display or str(key).startswith(GRID_PATH_PREFIX)):
+        parts = row_key_members(str(key))
+        if len(parts) != len(fields):
             raise CoreUnsupported(["row key does not match the row fields"])
-        return tuple(path)
+        if not str(key).startswith(GRID_PATH_PREFIX):
+            return parts
     else:
         parts = str(display).split("|||") if display else []
         if any(part == "" for part in parts):

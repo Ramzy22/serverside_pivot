@@ -139,3 +139,16 @@ def test_release_and_ci_workflows_enforce_dual_registry_publish_and_verification
         "scripts/sync_version.py --check" in step.get("run", "")
         for step in ci_steps
     )
+
+
+def test_ci_and_release_verify_the_public_api_of_the_built_packages_the_same_way() -> None:
+    commands = []
+    for workflow, job in (("ci.yml", "package-smoke"), ("release.yml", "validate-and-publish")):
+        steps = yaml.safe_load((ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8"))["jobs"][job]["steps"]
+        names = [step.get("name", "") for step in steps]
+        (index,) = [i for i, step in enumerate(steps) if "check_api_compatibility.py" in step.get("run", "")]
+        if "Publish to PyPI" in names:
+            assert index < names.index("Publish to PyPI")
+        commands.append([line for line in steps[index]["run"].splitlines() if "check_api_compatibility.py" in line])
+    assert commands[0] == commands[1]
+    assert "--wheel" in commands[0][0] and "--npm-package" in commands[0][0]

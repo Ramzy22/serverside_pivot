@@ -152,7 +152,7 @@ const gridOptions = {
   getRowId: p => p.data.__ssrmId,
   columnDefs: [
     { field: 'region', rowGroup: true, hide: true,
-      valueFormatter: p => p.data?.__ssrmLabels?.region ?? p.value },
+      valueFormatter: p => (p.data?.__ssrmLabels ? p.data.__ssrmLabels.region ?? '(Blank)' : p.value) },
     { field: 'amount', aggFunc: 'sum' },
   ],
   serverSideDatasource: {
@@ -265,7 +265,7 @@ const transport = new LatestViewportScheduler(
 export const Sales = () => (
   <div style={{ height: '700px' }}>
     <PivotWorkspace
-      table="sales" transport={transport} defaultTheme="bloomberg"
+      table="sales" serverSide transport={transport} defaultTheme="bloomberg"
       rowFields={['region', 'country']} colFields={['year']}
       valConfigs={[{ field: 'revenue', agg: 'sum', label: 'Revenue' }]}
     />

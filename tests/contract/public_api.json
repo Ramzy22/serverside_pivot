@@ -1,0 +1,8442 @@
+{
+ "compatibility": {
+  "pivot_engine.tanstack_adapter": [
+   "TanStackOperation",
+   "TanStackPivotAdapter",
+   "TanStackRequest",
+   "TanStackResponse",
+   "create_tanstack_adapter"
+  ],
+  "pivot_engine.transport": [
+   "TanStackOperation",
+   "TanStackRequest",
+   "TanStackResponse"
+  ],
+  "pivot_engine.transport.contracts": [
+   "TanStackOperation",
+   "TanStackRequest",
+   "TanStackResponse"
+  ],
+  "pivot_engine.transport.ssrm": [
+   "SsrmOptions",
+   "SsrmRequestError"
+  ]
+ },
+ "dash": {
+  "activeReportId": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "autoSizeStrategy": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "availableFieldList": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "string"
+      }
+     }
+    ]
+   }
+  },
+  "cellUpdate": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "cellUpdates": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "object"
+      }
+     }
+    ]
+   }
+  },
+  "chartCanvasPanes": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "shape",
+       "value": {
+        "axisMode": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "barLayout": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "chartHeight": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "number"
+          }
+         ]
+        },
+        "chartSettings": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "shape",
+           "value": {
+            "chartSubtitle": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "string"
+              }
+             ]
+            },
+            "colorPalette": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "string"
+              }
+             ]
+            },
+            "customPaletteColors": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "arrayOf",
+               "value": {
+                "name": "string"
+               }
+              }
+             ]
+            },
+            "decimalPlaces": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "number"
+              }
+             ]
+            },
+            "gradientDirection": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "string"
+              }
+             ]
+            },
+            "gradientOpacity": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "number"
+              }
+             ]
+            },
+            "labelAngle": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "number"
+              }
+             ]
+            },
+            "labelPosition": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "string"
+              }
+             ]
+            },
+            "legendPosition": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "string"
+              }
+             ]
+            },
+            "lineDashStyles": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "object"
+              }
+             ]
+            },
+            "markerShape": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "string"
+              }
+             ]
+            },
+            "markerSize": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "number"
+              }
+             ]
+            },
+            "referenceLines": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "arrayOf",
+               "value": {
+                "name": "object"
+               }
+              }
+             ]
+            },
+            "seriesColors": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "object"
+              }
+             ]
+            },
+            "seriesSort": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "string"
+              }
+             ]
+            },
+            "showAnimations": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "bool"
+              }
+             ]
+            },
+            "showCalloutLabels": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "bool"
+              }
+             ]
+            },
+            "showDataLabels": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "bool"
+              }
+             ]
+            },
+            "showGradient": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "bool"
+              }
+             ]
+            },
+            "showTrendline": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "bool"
+              }
+             ]
+            },
+            "tickCount": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "number"
+              }
+             ]
+            },
+            "trendlineColor": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "string"
+              }
+             ]
+            },
+            "trendlineMode": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "string"
+              }
+             ]
+            },
+            "trendlinePeriod": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "number"
+              }
+             ]
+            },
+            "trendlineWidth": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "number"
+              }
+             ]
+            },
+            "valueFormat": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "string"
+              }
+             ]
+            },
+            "yAxisMax": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "number"
+              }
+             ]
+            },
+            "yAxisMaxRight": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "number"
+              }
+             ]
+            },
+            "yAxisMin": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "number"
+              }
+             ]
+            },
+            "yAxisMinRight": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "number"
+              }
+             ]
+            },
+            "yAxisTitle": {
+             "name": "union",
+             "required": false,
+             "value": [
+              {
+               "name": "string"
+              }
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "chartTitle": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "chartType": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "columnLimit": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "number"
+          }
+         ]
+        },
+        "floating": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "bool"
+          }
+         ]
+        },
+        "hierarchyLevel": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "number"
+          },
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "id": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "interactionMode": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "name": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "orientation": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "rowLimit": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "number"
+          }
+         ]
+        },
+        "serverScope": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "settingsPanelWidth": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "number"
+          }
+         ]
+        },
+        "size": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "number"
+          }
+         ]
+        },
+        "sortMode": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "source": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "width": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "number"
+          }
+         ]
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "chartDefaults": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "chartDefinitions": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "object"
+      }
+     }
+    ]
+   }
+  },
+  "chartEvent": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "chartServerWindow": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "colFields": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "shape",
+       "value": {}
+      }
+     }
+    ]
+   }
+  },
+  "columnOrder": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "string"
+      }
+     }
+    ]
+   }
+  },
+  "columnPinned": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "columnPinning": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "columnSizing": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "columnVisibility": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "conditionalFormatting": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "object"
+      }
+     }
+    ]
+   }
+  },
+  "customDimensions": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "object"
+      }
+     }
+    ]
+   }
+  },
+  "data": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "object"
+      }
+     }
+    ]
+   }
+  },
+  "datasetParameters": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "decimalPlaces": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "number"
+     }
+    ]
+   }
+  },
+  "defaultTheme": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "defaultValueFormat": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "detailConfig": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "detailMode": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "diffConfig": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "drillEndpoint": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "duckdbBundleUrl": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "editLifecycleEvent": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "editState": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "editingConfig": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "expanded": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "bool"
+     },
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "fieldPanelSizes": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "filters": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "fitToWidth": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "bool"
+     }
+    ]
+   }
+  },
+  "grandTotalPosition": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "groupAllowUnbalanced": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "bool"
+     }
+    ]
+   }
+  },
+  "headerFormatting": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "object"
+      }
+     },
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "id": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "immersiveExitPosition": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "immersiveMode": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "bool"
+     }
+    ]
+   }
+  },
+  "loadWebFonts": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "bool"
+     }
+    ]
+   }
+  },
+  "localeText": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "measureAxis": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "measureGroups": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "object"
+      }
+     }
+    ]
+   }
+  },
+  "mergedHeaderSeparator": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "numberGroupSeparator": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "paginationConfig": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "performanceConfig": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "persistence": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "bool"
+     },
+     {
+      "name": "number"
+     },
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "persistence_type": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "pinningOptions": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "pinningPresets": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "object"
+      }
+     }
+    ]
+   }
+  },
+  "pivotTitle": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "reportDef": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "reset": {
+   "required": false,
+   "type": {
+    "name": "any"
+   }
+  },
+  "rowFields": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "shape",
+       "value": {}
+      }
+     }
+    ]
+   }
+  },
+  "rowHeaderLabel": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "rowMove": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "rowPinned": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "rowPinning": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "rowSelection": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "bool"
+     },
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "runtimeRequest": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "runtimeResponse": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "saveViewTrigger": {
+   "required": false,
+   "type": {
+    "name": "any"
+   }
+  },
+  "savedReports": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "object"
+      }
+     }
+    ]
+   }
+  },
+  "savedView": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "selectedRows": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "string"
+      }
+     }
+    ]
+   }
+  },
+  "serverSide": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "bool"
+     }
+    ]
+   }
+  },
+  "setProps": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "func"
+     }
+    ]
+   }
+  },
+  "showColTotals": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "bool"
+     }
+    ]
+   }
+  },
+  "showGrandTotal": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "bool"
+     }
+    ]
+   }
+  },
+  "showRowTotals": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "bool"
+     }
+    ]
+   }
+  },
+  "showSubtotals": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "bool"
+     }
+    ]
+   }
+  },
+  "sortEvent": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "sortLock": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "bool"
+     }
+    ]
+   }
+  },
+  "sortOptions": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "sorting": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "shape",
+       "value": {}
+      }
+     }
+    ]
+   }
+  },
+  "sparklineFields": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "streamUpdates": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "streamingConfig": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "style": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "table": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "tableCanvasSize": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "number"
+     }
+    ]
+   }
+  },
+  "themeOverrides": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "treeConfig": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "uiConfig": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "unbalancedValues": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "shape",
+       "value": {}
+      }
+     }
+    ]
+   }
+  },
+  "unitSuffix": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "valConfigs": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "arrayOf",
+      "value": {
+       "name": "shape",
+       "value": {
+        "agg": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "dataBars": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "bool"
+          }
+         ]
+        },
+        "displayVariant": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "field": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "format": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "formula": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "formulaRef": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "formulaScope": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "headerBg": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "headerColor": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "headerGroup": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "headerStyle": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "object"
+          }
+         ]
+        },
+        "headerTextColor": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "id": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "label": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "percentile": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "number"
+          }
+         ]
+        },
+        "separator": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "shortLabel": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "sparkline": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "bool"
+          },
+          {
+           "name": "object"
+          }
+         ]
+        },
+        "unitSuffix": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "valueScale": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "number"
+          }
+         ]
+        },
+        "weightField": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        },
+        "windowFn": {
+         "name": "union",
+         "required": false,
+         "value": [
+          {
+           "name": "string"
+          }
+         ]
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "validationRules": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  },
+  "valueScale": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "number"
+     }
+    ]
+   }
+  },
+  "viewMode": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "string"
+     }
+    ]
+   }
+  },
+  "viewState": {
+   "required": false,
+   "type": {
+    "name": "union",
+    "value": [
+     {
+      "name": "object"
+     }
+    ]
+   }
+  }
+ },
+ "protocol": {
+  "request": {
+   "$defs": {
+    "exportPayload": {
+     "additionalProperties": true,
+     "allOf": [
+      {
+       "$ref": "#/$defs/jsonObject"
+      },
+      {
+       "else": {
+        "not": {
+         "required": [
+          "jobId"
+         ]
+        }
+       },
+       "if": {
+        "properties": {
+         "action": {
+          "enum": [
+           "status",
+           "cancel"
+          ]
+         }
+        },
+        "required": [
+         "action"
+        ]
+       },
+       "then": {
+        "required": [
+         "jobId"
+        ]
+       },
+       "tsType": "unknown"
+      }
+     ],
+     "properties": {
+      "action": {
+       "enum": [
+        "start",
+        "status",
+        "cancel"
+       ]
+      },
+      "jobId": {
+       "minLength": 1,
+       "type": "string"
+      },
+      "xlsxLargeNumbers": {
+       "enum": [
+        "text",
+        "number"
+       ]
+      }
+     },
+     "type": "object"
+    },
+    "jsonObject": {
+     "additionalProperties": {
+      "$ref": "#/$defs/jsonValue"
+     },
+     "type": "object"
+    },
+    "jsonValue": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "number"
+      },
+      {
+       "type": "string"
+      },
+      {
+       "items": {
+        "$ref": "#/$defs/jsonValue"
+       },
+       "type": "array"
+      },
+      {
+       "$ref": "#/$defs/jsonObject"
+      }
+     ]
+    },
+    "viewState": {
+     "additionalProperties": false,
+     "properties": {
+      "colFields": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "customDimensions": {
+       "items": {
+        "$ref": "#/$defs/jsonObject"
+       },
+       "type": "array"
+      },
+      "detailConfig": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/jsonObject"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "detailMode": {
+       "type": "string"
+      },
+      "expanded": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "$ref": "#/$defs/jsonObject"
+        }
+       ]
+      },
+      "filters": {
+       "$ref": "#/$defs/jsonObject"
+      },
+      "groupAllowUnbalanced": {
+       "type": "boolean"
+      },
+      "immersiveMode": {
+       "type": "boolean"
+      },
+      "measureAxis": {
+       "$ref": "#/$defs/jsonObject"
+      },
+      "reportDef": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/jsonObject"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "rowFields": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "showColTotals": {
+       "type": "boolean"
+      },
+      "showGrandTotal": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "showRowTotals": {
+       "type": "boolean"
+      },
+      "showSubtotals": {
+       "type": "boolean"
+      },
+      "sortOptions": {
+       "$ref": "#/$defs/jsonObject"
+      },
+      "sorting": {
+       "items": {
+        "$ref": "#/$defs/jsonObject"
+       },
+       "type": "array"
+      },
+      "treeConfig": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/jsonObject"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "unbalancedValues": {
+       "anyOf": [
+        {
+         "items": {
+          "$ref": "#/$defs/jsonValue"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "valConfigs": {
+       "items": {
+        "$ref": "#/$defs/jsonObject"
+       },
+       "type": "array"
+      },
+      "viewMode": {
+       "type": "string"
+      }
+     },
+     "type": "object"
+    }
+   },
+   "$id": "https://serverside-pivot.dev/schema/pivot-runtime-request-v1.json",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "$comment": "This conditional only narrows declared fields; it does not add an open object to generated TypeScript.",
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "export"
+       }
+      },
+      "required": [
+       "kind"
+      ]
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/exportPayload"
+       }
+      }
+     },
+     "tsType": "unknown"
+    }
+   ],
+   "properties": {
+    "abortGeneration": {
+     "minimum": 0,
+     "type": "integer"
+    },
+    "cacheKey": {
+     "type": "string"
+    },
+    "clientInstance": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "data",
+      "filter_options",
+      "chart",
+      "detail",
+      "drill",
+      "update",
+      "transaction",
+      "export"
+     ]
+    },
+    "payload": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/exportPayload"
+      },
+      {
+       "$ref": "#/$defs/jsonObject"
+      }
+     ]
+    },
+    "requestId": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "schemaVersion": {
+     "const": 1
+    },
+    "sessionId": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "state": {
+     "$ref": "#/$defs/viewState"
+    },
+    "stateEpoch": {
+     "minimum": 0,
+     "type": "integer"
+    },
+    "table": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "windowSeq": {
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "schemaVersion",
+    "kind",
+    "requestId",
+    "payload"
+   ],
+   "title": "Pivot Runtime Protocol Request V1",
+   "type": "object"
+  },
+  "response": {
+   "$defs": {
+    "exportJobPayload": {
+     "additionalProperties": false,
+     "allOf": [
+      {
+       "else": {
+        "not": {
+         "required": [
+          "payloadRef"
+         ]
+        }
+       },
+       "if": {
+        "properties": {
+         "phase": {
+          "const": "completed"
+         }
+        },
+        "required": [
+         "phase"
+        ]
+       },
+       "then": {
+        "required": [
+         "payloadRef"
+        ]
+       },
+       "tsType": "unknown"
+      }
+     ],
+     "properties": {
+      "bytesWritten": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "jobId": {
+       "minLength": 1,
+       "type": "string"
+      },
+      "payloadRef": {
+       "$ref": "#/$defs/jsonObject",
+       "minProperties": 1
+      },
+      "phase": {
+       "enum": [
+        "queued",
+        "running",
+        "cancelling",
+        "cancelled",
+        "completed",
+        "failed",
+        "interrupted"
+       ]
+      },
+      "rowsWritten": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "totalRows": {
+       "minimum": 0,
+       "type": [
+        "integer",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "jobId",
+      "phase",
+      "rowsWritten",
+      "bytesWritten",
+      "totalRows"
+     ],
+     "type": "object"
+    },
+    "jsonObject": {
+     "additionalProperties": {
+      "$ref": "#/$defs/jsonValue"
+     },
+     "type": "object"
+    },
+    "jsonValue": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "number"
+      },
+      {
+       "type": "string"
+      },
+      {
+       "items": {
+        "$ref": "#/$defs/jsonValue"
+       },
+       "type": "array"
+      },
+      {
+       "$ref": "#/$defs/jsonObject"
+      }
+     ]
+    }
+   },
+   "$id": "https://serverside-pivot.dev/schema/pivot-runtime-response-v1.json",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "$comment": "This conditional only narrows declared fields; it does not add an open object to generated TypeScript.",
+     "if": {
+      "anyOf": [
+       {
+        "properties": {
+         "status": {
+          "const": "export_job"
+         }
+        },
+        "required": [
+         "status"
+        ]
+       },
+       {
+        "properties": {
+         "payload": {
+          "anyOf": [
+           {
+            "required": [
+             "jobId"
+            ]
+           },
+           {
+            "required": [
+             "phase"
+            ]
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "properties": {
+       "kind": {
+        "const": "export"
+       }
+      },
+      "required": [
+       "kind",
+       "payload"
+      ]
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/exportJobPayload"
+       }
+      }
+     },
+     "tsType": "unknown"
+    }
+   ],
+   "properties": {
+    "clientInstance": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "data",
+      "filter_options",
+      "chart",
+      "detail",
+      "drill",
+      "update",
+      "transaction",
+      "export"
+     ]
+    },
+    "message": {
+     "type": "string"
+    },
+    "payload": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/exportJobPayload"
+      },
+      {
+       "$ref": "#/$defs/jsonObject"
+      }
+     ]
+    },
+    "profile": {
+     "$ref": "#/$defs/jsonObject"
+    },
+    "requestId": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "schemaVersion": {
+     "const": 1
+    },
+    "sessionId": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "stateEpoch": {
+     "minimum": 0,
+     "type": "integer"
+    },
+    "status": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "table": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "windowSeq": {
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "schemaVersion",
+    "kind",
+    "status",
+    "payload"
+   ],
+   "title": "Pivot Runtime Protocol Response V1",
+   "type": "object"
+  }
+ },
+ "python": {
+  "pivot_engine": {
+   "DashPivotInstanceConfig": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "pivot_id"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "drill_store_id"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "drill_modal_id"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "drill_table_id"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "close_drill_id"
+     }
+    ],
+    "fields": [
+     "pivot_id",
+     "drill_store_id",
+     "drill_modal_id",
+     "drill_table_id",
+     "close_drill_id"
+    ],
+    "type": "class"
+   },
+   "PivotController": {
+    "constructor": [
+     {
+      "default": ":memory:",
+      "kind": "positional_or_keyword",
+      "name": "backend_uri"
+     },
+     {
+      "default": "memory",
+      "kind": "positional_or_keyword",
+      "name": "cache"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "enable_streaming"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "enable_incremental_views"
+     },
+     {
+      "default": 300,
+      "kind": "positional_or_keyword",
+      "name": "cache_ttl"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "distributed_runtime"
+     },
+     {
+      "default": "memory",
+      "kind": "positional_or_keyword",
+      "name": "cdc_exact_state_store"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "resource_limits"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "resource_governor"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "registered_only"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "bind_values"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "oracle_cancellation"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "oracle_restrict_leaf_partials"
+     },
+     {
+      "kind": "var_keyword",
+      "name": "cache_options"
+     }
+    ],
+    "methods": {
+     "close": [],
+     "load_data_from_arrow": [
+      {
+       "kind": "positional_or_keyword",
+       "name": "table_name"
+      },
+      {
+       "kind": "positional_or_keyword",
+       "name": "arrow_table"
+      },
+      {
+       "default": true,
+       "kind": "positional_or_keyword",
+       "name": "register_checkpoint"
+      }
+     ],
+     "register_ibis_table": [
+      {
+       "kind": "positional_or_keyword",
+       "name": "table_name"
+      },
+      {
+       "kind": "positional_or_keyword",
+       "name": "table_expr"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "backend"
+      },
+      {
+       "default": true,
+       "kind": "keyword_only",
+       "name": "register_checkpoint"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "oracle_cte"
+      },
+      {
+       "default": [],
+       "kind": "keyword_only",
+       "name": "oracle_partition_keys"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "parameters"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "oracle_level_ttl"
+      }
+     ],
+     "register_oracle_table": [
+      {
+       "kind": "positional_or_keyword",
+       "name": "table_name"
+      },
+      {
+       "kind": "positional_or_keyword",
+       "name": "source"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "number_types"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "database"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "oracle_level_ttl"
+      }
+     ],
+     "register_sql_dataset": [
+      {
+       "kind": "positional_or_keyword",
+       "name": "table_name"
+      },
+      {
+       "kind": "positional_or_keyword",
+       "name": "sql"
+      },
+      {
+       "kind": "keyword_only",
+       "name": "schema"
+      },
+      {
+       "kind": "keyword_only",
+       "name": "parameters"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "oracle_level_ttl"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "oracle_cte"
+      },
+      {
+       "default": [],
+       "kind": "keyword_only",
+       "name": "oracle_partition_keys"
+      }
+     ]
+    },
+    "type": "class"
+   },
+   "PivotRequestContext": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "table"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "trigger_prop"
+     },
+     {
+      "default": "anonymous",
+      "kind": "positional_or_keyword",
+      "name": "session_id"
+     },
+     {
+      "default": "default",
+      "kind": "positional_or_keyword",
+      "name": "client_instance"
+     },
+     {
+      "default": 0,
+      "kind": "positional_or_keyword",
+      "name": "state_epoch"
+     },
+     {
+      "default": 0,
+      "kind": "positional_or_keyword",
+      "name": "window_seq"
+     },
+     {
+      "default": 0,
+      "kind": "positional_or_keyword",
+      "name": "abort_generation"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "original_intent"
+     },
+     {
+      "default": "structural",
+      "kind": "positional_or_keyword",
+      "name": "intent"
+     },
+     {
+      "default": 0,
+      "kind": "positional_or_keyword",
+      "name": "col_start"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "col_end"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "needs_col_schema"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "include_grand_total"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "viewport_active"
+     },
+     {
+      "default": 0,
+      "kind": "positional_or_keyword",
+      "name": "start_row"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "end_row"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "request_id"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "cache_key"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "profiling"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "layout_revision"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "layout_manifest"
+     },
+     {
+      "default": [],
+      "kind": "positional_or_keyword",
+      "name": "pinned_column_ids"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "principal"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "row_scope"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "mutation_grant"
+     },
+     {
+      "default": "<WorkloadAccount>",
+      "kind": "positional_or_keyword",
+      "name": "accounting_account"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "dataset_parameters"
+     }
+    ],
+    "fields": [
+     "table",
+     "trigger_prop",
+     "session_id",
+     "client_instance",
+     "state_epoch",
+     "window_seq",
+     "abort_generation",
+     "original_intent",
+     "intent",
+     "col_start",
+     "col_end",
+     "needs_col_schema",
+     "include_grand_total",
+     "viewport_active",
+     "start_row",
+     "end_row",
+     "request_id",
+     "cache_key",
+     "profiling",
+     "layout_revision",
+     "layout_manifest",
+     "pinned_column_ids",
+     "principal",
+     "row_scope",
+     "mutation_grant",
+     "accounting_account",
+     "dataset_parameters"
+    ],
+    "type": "class"
+   },
+   "PivotRuntimeService": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "adapter_getter"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "session_gate"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "debug"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "request_timeout_seconds"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "circuit_breaker"
+     },
+     {
+      "default": 5,
+      "kind": "positional_or_keyword",
+      "name": "circuit_breaker_failures"
+     },
+     {
+      "default": 30.0,
+      "kind": "positional_or_keyword",
+      "name": "circuit_breaker_cooldown_seconds"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "request_coordinator"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "distributed_runtime"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "resource_governor"
+     }
+    ],
+    "methods": {
+     "process": [
+      {
+       "kind": "positional_or_keyword",
+       "name": "state"
+      },
+      {
+       "kind": "positional_or_keyword",
+       "name": "context"
+      }
+     ],
+     "process_async": [
+      {
+       "kind": "positional_or_keyword",
+       "name": "state"
+      },
+      {
+       "kind": "positional_or_keyword",
+       "name": "context"
+      }
+     ]
+    },
+    "type": "class"
+   },
+   "PivotServiceResponse": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "status"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "data"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "total_rows"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "columns"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "filter_options"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "drill_records"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "drill_payload"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "detail_payload"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "data_offset"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "data_version"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "message"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "error_code"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "color_scale_stats"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "col_schema"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "chart_data"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "export_payload"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "transaction_result"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "patch_payload"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "edit_overlay"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "profile"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "formula_errors"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "layout_revision"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "available_fields"
+     }
+    ],
+    "fields": [
+     "status",
+     "data",
+     "total_rows",
+     "columns",
+     "filter_options",
+     "drill_records",
+     "drill_payload",
+     "detail_payload",
+     "data_offset",
+     "data_version",
+     "message",
+     "error_code",
+     "color_scale_stats",
+     "col_schema",
+     "chart_data",
+     "export_payload",
+     "transaction_result",
+     "patch_payload",
+     "edit_overlay",
+     "profile",
+     "formula_errors",
+     "layout_revision",
+     "available_fields"
+    ],
+    "type": "class"
+   },
+   "PivotViewState": {
+    "constructor": [
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "row_fields"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "col_fields"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "val_configs"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "filters"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "custom_dimensions"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "measure_axis"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "sorting"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "sort_options"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "expanded"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "immersive_mode"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "show_row_totals"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "show_col_totals"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "show_subtotals"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "group_allow_unbalanced"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "unbalanced_values"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "show_grand_total"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "layout_mode"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "cell_update"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "cell_updates"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "transaction_request"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "drill_through"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "detail_request"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "export_request"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "viewport"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "chart_request"
+     },
+     {
+      "default": "pivot",
+      "kind": "positional_or_keyword",
+      "name": "view_mode"
+     },
+     {
+      "default": "none",
+      "kind": "positional_or_keyword",
+      "name": "detail_mode"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "tree_config"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "detail_config"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "report_def"
+     }
+    ],
+    "fields": [
+     "row_fields",
+     "col_fields",
+     "val_configs",
+     "filters",
+     "custom_dimensions",
+     "measure_axis",
+     "sorting",
+     "sort_options",
+     "expanded",
+     "immersive_mode",
+     "show_row_totals",
+     "show_col_totals",
+     "show_subtotals",
+     "group_allow_unbalanced",
+     "unbalanced_values",
+     "show_grand_total",
+     "layout_mode",
+     "cell_update",
+     "cell_updates",
+     "transaction_request",
+     "drill_through",
+     "detail_request",
+     "export_request",
+     "viewport",
+     "chart_request",
+     "view_mode",
+     "detail_mode",
+     "tree_config",
+     "detail_config",
+     "report_def"
+    ],
+    "type": "class"
+   },
+   "RuntimeDatasetAuthorizationError": {
+    "constructor": [
+     {
+      "default": "Dataset access is not authorized.",
+      "kind": "positional_or_keyword",
+      "name": "message"
+     }
+    ],
+    "exception": "ValueError",
+    "type": "class"
+   },
+   "RuntimeDatasetAuthorizer": {
+    "constructor": [
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "table_permissions"
+     }
+    ],
+    "type": "class"
+   },
+   "RuntimeHttpGateway": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "runtime_service_getter"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "payload_store"
+     },
+     {
+      "default": "/v1/runtime/payload",
+      "kind": "keyword_only",
+      "name": "payload_url_prefix"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "inline_payload_bytes"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "mutation_authorizer"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "dataset_authorizer"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "distributed_runtime"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "export_payload_metadata"
+     }
+    ],
+    "type": "class"
+   },
+   "RuntimeMutationAuthorizer": {
+    "constructor": [
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "table_permissions"
+     }
+    ],
+    "type": "class"
+   },
+   "ScalablePivotController": {
+    "constructor": [
+     {
+      "default": ":memory:",
+      "kind": "positional_or_keyword",
+      "name": "backend_uri"
+     },
+     {
+      "default": "memory",
+      "kind": "positional_or_keyword",
+      "name": "cache"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "enable_streaming"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "enable_incremental_views"
+     },
+     {
+      "default": 300,
+      "kind": "positional_or_keyword",
+      "name": "cache_ttl"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "distributed_runtime"
+     },
+     {
+      "default": "memory",
+      "kind": "positional_or_keyword",
+      "name": "cdc_exact_state_store"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "resource_limits"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "resource_governor"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "registered_only"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "bind_values"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "oracle_cancellation"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "oracle_restrict_leaf_partials"
+     },
+     {
+      "kind": "var_keyword",
+      "name": "cache_options"
+     }
+    ],
+    "methods": {
+     "close": [],
+     "load_data_from_arrow": [
+      {
+       "kind": "positional_or_keyword",
+       "name": "table_name"
+      },
+      {
+       "kind": "positional_or_keyword",
+       "name": "arrow_table"
+      },
+      {
+       "default": true,
+       "kind": "positional_or_keyword",
+       "name": "register_checkpoint"
+      }
+     ],
+     "register_ibis_table": [
+      {
+       "kind": "positional_or_keyword",
+       "name": "table_name"
+      },
+      {
+       "kind": "positional_or_keyword",
+       "name": "table_expr"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "backend"
+      },
+      {
+       "default": true,
+       "kind": "keyword_only",
+       "name": "register_checkpoint"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "oracle_cte"
+      },
+      {
+       "default": [],
+       "kind": "keyword_only",
+       "name": "oracle_partition_keys"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "parameters"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "oracle_level_ttl"
+      }
+     ],
+     "register_oracle_table": [
+      {
+       "kind": "positional_or_keyword",
+       "name": "table_name"
+      },
+      {
+       "kind": "positional_or_keyword",
+       "name": "source"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "number_types"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "database"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "oracle_level_ttl"
+      }
+     ],
+     "register_sql_dataset": [
+      {
+       "kind": "positional_or_keyword",
+       "name": "table_name"
+      },
+      {
+       "kind": "positional_or_keyword",
+       "name": "sql"
+      },
+      {
+       "kind": "keyword_only",
+       "name": "schema"
+      },
+      {
+       "kind": "keyword_only",
+       "name": "parameters"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "oracle_level_ttl"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "oracle_cte"
+      },
+      {
+       "default": [],
+       "kind": "keyword_only",
+       "name": "oracle_partition_keys"
+      }
+     ]
+    },
+    "type": "class"
+   },
+   "SessionRequestGate": {
+    "constructor": [
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "runtime_state"
+     }
+    ],
+    "type": "class"
+   },
+   "SsrmOptions": {
+    "constructor": [
+     {
+      "default": "_",
+      "kind": "positional_or_keyword",
+      "name": "pivot_result_field_separator"
+     },
+     {
+      "default": 2000,
+      "kind": "positional_or_keyword",
+      "name": "max_pivot_members"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "pivot_row_total_label"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "number_range_inclusive"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "date_range_inclusive"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "record_keys"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "column_fields"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "field_dot_notation"
+     }
+    ],
+    "fields": [
+     "pivot_result_field_separator",
+     "max_pivot_members",
+     "pivot_row_total_label",
+     "number_range_inclusive",
+     "date_range_inclusive",
+     "record_keys",
+     "column_fields",
+     "field_dot_notation"
+    ],
+    "type": "class"
+   },
+   "TanStackOperation": {
+    "members": {
+     "FILTER": "filter",
+     "GET_COLUMNS": "get_columns",
+     "GET_DATA": "get_data",
+     "GET_PAGE_COUNT": "get_page_count",
+     "GET_ROWS": "get_rows",
+     "GET_UNIQUE_VALUES": "get_unique_values",
+     "GROUP": "group",
+     "SORT": "sort"
+    },
+    "type": "enum"
+   },
+   "TanStackPivotAdapter": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "controller"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "debug"
+     }
+    ],
+    "methods": {
+     "load_data": [
+      {
+       "kind": "positional_or_keyword",
+       "name": "data"
+      },
+      {
+       "kind": "positional_or_keyword",
+       "name": "table_name"
+      }
+     ],
+     "push_stream_changes": [
+      {
+       "kind": "positional_or_keyword",
+       "name": "table"
+      },
+      {
+       "kind": "positional_or_keyword",
+       "name": "rows"
+      },
+      {
+       "default": "upsert",
+       "kind": "keyword_only",
+       "name": "mode"
+      },
+      {
+       "default": null,
+       "kind": "keyword_only",
+       "name": "key_fields"
+      },
+      {
+       "default": "push",
+       "kind": "keyword_only",
+       "name": "source"
+      }
+     ]
+    },
+    "type": "class"
+   },
+   "TanStackRequest": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "operation"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "table"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "columns"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "filters"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "sorting"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "grouping"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "aggregations"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "pagination"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "global_filter"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "totals"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "row_totals"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "include_subtotals"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "group_allow_unbalanced"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "unbalanced_values"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "version"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "column_sort_options"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "custom_dimensions"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "measure_axis"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "layout_mode"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "show_subtotal_footers"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "full_export"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "layout_revision"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "layout_manifest"
+     },
+     {
+      "default": [],
+      "kind": "positional_or_keyword",
+      "name": "pinned_column_ids"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "include_source_rows"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "locate_path"
+     }
+    ],
+    "fields": [
+     "operation",
+     "table",
+     "columns",
+     "filters",
+     "sorting",
+     "grouping",
+     "aggregations",
+     "pagination",
+     "global_filter",
+     "totals",
+     "row_totals",
+     "include_subtotals",
+     "group_allow_unbalanced",
+     "unbalanced_values",
+     "version",
+     "column_sort_options",
+     "custom_dimensions",
+     "measure_axis",
+     "layout_mode",
+     "show_subtotal_footers",
+     "full_export",
+     "layout_revision",
+     "layout_manifest",
+     "pinned_column_ids",
+     "include_source_rows",
+     "locate_path"
+    ],
+    "type": "class"
+   },
+   "configure_pivot_execution": {
+    "parameters": [
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "data"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "data_url"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "table"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "adapter"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "server_side"
+     },
+     {
+      "default": "auto",
+      "kind": "keyword_only",
+      "name": "execution_mode"
+     },
+     {
+      "default": "auto",
+      "kind": "keyword_only",
+      "name": "client_engine"
+     },
+     {
+      "default": 50000,
+      "kind": "keyword_only",
+      "name": "client_row_threshold"
+     },
+     {
+      "default": 1000,
+      "kind": "keyword_only",
+      "name": "duckdb_wasm_threshold"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "performance_config"
+     }
+    ],
+    "type": "function"
+   },
+   "create_tanstack_adapter": {
+    "parameters": [
+     {
+      "default": ":memory:",
+      "kind": "positional_or_keyword",
+      "name": "backend_uri"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "debug"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "distributed_runtime"
+     }
+    ],
+    "type": "function"
+   },
+   "register_dash_callbacks_for_instances": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "app"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "runtime_service_getter"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "instances"
+     },
+     {
+      "default": false,
+      "kind": "keyword_only",
+      "name": "debug"
+     }
+    ],
+    "type": "function"
+   },
+   "register_dash_drill_modal_callback": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "app"
+     },
+     {
+      "kind": "keyword_only",
+      "name": "drill_store_id"
+     },
+     {
+      "kind": "keyword_only",
+      "name": "close_drill_id"
+     },
+     {
+      "kind": "keyword_only",
+      "name": "drill_modal_id"
+     },
+     {
+      "kind": "keyword_only",
+      "name": "drill_table_id"
+     }
+    ],
+    "type": "function"
+   },
+   "register_dash_pivot_transport_callback": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "app"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "runtime_service_getter"
+     },
+     {
+      "kind": "keyword_only",
+      "name": "pivot_id"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "drill_store_id"
+     },
+     {
+      "default": false,
+      "kind": "keyword_only",
+      "name": "debug"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "sort_options_default"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "dataset_authorizer"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "principal_getter"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "require_dataset_authorization"
+     }
+    ],
+    "type": "function"
+   },
+   "register_pivot_app": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "app"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "adapter_getter"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "pivot_id"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "debug"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "drill_store_id"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "allowed_drill_tables"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "drill_authorizer"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "runtime_dataset_authorizer"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "runtime_principal_getter"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "dev_unauthenticated"
+     }
+    ],
+    "type": "function"
+   },
+   "register_runtime_http_transport": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "app"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "runtime_service_getter"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "current_user_dependency"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "payload_store"
+     },
+     {
+      "default": "/v1/runtime",
+      "kind": "keyword_only",
+      "name": "route_prefix"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "inline_payload_bytes"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "mutation_authorizer"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "dataset_authorizer"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "distributed_runtime"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "payload_url_prefix"
+     }
+    ],
+    "type": "function"
+   },
+   "register_ssrm_api": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "app"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "runtime_service_getter"
+     },
+     {
+      "default": "/v1/ssrm",
+      "kind": "keyword_only",
+      "name": "route_prefix"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "current_user_dependency"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "dataset_authorizer"
+     },
+     {
+      "default": "<SsrmOptions>",
+      "kind": "keyword_only",
+      "name": "options"
+     }
+    ],
+    "type": "function"
+   },
+   "resolve_client_engine_kind": {
+    "parameters": [
+     {
+      "default": 0,
+      "kind": "keyword_only",
+      "name": "row_count"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "data_url"
+     },
+     {
+      "default": "auto",
+      "kind": "keyword_only",
+      "name": "client_engine"
+     },
+     {
+      "default": 1000,
+      "kind": "keyword_only",
+      "name": "duckdb_wasm_threshold"
+     }
+    ],
+    "type": "function"
+   },
+   "resolve_execution_mode": {
+    "parameters": [
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "data"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "data_url"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "table"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "adapter"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "server_side"
+     },
+     {
+      "default": "auto",
+      "kind": "keyword_only",
+      "name": "execution_mode"
+     },
+     {
+      "default": 50000,
+      "kind": "keyword_only",
+      "name": "client_row_threshold"
+     }
+    ],
+    "type": "function"
+   }
+  },
+  "pivot_engine.complete_rest_api": {
+   "CompletePivotAPI": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "controller"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "mutation_authorizer"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "dataset_authorizer"
+     }
+    ],
+    "methods": {
+     "get_app": []
+    },
+    "type": "class"
+   },
+   "RealTimePivotAPI": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "controller"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "mutation_authorizer"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "dataset_authorizer"
+     }
+    ],
+    "methods": {
+     "get_app": []
+    },
+    "type": "class"
+   },
+   "create_complete_api": {
+    "parameters": [
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "backend_uri"
+     }
+    ],
+    "type": "function"
+   },
+   "create_realtime_api": {
+    "parameters": [
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "backend_uri"
+     }
+    ],
+    "type": "function"
+   }
+  },
+  "pivot_engine.runtime": {
+   "CircuitBreaker": {
+    "constructor": [
+     {
+      "default": 5,
+      "kind": "keyword_only",
+      "name": "failure_threshold"
+     },
+     {
+      "default": 30.0,
+      "kind": "keyword_only",
+      "name": "cooldown_seconds"
+     },
+     {
+      "default": "<builtin_function_or_method>",
+      "kind": "keyword_only",
+      "name": "clock"
+     }
+    ],
+    "type": "class"
+   },
+   "CircuitBreakerOpen": {
+    "constructor": [],
+    "exception": "RuntimeError",
+    "type": "class"
+   },
+   "DashPivotInstanceConfig": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "pivot_id"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "drill_store_id"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "drill_modal_id"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "drill_table_id"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "close_drill_id"
+     }
+    ],
+    "fields": [
+     "pivot_id",
+     "drill_store_id",
+     "drill_modal_id",
+     "drill_table_id",
+     "close_drill_id"
+    ],
+    "type": "class"
+   },
+   "DatasetTableAccess": {
+    "constructor": [
+     {
+      "default": "<frozenset>",
+      "kind": "positional_or_keyword",
+      "name": "roles"
+     },
+     {
+      "default": "<frozenset>",
+      "kind": "positional_or_keyword",
+      "name": "operations"
+     },
+     {
+      "default": "<RowSecurityPolicy>",
+      "kind": "positional_or_keyword",
+      "name": "row_security"
+     }
+    ],
+    "fields": [
+     "roles",
+     "operations",
+     "row_security"
+    ],
+    "type": "class"
+   },
+   "DistributedEditingUnavailable": {
+    "constructor": [],
+    "exception": "RuntimeError",
+    "type": "class"
+   },
+   "DistributedRuntimeConfigurationError": {
+    "constructor": [],
+    "exception": "RuntimeError",
+    "type": "class"
+   },
+   "DistributedRuntimeSettings": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "enabled"
+     },
+     {
+      "default": "",
+      "kind": "positional_or_keyword",
+      "name": "redis_url"
+     },
+     {
+      "default": "",
+      "kind": "positional_or_keyword",
+      "name": "key_prefix"
+     },
+     {
+      "default": "required",
+      "kind": "positional_or_keyword",
+      "name": "tls_verify"
+     },
+     {
+      "default": 120,
+      "kind": "positional_or_keyword",
+      "name": "payload_ttl_seconds"
+     },
+     {
+      "default": 134217728,
+      "kind": "positional_or_keyword",
+      "name": "payload_max_bytes"
+     },
+     {
+      "default": 134217728,
+      "kind": "positional_or_keyword",
+      "name": "payload_total_max_bytes"
+     }
+    ],
+    "fields": [
+     "enabled",
+     "redis_url",
+     "key_prefix",
+     "tls_verify",
+     "payload_ttl_seconds",
+     "payload_max_bytes",
+     "payload_total_max_bytes"
+    ],
+    "type": "class"
+   },
+   "DistributedRuntimeUnavailable": {
+    "constructor": [],
+    "exception": "RuntimeError",
+    "type": "class"
+   },
+   "InMemoryFixedWindowRateLimiter": {
+    "constructor": [
+     {
+      "kind": "keyword_only",
+      "name": "limit"
+     },
+     {
+      "kind": "keyword_only",
+      "name": "window_seconds"
+     }
+    ],
+    "type": "class"
+   },
+   "MutationGrant": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "table"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "subject"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "row_constraints"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "allowed_columns"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "allowed_operations"
+     }
+    ],
+    "fields": [
+     "table",
+     "subject",
+     "row_constraints",
+     "allowed_columns",
+     "allowed_operations"
+    ],
+    "type": "class"
+   },
+   "MutationTableAccess": {
+    "constructor": [
+     {
+      "default": "<frozenset>",
+      "kind": "positional_or_keyword",
+      "name": "roles"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "columns"
+     },
+     {
+      "default": "<frozenset>",
+      "kind": "positional_or_keyword",
+      "name": "operations"
+     }
+    ],
+    "fields": [
+     "roles",
+     "columns",
+     "operations"
+    ],
+    "type": "class"
+   },
+   "PivotRequestContext": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "table"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "trigger_prop"
+     },
+     {
+      "default": "anonymous",
+      "kind": "positional_or_keyword",
+      "name": "session_id"
+     },
+     {
+      "default": "default",
+      "kind": "positional_or_keyword",
+      "name": "client_instance"
+     },
+     {
+      "default": 0,
+      "kind": "positional_or_keyword",
+      "name": "state_epoch"
+     },
+     {
+      "default": 0,
+      "kind": "positional_or_keyword",
+      "name": "window_seq"
+     },
+     {
+      "default": 0,
+      "kind": "positional_or_keyword",
+      "name": "abort_generation"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "original_intent"
+     },
+     {
+      "default": "structural",
+      "kind": "positional_or_keyword",
+      "name": "intent"
+     },
+     {
+      "default": 0,
+      "kind": "positional_or_keyword",
+      "name": "col_start"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "col_end"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "needs_col_schema"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "include_grand_total"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "viewport_active"
+     },
+     {
+      "default": 0,
+      "kind": "positional_or_keyword",
+      "name": "start_row"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "end_row"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "request_id"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "cache_key"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "profiling"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "layout_revision"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "layout_manifest"
+     },
+     {
+      "default": [],
+      "kind": "positional_or_keyword",
+      "name": "pinned_column_ids"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "principal"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "row_scope"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "mutation_grant"
+     },
+     {
+      "default": "<WorkloadAccount>",
+      "kind": "positional_or_keyword",
+      "name": "accounting_account"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "dataset_parameters"
+     }
+    ],
+    "fields": [
+     "table",
+     "trigger_prop",
+     "session_id",
+     "client_instance",
+     "state_epoch",
+     "window_seq",
+     "abort_generation",
+     "original_intent",
+     "intent",
+     "col_start",
+     "col_end",
+     "needs_col_schema",
+     "include_grand_total",
+     "viewport_active",
+     "start_row",
+     "end_row",
+     "request_id",
+     "cache_key",
+     "profiling",
+     "layout_revision",
+     "layout_manifest",
+     "pinned_column_ids",
+     "principal",
+     "row_scope",
+     "mutation_grant",
+     "accounting_account",
+     "dataset_parameters"
+    ],
+    "type": "class"
+   },
+   "PivotRequestTimeout": {
+    "constructor": [
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "detail"
+     }
+    ],
+    "exception": "TimeoutError",
+    "type": "class"
+   },
+   "PivotRuntimeService": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "adapter_getter"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "session_gate"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "debug"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "request_timeout_seconds"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "circuit_breaker"
+     },
+     {
+      "default": 5,
+      "kind": "positional_or_keyword",
+      "name": "circuit_breaker_failures"
+     },
+     {
+      "default": 30.0,
+      "kind": "positional_or_keyword",
+      "name": "circuit_breaker_cooldown_seconds"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "request_coordinator"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "distributed_runtime"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "resource_governor"
+     }
+    ],
+    "methods": {
+     "process": [
+      {
+       "kind": "positional_or_keyword",
+       "name": "state"
+      },
+      {
+       "kind": "positional_or_keyword",
+       "name": "context"
+      }
+     ],
+     "process_async": [
+      {
+       "kind": "positional_or_keyword",
+       "name": "state"
+      },
+      {
+       "kind": "positional_or_keyword",
+       "name": "context"
+      }
+     ]
+    },
+    "type": "class"
+   },
+   "PivotServiceResponse": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "status"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "data"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "total_rows"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "columns"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "filter_options"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "drill_records"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "drill_payload"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "detail_payload"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "data_offset"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "data_version"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "message"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "error_code"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "color_scale_stats"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "col_schema"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "chart_data"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "export_payload"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "transaction_result"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "patch_payload"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "edit_overlay"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "profile"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "formula_errors"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "layout_revision"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "available_fields"
+     }
+    ],
+    "fields": [
+     "status",
+     "data",
+     "total_rows",
+     "columns",
+     "filter_options",
+     "drill_records",
+     "drill_payload",
+     "detail_payload",
+     "data_offset",
+     "data_version",
+     "message",
+     "error_code",
+     "color_scale_stats",
+     "col_schema",
+     "chart_data",
+     "export_payload",
+     "transaction_result",
+     "patch_payload",
+     "edit_overlay",
+     "profile",
+     "formula_errors",
+     "layout_revision",
+     "available_fields"
+    ],
+    "type": "class"
+   },
+   "PivotViewState": {
+    "constructor": [
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "row_fields"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "col_fields"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "val_configs"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "filters"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "custom_dimensions"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "measure_axis"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "sorting"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "sort_options"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "expanded"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "immersive_mode"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "show_row_totals"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "show_col_totals"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "show_subtotals"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "group_allow_unbalanced"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "unbalanced_values"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "show_grand_total"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "layout_mode"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "cell_update"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "cell_updates"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "transaction_request"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "drill_through"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "detail_request"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "export_request"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "viewport"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "chart_request"
+     },
+     {
+      "default": "pivot",
+      "kind": "positional_or_keyword",
+      "name": "view_mode"
+     },
+     {
+      "default": "none",
+      "kind": "positional_or_keyword",
+      "name": "detail_mode"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "tree_config"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "detail_config"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "report_def"
+     }
+    ],
+    "fields": [
+     "row_fields",
+     "col_fields",
+     "val_configs",
+     "filters",
+     "custom_dimensions",
+     "measure_axis",
+     "sorting",
+     "sort_options",
+     "expanded",
+     "immersive_mode",
+     "show_row_totals",
+     "show_col_totals",
+     "show_subtotals",
+     "group_allow_unbalanced",
+     "unbalanced_values",
+     "show_grand_total",
+     "layout_mode",
+     "cell_update",
+     "cell_updates",
+     "transaction_request",
+     "drill_through",
+     "detail_request",
+     "export_request",
+     "viewport",
+     "chart_request",
+     "view_mode",
+     "detail_mode",
+     "tree_config",
+     "detail_config",
+     "report_def"
+    ],
+    "type": "class"
+   },
+   "ProductionSecuritySettings": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "environment"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "public_origin"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "trusted_hosts"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "trusted_proxy_networks"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "content_security_policy"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "rate_limit_redis_url"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "rate_limit_requests"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "rate_limit_window_seconds"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "max_request_bytes"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "csrf_cookie_name"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "csrf_header_name"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "jwt_active_kid"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "jwt_keys_json"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "jwt_issuer"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "jwt_audience"
+     }
+    ],
+    "fields": [
+     "environment",
+     "public_origin",
+     "trusted_hosts",
+     "trusted_proxy_networks",
+     "content_security_policy",
+     "rate_limit_redis_url",
+     "rate_limit_requests",
+     "rate_limit_window_seconds",
+     "max_request_bytes",
+     "csrf_cookie_name",
+     "csrf_header_name",
+     "jwt_active_kid",
+     "jwt_keys_json",
+     "jwt_issuer",
+     "jwt_audience"
+    ],
+    "type": "class"
+   },
+   "RUNTIME_PROTOCOL_NAME": {
+    "type": "constant",
+    "value": "pivot-runtime"
+   },
+   "RUNTIME_SCHEMA_VERSION": {
+    "type": "constant",
+    "value": 1
+   },
+   "RedisFixedWindowRateLimiter": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "redis_url"
+     },
+     {
+      "kind": "keyword_only",
+      "name": "limit"
+     },
+     {
+      "kind": "keyword_only",
+      "name": "window_seconds"
+     }
+    ],
+    "type": "class"
+   },
+   "RedisRuntimeState": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "settings"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "client"
+     }
+    ],
+    "type": "class"
+   },
+   "RowScopeAuthorizationError": {
+    "constructor": [],
+    "exception": "ValueError",
+    "type": "class"
+   },
+   "RowScopeGrant": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "table"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "subject"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "field_values"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "scope_fingerprint"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "dataset_parameters"
+     }
+    ],
+    "fields": [
+     "table",
+     "subject",
+     "field_values",
+     "scope_fingerprint",
+     "dataset_parameters"
+    ],
+    "type": "class"
+   },
+   "RowSecurityPolicy": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "mode"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "claim_to_field"
+     }
+    ],
+    "fields": [
+     "mode",
+     "claim_to_field"
+    ],
+    "type": "class"
+   },
+   "RuntimeContractError": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "message"
+     },
+     {
+      "default": "invalid_runtime_request",
+      "kind": "keyword_only",
+      "name": "code"
+     }
+    ],
+    "exception": "ValueError",
+    "type": "class"
+   },
+   "RuntimeDatasetAuthorizationError": {
+    "constructor": [
+     {
+      "default": "Dataset access is not authorized.",
+      "kind": "positional_or_keyword",
+      "name": "message"
+     }
+    ],
+    "exception": "ValueError",
+    "type": "class"
+   },
+   "RuntimeDatasetAuthorizer": {
+    "constructor": [
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "table_permissions"
+     }
+    ],
+    "type": "class"
+   },
+   "RuntimeHttpGateway": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "runtime_service_getter"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "payload_store"
+     },
+     {
+      "default": "/v1/runtime/payload",
+      "kind": "keyword_only",
+      "name": "payload_url_prefix"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "inline_payload_bytes"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "mutation_authorizer"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "dataset_authorizer"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "distributed_runtime"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "export_payload_metadata"
+     }
+    ],
+    "type": "class"
+   },
+   "RuntimeMutationAuthorizationError": {
+    "constructor": [
+     {
+      "default": "Mutation is not authorized.",
+      "kind": "positional_or_keyword",
+      "name": "message"
+     }
+    ],
+    "exception": "ValueError",
+    "type": "class"
+   },
+   "RuntimeMutationAuthorizer": {
+    "constructor": [
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "table_permissions"
+     }
+    ],
+    "type": "class"
+   },
+   "RuntimeRequestCoordinator": {
+    "constructor": [
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "session_gate"
+     }
+    ],
+    "type": "class"
+   },
+   "RuntimeRequestLifecycle": {
+    "constructor": [
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "session_gate"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "request_coordinator"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "request_timeout_seconds"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "circuit_breaker"
+     },
+     {
+      "default": 5,
+      "kind": "keyword_only",
+      "name": "circuit_breaker_failures"
+     },
+     {
+      "default": 30.0,
+      "kind": "keyword_only",
+      "name": "circuit_breaker_cooldown_seconds"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "resource_governor"
+     }
+    ],
+    "type": "class"
+   },
+   "SessionRequestGate": {
+    "constructor": [
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "runtime_state"
+     }
+    ],
+    "type": "class"
+   },
+   "SsrmOptions": {
+    "constructor": [
+     {
+      "default": "_",
+      "kind": "positional_or_keyword",
+      "name": "pivot_result_field_separator"
+     },
+     {
+      "default": 2000,
+      "kind": "positional_or_keyword",
+      "name": "max_pivot_members"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "pivot_row_total_label"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "number_range_inclusive"
+     },
+     {
+      "default": false,
+      "kind": "positional_or_keyword",
+      "name": "date_range_inclusive"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "record_keys"
+     },
+     {
+      "default": "<factory>",
+      "kind": "positional_or_keyword",
+      "name": "column_fields"
+     },
+     {
+      "default": true,
+      "kind": "positional_or_keyword",
+      "name": "field_dot_notation"
+     }
+    ],
+    "fields": [
+     "pivot_result_field_separator",
+     "max_pivot_members",
+     "pivot_row_total_label",
+     "number_range_inclusive",
+     "date_range_inclusive",
+     "record_keys",
+     "column_fields",
+     "field_dot_notation"
+    ],
+    "type": "class"
+   },
+   "SsrmRuntimeService": {
+    "constructor": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "runtime_service_getter"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "dataset_authorizer"
+     },
+     {
+      "default": "<SsrmOptions>",
+      "kind": "keyword_only",
+      "name": "options"
+     }
+    ],
+    "type": "class"
+   },
+   "distributed_runtime_from_env": {
+    "parameters": [
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "client"
+     }
+    ],
+    "type": "function"
+   },
+   "install_asgi_security": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "app"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "settings"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "rate_limiter"
+     }
+    ],
+    "type": "function"
+   },
+   "install_flask_security": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "server"
+     },
+     {
+      "default": null,
+      "kind": "positional_or_keyword",
+      "name": "settings"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "rate_limiter"
+     }
+    ],
+    "type": "function"
+   },
+   "register_dash_callbacks_for_instances": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "app"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "runtime_service_getter"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "instances"
+     },
+     {
+      "default": false,
+      "kind": "keyword_only",
+      "name": "debug"
+     }
+    ],
+    "type": "function"
+   },
+   "register_dash_drill_modal_callback": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "app"
+     },
+     {
+      "kind": "keyword_only",
+      "name": "drill_store_id"
+     },
+     {
+      "kind": "keyword_only",
+      "name": "close_drill_id"
+     },
+     {
+      "kind": "keyword_only",
+      "name": "drill_modal_id"
+     },
+     {
+      "kind": "keyword_only",
+      "name": "drill_table_id"
+     }
+    ],
+    "type": "function"
+   },
+   "register_dash_pivot_transport_callback": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "app"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "runtime_service_getter"
+     },
+     {
+      "kind": "keyword_only",
+      "name": "pivot_id"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "drill_store_id"
+     },
+     {
+      "default": false,
+      "kind": "keyword_only",
+      "name": "debug"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "sort_options_default"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "dataset_authorizer"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "principal_getter"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "require_dataset_authorization"
+     }
+    ],
+    "type": "function"
+   },
+   "register_runtime_http_transport": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "app"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "runtime_service_getter"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "current_user_dependency"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "payload_store"
+     },
+     {
+      "default": "/v1/runtime",
+      "kind": "keyword_only",
+      "name": "route_prefix"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "inline_payload_bytes"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "mutation_authorizer"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "dataset_authorizer"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "distributed_runtime"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "payload_url_prefix"
+     }
+    ],
+    "type": "function"
+   },
+   "register_ssrm_api": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "app"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "runtime_service_getter"
+     },
+     {
+      "default": "/v1/ssrm",
+      "kind": "keyword_only",
+      "name": "route_prefix"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "current_user_dependency"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "dataset_authorizer"
+     },
+     {
+      "default": "<SsrmOptions>",
+      "kind": "keyword_only",
+      "name": "options"
+     }
+    ],
+    "type": "function"
+   },
+   "safe_int": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "value"
+     },
+     {
+      "default": 0,
+      "kind": "positional_or_keyword",
+      "name": "default"
+     }
+    ],
+    "type": "function"
+   },
+   "validate_runtime_request_v1": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "value"
+     }
+    ],
+    "type": "function"
+   },
+   "validate_runtime_response_v1": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "value"
+     },
+     {
+      "default": true,
+      "kind": "keyword_only",
+      "name": "copy"
+     }
+    ],
+    "type": "function"
+   }
+  },
+  "streamlit_serverside_pivot": {
+   "pivot_routes": {
+    "parameters": [],
+    "type": "function"
+   },
+   "pivot_workspace": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "table"
+     },
+     {
+      "default": "/v1/runtime",
+      "kind": "keyword_only",
+      "name": "runtime_endpoint"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "key"
+     },
+     {
+      "default": true,
+      "kind": "keyword_only",
+      "name": "server_side"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "row_fields"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "col_fields"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "val_configs"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "view_state"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "transport_headers"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "on_view_state_change"
+     },
+     {
+      "kind": "var_keyword",
+      "name": "configuration"
+     }
+    ],
+    "type": "function"
+   },
+   "st_serverside_pivot": {
+    "parameters": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "adapter"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "table"
+     },
+     {
+      "kind": "keyword_only",
+      "name": "key"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "row_fields"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "col_fields"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "val_configs"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "view_state"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "on_view_state_change"
+     },
+     {
+      "kind": "var_keyword",
+      "name": "configuration"
+     }
+    ],
+    "type": "function"
+   }
+  }
+ },
+ "routes": [
+  "GET /health",
+  "POST /v1/runtime",
+  "GET /v1/runtime/payload/{token}",
+  "POST /v1/runtime/subscription",
+  "POST /v1/runtime/stream",
+  "POST /v1/ssrm/{table}/rows",
+  "POST /v1/ssrm/{table}/filter-values",
+  "WS /ws/pivot/{connection_id}",
+  "GET /api/drill-through"
+ ],
+ "ssrm": {
+  "aggregation_avg": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      }
+     ],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "avg",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "grandTotalData": {
+     "amount": "-10.05000000000000"
+    },
+    "rowCount": 4,
+    "rowData": [
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": ""
+      },
+      "amount": "2.20000000000000",
+      "region": "{\"type\":\"str\",\"value\":\"\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"APAC\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "APAC"
+      },
+      "amount": "-25.75000000000000",
+      "region": "{\"type\":\"str\",\"value\":\"APAC\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"EMEA\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "EMEA"
+      },
+      "amount": "-2.15000000000000",
+      "region": "{\"type\":\"str\",\"value\":\"EMEA\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"none\\\",\\\"value\\\":null,\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": null
+      },
+      "amount": "1.10000000000000",
+      "region": "{\"type\":\"none\",\"value\":null,\"version\":1}"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "aggregation_count": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      }
+     ],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "count",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "grandTotalData": {
+     "amount": 8
+    },
+    "rowCount": 4,
+    "rowData": [
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": ""
+      },
+      "amount": 1,
+      "region": "{\"type\":\"str\",\"value\":\"\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"APAC\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "APAC"
+      },
+      "amount": 3,
+      "region": "{\"type\":\"str\",\"value\":\"APAC\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"EMEA\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "EMEA"
+      },
+      "amount": 3,
+      "region": "{\"type\":\"str\",\"value\":\"EMEA\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"none\\\",\\\"value\\\":null,\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": null
+      },
+      "amount": 1,
+      "region": "{\"type\":\"none\",\"value\":null,\"version\":1}"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "aggregation_max": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      }
+     ],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "max",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "grandTotalData": {
+     "amount": "10.50"
+    },
+    "rowCount": 4,
+    "rowData": [
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": ""
+      },
+      "amount": "2.20",
+      "region": "{\"type\":\"str\",\"value\":\"\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"APAC\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "APAC"
+      },
+      "amount": "7.75",
+      "region": "{\"type\":\"str\",\"value\":\"APAC\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"EMEA\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "EMEA"
+      },
+      "amount": "10.50",
+      "region": "{\"type\":\"str\",\"value\":\"EMEA\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"none\\\",\\\"value\\\":null,\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": null
+      },
+      "amount": "1.10",
+      "region": "{\"type\":\"none\",\"value\":null,\"version\":1}"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "aggregation_min": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      }
+     ],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "min",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "grandTotalData": {
+     "amount": "-90.00"
+    },
+    "rowCount": 4,
+    "rowData": [
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": ""
+      },
+      "amount": "2.20",
+      "region": "{\"type\":\"str\",\"value\":\"\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"APAC\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "APAC"
+      },
+      "amount": "-90.00",
+      "region": "{\"type\":\"str\",\"value\":\"APAC\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"EMEA\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "EMEA"
+      },
+      "amount": "-20.25",
+      "region": "{\"type\":\"str\",\"value\":\"EMEA\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"none\\\",\\\"value\\\":null,\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": null
+      },
+      "amount": "1.10",
+      "region": "{\"type\":\"none\",\"value\":null,\"version\":1}"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "aggregation_sum": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      }
+     ],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "sum",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "grandTotalData": {
+     "amount": "-80.40"
+    },
+    "rowCount": 4,
+    "rowData": [
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": ""
+      },
+      "amount": "2.20",
+      "region": "{\"type\":\"str\",\"value\":\"\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"APAC\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "APAC"
+      },
+      "amount": "-77.25",
+      "region": "{\"type\":\"str\",\"value\":\"APAC\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"EMEA\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "EMEA"
+      },
+      "amount": "-6.45",
+      "region": "{\"type\":\"str\",\"value\":\"EMEA\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"none\\\",\\\"value\\\":null,\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": null
+      },
+      "amount": "1.10",
+      "region": "{\"type\":\"none\",\"value\":null,\"version\":1}"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "children": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [
+      "EMEA"
+     ],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      },
+      {
+       "displayName": "product",
+       "field": "product",
+       "id": "product"
+      }
+     ],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "sum",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 2,
+    "rowData": [
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"EMEA\\\",\\\"version\\\":1}\",\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"Bonds\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "product": "Bonds",
+       "region": "EMEA"
+      },
+      "amount": "13.80",
+      "product": "{\"type\":\"str\",\"value\":\"Bonds\",\"version\":1}",
+      "region": "{\"type\":\"str\",\"value\":\"EMEA\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"EMEA\\\",\\\"version\\\":1}\",\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"Rates\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "product": "Rates",
+       "region": "EMEA"
+      },
+      "amount": "-20.25",
+      "product": "{\"type\":\"str\",\"value\":\"Rates\",\"version\":1}",
+      "region": "{\"type\":\"str\",\"value\":\"EMEA\",\"version\":1}"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "children_of_null": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [
+      "{\"type\":\"none\",\"value\":null,\"version\":1}"
+     ],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      },
+      {
+       "displayName": "product",
+       "field": "product",
+       "id": "product"
+      }
+     ],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "sum",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 1,
+    "rowData": [
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"none\\\",\\\"value\\\":null,\\\"version\\\":1}\",\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"Rates\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "product": "Rates",
+       "region": null
+      },
+      "amount": "1.10",
+      "product": "{\"type\":\"str\",\"value\":\"Rates\",\"version\":1}",
+      "region": "{\"type\":\"none\",\"value\":null,\"version\":1}"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "error_advanced_filter": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "conditions": [],
+      "filterType": "join",
+      "type": "AND"
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "code": "ssrm_unsupported_filter",
+    "message": "<text>"
+   },
+   "status": 422
+  },
+  "error_filter_values_unknown_column": {
+   "request": {
+    "body": {
+     "field": "nope"
+    },
+    "route": "filter-values"
+   },
+   "response": {
+    "code": "ssrm_unknown_column",
+    "message": "<text>"
+   },
+   "status": 422
+  },
+  "error_invalid_value": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "quantity": {
+       "filter": "many",
+       "filterType": "number",
+       "type": "equals"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "code": "ssrm_invalid_value",
+    "message": "<text>"
+   },
+   "status": 422
+  },
+  "error_invalid_window": {
+   "request": {
+    "body": {
+     "endRow": 1,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [],
+     "startRow": 5,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "code": "ssrm_invalid_request",
+    "message": "<text>"
+   },
+   "status": 422
+  },
+  "error_not_authorized": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows",
+    "table": "secret"
+   },
+   "response": {
+    "code": "authorization_denied",
+    "message": "<text>"
+   },
+   "status": 403
+  },
+  "error_unknown_column": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "nope",
+       "field": "nope",
+       "id": "nope"
+      }
+     ],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "code": "ssrm_unknown_column",
+    "message": "<text>"
+   },
+   "status": 422
+  },
+  "error_unsupported_aggregation": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      },
+      {
+       "displayName": "product",
+       "field": "product",
+       "id": "product"
+      }
+     ],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "first",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "code": "ssrm_unsupported_aggregation",
+    "message": "<text>"
+   },
+   "status": 422
+  },
+  "error_unsupported_filter": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "region": {
+       "filter": "E",
+       "filterType": "text",
+       "type": "matches"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "code": "ssrm_unsupported_filter",
+    "message": "<text>"
+   },
+   "status": 422
+  },
+  "filter_blank": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "region": {
+       "filterType": "text",
+       "type": "blank"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 2,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"5\\\",\\\"version\\\":1}\"]",
+      "amount": "1.10",
+      "order_id": 5,
+      "product": "Rates",
+      "quantity": 4,
+      "region": null,
+      "traded": "2025-01-05",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"6\\\",\\\"version\\\":1}\"]",
+      "amount": "2.20",
+      "order_id": 6,
+      "product": "Bonds",
+      "quantity": 5,
+      "region": "",
+      "traded": "2025-01-06",
+      "year": "2024"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_date_equals": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "traded": {
+       "dateFrom": "2025-01-02 00:00:00",
+       "dateTo": null,
+       "filterType": "date",
+       "type": "equals"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 1,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"2\\\",\\\"version\\\":1}\"]",
+      "amount": "-20.25",
+      "order_id": 2,
+      "product": "Rates",
+      "quantity": 1,
+      "region": "EMEA",
+      "traded": "2025-01-02",
+      "year": "2025"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_date_in_range": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "traded": {
+       "dateFrom": "2025-01-01 00:00:00",
+       "dateTo": "2025-01-04 00:00:00",
+       "filterType": "date",
+       "type": "inRange"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 2,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"2\\\",\\\"version\\\":1}\"]",
+      "amount": "-20.25",
+      "order_id": 2,
+      "product": "Rates",
+      "quantity": 1,
+      "region": "EMEA",
+      "traded": "2025-01-02",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"3\\\",\\\"version\\\":1}\"]",
+      "amount": "5.00",
+      "order_id": 3,
+      "product": "Bonds",
+      "quantity": 2,
+      "region": "APAC",
+      "traded": "2025-01-03",
+      "year": "2024"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_multi": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "region": {
+       "filterModels": [
+        {
+         "filter": "A",
+         "filterType": "text",
+         "type": "contains"
+        },
+        {
+         "filterType": "set",
+         "values": [
+          "EMEA"
+         ]
+        }
+       ],
+       "filterType": "multi"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 3,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"1\\\",\\\"version\\\":1}\"]",
+      "amount": "10.50",
+      "order_id": 1,
+      "product": "Bonds",
+      "quantity": 0,
+      "region": "EMEA",
+      "traded": "2025-01-01",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"2\\\",\\\"version\\\":1}\"]",
+      "amount": "-20.25",
+      "order_id": 2,
+      "product": "Rates",
+      "quantity": 1,
+      "region": "EMEA",
+      "traded": "2025-01-02",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"7\\\",\\\"version\\\":1}\"]",
+      "amount": "3.30",
+      "order_id": 7,
+      "product": "Bonds",
+      "quantity": 6,
+      "region": "EMEA",
+      "traded": "2025-01-07",
+      "year": "2025"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_not_blank": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "region": {
+       "filterType": "text",
+       "type": "notBlank"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 6,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"1\\\",\\\"version\\\":1}\"]",
+      "amount": "10.50",
+      "order_id": 1,
+      "product": "Bonds",
+      "quantity": 0,
+      "region": "EMEA",
+      "traded": "2025-01-01",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"2\\\",\\\"version\\\":1}\"]",
+      "amount": "-20.25",
+      "order_id": 2,
+      "product": "Rates",
+      "quantity": 1,
+      "region": "EMEA",
+      "traded": "2025-01-02",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"3\\\",\\\"version\\\":1}\"]",
+      "amount": "5.00",
+      "order_id": 3,
+      "product": "Bonds",
+      "quantity": 2,
+      "region": "APAC",
+      "traded": "2025-01-03",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"4\\\",\\\"version\\\":1}\"]",
+      "amount": "7.75",
+      "order_id": 4,
+      "product": "Options",
+      "quantity": 3,
+      "region": "APAC",
+      "traded": "2025-01-04",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"7\\\",\\\"version\\\":1}\"]",
+      "amount": "3.30",
+      "order_id": 7,
+      "product": "Bonds",
+      "quantity": 6,
+      "region": "EMEA",
+      "traded": "2025-01-07",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"8\\\",\\\"version\\\":1}\"]",
+      "amount": "-90.00",
+      "order_id": 8,
+      "product": "Rates",
+      "quantity": null,
+      "region": "APAC",
+      "traded": "2025-01-08",
+      "year": "2024"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_number_equals": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "quantity": {
+       "filter": 0,
+       "filterType": "number",
+       "type": "equals"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 1,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"1\\\",\\\"version\\\":1}\"]",
+      "amount": "10.50",
+      "order_id": 1,
+      "product": "Bonds",
+      "quantity": 0,
+      "region": "EMEA",
+      "traded": "2025-01-01",
+      "year": "2024"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_number_greater": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "quantity": {
+       "filter": 2,
+       "filterType": "number",
+       "type": "greaterThan"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 4,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"4\\\",\\\"version\\\":1}\"]",
+      "amount": "7.75",
+      "order_id": 4,
+      "product": "Options",
+      "quantity": 3,
+      "region": "APAC",
+      "traded": "2025-01-04",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"5\\\",\\\"version\\\":1}\"]",
+      "amount": "1.10",
+      "order_id": 5,
+      "product": "Rates",
+      "quantity": 4,
+      "region": null,
+      "traded": "2025-01-05",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"6\\\",\\\"version\\\":1}\"]",
+      "amount": "2.20",
+      "order_id": 6,
+      "product": "Bonds",
+      "quantity": 5,
+      "region": "",
+      "traded": "2025-01-06",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"7\\\",\\\"version\\\":1}\"]",
+      "amount": "3.30",
+      "order_id": 7,
+      "product": "Bonds",
+      "quantity": 6,
+      "region": "EMEA",
+      "traded": "2025-01-07",
+      "year": "2025"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_number_in_range": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "quantity": {
+       "filter": 1,
+       "filterTo": 4,
+       "filterType": "number",
+       "type": "inRange"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 2,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"3\\\",\\\"version\\\":1}\"]",
+      "amount": "5.00",
+      "order_id": 3,
+      "product": "Bonds",
+      "quantity": 2,
+      "region": "APAC",
+      "traded": "2025-01-03",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"4\\\",\\\"version\\\":1}\"]",
+      "amount": "7.75",
+      "order_id": 4,
+      "product": "Options",
+      "quantity": 3,
+      "region": "APAC",
+      "traded": "2025-01-04",
+      "year": "2025"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_number_less_or_equal": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "quantity": {
+       "filter": 2,
+       "filterType": "number",
+       "type": "lessThanOrEqual"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 3,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"1\\\",\\\"version\\\":1}\"]",
+      "amount": "10.50",
+      "order_id": 1,
+      "product": "Bonds",
+      "quantity": 0,
+      "region": "EMEA",
+      "traded": "2025-01-01",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"2\\\",\\\"version\\\":1}\"]",
+      "amount": "-20.25",
+      "order_id": 2,
+      "product": "Rates",
+      "quantity": 1,
+      "region": "EMEA",
+      "traded": "2025-01-02",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"3\\\",\\\"version\\\":1}\"]",
+      "amount": "5.00",
+      "order_id": 3,
+      "product": "Bonds",
+      "quantity": 2,
+      "region": "APAC",
+      "traded": "2025-01-03",
+      "year": "2024"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_or": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "quantity": {
+       "conditions": [
+        {
+         "filter": 1,
+         "filterType": "number",
+         "type": "equals"
+        },
+        {
+         "filter": 5,
+         "filterType": "number",
+         "type": "equals"
+        }
+       ],
+       "filterType": "number",
+       "operator": "OR"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 2,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"2\\\",\\\"version\\\":1}\"]",
+      "amount": "-20.25",
+      "order_id": 2,
+      "product": "Rates",
+      "quantity": 1,
+      "region": "EMEA",
+      "traded": "2025-01-02",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"6\\\",\\\"version\\\":1}\"]",
+      "amount": "2.20",
+      "order_id": 6,
+      "product": "Bonds",
+      "quantity": 5,
+      "region": "",
+      "traded": "2025-01-06",
+      "year": "2024"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_set": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "region": {
+       "filterType": "set",
+       "values": [
+        "APAC",
+        null
+       ]
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 5,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"3\\\",\\\"version\\\":1}\"]",
+      "amount": "5.00",
+      "order_id": 3,
+      "product": "Bonds",
+      "quantity": 2,
+      "region": "APAC",
+      "traded": "2025-01-03",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"4\\\",\\\"version\\\":1}\"]",
+      "amount": "7.75",
+      "order_id": 4,
+      "product": "Options",
+      "quantity": 3,
+      "region": "APAC",
+      "traded": "2025-01-04",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"5\\\",\\\"version\\\":1}\"]",
+      "amount": "1.10",
+      "order_id": 5,
+      "product": "Rates",
+      "quantity": 4,
+      "region": null,
+      "traded": "2025-01-05",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"6\\\",\\\"version\\\":1}\"]",
+      "amount": "2.20",
+      "order_id": 6,
+      "product": "Bonds",
+      "quantity": 5,
+      "region": "",
+      "traded": "2025-01-06",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"8\\\",\\\"version\\\":1}\"]",
+      "amount": "-90.00",
+      "order_id": 8,
+      "product": "Rates",
+      "quantity": null,
+      "region": "APAC",
+      "traded": "2025-01-08",
+      "year": "2024"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_set_empty": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "region": {
+       "filterType": "set",
+       "values": []
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 0,
+    "rowData": []
+   },
+   "status": 200
+  },
+  "filter_text_contains": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "product": {
+       "filter": "on",
+       "filterType": "text",
+       "type": "contains"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 5,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"1\\\",\\\"version\\\":1}\"]",
+      "amount": "10.50",
+      "order_id": 1,
+      "product": "Bonds",
+      "quantity": 0,
+      "region": "EMEA",
+      "traded": "2025-01-01",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"3\\\",\\\"version\\\":1}\"]",
+      "amount": "5.00",
+      "order_id": 3,
+      "product": "Bonds",
+      "quantity": 2,
+      "region": "APAC",
+      "traded": "2025-01-03",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"4\\\",\\\"version\\\":1}\"]",
+      "amount": "7.75",
+      "order_id": 4,
+      "product": "Options",
+      "quantity": 3,
+      "region": "APAC",
+      "traded": "2025-01-04",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"6\\\",\\\"version\\\":1}\"]",
+      "amount": "2.20",
+      "order_id": 6,
+      "product": "Bonds",
+      "quantity": 5,
+      "region": "",
+      "traded": "2025-01-06",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"7\\\",\\\"version\\\":1}\"]",
+      "amount": "3.30",
+      "order_id": 7,
+      "product": "Bonds",
+      "quantity": 6,
+      "region": "EMEA",
+      "traded": "2025-01-07",
+      "year": "2025"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_text_ends_with": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "product": {
+       "filter": "DS",
+       "filterType": "text",
+       "type": "endsWith"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 4,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"1\\\",\\\"version\\\":1}\"]",
+      "amount": "10.50",
+      "order_id": 1,
+      "product": "Bonds",
+      "quantity": 0,
+      "region": "EMEA",
+      "traded": "2025-01-01",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"3\\\",\\\"version\\\":1}\"]",
+      "amount": "5.00",
+      "order_id": 3,
+      "product": "Bonds",
+      "quantity": 2,
+      "region": "APAC",
+      "traded": "2025-01-03",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"6\\\",\\\"version\\\":1}\"]",
+      "amount": "2.20",
+      "order_id": 6,
+      "product": "Bonds",
+      "quantity": 5,
+      "region": "",
+      "traded": "2025-01-06",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"7\\\",\\\"version\\\":1}\"]",
+      "amount": "3.30",
+      "order_id": 7,
+      "product": "Bonds",
+      "quantity": 6,
+      "region": "EMEA",
+      "traded": "2025-01-07",
+      "year": "2025"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_text_equals": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "region": {
+       "filter": "emea",
+       "filterType": "text",
+       "type": "equals"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 3,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"1\\\",\\\"version\\\":1}\"]",
+      "amount": "10.50",
+      "order_id": 1,
+      "product": "Bonds",
+      "quantity": 0,
+      "region": "EMEA",
+      "traded": "2025-01-01",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"2\\\",\\\"version\\\":1}\"]",
+      "amount": "-20.25",
+      "order_id": 2,
+      "product": "Rates",
+      "quantity": 1,
+      "region": "EMEA",
+      "traded": "2025-01-02",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"7\\\",\\\"version\\\":1}\"]",
+      "amount": "3.30",
+      "order_id": 7,
+      "product": "Bonds",
+      "quantity": 6,
+      "region": "EMEA",
+      "traded": "2025-01-07",
+      "year": "2025"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_text_not_contains": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "product": {
+       "filter": "on",
+       "filterType": "text",
+       "type": "notContains"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 3,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"2\\\",\\\"version\\\":1}\"]",
+      "amount": "-20.25",
+      "order_id": 2,
+      "product": "Rates",
+      "quantity": 1,
+      "region": "EMEA",
+      "traded": "2025-01-02",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"5\\\",\\\"version\\\":1}\"]",
+      "amount": "1.10",
+      "order_id": 5,
+      "product": "Rates",
+      "quantity": 4,
+      "region": null,
+      "traded": "2025-01-05",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"8\\\",\\\"version\\\":1}\"]",
+      "amount": "-90.00",
+      "order_id": 8,
+      "product": "Rates",
+      "quantity": null,
+      "region": "APAC",
+      "traded": "2025-01-08",
+      "year": "2024"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_text_not_equal": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "region": {
+       "filter": "EMEA",
+       "filterType": "text",
+       "type": "notEqual"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 4,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"3\\\",\\\"version\\\":1}\"]",
+      "amount": "5.00",
+      "order_id": 3,
+      "product": "Bonds",
+      "quantity": 2,
+      "region": "APAC",
+      "traded": "2025-01-03",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"4\\\",\\\"version\\\":1}\"]",
+      "amount": "7.75",
+      "order_id": 4,
+      "product": "Options",
+      "quantity": 3,
+      "region": "APAC",
+      "traded": "2025-01-04",
+      "year": "2025"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"6\\\",\\\"version\\\":1}\"]",
+      "amount": "2.20",
+      "order_id": 6,
+      "product": "Bonds",
+      "quantity": 5,
+      "region": "",
+      "traded": "2025-01-06",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"8\\\",\\\"version\\\":1}\"]",
+      "amount": "-90.00",
+      "order_id": 8,
+      "product": "Rates",
+      "quantity": null,
+      "region": "APAC",
+      "traded": "2025-01-08",
+      "year": "2024"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_text_starts_with": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "product": {
+       "filter": "b",
+       "filterType": "text",
+       "type": "startsWith"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 4,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"1\\\",\\\"version\\\":1}\"]",
+      "amount": "10.50",
+      "order_id": 1,
+      "product": "Bonds",
+      "quantity": 0,
+      "region": "EMEA",
+      "traded": "2025-01-01",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"3\\\",\\\"version\\\":1}\"]",
+      "amount": "5.00",
+      "order_id": 3,
+      "product": "Bonds",
+      "quantity": 2,
+      "region": "APAC",
+      "traded": "2025-01-03",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"6\\\",\\\"version\\\":1}\"]",
+      "amount": "2.20",
+      "order_id": 6,
+      "product": "Bonds",
+      "quantity": 5,
+      "region": "",
+      "traded": "2025-01-06",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"7\\\",\\\"version\\\":1}\"]",
+      "amount": "3.30",
+      "order_id": 7,
+      "product": "Bonds",
+      "quantity": 6,
+      "region": "EMEA",
+      "traded": "2025-01-07",
+      "year": "2025"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_two_columns": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": {
+      "quantity": {
+       "filter": 1,
+       "filterType": "number",
+       "type": "greaterThan"
+      },
+      "region": {
+       "filter": "EMEA",
+       "filterType": "text",
+       "type": "equals"
+      }
+     },
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "asc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 1,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"7\\\",\\\"version\\\":1}\"]",
+      "amount": "3.30",
+      "order_id": 7,
+      "product": "Bonds",
+      "quantity": 6,
+      "region": "EMEA",
+      "traded": "2025-01-07",
+      "year": "2025"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "filter_values": {
+   "request": {
+    "body": {
+     "field": "region"
+    },
+    "route": "filter-values"
+   },
+   "response": {
+    "total": 4,
+    "values": [
+     "",
+     "APAC",
+     "EMEA",
+     null
+    ]
+   },
+   "status": 200
+  },
+  "filter_values_ignore_their_own_filter": {
+   "request": {
+    "body": {
+     "field": "region",
+     "filterModel": {
+      "quantity": {
+       "filter": 3,
+       "filterType": "number",
+       "type": "lessThan"
+      },
+      "region": {
+       "filter": "EMEA",
+       "filterType": "text",
+       "type": "equals"
+      }
+     }
+    },
+    "route": "filter-values"
+   },
+   "response": {
+    "total": 2,
+    "values": [
+     "APAC",
+     "EMEA"
+    ]
+   },
+   "status": 200
+  },
+  "filter_values_search_and_page": {
+   "request": {
+    "body": {
+     "field": "product",
+     "limit": 1,
+     "offset": 1,
+     "search": "o"
+    },
+    "route": "filter-values"
+   },
+   "response": {
+    "total": 2,
+    "values": [
+     "Options"
+    ]
+   },
+   "status": 200
+  },
+  "group_records": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [
+      "EMEA",
+      "Bonds"
+     ],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      },
+      {
+       "displayName": "product",
+       "field": "product",
+       "id": "product"
+      }
+     ],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "sum",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 2,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"1\\\",\\\"version\\\":1}\"]",
+      "amount": "10.50",
+      "order_id": 1,
+      "product": "Bonds",
+      "quantity": 0,
+      "region": "EMEA",
+      "traded": "2025-01-01",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"7\\\",\\\"version\\\":1}\"]",
+      "amount": "3.30",
+      "order_id": 7,
+      "product": "Bonds",
+      "quantity": 6,
+      "region": "EMEA",
+      "traded": "2025-01-07",
+      "year": "2025"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "groups": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      },
+      {
+       "displayName": "product",
+       "field": "product",
+       "id": "product"
+      }
+     ],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "sum",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "grandTotalData": {
+     "amount": "-80.40"
+    },
+    "rowCount": 4,
+    "rowData": [
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": ""
+      },
+      "amount": "2.20",
+      "region": "{\"type\":\"str\",\"value\":\"\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"APAC\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "APAC"
+      },
+      "amount": "-77.25",
+      "region": "{\"type\":\"str\",\"value\":\"APAC\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"EMEA\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "EMEA"
+      },
+      "amount": "-6.45",
+      "region": "{\"type\":\"str\",\"value\":\"EMEA\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"none\\\",\\\"value\\\":null,\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": null
+      },
+      "amount": "1.10",
+      "region": "{\"type\":\"none\",\"value\":null,\"version\":1}"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "groups_page": {
+   "request": {
+    "body": {
+     "endRow": 2,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      },
+      {
+       "displayName": "product",
+       "field": "product",
+       "id": "product"
+      }
+     ],
+     "sortModel": [],
+     "startRow": 1,
+     "valueCols": [
+      {
+       "aggFunc": "sum",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "grandTotalData": {
+     "amount": "-80.40"
+    },
+    "rowCount": 4,
+    "rowData": [
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"APAC\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "APAC"
+      },
+      "amount": "-77.25",
+      "region": "{\"type\":\"str\",\"value\":\"APAC\",\"version\":1}"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "groups_past_the_end": {
+   "request": {
+    "body": {
+     "endRow": 60,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      },
+      {
+       "displayName": "product",
+       "field": "product",
+       "id": "product"
+      }
+     ],
+     "sortModel": [],
+     "startRow": 50,
+     "valueCols": [
+      {
+       "aggFunc": "sum",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "grandTotalData": {
+     "amount": "-80.40"
+    },
+    "rowCount": 4,
+    "rowData": []
+   },
+   "status": 200
+  },
+  "groups_sorted_by_absolute_value": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      },
+      {
+       "displayName": "product",
+       "field": "product",
+       "id": "product"
+      }
+     ],
+     "sortModel": [
+      {
+       "colId": "amount",
+       "sort": "desc",
+       "type": "absolute"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "sum",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "grandTotalData": {
+     "amount": "-80.40"
+    },
+    "rowCount": 4,
+    "rowData": [
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"APAC\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "APAC"
+      },
+      "amount": "-77.25",
+      "region": "{\"type\":\"str\",\"value\":\"APAC\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"EMEA\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "EMEA"
+      },
+      "amount": "-6.45",
+      "region": "{\"type\":\"str\",\"value\":\"EMEA\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": ""
+      },
+      "amount": "2.20",
+      "region": "{\"type\":\"str\",\"value\":\"\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"none\\\",\\\"value\\\":null,\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": null
+      },
+      "amount": "1.10",
+      "region": "{\"type\":\"none\",\"value\":null,\"version\":1}"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "groups_sorted_by_key": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      },
+      {
+       "displayName": "product",
+       "field": "product",
+       "id": "product"
+      }
+     ],
+     "sortModel": [
+      {
+       "colId": "region",
+       "sort": "desc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "sum",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "grandTotalData": {
+     "amount": "-80.40"
+    },
+    "rowCount": 4,
+    "rowData": [
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"EMEA\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "EMEA"
+      },
+      "amount": "-6.45",
+      "region": "{\"type\":\"str\",\"value\":\"EMEA\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"APAC\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "APAC"
+      },
+      "amount": "-77.25",
+      "region": "{\"type\":\"str\",\"value\":\"APAC\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": ""
+      },
+      "amount": "2.20",
+      "region": "{\"type\":\"str\",\"value\":\"\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"none\\\",\\\"value\\\":null,\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": null
+      },
+      "amount": "1.10",
+      "region": "{\"type\":\"none\",\"value\":null,\"version\":1}"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "groups_sorted_by_value": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      },
+      {
+       "displayName": "product",
+       "field": "product",
+       "id": "product"
+      }
+     ],
+     "sortModel": [
+      {
+       "colId": "amount",
+       "sort": "desc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "sum",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "grandTotalData": {
+     "amount": "-80.40"
+    },
+    "rowCount": 4,
+    "rowData": [
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": ""
+      },
+      "amount": "2.20",
+      "region": "{\"type\":\"str\",\"value\":\"\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"none\\\",\\\"value\\\":null,\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": null
+      },
+      "amount": "1.10",
+      "region": "{\"type\":\"none\",\"value\":null,\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"EMEA\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "EMEA"
+      },
+      "amount": "-6.45",
+      "region": "{\"type\":\"str\",\"value\":\"EMEA\",\"version\":1}"
+     },
+     {
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"APAC\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "APAC"
+      },
+      "amount": "-77.25",
+      "region": "{\"type\":\"str\",\"value\":\"APAC\",\"version\":1}"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "pivot": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [
+      {
+       "displayName": "year",
+       "field": "year",
+       "id": "year"
+      }
+     ],
+     "pivotMode": true,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      }
+     ],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "sum",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "grandTotalData": {
+     "2024_amount": "-72.30",
+     "2025_amount": "-8.10",
+     "amount": "-80.40"
+    },
+    "pivotResultFields": [
+     "2024_amount",
+     "2025_amount"
+    ],
+    "rowCount": 4,
+    "rowData": [
+     {
+      "2024_amount": "2.20",
+      "2025_amount": null,
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": ""
+      },
+      "amount": "2.20",
+      "region": "{\"type\":\"str\",\"value\":\"\",\"version\":1}"
+     },
+     {
+      "2024_amount": "-85.00",
+      "2025_amount": "7.75",
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"APAC\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "APAC"
+      },
+      "amount": "-77.25",
+      "region": "{\"type\":\"str\",\"value\":\"APAC\",\"version\":1}"
+     },
+     {
+      "2024_amount": "10.50",
+      "2025_amount": "-16.95",
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"EMEA\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "EMEA"
+      },
+      "amount": "-6.45",
+      "region": "{\"type\":\"str\",\"value\":\"EMEA\",\"version\":1}"
+     },
+     {
+      "2024_amount": null,
+      "2025_amount": "1.10",
+      "__ssrmId": "[\"{\\\"type\\\":\\\"none\\\",\\\"value\\\":null,\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": null
+      },
+      "amount": "1.10",
+      "region": "{\"type\":\"none\",\"value\":null,\"version\":1}"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "pivot_sorted_by_cell": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [
+      {
+       "displayName": "year",
+       "field": "year",
+       "id": "year"
+      }
+     ],
+     "pivotMode": true,
+     "rowGroupCols": [
+      {
+       "displayName": "region",
+       "field": "region",
+       "id": "region"
+      }
+     ],
+     "sortModel": [
+      {
+       "colId": "2025_amount",
+       "sort": "desc"
+      }
+     ],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "sum",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "grandTotalData": {
+     "2024_amount": "-72.30",
+     "2025_amount": "-8.10",
+     "amount": "-80.40"
+    },
+    "pivotResultFields": [
+     "2024_amount",
+     "2025_amount"
+    ],
+    "rowCount": 4,
+    "rowData": [
+     {
+      "2024_amount": "-85.00",
+      "2025_amount": "7.75",
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"APAC\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "APAC"
+      },
+      "amount": "-77.25",
+      "region": "{\"type\":\"str\",\"value\":\"APAC\",\"version\":1}"
+     },
+     {
+      "2024_amount": null,
+      "2025_amount": "1.10",
+      "__ssrmId": "[\"{\\\"type\\\":\\\"none\\\",\\\"value\\\":null,\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": null
+      },
+      "amount": "1.10",
+      "region": "{\"type\":\"none\",\"value\":null,\"version\":1}"
+     },
+     {
+      "2024_amount": "10.50",
+      "2025_amount": "-16.95",
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"EMEA\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": "EMEA"
+      },
+      "amount": "-6.45",
+      "region": "{\"type\":\"str\",\"value\":\"EMEA\",\"version\":1}"
+     },
+     {
+      "2024_amount": "2.20",
+      "2025_amount": null,
+      "__ssrmId": "[\"{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\",\\\"version\\\":1}\"]",
+      "__ssrmLabels": {
+       "region": ""
+      },
+      "amount": "2.20",
+      "region": "{\"type\":\"str\",\"value\":\"\",\"version\":1}"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "pivot_without_groups": {
+   "request": {
+    "body": {
+     "endRow": 100,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [
+      {
+       "displayName": "year",
+       "field": "year",
+       "id": "year"
+      }
+     ],
+     "pivotMode": true,
+     "rowGroupCols": [],
+     "sortModel": [],
+     "startRow": 0,
+     "valueCols": [
+      {
+       "aggFunc": "sum",
+       "displayName": "amount",
+       "field": "amount",
+       "id": "amount"
+      }
+     ]
+    },
+    "route": "rows"
+   },
+   "response": {
+    "pivotResultFields": [
+     "2024_amount",
+     "2025_amount"
+    ],
+    "rowCount": 1,
+    "rowData": [
+     {
+      "2024_amount": "-72.30",
+      "2025_amount": "-8.10",
+      "__ssrmId": "[]",
+      "amount": "-80.40"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "records_page": {
+   "request": {
+    "body": {
+     "endRow": 4,
+     "filterModel": null,
+     "groupKeys": [],
+     "pivotCols": [],
+     "pivotMode": false,
+     "rowGroupCols": [],
+     "sortModel": [
+      {
+       "colId": "order_id",
+       "sort": "desc"
+      }
+     ],
+     "startRow": 2,
+     "valueCols": []
+    },
+    "route": "rows"
+   },
+   "response": {
+    "rowCount": 8,
+    "rowData": [
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"6\\\",\\\"version\\\":1}\"]",
+      "amount": "2.20",
+      "order_id": 6,
+      "product": "Bonds",
+      "quantity": 5,
+      "region": "",
+      "traded": "2025-01-06",
+      "year": "2024"
+     },
+     {
+      "__ssrmId": "r[\"{\\\"type\\\":\\\"int\\\",\\\"value\\\":\\\"5\\\",\\\"version\\\":1}\"]",
+      "amount": "1.10",
+      "order_id": 5,
+      "product": "Rates",
+      "quantity": 4,
+      "region": null,
+      "traded": "2025-01-05",
+      "year": "2025"
+     }
+    ]
+   },
+   "status": 200
+  }
+ }
+}

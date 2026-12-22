@@ -3,7 +3,7 @@
 The real implementation lives in ``pivot_engine/pivot_engine``.  This wrapper
 keeps the documented ``import pivot_engine`` API without executing package code
 from a file string, so import analysis and installed/source behavior are normal
-Python imports.
+Python imports.  ``__all__`` is the public API (docs/PUBLIC_API.md).
 """
 import os as _os
 
@@ -34,10 +34,12 @@ from .runtime import (
     RuntimeMutationAuthorizer,
     RuntimeHttpGateway,
     SessionRequestGate,
+    SsrmOptions,
     register_dash_callbacks_for_instances,
     register_dash_drill_modal_callback,
     register_dash_pivot_transport_callback,
     register_runtime_http_transport,
+    register_ssrm_api,
 )
 
 __all__ = [
@@ -62,6 +64,8 @@ __all__ = [
     "register_dash_drill_modal_callback",
     "register_dash_callbacks_for_instances",
     "register_runtime_http_transport",
+    "register_ssrm_api",
+    "SsrmOptions",
     "resolve_execution_mode",
     "resolve_client_engine_kind",
     "configure_pivot_execution",

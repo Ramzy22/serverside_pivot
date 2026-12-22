@@ -472,6 +472,113 @@ test('filter responses arriving out of order cannot overwrite the latest search'
     assert.equal(f.meta.desk.search, 'ab');
 });
 
+test('a superseded filter reply that arrives first leaves the newer search waiting', () => {
+    const f = filterHarness('desk', {desk: ['before']});
+    f.render().requestFilterOptions('desk', {search: 'a'});
+    f.render().requestFilterOptions('desk', {search: 'ab'});
+    const [older, newer] = f.requests.slice(-2);
+    f.respond(older);
+    assert.deepEqual(f.options.desk, ['before']);
+    assert.equal(f.meta.desk.loading, true);
+    // The same for a failure that names its column.
+    f.respond(older, 'error', older.payload);
+    assert.equal(f.meta.desk.loading, true);
+    f.respond(newer);
+    assert.deepEqual(f.options.desk, ['ab']);
+    assert.equal(f.meta.desk.failed, false);
+});
+
+test('a filter reply without a request id must match the search and page it answers', () => {
+    const {takeFilterOptionResponse} = loadSource(React)('runtime/filterOptionRequests.ts');
+    const pending = new Map([['desk', {columnId: 'desk', requestId: 'filter-options:1:1', search: 'ab', offset: 50}]]);
+    assert.equal(takeFilterOptionResponse(pending, undefined, {columnId: 'desk', search: 'a', offset: 50}), undefined);
+    assert.equal(takeFilterOptionResponse(pending, undefined, {columnId: 'desk', search: 'ab', offset: 0}), undefined);
+    assert.equal(takeFilterOptionResponse(pending, undefined, {columnId: 'desk', search: 'ab'}), undefined);
+    assert.equal(pending.size, 1);
+    assert.equal(takeFilterOptionResponse(pending, undefined, {columnId: 'desk', search: 'ab', offset: 50}), 'desk');
+    assert.equal(pending.size, 0);
+});
+
+const canonicalKey = (...members) => JSON.stringify(members.map(([type, value]) => JSON.stringify({type, value, version: 1})));
+
+test('client drill-through on duplicate labels returns only the clicked row', async () => {
+    const {ClientPivotTransport} = loadSource(React)('runtime/client/clientPivotTransport.ts');
+    const {gridPathKey} = loadSource(React)('runtime/rowIdentity.ts');
+    const labels = [null, '', 'null', 'X', 'A|||B', '0'];
+    const transport = new ClientPivotTransport({
+        executionMode: 'client', tableName: 'sales',
+        data: labels.map((desk, order) => ({region: 'A', desk, size: order === 5 ? null : order, order})),
+    });
+    const ask = async (kind, payload, rowFields = ['region', 'desk']) => {
+        const response = await transport.request({
+            schemaVersion: 1, kind, requestId: `${kind}-1`, table: 'sales',
+            state: {rowFields, valConfigs: [{field: 'order', agg: 'sum'}]}, payload: {rowFields, ...payload},
+        });
+        return response.status === 'error' ? response.payload.code : response.payload.rows.map(row => row.order);
+    };
+    for (const kind of ['detail', 'drill']) {
+        for (const [order, desk] of labels.entries()) {
+            const rowPath = `A|||${desk ?? ''}`;
+            const typed = canonicalKey(['str', 'A'], desk === null ? ['none', null] : ['str', desk]);
+            assert.deepEqual(await ask(kind, {rowPath, rowKey: gridPathKey(['A', desk])}), [order], `${kind} ${desk}`);
+            // The key the engine puts on every row, under either name, with or without a display path.
+            assert.deepEqual(await ask(kind, {rowPath, rowKey: typed}), [order], `${kind} typed ${desk}`);
+            assert.deepEqual(await ask(kind, {row_key: typed}), [order], `${kind} row_key ${desk}`);
+        }
+        const bySize = member => ask(kind, {rowKey: canonicalKey(['str', 'A'], member)}, ['region', 'size']);
+        assert.deepEqual(await bySize(['int', '0']), [0]);
+        assert.deepEqual(await bySize(['float', '1.0']), [1]);
+        assert.deepEqual(await bySize(['none', null]), [5]);
+        assert.deepEqual(await bySize(['str', '0']), [], 'the text "0" is not the number 0');
+        // A group is asked for with its own fields. A display path still works alone.
+        assert.deepEqual(await ask(kind, {rowKey: canonicalKey(['str', 'A'])}, ['region']), [0, 1, 2, 3, 4, 5]);
+        assert.deepEqual(await ask(kind, {rowPath: 'A'}), [0, 1, 2, 3, 4, 5]);
+        assert.deepEqual(await ask(kind, {rowPath: 'A|||X'}), [3]);
+        for (const rowKey of ['not json', '5', '["A","X"]', canonicalKey(['str', 'A'], ['int', 'x']),
+            canonicalKey(['str', 'A'], ['new', 'x']), '@pivot-path:broken',
+            canonicalKey(['str', 'A'], ['str', 'X'], ['str', 'Y']), canonicalKey(['str', 'A']), '[]',
+            '@pivot-path:%5B%5D']) {
+            assert.equal(await ask(kind, {rowPath: 'A|||X', rowKey}), 'invalid_row_key', rowKey);
+            assert.equal(await ask(kind, {rowKey}), 'invalid_row_key', rowKey);
+        }
+        for (const rowPath of ['A|||X|||Y', 'A|||', '|||X', 'A|||A|||B']) {
+            assert.equal(await ask(kind, {rowPath}), 'ambiguous_row_path', rowPath);
+        }
+    }
+    const query = {rowPath: '', rowKey: canonicalKey(['str', 'A'], ['none', null]), rowFields: ['region', 'desk']};
+    assert.deepEqual((await transport.queryDrillThrough(query)).rows.map(row => row.order), [0]);
+    await assert.rejects(transport.queryDrillThrough({...query, rowKey: 'not json'}), {code: 'invalid_row_key'});
+});
+
+test('a typed row key matches source values by value, not by spelling', () => {
+    const {readRowKey} = loadSource(React)('runtime/rowIdentity.ts');
+    const matches = (type, value, raw) => readRowKey(canonicalKey([type, value]))[0](raw);
+    assert.equal(matches('int', '9007199254740993', 9007199254740993n), true);
+    assert.equal(matches('int', '9007199254740993', 9007199254740992n), false);
+    assert.equal(matches('int', '9007199254740993', 2 ** 53), false);
+    assert.equal(matches('float', '-0.0', 0), true);
+    assert.equal(matches('float', 'inf', Infinity), true);
+    assert.equal(matches('decimal', '1.10', 1.1), true);
+    assert.equal(matches('decimal', '1.10', '1.1'), true);
+    assert.equal(matches('decimal', '1E+2', 100n), true);
+    assert.equal(matches('decimal', '-0.00', '0'), true);
+    assert.equal(matches('decimal', '9007199254740993.00', '9007199254740993.0'), true);
+    assert.equal(matches('decimal', '9007199254740993.00', '9007199254740992.00'), false);
+    assert.equal(matches('decimal', '9007199254740993.00', 9007199254740992n), false);
+    assert.equal(matches('decimal', '9007199254740993.00', 2 ** 53), false);
+    assert.equal(matches('decimal', '0.10000000000000001', 0.1), false);
+    assert.equal(matches('decimal', '1.10', ''), false);
+    assert.equal(matches('float', '9007199254740992.0', 9007199254740993n), false);
+    assert.equal(matches('float', '1e+22', 1e22), true);
+    assert.equal(matches('bool', true, 'true'), false);
+    assert.equal(matches('datetime', '2025-01-02T00:00:00', '2025-01-02 00:00:00'), true);
+    assert.equal(matches('datetime', '2025-01-02T03:04:05.120000', new Date('2025-01-02T03:04:05.120Z')), true);
+    assert.equal(matches('date', '2025-01-02', '2025-01-02'), true);
+    assert.equal(matches('date', '2025-01-02', '2025-01-03'), false);
+    assert.equal(matches('none', null, undefined), true);
+    assert.equal(matches('none', null, ''), false);
+});
+
 test('superseded layout and retained responses cannot start new work', () => {
     const run = lifecycle();
     let fetches = 0;
