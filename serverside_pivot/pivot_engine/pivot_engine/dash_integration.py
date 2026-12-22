@@ -29,6 +29,25 @@ from .runtime import (
 )
 
 
+def _row_key_shows(row_key: str, row_path: str) -> bool:
+    """Whether a typed row key can be the row displayed as ``row_path`` (if given). A malformed key cannot."""
+    from .core.identity import CanonicalPathCodec, ExactCDCStateError
+    from .core.rejection import RequestRejected
+    from .transport.core_bridge import GRID_PATH_PREFIX, _grid_path
+
+    try:
+        members = _grid_path(row_key) if row_key.startswith(GRID_PATH_PREFIX) else CanonicalPathCodec.decode(row_key)
+    except (ValueError, ExactCDCStateError, RequestRejected):
+        return False
+    if not row_path or not all(member is None or isinstance(member, str) for member in members):
+        return True  # dates and numbers have several spellings; the key decides
+    shown = {""}
+    for index, member in enumerate(members):
+        labels = ("", "null") if member is None else (member,)
+        shown = {f"{prefix}{'|||' if index else ''}{label}" for prefix in shown for label in labels}
+    return row_path in shown
+
+
 def _component_props(component: Any) -> dict:
     if component is None or isinstance(component, (str, int, float, bool)):
         return {}
@@ -196,10 +215,15 @@ def register_pivot_app(
         @app.server.route("/api/drill-through")
         def _api_drill_through():
             from flask import request as flask_request, jsonify
+            from .core.rejection import RequestRejected
             from .types.pivot_spec import PivotSpec
+
+            def _bad_request(code, message):
+                return jsonify({"error": message, "code": code}), 400
 
             table = flask_request.args.get("table", "")
             row_path = flask_request.args.get("row_path", "")
+            row_key = flask_request.args.get("row_key", "")
             row_fields_raw = flask_request.args.get("row_fields", "")
             sort_col = flask_request.args.get("sort_col") or None
             sort_dir = flask_request.args.get("sort_dir", "asc")
@@ -237,9 +261,8 @@ def register_pivot_app(
                     )
                     return jsonify({"error": "Forbidden"}), 403
 
-            import re as _re
-            _SAFE_FIELD_RE = _re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
-            row_fields = [f for f in row_fields_raw.split(",") if f and _SAFE_FIELD_RE.match(f)]
+            # The core refuses unknown names. Dropping one here would return a wider set of rows.
+            row_fields = [f for f in row_fields_raw.split(",") if f]
             path_parts = row_path.split("|||") if row_path else []
 
             try:
@@ -249,9 +272,17 @@ def register_pivot_app(
                 return jsonify({"error": "Invalid pagination"}), 400
 
             drill_filters = []
-            for i, field in enumerate(row_fields):
-                if i < len(path_parts) and path_parts[i]:
-                    drill_filters.append({"field": field, "op": "=", "value": path_parts[i]})
+            node = {}
+            if row_key:
+                if not row_fields or not _row_key_shows(row_key, row_path):
+                    return _bad_request("invalid_row_key", "row_key is malformed or does not match row_path and row_fields")
+                node = {"node": {"row_key": row_key, "row_fields": row_fields}}
+            elif "" in path_parts or len(path_parts) > len(row_fields):
+                return _bad_request("ambiguous_row_path", "row_path does not identify one row; send row_key")
+            else:
+                drill_filters = [
+                    {"field": field, "op": "=", "value": part} for field, part in zip(row_fields, path_parts)
+                ]
 
             spec = PivotSpec(table=table, rows=[], measures=[], filters=[])
             async def _load_drill_through_data():
@@ -264,9 +295,13 @@ def register_pivot_app(
                     sort_col=sort_col,
                     sort_dir=sort_dir,
                     text_filter=text_filter,
+                    **node,
                 )
 
-            result = run_awaitable_in_worker_thread(_load_drill_through_data())
+            try:
+                result = run_awaitable_in_worker_thread(_load_drill_through_data())
+            except RequestRejected:
+                return _bad_request("invalid_drill_request", "The drill-through request does not match the dataset")
             return jsonify(
                 {
                     "rows": result["rows"],

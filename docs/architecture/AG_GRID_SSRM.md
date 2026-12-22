@@ -5,8 +5,7 @@ Install `serverside-pivot[api]` and register the routes on your FastAPI app. Sup
 existing runtime service, user dependency and dataset authorizer. Access defaults to denied.
 
 ```python
-from pivot_engine.runtime import register_ssrm_api
-from pivot_engine.transport.ssrm import SsrmOptions
+from pivot_engine import SsrmOptions, register_ssrm_api
 
 register_ssrm_api(
     app,

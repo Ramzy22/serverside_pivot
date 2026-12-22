@@ -1825,6 +1825,7 @@ export class ClientResponsePostProcessor {
             : (typeof reqPayload.rowPath === 'string' ? reqPayload.rowPath : '');
         const result = ClientResponsePostProcessor.executeDrillThroughQuery(executed.allRows, plan, {
             rowPath,
+            pathValues: readGridPathKey(String(reqPayload.rowKey ?? reqPayload.row_key ?? '')),
             rowFields: plan.rowFields,
             colField: typeof reqPayload.col_field === 'string' ? reqPayload.col_field : undefined,
             colVal: typeof reqPayload.col_val === 'string' ? reqPayload.col_val : undefined,

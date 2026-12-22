@@ -472,6 +472,53 @@ test('filter responses arriving out of order cannot overwrite the latest search'
     assert.equal(f.meta.desk.search, 'ab');
 });
 
+test('a superseded filter reply that arrives first leaves the newer search waiting', () => {
+    const f = filterHarness('desk', {desk: ['before']});
+    f.render().requestFilterOptions('desk', {search: 'a'});
+    f.render().requestFilterOptions('desk', {search: 'ab'});
+    const [older, newer] = f.requests.slice(-2);
+    f.respond(older);
+    assert.deepEqual(f.options.desk, ['before']);
+    assert.equal(f.meta.desk.loading, true);
+    // The same for a failure that names its column.
+    f.respond(older, 'error', older.payload);
+    assert.equal(f.meta.desk.loading, true);
+    f.respond(newer);
+    assert.deepEqual(f.options.desk, ['ab']);
+    assert.equal(f.meta.desk.failed, false);
+});
+
+test('a filter reply without a request id must match the search and page it answers', () => {
+    const {takeFilterOptionResponse} = loadSource(React)('runtime/filterOptionRequests.ts');
+    const pending = new Map([['desk', {columnId: 'desk', requestId: 'filter-options:1:1', search: 'ab', offset: 50}]]);
+    assert.equal(takeFilterOptionResponse(pending, undefined, {columnId: 'desk', search: 'a', offset: 50}), undefined);
+    assert.equal(takeFilterOptionResponse(pending, undefined, {columnId: 'desk', search: 'ab', offset: 0}), undefined);
+    assert.equal(takeFilterOptionResponse(pending, undefined, {columnId: 'desk', search: 'ab'}), undefined);
+    assert.equal(pending.size, 1);
+    assert.equal(takeFilterOptionResponse(pending, undefined, {columnId: 'desk', search: 'ab', offset: 50}), 'desk');
+    assert.equal(pending.size, 0);
+});
+
+test('client drill-through on duplicate labels returns only the clicked row', async () => {
+    const {ClientPivotTransport} = loadSource(React)('runtime/client/clientPivotTransport.ts');
+    const {gridPathKey} = loadSource(React)('runtime/rowIdentity.ts');
+    const labels = [null, '', 'null', 'X', 'A|||B'];
+    const transport = new ClientPivotTransport({
+        executionMode: 'client', tableName: 'sales',
+        data: labels.map((desk, order) => ({region: 'A', desk, order})),
+    });
+    for (const kind of ['detail', 'drill']) {
+        for (const [order, desk] of labels.entries()) {
+            const response = await transport.request({
+                schemaVersion: 1, kind, requestId: `${kind}-${order}`, table: 'sales',
+                state: {rowFields: ['region', 'desk'], valConfigs: [{field: 'order', agg: 'sum'}]},
+                payload: {rowPath: `A|||${desk ?? ''}`, rowKey: gridPathKey(['A', desk]), rowFields: ['region', 'desk']},
+            });
+            assert.deepEqual(response.payload.rows.map(row => row.order), [order], `${kind} ${desk}`);
+        }
+    }
+});
+
 test('superseded layout and retained responses cannot start new work', () => {
     const run = lifecycle();
     let fetches = 0;

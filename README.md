@@ -27,7 +27,8 @@
 [**AG Grid adapter**](#drop-in-ag-grid-enterprise-ssrm-adapter) •
 [**Databases**](#connect-to-any-database) •
 [**Benchmark**](#faster-than-ag-grid-ssrm) •
-[**Operations guide**](docs/OPERATIONS.md)
+[**Operations guide**](docs/OPERATIONS.md) •
+[**Public API**](docs/PUBLIC_API.md)
 
 </div>
 
@@ -108,8 +109,7 @@ Keep your AG Grid Enterprise 36.2 frontend and register its backend on a FastAPI
 
 ```python
 from pivot_engine import PivotRuntimeService
-from pivot_engine.runtime import register_ssrm_api
-from pivot_engine.transport.ssrm import SsrmOptions
+from pivot_engine import SsrmOptions, register_ssrm_api
 
 service = PivotRuntimeService(adapter_getter=lambda: adapter)
 

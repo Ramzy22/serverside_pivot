@@ -1544,3 +1544,79 @@ def test_http_transport_preserves_an_explicit_permitted_tenant_key():
     assert response.status_code == 200
     assert response.json()["payload"]["transaction"]["applied"]["update"] == 1
     assert rows_by_tenant == {"A": 999, "B": 200}
+
+
+# --------------------------------------------------------------------- one row per typed key
+
+_LABELS = [None, "", "null", "X", "A|||B", "0"]
+
+
+def _drill_client():
+    import pyarrow as pa
+
+    from pivot_engine import create_tanstack_adapter
+
+    adapter = create_tanstack_adapter(backend_uri=":memory:drill_identity")
+    adapter.controller.load_data_from_arrow("sales", pa.table({
+        "region": ["A"] * 6 + ["B"] * 6,
+        "desk": _LABELS * 2,
+        "size": pa.array([0, 1, 2, None, 0, 1] * 2, pa.int64()),
+        "order_id": list(range(12)),
+    }))
+    app = FastAPI()
+    service = PivotRuntimeService(lambda: adapter)
+    register_runtime_http_transport(
+        app, lambda: service, current_user_dependency=lambda: _User("alice"),
+        dataset_authorizer=_dataset_policy("read"),
+    )
+    return TestClient(app)
+
+
+def _drill(client, kind, fields, key, path):
+    from pivot_engine.core.identity import CanonicalPathCodec
+
+    response = client.post("/v1/runtime", json={
+        "schemaVersion": 1, "kind": kind, "requestId": "drill-1", "table": "sales",
+        "state": {"rowFields": fields, "valConfigs": [{"field": "order_id", "agg": "sum"}]},
+        "payload": {
+            "rowFields": fields, "rowPath": path,
+            **({} if key is None else {"rowKey": key if isinstance(key, str) else CanonicalPathCodec.encode(key)}),
+        },
+    }).json()
+    return response["status"], [row["order_id"] for row in response["payload"].get("rows") or []]
+
+
+@pytest.mark.parametrize("kind", ["detail", "drill"])
+def test_rows_that_share_a_display_label_drill_to_their_own_records(kind):
+    client = _drill_client()
+    for index, label in enumerate(_LABELS):
+        path = f"A|||{label or ''}"
+        assert _drill(client, kind, ["region", "desk"], ["A", label], path)[1] == [index], label
+        # One level: the same label under every region.
+        assert sorted(_drill(client, kind, ["desk"], [label], label or "")[1]) == [index, index + 6], label
+    # A number and the text of that number are different members of different columns.
+    assert sorted(_drill(client, kind, ["region", "size"], ["A", 0], "A|||0")[1]) == [0, 4]
+    assert _drill(client, kind, ["region", "size"], ["A", None], "A|||")[1] == [3]
+    assert _drill(client, kind, ["region", "desk", "size"], ["B", None, 0], "B||||||0")[1] == [6]
+
+
+@pytest.mark.parametrize("kind", ["detail", "drill"])
+def test_a_row_key_decides_over_a_different_display_path(kind):
+    client = _drill_client()
+    assert _drill(client, kind, ["region", "desk"], ["A", None], "B|||X")[1] == [0]
+
+
+@pytest.mark.parametrize("kind", ["detail", "drill"])
+@pytest.mark.parametrize(("key", "path"), [
+    ("not json", "A|||X"),       # malformed
+    ("[]", "A|||X"),             # no row
+    (["A"], "A|||X"),            # fewer members than fields
+    (["A", "X", "Y"], "A|||X"),  # more members than fields
+    (None, "A|||"),              # a path that cannot say NULL or ""
+    (None, "A|||X|||Y"),         # a path longer than the fields
+])
+def test_an_unusable_row_identity_returns_no_records(kind, key, path):
+    status, rows = _drill(_drill_client(), kind, ["region", "desk"], key, path)
+    assert rows == []
+    if kind == "detail":
+        assert status == "error"

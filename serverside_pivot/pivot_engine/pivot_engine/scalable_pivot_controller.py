@@ -558,8 +558,11 @@ class ScalablePivotController:
         sort_col: Optional[str] = None,
         sort_dir: str = "asc",
         text_filter: str = "",
+        node: Optional[Mapping[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Source records under ``spec.filters`` and ``filters`` (drill-through), from the core.
+
+        ``node`` names one pivot row by its typed key: ``{"row_key": ..., "row_fields": [...]}``.
 
         Returns ``{"rows": [...], "total_rows": n}``: the page (sorted, offset,
         limited) and the count of every matching record.
@@ -567,7 +570,7 @@ class ScalablePivotController:
         from .transport.core_bridge import core_drill_through, run_core_read
 
         result = await run_core_read(self, spec.table, lambda resolve: core_drill_through(
-            resolve, spec, list(filters or []), {}, limit=limit, offset=offset,
+            resolve, spec, list(filters or []), node or {}, limit=limit, offset=offset,
             sort_col=sort_col, sort_dir=sort_dir, text_filter=text_filter,
         ))
         return {"rows": result.get("rows", []), "total_rows": int(result.get("total_rows", 0))}

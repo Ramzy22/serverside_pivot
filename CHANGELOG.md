@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `docs/PUBLIC_API.md` lists what you can rely on when you upgrade: the Python names, Dash props, Streamlit functions, React exports, HTTP routes, protocol V1 and the AG Grid adapter. It also says what patch, minor and major releases may change. Everything else is private.
+- `register_ssrm_api` and `SsrmOptions` can be imported from `pivot_engine`. The older paths still work.
+- `/api/drill-through` accepts `row_key`, the typed key of a row.
+
+### Fixed
+
+- In client-side mode, a `drill` request with a row key returns only that row's records when several rows share a display label, such as NULL and an empty string.
+- `/api/drill-through` no longer returns a parent's rows when `row_path` has an empty part, has more parts than `row_fields`, or uses a field name it does not accept. An ambiguous or invalid request now gets status 400 with a `code`. Send `row_key` for NULL and empty labels. Field names with spaces now work.
+
 ## [0.4.4] - 2026-12-21
 
 ### Fixed
