@@ -530,13 +530,19 @@ test('client drill-through on duplicate labels returns only the clicked row', as
         assert.deepEqual(await bySize(['float', '1.0']), [1]);
         assert.deepEqual(await bySize(['none', null]), [5]);
         assert.deepEqual(await bySize(['str', '0']), [], 'the text "0" is not the number 0');
-        // A key for one level is that group. A display path still works alone.
-        assert.deepEqual(await ask(kind, {rowKey: canonicalKey(['str', 'A'])}), [0, 1, 2, 3, 4, 5]);
+        // A group is asked for with its own fields. A display path still works alone.
+        assert.deepEqual(await ask(kind, {rowKey: canonicalKey(['str', 'A'])}, ['region']), [0, 1, 2, 3, 4, 5]);
+        assert.deepEqual(await ask(kind, {rowPath: 'A'}), [0, 1, 2, 3, 4, 5]);
         assert.deepEqual(await ask(kind, {rowPath: 'A|||X'}), [3]);
         for (const rowKey of ['not json', '5', '["A","X"]', canonicalKey(['str', 'A'], ['int', 'x']),
             canonicalKey(['str', 'A'], ['new', 'x']), '@pivot-path:broken',
-            canonicalKey(['str', 'A'], ['str', 'X'], ['str', 'Y'])]) {
+            canonicalKey(['str', 'A'], ['str', 'X'], ['str', 'Y']), canonicalKey(['str', 'A']), '[]',
+            '@pivot-path:%5B%5D']) {
             assert.equal(await ask(kind, {rowPath: 'A|||X', rowKey}), 'invalid_row_key', rowKey);
+            assert.equal(await ask(kind, {rowKey}), 'invalid_row_key', rowKey);
+        }
+        for (const rowPath of ['A|||X|||Y', 'A|||', '|||X', 'A|||A|||B']) {
+            assert.equal(await ask(kind, {rowPath}), 'ambiguous_row_path', rowPath);
         }
     }
     const query = {rowPath: '', rowKey: canonicalKey(['str', 'A'], ['none', null]), rowFields: ['region', 'desk']};
@@ -553,6 +559,17 @@ test('a typed row key matches source values by value, not by spelling', () => {
     assert.equal(matches('float', '-0.0', 0), true);
     assert.equal(matches('float', 'inf', Infinity), true);
     assert.equal(matches('decimal', '1.10', 1.1), true);
+    assert.equal(matches('decimal', '1.10', '1.1'), true);
+    assert.equal(matches('decimal', '1E+2', 100n), true);
+    assert.equal(matches('decimal', '-0.00', '0'), true);
+    assert.equal(matches('decimal', '9007199254740993.00', '9007199254740993.0'), true);
+    assert.equal(matches('decimal', '9007199254740993.00', '9007199254740992.00'), false);
+    assert.equal(matches('decimal', '9007199254740993.00', 9007199254740992n), false);
+    assert.equal(matches('decimal', '9007199254740993.00', 2 ** 53), false);
+    assert.equal(matches('decimal', '0.10000000000000001', 0.1), false);
+    assert.equal(matches('decimal', '1.10', ''), false);
+    assert.equal(matches('float', '9007199254740992.0', 9007199254740993n), false);
+    assert.equal(matches('float', '1e+22', 1e22), true);
     assert.equal(matches('bool', true, 'true'), false);
     assert.equal(matches('datetime', '2025-01-02T00:00:00', '2025-01-02 00:00:00'), true);
     assert.equal(matches('datetime', '2025-01-02T03:04:05.120000', new Date('2025-01-02T03:04:05.120Z')), true);

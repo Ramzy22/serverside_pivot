@@ -1438,25 +1438,37 @@ function buildEnvelope(
     } as RuntimeResponseV1;
 }
 
-/** The row key of a drill request names no row of its fields. */
-export class InvalidRowKeyError extends Error {
-    readonly code = 'invalid_row_key';
+/** A drill request does not identify one row of its fields. The codes are those of `/api/drill-through`. */
+export class InvalidRowIdentityError extends Error {
+    constructor(readonly code: 'invalid_row_key' | 'ambiguous_row_path', message: string) {
+        super(message);
+    }
 }
 
 /** The clicked row as one test per hierarchy level: its typed key when it has one, else its display path. */
-function drillMembers(query: DrillThroughQuery, fieldCount: number): RowKeyMember[] {
+function drillMembers(query: DrillThroughQuery, fieldCount: number, ragged: boolean): RowKeyMember[] {
     const path = String(query.rowPath ?? '');
     let members: RowKeyMember[] | undefined;
     if (query.rowKey && query.rowKey !== path) {
         members = readRowKey(query.rowKey);
-        // A shorter key is the group at that level. A longer one is a row of another layout.
-        if (!members || members.length > fieldCount) throw new InvalidRowKeyError('The row key does not match the row fields.');
+    } else {
+        const typedPath = query.pathValues ?? readGridPathKey(path);
+        members = typedPath?.map(text => raw => (raw == null ? null : String(raw)) === text);
+    }
+    if (query.rowKey && query.rowKey !== path || members) {
+        // One member per field, as on the server. Fewer would select every row of a group, and none the whole table.
+        // A ragged hierarchy skips its missing levels, so its rows have fewer members than fields.
+        const fits = members && (ragged ? members.length <= fieldCount && (members.length > 0 || fieldCount === 0)
+            : members.length === fieldCount);
+        if (!members || !fits) throw new InvalidRowIdentityError('invalid_row_key', 'The row key does not match the row fields.');
         return members;
     }
-    const typedPath = query.pathValues ?? readGridPathKey(path);
-    if (typedPath) return typedPath.map(text => raw => (raw == null ? null : String(raw)) === text);
     const parts = path && path !== '__grand_total__' ? path.split('|||') : [];
     if (parts.length > fieldCount && parts[parts.length - 1] === '__subtotal__') parts.pop();
+    // Extra parts name another layout's row, and an empty part can be NULL or "".
+    if (parts.length > fieldCount || parts.includes('')) {
+        throw new InvalidRowIdentityError('ambiguous_row_path', 'The row path does not identify one row; send its row key.');
+    }
     return parts.map(text => raw => (raw == null ? 'null' : String(raw)) === text);
 }
 
@@ -1481,7 +1493,7 @@ export class ClientResponsePostProcessor {
                     ? ClientResponsePostProcessor.buildDetailResponse(plan, executed)
                     : ClientResponsePostProcessor.buildDrillResponse(plan, executed);
             } catch (error) {
-                if (!(error instanceof InvalidRowKeyError)) throw error;
+                if (!(error instanceof InvalidRowIdentityError)) throw error;
                 return buildEnvelope(plan, plan.kind, 'error', { code: error.code, rows: [] }, { message: error.message });
             }
         }
@@ -1726,7 +1738,7 @@ export class ClientResponsePostProcessor {
         // the selected group. Match the same compacted path as the pivot.
         const fields = ragged && plan.rawRequest.state?.rowFields?.length
             ? plan.rawRequest.state.rowFields : query.rowFields;
-        const members = drillMembers(query, fields.length);
+        const members = drillMembers(query, fields.length, Boolean(ragged));
         const matched = filtered.filter((row) => {
             let position = 0;
             for (const field of fields) {

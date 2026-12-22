@@ -43,6 +43,21 @@ function instantText(value: unknown): string {
     return plain.includes('T') ? plain : `${plain}T00:00:00`;
 }
 
+/**
+ * A number as its significant digits and exponent, or undefined when the text is no finite number. "1.10", "1.1"
+ * and "11E-1" are one number. Never through a double, which would join 2^53 and 2^53 + 1.
+ */
+function exactNumber(value: unknown): string | undefined {
+    const match = /^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(String(value).trim());
+    if (!match || !(match[2] || match[3])) return undefined;
+    const fraction = match[3] ?? '';
+    const digits = `${match[2]}${fraction}`.replace(/^0+/, '');
+    const significant = digits.replace(/0+$/, '');
+    if (!significant) return '0';
+    const exponent = BigInt(match[4] ?? 0) - BigInt(fraction.length) + BigInt(digits.length - significant.length);
+    return `${match[1] === '-' ? '-' : ''}${significant}e${exponent}`;
+}
+
 const floatNames: { [name: string]: number } = { inf: Infinity, '-inf': -Infinity };
 
 /** One `CanonicalScalarCodec` payload, or undefined when it is malformed. */
@@ -61,14 +76,19 @@ function readScalar(encoded: unknown): RowKeyMember | undefined {
     }
     if (type === 'int') {
         if (!/^-?\d+$/.test(value)) return undefined;
-        return raw => (typeof raw === 'bigint' ? raw === BigInt(value) : typeof raw === 'number' && raw === Number(value)
-            && (Number.isSafeInteger(raw) || String(raw) === value)); // 2^53 and 2^53 + 1 are one double
+        const expected = exactNumber(value);
+        return raw => (typeof raw === 'bigint' || typeof raw === 'number') && exactNumber(raw) === expected;
     }
-    if (type === 'float' || type === 'decimal') {
-        const expected = floatNames[value] ?? (value.trim() ? Number(value) : NaN);
+    if (type === 'decimal') {
+        const expected = exactNumber(value);
+        if (expected === undefined) return undefined;
+        return raw => (typeof raw === 'bigint' || typeof raw === 'number' || typeof raw === 'string') && exactNumber(raw) === expected;
+    }
+    if (type === 'float') {
+        const exact = exactNumber(value);
+        const expected = floatNames[value] ?? (exact === undefined ? NaN : Number(value));
         if (Number.isNaN(expected)) return undefined;
-        return raw => (typeof raw === 'number' || typeof raw === 'bigint' ? Number(raw) === expected
-            : type === 'decimal' && typeof raw === 'string' && raw.trim() !== '' && Number(raw) === expected);
+        return raw => (typeof raw === 'number' ? raw === expected : typeof raw === 'bigint' && exactNumber(raw) === exact);
     }
     return undefined;
 }

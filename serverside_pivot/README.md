@@ -82,16 +82,10 @@ export function App() {
           { field: 'cost', agg: 'sum', format: 'currency', label: 'Cost ($)' },
           {
             field: 'profit',
+            agg: 'formula',
             label: 'Gross Profit',
             formula: '[revenue] - [cost]',
             format: 'currency',
-          },
-          {
-            field: 'rev_pct',
-            label: '% Total Revenue',
-            agg: 'sum',
-            windowFn: 'percent_of_grand_total',
-            format: 'percent',
           },
         ]}
         showRowTotals={true}
@@ -129,6 +123,7 @@ export function EnterpriseAnalytics() {
     <div style={{ height: '100vh', width: '100%' }}>
       <PivotWorkspace
         table="warehouse_orders"
+        serverSide={true}
         transport={transport}
         rowFields={['department', 'category', 'product']}
         colFields={['quarter']}

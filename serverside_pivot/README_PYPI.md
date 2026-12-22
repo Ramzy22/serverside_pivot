@@ -75,6 +75,7 @@ app.layout = html.Div(
     DashTanstackPivot(
         id="pivot-grid",
         table="sales",
+        serverSide=True,
         rowFields=["region", "country"],
         colFields=["year"],
         valConfigs=[
@@ -85,7 +86,8 @@ app.layout = html.Div(
     )
 )
 
-register_pivot_app(app, adapter_getter=lambda: adapter, pivot_id="pivot-grid")
+# Local development only: use runtime_dataset_authorizer in production
+register_pivot_app(app, adapter_getter=lambda: adapter, pivot_id="pivot-grid", dev_unauthenticated=True)
 
 if __name__ == "__main__":
     app.run(debug=False)

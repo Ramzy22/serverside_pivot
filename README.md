@@ -116,7 +116,7 @@ service = PivotRuntimeService(adapter_getter=lambda: adapter)
 register_ssrm_api(
     app,
     lambda: service,
-    current_user_dependency=current_user,  # your FastAPI auth dependency
+    current_user_dependency=current_user,  # your FastAPI auth dependency; its user needs id, role and attributes
     dataset_authorizer=authorizer,         # see "Built for many users"
     options=SsrmOptions(record_keys={"sales": ("order_id",)}),
 )
@@ -130,7 +130,7 @@ const gridOptions = {
   getRowId: p => p.data.__ssrmId,
   columnDefs: [
     { field: 'region', rowGroup: true, hide: true,
-      valueFormatter: p => p.data?.__ssrmLabels?.region ?? p.value },
+      valueFormatter: p => (p.data?.__ssrmLabels ? p.data.__ssrmLabels.region ?? '(Blank)' : p.value) },
     { field: 'amount', aggFunc: 'sum' },
   ],
   serverSideDatasource: {
@@ -347,7 +347,7 @@ const transport = new LatestViewportScheduler(
 export const Sales = () => (
   <div style={{ height: '700px' }}>
     <PivotWorkspace
-      table="sales" transport={transport} defaultTheme="bloomberg"
+      table="sales" serverSide transport={transport} defaultTheme="bloomberg"
       rowFields={['region', 'country']} colFields={['year']}
       valConfigs={[{ field: 'revenue', agg: 'sum', label: 'Revenue' }]}
     />

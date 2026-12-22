@@ -12,12 +12,22 @@ Run:
 
 import ast
 import pathlib
+import re
 import sys
 
 import pytest
 
 REPO_ROOT = pathlib.Path(__file__).parent.parent
 EXAMPLES_DIR = REPO_ROOT / "examples"
+
+
+@pytest.mark.parametrize("path", ["README.md", "serverside_pivot/README.md", "scripts/site/build.py"])
+def test_react_quickstarts_with_a_server_turn_on_server_mode(path):
+    """Without ``serverSide`` the workspace shows the row labels of an HTTP transport and no values."""
+    text = (REPO_ROOT / path).read_text(encoding="utf-8")
+    elements = [element for element in re.findall(r"<PivotWorkspace\b.*?/>", text, re.S) if "transport={transport}" in element]
+    assert elements
+    assert all(re.search(r"\bserverSide\b", element) for element in elements)
 
 
 def test_operations_document_explains_worker_and_accounting_budgets():

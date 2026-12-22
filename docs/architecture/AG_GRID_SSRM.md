@@ -3,6 +3,9 @@
 The adapter serves AG Grid Enterprise 36.2 from the same pivot runtime as the other hosts.
 Install `serverside-pivot[api]` and register the routes on your FastAPI app. Supply your
 existing runtime service, user dependency and dataset authorizer. Access defaults to denied.
+The user object needs an `id`, one `role` and an `attributes` dictionary, as in
+`pivot_engine.security.User`. Each table's policy needs a `rowSecurity` entry; use
+`{"mode": "global"}` when every allowed user may see every row.
 
 ```python
 from pivot_engine import SsrmOptions, register_ssrm_api
@@ -31,7 +34,7 @@ const gridOptions = {
   columnDefs: [
     {
       field: 'region', rowGroup: true, hide: true,
-      valueFormatter: p => p.data?.__ssrmLabels?.region ?? p.value,
+      valueFormatter: p => (p.data?.__ssrmLabels ? p.data.__ssrmLabels.region ?? '(Blank)' : p.value),
     },
     { field: 'amount', colId: 'revenue', aggFunc: 'sum' },
   ],

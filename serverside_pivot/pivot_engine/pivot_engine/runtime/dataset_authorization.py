@@ -215,8 +215,9 @@ class RuntimeDatasetAuthorizer:
     Policies are supplied only by the server during application construction::
 
         RuntimeDatasetAuthorizer({
-            "sales": {"roles": {"viewer", "editor"}, "operations": {"read", "export"}},
-            "audit": {"roles": {"admin"}},
+            "sales": {"roles": {"viewer", "editor"}, "operations": {"read", "export"},
+                      "rowSecurity": {"mode": "global"}},
+            "audit": {"roles": {"admin"}, "rowSecurity": {"mode": "global"}},
         })
 
     A missing table entry (including an entirely empty policy) is denied.

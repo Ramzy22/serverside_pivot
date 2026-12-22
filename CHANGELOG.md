@@ -16,7 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- In client-side mode, detail and `drill` requests use the row's typed key. They returned other rows' records when several rows shared a display label, such as NULL and an empty string. A malformed key is now an error with the code `invalid_row_key`.
+- In client-side mode, detail and `drill` requests use the row's typed key. They returned other rows' records when several rows shared a display label, such as NULL and an empty string. A key that is malformed or does not match the row fields is now an error with the code `invalid_row_key`, and a path that cannot name one row is an error with the code `ambiguous_row_path`.
+- In client-side mode, row keys compare decimals and large integers exactly. `9007199254740992.00` and `9007199254740993.00` no longer match the same request.
+- The quickstarts run as written. The React examples with a server lacked `serverSide` and showed no values, the PyPI Dash example lacked its access setting, and the AG Grid example showed a raw key for blank groups.
 - `/api/drill-through` no longer returns a parent's rows when `row_path` has an empty part, has more parts than `row_fields`, or uses a field name it does not accept. An ambiguous or invalid request now gets status 400 with a `code`. Send `row_key` for NULL and empty labels. Field names with spaces now work.
 - Numbers on colour-scale cells are readable in every theme. Their text colour depended on the palette colour alone, not on the cell surface under the tint. Mid-tone cells in dark themes therefore got near-black text on dark green or red, and light themes kept grey text on strong tints. The pivot now judges the colour the cell actually shows. It keeps the theme's text where that meets WCAG AA (4.5:1). Otherwise it uses near-black or white, or black on the few mid-tones where neither does.
 
