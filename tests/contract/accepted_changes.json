@@ -1,5 +1,9 @@
 {
  "0.4.5": {
+  "dash.colFields": "A fix: the items were declared as objects, so Dash rejected valid values with debug=True. Any item is accepted now.",
+  "dash.rowFields": "A fix: the items were declared as objects, so Dash rejected valid values with debug=True. Any item is accepted now.",
+  "dash.sorting": "A fix: the items were declared as objects, so Dash rejected valid values with debug=True. Any item is accepted now.",
+  "dash.unbalancedValues": "A fix: the items were declared as objects, so Dash rejected valid values with debug=True. Any item is accepted now.",
   "python.pivot_engine.SsrmOptions": "An alias of an existing name on the documented import path.",
   "python.pivot_engine.register_ssrm_api": "An alias of an existing name on the documented import path.",
   "python.pivot_engine.runtime.SsrmOptions": "An alias of an existing name on the documented import path."

@@ -492,7 +492,8 @@ def persist_saved_view(sv):
 # --- Register server-side callbacks ------------------------------------------
 
 for _pid in ["pivot-book-pnl", "pivot-positions"]:
-    register_pivot_app(app, adapter_getter=get_adapter, pivot_id=_pid)
+    # Local development only: use runtime_dataset_authorizer in production
+    register_pivot_app(app, adapter_getter=get_adapter, pivot_id=_pid, dev_unauthenticated=True)
 
 
 if __name__ == "__main__":

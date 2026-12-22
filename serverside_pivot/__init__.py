@@ -12,8 +12,10 @@ from .serverside_pivot import (  # noqa: F401
 
 def _prefix_relative_path(entry):
     next_entry = _copy.deepcopy(entry)
-    relative = str(next_entry.get("relative_package_path", ""))
-    next_entry["relative_package_path"] = f"serverside_pivot/{relative}"
+    # Dash loads ``dev_package_path`` (proptypes.js) only with debug=True.
+    for key in ("relative_package_path", "dev_package_path"):
+        if key in next_entry:
+            next_entry[key] = f"serverside_pivot/{next_entry[key]}"
     return next_entry
 
 
