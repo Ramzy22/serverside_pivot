@@ -274,22 +274,7 @@
              "required": false,
              "value": [
               {
-               "name": "shape",
-               "value": {
-                "valueOf": {
-                 "name": "func",
-                 "required": false
-                }
-               }
-              },
-              {
-               "name": "shape",
-               "value": {
-                "valueOf": {
-                 "name": "func",
-                 "required": false
-                }
-               }
+               "name": "bool"
               }
              ]
             },
@@ -298,22 +283,7 @@
              "required": false,
              "value": [
               {
-               "name": "shape",
-               "value": {
-                "valueOf": {
-                 "name": "func",
-                 "required": false
-                }
-               }
-              },
-              {
-               "name": "shape",
-               "value": {
-                "valueOf": {
-                 "name": "func",
-                 "required": false
-                }
-               }
+               "name": "bool"
               }
              ]
             },
@@ -322,22 +292,7 @@
              "required": false,
              "value": [
               {
-               "name": "shape",
-               "value": {
-                "valueOf": {
-                 "name": "func",
-                 "required": false
-                }
-               }
-              },
-              {
-               "name": "shape",
-               "value": {
-                "valueOf": {
-                 "name": "func",
-                 "required": false
-                }
-               }
+               "name": "bool"
               }
              ]
             },
@@ -346,22 +301,7 @@
              "required": false,
              "value": [
               {
-               "name": "shape",
-               "value": {
-                "valueOf": {
-                 "name": "func",
-                 "required": false
-                }
-               }
-              },
-              {
-               "name": "shape",
-               "value": {
-                "valueOf": {
-                 "name": "func",
-                 "required": false
-                }
-               }
+               "name": "bool"
               }
              ]
             },
@@ -370,22 +310,7 @@
              "required": false,
              "value": [
               {
-               "name": "shape",
-               "value": {
-                "valueOf": {
-                 "name": "func",
-                 "required": false
-                }
-               }
-              },
-              {
-               "name": "shape",
-               "value": {
-                "valueOf": {
-                 "name": "func",
-                 "required": false
-                }
-               }
+               "name": "bool"
               }
              ]
             },
@@ -524,22 +449,7 @@
          "required": false,
          "value": [
           {
-           "name": "shape",
-           "value": {
-            "valueOf": {
-             "name": "func",
-             "required": false
-            }
-           }
-          },
-          {
-           "name": "shape",
-           "value": {
-            "valueOf": {
-             "name": "func",
-             "required": false
-            }
-           }
+           "name": "bool"
           }
          ]
         },
@@ -960,25 +870,10 @@
     "name": "union",
     "value": [
      {
+      "name": "bool"
+     },
+     {
       "name": "object"
-     },
-     {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
-     },
-     {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
      }
     ]
    }
@@ -1011,22 +906,7 @@
     "name": "union",
     "value": [
      {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
-     },
-     {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
+      "name": "bool"
      }
     ]
    }
@@ -1048,22 +928,7 @@
     "name": "union",
     "value": [
      {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
-     },
-     {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
+      "name": "bool"
      }
     ]
    }
@@ -1113,22 +978,7 @@
     "name": "union",
     "value": [
      {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
-     },
-     {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
+      "name": "bool"
      }
     ]
    }
@@ -1139,22 +989,7 @@
     "name": "union",
     "value": [
      {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
-     },
-     {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
+      "name": "bool"
      }
     ]
    }
@@ -1245,25 +1080,10 @@
     "name": "union",
     "value": [
      {
+      "name": "bool"
+     },
+     {
       "name": "number"
-     },
-     {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
-     },
-     {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
      },
      {
       "name": "string"
@@ -1400,22 +1220,7 @@
     "name": "union",
     "value": [
      {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
-     },
-     {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
+      "name": "bool"
      },
      {
       "name": "string"
@@ -1496,22 +1301,7 @@
     "name": "union",
     "value": [
      {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
-     },
-     {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
+      "name": "bool"
      }
     ]
    }
@@ -1533,22 +1323,7 @@
     "name": "union",
     "value": [
      {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
-     },
-     {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
+      "name": "bool"
      }
     ]
    }
@@ -1559,22 +1334,7 @@
     "name": "union",
     "value": [
      {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
-     },
-     {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
+      "name": "bool"
      }
     ]
    }
@@ -1585,22 +1345,7 @@
     "name": "union",
     "value": [
      {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
-     },
-     {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
+      "name": "bool"
      }
     ]
    }
@@ -1611,22 +1356,7 @@
     "name": "union",
     "value": [
      {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
-     },
-     {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
+      "name": "bool"
      }
     ]
    }
@@ -1648,22 +1378,7 @@
     "name": "union",
     "value": [
      {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
-     },
-     {
-      "name": "shape",
-      "value": {
-       "valueOf": {
-        "name": "func",
-        "required": false
-       }
-      }
+      "name": "bool"
      }
     ]
    }
@@ -1843,22 +1558,7 @@
          "required": false,
          "value": [
           {
-           "name": "shape",
-           "value": {
-            "valueOf": {
-             "name": "func",
-             "required": false
-            }
-           }
-          },
-          {
-           "name": "shape",
-           "value": {
-            "valueOf": {
-             "name": "func",
-             "required": false
-            }
-           }
+           "name": "bool"
           }
          ]
         },
@@ -2011,25 +1711,10 @@
          "required": false,
          "value": [
           {
+           "name": "bool"
+          },
+          {
            "name": "object"
-          },
-          {
-           "name": "shape",
-           "value": {
-            "valueOf": {
-             "name": "func",
-             "required": false
-            }
-           }
-          },
-          {
-           "name": "shape",
-           "value": {
-            "valueOf": {
-             "name": "func",
-             "required": false
-            }
-           }
           }
          ]
         },

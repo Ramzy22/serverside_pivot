@@ -6,8 +6,9 @@ import {
     HttpPivotTransport,
     LatestViewportScheduler,
     PivotWorkspace,
-    type PivotWorkspaceProps,
 } from '@pivot/react';
+
+import { withLiveUpdates, type PivotConfiguration } from './liveUpdates';
 
 // Streamlit serves this module from `<server base>/_stcore/...`, so its own URL
 // is the one reliable source for the base: the page URL varies with multipage
@@ -31,7 +32,7 @@ interface StreamlitPivotData {
     // State output is opt-in because setStateValue is a Streamlit rerun
     // boundary. Rendering, scrolling, and resizing always stay client-side.
     viewStateEnabled?: boolean;
-    configuration: Omit<PivotWorkspaceProps, 'transport' | 'onStateChange'>;
+    configuration: PivotConfiguration;
 }
 
 interface MountedWorkspace {
@@ -39,25 +40,6 @@ interface MountedWorkspace {
     transport: LatestViewportScheduler;
     transportKey: string;
 }
-
-// Live updates go to the same API, with the same access header, as every
-// other request of the pivot.
-const withLiveUpdates = (data: StreamlitPivotData): StreamlitPivotData['configuration'] => {
-    const { configuration } = data;
-    const streaming = configuration.streamingConfig;
-    if (!streaming?.enabled) return configuration;
-    const endpoint = resolveEndpoint(data.runtimeEndpoint);
-    return {
-        ...configuration,
-        streamingConfig: {
-            transport: 'sse',
-            subscriptionEndpoint: `${endpoint}/subscription`,
-            streamEndpoint: `${endpoint}/stream`,
-            ...streaming,
-            headers: { ...data.transportHeaders, ...streaming.headers },
-        },
-    };
-};
 
 const mounted = new WeakMap<HTMLElement | ShadowRoot, MountedWorkspace>();
 
@@ -89,7 +71,7 @@ const render: FrontendRenderer<StreamlitPivotState, StreamlitPivotData> = (args)
         mounted.set(parentElement, entry);
     }
     entry.root.render(createElement(PivotWorkspace, {
-        ...withLiveUpdates(data),
+        ...withLiveUpdates(data.configuration, resolveEndpoint(data.runtimeEndpoint), data.transportHeaders),
         transport: entry.transport,
         onStateChange: data.viewStateEnabled
             ? (viewState) => setStateValue('view_state', viewState)

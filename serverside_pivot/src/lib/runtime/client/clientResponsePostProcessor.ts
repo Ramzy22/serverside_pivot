@@ -2,7 +2,7 @@ import { RUNTIME_SCHEMA_VERSION, type JsonObject as WireJsonObject, type Runtime
 import type { ClientCoreResult } from '../core/clientCoreRuntime';
 type JsonObject = { [key: string]: unknown };
 import { filterDatasetRows } from './duckdbWasmExecutor';
-import { gridPathKey, readGridPathKey } from '../rowIdentity';
+import { gridPathKey, readGridPathKey, readRowKey, type RowKeyMember } from '../rowIdentity';
 import type {
     AggregatedCellMetrics,
     ClientExecutedDataset,
@@ -1438,6 +1438,28 @@ function buildEnvelope(
     } as RuntimeResponseV1;
 }
 
+/** The row key of a drill request names no row of its fields. */
+export class InvalidRowKeyError extends Error {
+    readonly code = 'invalid_row_key';
+}
+
+/** The clicked row as one test per hierarchy level: its typed key when it has one, else its display path. */
+function drillMembers(query: DrillThroughQuery, fieldCount: number): RowKeyMember[] {
+    const path = String(query.rowPath ?? '');
+    let members: RowKeyMember[] | undefined;
+    if (query.rowKey && query.rowKey !== path) {
+        members = readRowKey(query.rowKey);
+        // A shorter key is the group at that level. A longer one is a row of another layout.
+        if (!members || members.length > fieldCount) throw new InvalidRowKeyError('The row key does not match the row fields.');
+        return members;
+    }
+    const typedPath = query.pathValues ?? readGridPathKey(path);
+    if (typedPath) return typedPath.map(text => raw => (raw == null ? null : String(raw)) === text);
+    const parts = path && path !== '__grand_total__' ? path.split('|||') : [];
+    if (parts.length > fieldCount && parts[parts.length - 1] === '__subtotal__') parts.pop();
+    return parts.map(text => raw => (raw == null ? 'null' : String(raw)) === text);
+}
+
 export type ClientVisibleTree = Pick<ClientCoreResult, 'rows' | 'grandTotalRow'> & {
     formulaErrors?: Record<string, string>;
 };
@@ -1453,11 +1475,15 @@ export class ClientResponsePostProcessor {
         if (plan.kind === 'chart') {
             return ClientResponsePostProcessor.buildChartResponse(plan, executed);
         }
-        if (plan.kind === 'detail') {
-            return ClientResponsePostProcessor.buildDetailResponse(plan, executed);
-        }
-        if (plan.kind === 'drill') {
-            return ClientResponsePostProcessor.buildDrillResponse(plan, executed);
+        if (plan.kind === 'detail' || plan.kind === 'drill') {
+            try {
+                return plan.kind === 'detail'
+                    ? ClientResponsePostProcessor.buildDetailResponse(plan, executed)
+                    : ClientResponsePostProcessor.buildDrillResponse(plan, executed);
+            } catch (error) {
+                if (!(error instanceof InvalidRowKeyError)) throw error;
+                return buildEnvelope(plan, plan.kind, 'error', { code: error.code, rows: [] }, { message: error.message });
+            }
         }
         if (plan.kind === 'export') {
             return ClientResponsePostProcessor.buildExportResponse(plan, executed);
@@ -1695,28 +1721,21 @@ export class ClientResponsePostProcessor {
         query: DrillThroughQuery
     ): DrillThroughResult {
         const filtered = filterDatasetRows(allRows, plan.filters);
-        const path = String(query.rowPath ?? '');
-        const typedPath = query.pathValues ?? readGridPathKey(path);
-        const pathParts = typedPath ?? (path && path !== '__grand_total__' ? path.split('|||') : []);
-        if (!typedPath && pathParts.length > query.rowFields.length && pathParts[pathParts.length - 1] === '__subtotal__') {
-            pathParts.pop();
-        }
         const ragged = plan.viewMode === 'pivot' && plan.groupAllowUnbalanced;
         // A detail request may contain only the representative fields of
         // the selected group. Match the same compacted path as the pivot.
         const fields = ragged && plan.rawRequest.state?.rowFields?.length
             ? plan.rawRequest.state.rowFields : query.rowFields;
+        const members = drillMembers(query, fields.length);
         const matched = filtered.filter((row) => {
             let position = 0;
             for (const field of fields) {
-                if (position === pathParts.length) break;
+                if (position === members.length) break;
                 const raw = row[field];
                 if (ragged && isUnbalancedMissingValue(raw, plan.unbalancedValues)) continue;
-                const expected = pathParts[position++];
-                const actual = raw == null ? (typedPath ? null : 'null') : String(raw);
-                if (actual !== expected) return false;
+                if (!members[position++](raw)) return false;
             }
-            if (ragged && position < pathParts.length) return false;
+            if (ragged && position < members.length) return false;
             if (query.colField && query.colVal !== undefined && query.colVal !== '') {
                 const colFields = query.colField.split('_').filter(Boolean);
                 const colVals = String(query.colVal).split('_');
@@ -1784,9 +1803,8 @@ export class ClientResponsePostProcessor {
 
         const gridId = String(detailReq.anchorRowId ?? '');
         const rowKey = String(detailReq.rowKey ?? detailReq.row_key ?? '');
-        const pathValues = readGridPathKey(gridId) ?? readGridPathKey(rowKey);
         const result = ClientResponsePostProcessor.executeDrillThroughQuery(executed.allRows, plan, {
-            rowPath, pathValues,
+            rowPath, rowKey, pathValues: readGridPathKey(gridId),
             rowFields: plan.rowFields,
             page,
             pageSize,
@@ -1825,7 +1843,7 @@ export class ClientResponsePostProcessor {
             : (typeof reqPayload.rowPath === 'string' ? reqPayload.rowPath : '');
         const result = ClientResponsePostProcessor.executeDrillThroughQuery(executed.allRows, plan, {
             rowPath,
-            pathValues: readGridPathKey(String(reqPayload.rowKey ?? reqPayload.row_key ?? '')),
+            rowKey: String(reqPayload.rowKey ?? reqPayload.row_key ?? ''),
             rowFields: plan.rowFields,
             colField: typeof reqPayload.col_field === 'string' ? reqPayload.col_field : undefined,
             colVal: typeof reqPayload.col_val === 'string' ? reqPayload.col_val : undefined,

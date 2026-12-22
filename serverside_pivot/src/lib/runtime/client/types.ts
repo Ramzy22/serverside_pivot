@@ -185,6 +185,8 @@ export interface DrillThroughQuery {
     table?: string;
     rowPath: string;
     pathValues?: (string | null)[];
+    /** The row's typed key. It decides over `rowPath`; a malformed key is an error. */
+    rowKey?: string;
     rowFields: string[];
     colField?: string;
     colVal?: string;

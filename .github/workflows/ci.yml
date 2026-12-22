@@ -61,9 +61,6 @@ jobs:
         run: |
           python -m pytest -q
 
-      - name: Compare the public API with the latest published release
-        run: python scripts/ci/check_api_compatibility.py
-
       - name: Verify Redis CDC restart and replay recovery
         run: |
           python -m pytest -q tests/test_streaming_incremental.py -k redis_restart_replay
@@ -216,7 +213,6 @@ jobs:
           "$RUNNER_TEMP/serverside-pivot-wheel-smoke/bin/python" -m pip install "${WHEEL}[api,redis,qualification,streamlit]" httpx
           cd "$RUNNER_TEMP/serverside-pivot-wheel-smoke"
           "$RUNNER_TEMP/serverside-pivot-wheel-smoke/bin/python" "$GITHUB_WORKSPACE/scripts/ci/smoke_installed_python_runtime.py"
-          "$RUNNER_TEMP/serverside-pivot-wheel-smoke/bin/python" "$GITHUB_WORKSPACE/tests/contract/surface.py" --check "$GITHUB_WORKSPACE/tests/contract/public_api.json"
 
       - name: Install packed React package and execute runtime transport
         run: |
@@ -228,10 +224,8 @@ jobs:
           npm install --ignore-scripts "$RUNNER_TEMP/serverside-pivot-npm"/*.tgz
           node smoke_installed_react_runtime.mjs
 
-      - name: Compile and run a TypeScript application against the packed React package
+      - name: Verify the public API of the packages against the published release
         run: |
-          CONSUMER_DIR="$RUNNER_TEMP/serverside-pivot-react-consumer"
-          cp -r tests/contract/react_consumer "$CONSUMER_DIR"
-          cd "$CONSUMER_DIR"
-          npm install --ignore-scripts "$RUNNER_TEMP/serverside-pivot-npm"/*.tgz
-          npm run check
+          WHEEL="$(find "$GITHUB_WORKSPACE/serverside_pivot/dist" -maxdepth 1 -name '*.whl' -print -quit)"
+          NPM_PACKAGE="$(find "$RUNNER_TEMP/serverside-pivot-npm" -maxdepth 1 -name '*.tgz' -print -quit)"
+          "$RUNNER_TEMP/serverside-pivot-wheel-smoke/bin/python" "$GITHUB_WORKSPACE/scripts/ci/check_api_compatibility.py" --wheel "$WHEEL" --npm-package "$NPM_PACKAGE"

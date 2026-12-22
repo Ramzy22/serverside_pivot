@@ -2,7 +2,7 @@
 
 This page lists what you can rely on when you upgrade ServerSide Pivot. Anything not listed is private and may change in any release, even if Python lets you import it.
 
-`tests/contract` records this contract. CI compares it with the latest published release.
+`tests/contract` records this contract. CI and the release workflow compare the built packages with the latest published release and refuse a change that this policy does not allow.
 
 ## Versioning policy
 
@@ -18,10 +18,13 @@ This page lists what you can rely on when you upgrade ServerSide Pivot. Anything
 | :-- | :-- |
 | New export, optional parameter, optional prop or response field | Compatible |
 | New optional request field | Compatible |
-| Different default value or prop type | Reviewed case by case |
+| Different default value or prop type, or a new parameter beside `**kwargs` | Reviewed case by case |
 | Removed or renamed export, parameter, prop, field or route | Breaking |
 | New required parameter or request field | Breaking |
+| An ordinary parameter in place of `*args` or `**kwargs` | Breaking |
 | Different type, value or order in an answer to the same request | Breaking, unless the old answer was wrong |
+
+An addition may ship in a patch when it is part of a fix. It then needs a written reason in `tests/contract/accepted_changes.json`, like every change that is reviewed or breaking.
 
 Write clients that ignore response fields they do not know, because new ones can appear in a minor release.
 

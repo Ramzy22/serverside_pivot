@@ -146,11 +146,17 @@ def protocol_surface() -> Dict[str, Any]:
 
 
 def _prop_type(value: Any) -> Any:
-    """A Dash prop type without descriptions, and with unions in a stable order."""
+    """A Dash prop type without descriptions, and with unions in a stable order.
+
+    Older Dash generators expand a boolean to ``true | false``, each a shape with only ``valueOf``.
+    """
     if isinstance(value, Mapping):
+        if value.get("name") == "shape" and set(value.get("value") or ()) == {"valueOf"}:
+            return {**{key: item for key, item in value.items() if key == "required"}, "name": "bool"}
         return {key: _prop_type(item) for key, item in sorted(value.items()) if key not in {"description", "raw"}}
     if isinstance(value, list):
-        return sorted((_prop_type(item) for item in value), key=lambda item: json.dumps(item, sort_keys=True))
+        members = {json.dumps(_prop_type(item), sort_keys=True) for item in value}
+        return [json.loads(item) for item in sorted(members)]
     return value
 
 

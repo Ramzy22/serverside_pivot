@@ -101,6 +101,16 @@ def test_dash_snapshot_matches_the_generated_metadata():
     assert surface.dash_props(metadata) == json.loads(SNAPSHOT.read_text(encoding="utf-8"))["dash"]
 
 
+def test_a_boolean_prop_is_the_same_whichever_dash_version_generated_it():
+    half = {"name": "shape", "value": {"valueOf": {"name": "func", "required": False}}}
+
+    def props(*members):
+        return surface.dash_props({"c": {"props": {"p": {"type": {"name": "union", "value": list(members)}}}}})
+
+    assert props({"name": "number"}, half, half) == props({"name": "bool"}, {"name": "number"})
+    assert props({"name": "number"}, half, half) != props({"name": "number"})
+
+
 # --------------------------------------------------------------------- documentation
 
 
@@ -231,6 +241,28 @@ def test_signature_changes_are_classified(recorded, change, level):
     assert changes and changes[0].level == level, changes
 
 
+def _p(name, kind="positional_or_keyword", **default):
+    return {"name": name, "kind": kind, **default}
+
+
+@pytest.mark.parametrize(("old", "new", "level"), [
+    # f(**options) accepts any name; f(options=None) accepts one.
+    ([_p("options", "var_keyword")], [_p("options", default=None)], "breaking"),
+    ([_p("options", "var_keyword")], [_p("options", "keyword_only", default=None)], "breaking"),
+    ([_p("items", "var_positional")], [_p("items", default=None)], "breaking"),
+    ([_p("options", "var_keyword")], [], "breaking"),
+    # The second argument of f(a, *items) would bind to the new parameter.
+    ([_p("a"), _p("items", "var_positional")], [_p("a"), _p("b", default=1), _p("items", "var_positional")], "breaking"),
+    ([_p("a"), _p("props", "var_keyword")], [_p("a"), _p("b", "keyword_only", default=1), _p("props", "var_keyword")],
+     "review"),
+    ([_p("a")], [_p("a"), _p("options", "var_keyword")], "compatible"),
+    ([_p("a", "keyword_only")], [_p("a")], "compatible"),
+])
+def test_variadic_parameters_are_classified(old, new, level):
+    changes = sorted(compatibility._signature("f", old, new), key=lambda c: ["breaking", "review", "compatible"].index(c.level))
+    assert changes and changes[0].level == level, changes
+
+
 def test_a_breaking_change_needs_a_reason_and_a_release_that_may_break():
     removal = compatibility.Change("breaking", "dash.table", "removed")
     default = compatibility.Change("review", "python.pivot_engine.f(x)", "default 1 -> 2")
@@ -240,7 +272,11 @@ def test_a_breaking_change_needs_a_reason_and_a_release_that_may_break():
     def refused(changes, accepted, published, version):
         return len(compatibility.violations(changes, accepted, published=published, version=version))
 
-    assert refused([added], {}, "0.4.4", "0.4.5") == 0
+    assert refused([added], {}, "0.4.4", "0.5.0") == 0
+    assert refused([added], {}, "0.4.4", "0.4.5") == 1  # additions belong in a minor release
+    assert refused([added], {added.path: "part of a fix"}, "0.4.4", "0.4.5") == 0
+    assert refused([added], {}, "1.2.0", "1.2.1") == 1
+    assert refused([added], {}, "0.4.5", "0.4.5") == 0  # work after a release, before its version is chosen
     assert refused([removal, default], {}, "0.4.4", "0.5.0") == 2
     assert refused([removal, default], reasons, "0.4.4", "0.4.5") == 1  # the removal
     assert refused([removal, default], reasons, "0.4.4", "0.5.0") == 0

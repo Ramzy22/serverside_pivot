@@ -13,7 +13,8 @@ _PACKAGE_ROOT = Path(__file__).resolve().parents[1] / "serverside_pivot"
 
 def _module(monkeypatch):
     monkeypatch.syspath_prepend(str(_PACKAGE_ROOT))
-    sys.modules.pop("streamlit_serverside_pivot", None)
+    # A fresh import for this test only: later tests patch the module they imported.
+    monkeypatch.delitem(sys.modules, "streamlit_serverside_pivot", raising=False)
     return importlib.import_module("streamlit_serverside_pivot")
 
 

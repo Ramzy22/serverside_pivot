@@ -8,8 +8,10 @@ Coverage:
   DRILL-05 - sort_col/sort_dir and filter params applied
   DRILL-06 - Pivot coordinate filters (row_path / row_fields) applied by DuckDB
 """
+import datetime as dt
 import sys
 import os
+from decimal import Decimal
 
 # The conftest.py at the repo root already inserts pivot_engine/ onto sys.path.
 # For the Dash app, we also need dash_presentation/ on the path.
@@ -321,6 +323,9 @@ def test_a_path_that_cannot_name_one_row_is_refused(drill, path):
     (["region", "desk"], ["A", None], "A|||X"),
     (["region", "desk"], ["A", "X"], "A"),        # the parent's path
     ([], ["A"], None),                            # no fields to apply the key to
+    (["region", "lot size"], ["A", 0], "B|||0"),  # contradicted, though the key has a number
+    (["region", "lot size"], ["A", 0], "A|||1"),
+    (["region", "lot size"], ["A", 0], "A|||"),
 ])
 def test_a_malformed_or_contradicted_key_is_refused(drill, fields, key, path):
     assert drill(fields, key=key, path=path) == (400, "invalid_row_key")
@@ -336,3 +341,39 @@ def test_a_malformed_or_contradicted_key_is_refused(drill, fields, key, path):
 ])
 def test_a_request_that_does_not_fit_the_dataset_is_refused(drill, fields, key, path):
     assert drill(fields, key=key, path=path) == (400, "invalid_drill_request")
+
+
+@pytest.mark.parametrize(("member", "spellings", "others"), [
+    (1, ["1", "1.0"], ["2", "", "null", "one"]),
+    (1.5, ["1.5", "1.50"], ["1", "nan"]),
+    (Decimal("1.10"), ["1.10", "1.1"], ["1.11", "sNaN"]),
+    (2**53 + 1, ["9007199254740993"], ["9007199254740992"]),
+    (True, ["True", "true"], ["false", "1"]),
+    (dt.date(2025, 1, 2), ["2025-01-02"], ["2025-01-03", "2"]),
+    (dt.datetime(2025, 1, 2, 3, 4), ["2025-01-02T03:04:00", "2025-01-02 03:04:00"], ["2025-01-02T03:05:00", "x"]),
+    (None, ["", "null"], ["None", "0"]),
+])
+def test_a_display_path_is_compared_with_the_typed_key(member, spellings, others):
+    from pivot_engine.transport.core_bridge import row_key_shows
+
+    for text in spellings:
+        assert row_key_shows(["A", member, "Z"], f"A|||{text}|||Z"), text
+    for text in others:
+        assert not row_key_shows(["A", member, "Z"], f"A|||{text}|||Z"), text
+        assert not row_key_shows(["A", member], f"B|||{text}"), text
+
+
+def test_a_deep_path_of_nulls_is_validated_without_listing_every_spelling():
+    import tracemalloc
+
+    from pivot_engine.transport.core_bridge import row_key_shows
+
+    depth = 400  # 2 ** 400 combinations of "" and "null"
+    tracemalloc.start()
+    try:
+        assert row_key_shows([None] * depth, "|||".join(["", "null"] * (depth // 2)))
+        assert not row_key_shows([None] * depth, "|||".join(["", "null"] * (depth // 2)) + "x")
+        assert row_key_shows(["|||"] * depth, "|||".join(["|||"] * depth))
+        assert tracemalloc.get_traced_memory()[1] < 1_000_000
+    finally:
+        tracemalloc.stop()

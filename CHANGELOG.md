@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-22
+
 ### Added
 
 - `docs/PUBLIC_API.md` lists what you can rely on when you upgrade: the Python names, Dash props, Streamlit functions, React exports, HTTP routes, protocol V1 and the AG Grid adapter. It also says what patch, minor and major releases may change. Everything else is private.
@@ -14,8 +16,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- In client-side mode, a `drill` request with a row key returns only that row's records when several rows share a display label, such as NULL and an empty string.
+- In client-side mode, detail and `drill` requests use the row's typed key. They returned other rows' records when several rows shared a display label, such as NULL and an empty string. A malformed key is now an error with the code `invalid_row_key`.
 - `/api/drill-through` no longer returns a parent's rows when `row_path` has an empty part, has more parts than `row_fields`, or uses a field name it does not accept. An ambiguous or invalid request now gets status 400 with a `code`. Send `row_key` for NULL and empty labels. Field names with spaces now work.
+- Numbers on colour-scale cells are readable in every theme. Their text colour depended on the palette colour alone, not on the cell surface under the tint. Mid-tone cells in dark themes therefore got near-black text on dark green or red, and light themes kept grey text on strong tints. The pivot now judges the colour the cell actually shows. It keeps the theme's text where that meets WCAG AA (4.5:1). Otherwise it uses near-black or white, or black on the few mid-tones where neither does.
+
+### Changed
+
+- Automated tests now cover Streamlit live updates: requests use the pivot's own route and carry the session's access grant. The 0.4.3 fix was only checked by hand.
 
 ## [0.4.4] - 2026-12-21
 

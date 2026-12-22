@@ -29,25 +29,6 @@ from .runtime import (
 )
 
 
-def _row_key_shows(row_key: str, row_path: str) -> bool:
-    """Whether a typed row key can be the row displayed as ``row_path`` (if given). A malformed key cannot."""
-    from .core.identity import CanonicalPathCodec, ExactCDCStateError
-    from .core.rejection import RequestRejected
-    from .transport.core_bridge import GRID_PATH_PREFIX, _grid_path
-
-    try:
-        members = _grid_path(row_key) if row_key.startswith(GRID_PATH_PREFIX) else CanonicalPathCodec.decode(row_key)
-    except (ValueError, ExactCDCStateError, RequestRejected):
-        return False
-    if not row_path or not all(member is None or isinstance(member, str) for member in members):
-        return True  # dates and numbers have several spellings; the key decides
-    shown = {""}
-    for index, member in enumerate(members):
-        labels = ("", "null") if member is None else (member,)
-        shown = {f"{prefix}{'|||' if index else ''}{label}" for prefix in shown for label in labels}
-    return row_path in shown
-
-
 def _component_props(component: Any) -> dict:
     if component is None or isinstance(component, (str, int, float, bool)):
         return {}
@@ -216,6 +197,7 @@ def register_pivot_app(
         def _api_drill_through():
             from flask import request as flask_request, jsonify
             from .core.rejection import RequestRejected
+            from .transport.core_bridge import row_key_members, row_key_shows
             from .types.pivot_spec import PivotSpec
 
             def _bad_request(code, message):
@@ -274,7 +256,11 @@ def register_pivot_app(
             drill_filters = []
             node = {}
             if row_key:
-                if not row_fields or not _row_key_shows(row_key, row_path):
+                try:
+                    members = row_key_members(row_key)
+                except RequestRejected:
+                    members = None
+                if not row_fields or members is None or (row_path and not row_key_shows(members, row_path)):
                     return _bad_request("invalid_row_key", "row_key is malformed or does not match row_path and row_fields")
                 node = {"node": {"row_key": row_key, "row_fields": row_fields}}
             elif "" in path_parts or len(path_parts) > len(row_fields):
