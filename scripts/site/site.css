@@ -27,7 +27,7 @@ p{margin:0 0 12px}
 .btn.red{background:#df002a;color:#fff}.btn.red:hover{filter:brightness(1.08)}
 .btn.line{border-color:#5a5a5a;color:#f2f2f2}.btn.line:hover{border-color:#f2f2f2}
 .compact,.compact-docs{display:none}
-@media(max-width:959px){
+@media(max-width:1159px){
   .top .wrap{flex-wrap:nowrap;gap:12px;min-height:60px}
   .top .wrap>nav,.top .wrap>.btn{display:none}
   .compact-docs{display:block;margin-left:auto;padding:10px 3px;text-decoration:none;font-size:15px;font-weight:600}
@@ -514,3 +514,11 @@ html:has(dialog[open]){overflow:hidden}
 .light-view :is(.preview-tabs button,.preview-bar .launch){color:#5c5c64}
 .light-view :is(.preview-tabs button[aria-selected=true],.preview-tabs button:hover,.preview-bar .launch:hover){color:#0e0e0e}
 .light-view footer{color:#45454b;border-top:1px solid #e4e4e7}.light-view footer a{color:#0e0e0e}.light-view footer :is(small,.links b){color:#6a6a72}
+
+/* Skills and services: three offers side by side */
+.offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.offer{display:flex;flex-direction:column;border:1px solid var(--line);border-top:3px solid var(--red);border-radius:10px;padding:24px}
+.offer p{margin:0 0 12px}.offer .price{font:800 40px/1.1 var(--head);margin:10px 0 14px}
+.offer ul{margin:0 0 24px;padding-left:18px;color:var(--muted)}.offer li{margin:6px 0}
+.offer .act{margin-top:auto}.offer .soon{font-weight:600;color:var(--muted);padding:10px 0}
+@media(max-width:960px){.offers{grid-template-columns:minmax(0,1fr)}}

@@ -35,9 +35,12 @@ SITE_ASSETS = ("pivot-demo.mp4", "pivot-demo.webm", "pivot-demo.webp", "demo_liv
                "demo_inline_cell_chart.gif", "logo-mark.svg")
 MENU = [("streamlit/", "Streamlit"), ("dash/", "Dash"), ("react/", "React"), ("ag-grid/", "AG Grid backend")]
 NAV = [("examples/", "Examples"), ("databases/", "Databases"), ("run-anywhere/", "Run anywhere"), ("benchmarks/", "Benchmarks"), ("docs/", "Docs")]
+OFFERS = [("skills/", "Skills"), ("services/", "Services")]
+# Plugin directories link here and do not allow a link to anything on sale, so this page leaves OFFERS out.
+NO_OFFERS = {"plugin/"}
 FOOTER = [
     ("Get Started", MENU),
-    ("Product", [(STREAMLIT_DEMO, "Live demo"), ("csv-pivot-table/", "CSV pivot table"), *NAV[:-1], ("live-analytics/", "Live analytics"), ("enterprise/", "Enterprise")]),
+    ("Product", [(STREAMLIT_DEMO, "Live demo"), ("csv-pivot-table/", "CSV pivot table"), *NAV[:-1], ("live-analytics/", "Live analytics"), ("enterprise/", "Enterprise"), *OFFERS]),
     ("Learn", [("docs/", "Documentation"), ("docs/#faq", "FAQ"), ("guides/duckdb-pivot-table/", "DuckDB tutorial"), ("compare/ag-grid/", "AG Grid alternative"),
                ("compare/perspective/", "Perspective alternative"), ("ai/", "Coding agents")]),
     ("Project", [(GH, "GitHub"), ("https://pypi.org/project/serverside-pivot/", "PyPI"), ("https://www.npmjs.com/package/serverside_pivot", "npm"),
@@ -75,12 +78,13 @@ def render(page, version: str, digest: str) -> str:
         f'<section class="hero"><div class="wrap"><p class="crumb"><a href="{{{{HOME}}}}">Home</a> / {page.name}</p><div class="intro"><h1>{page.h1}</h1>'
         f'<div><p class="sub">{page.lede}</p>{f"<div class={chr(34)}act{chr(34)}>{page.actions}</div>" if page.actions else ""}</div></div></div></section>')
     root = "../" * page.path.count("/")
+    offers = [] if page.path in NO_OFFERS else OFFERS
     nav = ('<details class="menu"><summary>Get Started</summary><div>' + "".join(_link(t, n, page.path) for t, n in MENU) + "</div></details>"
-           + "".join(_link(t, n, page.path) for t, n in NAV))
-    footer = '<div class="links">' + "".join(f"<div><b>{t}</b>{''.join(_link(*item) for item in items)}</div>" for t, items in FOOTER) + "</div>"
+           + "".join(_link(t, n, page.path) for t, n in NAV + offers))
+    footer = '<div class="links">' + "".join(f"<div><b>{t}</b>{''.join(_link(*item) for item in items if item not in OFFERS or offers)}</div>" for t, items in FOOTER) + "</div>"
     text = (HERE / "layout.html").read_text(encoding="utf-8")
     for key, value in {
-        "NAV": nav, "COMPACT": "".join(_link(t, n, page.path) for t, n in MENU + NAV[:-1] + [("live-analytics/", "Live analytics"), ("enterprise/", "Enterprise"), (STREAMLIT_DEMO, "Live demo"), (GH, "GitHub")]), "FOOTER": footer, "BODY": hero + page.body, "TITLE": html.escape(page.title), "DESC": html.escape(page.desc),
+        "NAV": nav, "COMPACT": "".join(_link(t, n, page.path) for t, n in MENU + NAV[:-1] + offers + [("live-analytics/", "Live analytics"), ("enterprise/", "Enterprise"), (STREAMLIT_DEMO, "Live demo"), (GH, "GitHub")]), "FOOTER": footer, "BODY": hero + page.body, "TITLE": html.escape(page.title), "DESC": html.escape(page.desc),
         "URL": SITE_URL + page.path, "CARD": f"{SITE_URL}assets/social/{slug(page.path)}.png", "JSONLD": json_ld(page, version),
         "MARK": MARK, "VERSION": version, "HASH": digest, "GH": GH, "BLOB": BLOB, "DEMO": STREAMLIT_DEMO, "HOME": root or "./", "ROOT": root,
     }.items():
@@ -360,7 +364,7 @@ def build_social_cards() -> None:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             source = Path(tmp) / "card.html"
             source.write_text("<!DOCTYPE html><meta charset=utf-8><style>html,body{margin:0;background:#0e0e0e}svg{display:block}</style>"
-                              + social_card(html.unescape(re.sub(r"<[^>]+>", "", page.card or page.h1)), home=not page.path), encoding="utf-8")
+                              + social_card(html.unescape(re.sub(r"<[^>]+>", "", page.card or page.h1)), home=not page.path, offer=page.offer), encoding="utf-8")
             subprocess.run([find_chrome(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
                             "--window-size=1200,630", f"--user-data-dir={Path(tmp) / 'profile'}",
                             f"--screenshot={folder / (slug(page.path) + '.png')}", source.as_uri()], check=True, capture_output=True, timeout=60)

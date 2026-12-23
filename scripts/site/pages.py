@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import html
 import json
+import os
 from statistics import median
 from dataclasses import dataclass
 
@@ -31,6 +32,7 @@ class Page:
     body: str
     actions: str = ""
     card: str = ""     # the social card's headline, by default the h1
+    offer: str = ""    # on the social card, one line instead of the benchmark figures
 
 
 def btn(href: str, label: str, kind: str = "red") -> str:
@@ -365,7 +367,7 @@ AGGRID = Page(
     "AG Grid's Server-Side Row Model defines the requests and leaves the server to you. <code>register_ssrm_api</code> is that server.",
     actions=btn("#start", "Connect your grid") + btn("{{BLOB}}docs/architecture/AG_GRID_SSRM.md", "Read the SSRM guide", "line"),
     body=band("Your grid stays. The hard part is done.", "Your grid and its licence stay as they are. Access rules apply before any query runs.", SSRM_FLOW
-              + '<p class="note">The adapter is certified against AG Grid Enterprise 36.2.</p>')
+              + '<p class="note">The adapter is certified against AG Grid Enterprise 36.2, 36.3 and 37.0.</p>')
     + band("Connect your grid", "", steps([
         ("Install", "", command('pip install "serverside-pivot[api]"')),
         ("Register the routes", 'Supply your own user dependency and a <a href="{{ROOT}}enterprise/#security">dataset policy</a>. Access is denied by default.', code(s.SSRM_PY)),
@@ -376,7 +378,37 @@ AGGRID = Page(
         ("Exact values", "Decimals and very large integers arrive as text, so JavaScript does not round them."),
         ("Row-level security", "Each user's row filter is added on the server.")]))
     + band("Compared with an SSRM datasource", 'On the same DuckDB data, measured on the server. <a href="{{ROOT}}benchmarks/">Method and limits</a>.', BENCH_CHART, "performance")
+    + band("Want it checked on your own requests?", "A fixed-price pilot runs three of them against SQL you trust.", links([
+        ("{{ROOT}}ag-grid/pilot/", "AG Grid pilot, $1,500", "Three requests, one dataset, and a pass or fail result for each.")]))
     + end("Give your grid a backend", btn("#start", "Copy the code"), btn("{{ROOT}}compare/ag-grid/", "No AG Grid licence? Compare", "line")))
+
+# The build fails while PILOT_CONTACT is unset, so the page cannot go online without an address.
+PILOT_CONTACT = os.environ.get("PILOT_CONTACT", "{{PILOT_CONTACT}}")
+PILOT = Page(
+    "ag-grid/pilot/", "AG Grid SSRM pilot: three requests, checked | ServerSide Pivot",
+    "A fixed-price $1,500 pilot for teams on AG Grid Enterprise: three of your Server-Side Row Model requests, answered from one dataset and compared with SQL.",
+    "AG Grid pilot", "Does your AG Grid server return the right rows?",
+    "Bring three requests that matter to you. We run them on ServerSide Pivot and compare every cell with SQL you trust. You keep your grid and your AG Grid licence.",
+    offer="Three of your requests, compared cell by cell with SQL. $1,500, fixed.",
+    actions=btn(PILOT_CONTACT, "Request a 20-minute call") + btn("{{ROOT}}ag-grid/", "Or connect it yourself, free", "line"),
+    body=band("$1,500, fixed", "The engine is open source and free. The pilot pays for the work on your case.", '''<div class="two"><div class="prose"><h3>You get</h3><ul>
+<li>Your three requests running against one read-only dataset.</li><li>A pass or fail result for each one, with the first cell that differs.</li>
+<li>The integration code, which you can run yourself.</li><li>A short handover.</li></ul></div>
+<div class="prose"><h3>Not included</h3><ul><li>Production rollout, hosting or monitoring.</li><li>An AG Grid Enterprise licence.</li>
+<li>Ongoing support.</li><li>Changes to your grid beyond its datasource.</li></ul></div></div>''')
+    + band("How it works", "", grid([
+        ("1. A 20-minute call", "You describe the request that goes wrong or takes too long to build."),
+        ("2. Three written cases", "You send the request bodies, the expected results and made-up rows, never real data. If a known limit rules a case out, you hear it before any invoice."),
+        ("3. The result", "All three cases run in front of you, on your version of the grid.")]))
+    + band("What one case looks like", "The request is the one your grid already sends. The SQL is the answer you expect. The report says whether they match.",
+           '<div class="two"><div>' + code(s.PILOT_CASE, "json") + "</div><div>" + code(s.PILOT_SQL, "sql")
+           + table(["Request", "Result", "Cells compared"], s.PILOT_REPORT) + "</div></div>", "case")
+    + band("Good to know before the call", "", '''<ul class="facts"><li><b>AG Grid Enterprise 36.2 to 37.0</b><span>The adapter is tested on 36.2, 36.3 and 37.0. Tell us yours: another version needs a check first.</span></li>
+<li><b>Sum, average, minimum, maximum and count</b><span>Custom aggregations, tree data and the Advanced Filter are not supported. Text, number, date and Set Filters are.</span></li>
+<li><b>Up to 2,000 pivot members by default</b><span>A larger pivot is refused, never cut short.</span></li>
+<li><b>DuckDB 1.5, Parquet or CSV</b><span>The adapter is tested on these. Another database needs a check first, and DuckDB 2 is not supported yet.</span></li>
+<li><b>Python 3.10 to 3.12, on FastAPI</b><span>The backend runs in your infrastructure.</span></li></ul>''')
+    + end("Bring the request that worries you", btn(PILOT_CONTACT, "Request a 20-minute call"), btn("{{BLOB}}docs/architecture/AG_GRID_SSRM.md", "Read the SSRM guide", "line")))
 
 BENCHMARKS = Page(
     "benchmarks/", "Pivot benchmark at 10M rows vs an AG Grid SSRM datasource",
@@ -556,4 +588,96 @@ AI = Page(
         ("{{ROOT}}llms.txt", "llms.txt", "A short map of this website."), ("{{ROOT}}llms-full.txt", "llms-full.txt", "The README, the AG Grid guide and the operations guide in one file."), ("{{ROOT}}skill/SKILL.md", "SKILL.md", "The integration skill.")])
            + '<p class="note" style="margin-top:24px">There is no MCP server yet.</p>'))
 
-PAGES = [HOME, DATABASE_GUIDE, RUN_ANYWHERE, STREAMLIT, DASH, REACT, AGGRID, BENCHMARKS, LIVE, ENTERPRISE, EXAMPLES_PAGE, DOCS, DUCKDB, CSV, COMPARE_AG, COMPARE_PSP, AI]
+# The plugin directories of Claude and OpenAI link to this page, so it shows no price and no offer.
+SKILLS = "https://github.com/Ramzy22/serverside-pivot-skills"
+PLUGIN = Page(
+    "plugin/", "Pivot dashboard plugin for coding agents | ServerSide Pivot",
+    "A free plugin for Claude Code and Codex: turn a CSV, Excel or Parquet file into a checked pivot dashboard on your computer. Install, privacy and support.",
+    "Plugin", "Give your agent a file. Get a pivot dashboard.",
+    "A free plugin for Claude Code and Codex. It asks about dates and numbers it could misread, then checks the pivot's totals against your file.",
+    offer="Free and open source. Runs on your computer.",
+    actions=btn(SKILLS, "View the code") + btn("#privacy", "Privacy", "line"),
+    body=band("Install it, then ask", "It needs Python 3.10 or later. The agent asks before installing the packages.", steps([
+        ("In Claude Code", "", command("/plugin install serverside-pivot --marketplace Ramzy22/serverside-pivot-skills")),
+        ("In Codex", "", code("codex plugin marketplace add Ramzy22/serverside-pivot-skills\ncodex plugin add serverside-pivot@serverside-pivot-skills", "bash")),
+        ("Ask for a dashboard", "Name the file, the groups and the number that matters.", command("Make an interactive dashboard from orders.csv, by region and month."))]), "install")
+    + band("Privacy", "The plugin runs on your computer. It has no server, no account and no analytics, and sends us nothing.", '''<ul class="facts">
+<li><b>What it reads</b><span>The data file you name, to build your dashboard and check its totals.</span></li>
+<li><b>What it keeps</b><span>A folder on your computer with the columns you chose, the settings and your file's location. Delete the folder to remove them.</span></li>
+<li><b>Who else sees data</b><span>Your coding agent reads the column names, a few example values and the totals, under its own provider's terms.</span></li>
+<li><b>Network</b><span>Installing the packages contacts PyPI. The dashboard contacts no outside address.</span></li></ul>''', "privacy")
+    + band("Support", "", f'<div class="prose"><p><a href="{SKILLS}/issues">Open an issue on GitHub</a>. Please describe the problem with made-up data.</p></div>', "support")
+    + band("Terms", "", '<div class="prose"><p>Free and open source, under the MIT licence, without warranty.</p></div>', "terms"))
+
+# The skills on sale at Agensi. An empty address shows "Coming soon" and no button: fill it in once the skill can be bought.
+AGENSI_FREE = "https://www.agensi.io/skills/file-to-pivot-dashboard-csv-excel-parquet"
+AGENSI_COMPARE = ""
+AGENSI_SQL = ""
+
+
+def offer(name: str, price: str, text: str, points: list[str], action: str) -> str:
+    return (f'<div class="offer"><h3>{name}</h3><p class="price">{price}</p><p>{text}</p><ul>' + "".join(f"<li>{x}</li>" for x in points)
+            + f'</ul><div class="act">{action}</div></div>')
+
+
+def buy(href: str, name: str) -> str:
+    return btn(href, f"Get {name}") if href else '<span class="soon">Coming soon</span>'
+
+
+# Worked out from tests/fixtures/before.csv and after.csv in the serverside-pivot-skills repository.
+COMPARE_ROWS = [
+    ['East', '$15,000', '$8,000', '−$7,000', '$7,000'],
+    ['North', '$42,000', '$50,000', '$8,000', '$8,000'],
+    ['South', '$25,000', '$24,000', '−$1,000', '$9,000'],
+    ['West', '$18,000', '$18,000', '$0', '$0'],
+    ['<b>Total</b>', '<b>$100,000</b>', '<b>$100,000</b>', '<b>$0</b>', '<b>$24,000</b>'],
+]
+
+SKILLS_PAGE = Page(
+    "skills/", "Agent skills for pivot dashboards and data checks | ServerSide Pivot",
+    "Skills for coding agents: turn a file into a pivot dashboard, find what changed between two exports, or build a dashboard from a PostgreSQL view.",
+    "Skills", "Ask your agent. Get numbers you can check.",
+    "Skills for Claude Code and Codex. Each one builds a pivot dashboard on your computer, and checks its totals against your data.",
+    offer="For Claude Code and Codex. They run on your computer.",
+    actions=btn("{{ROOT}}plugin/", "Install the free skill") + btn("#choose", "See all three", "line"),
+    body=band("Pick the one that fits your question", "Start with the free one. It uses the same engine as the others.", '<div class="offers">'
+              + offer("File to Pivot Dashboard", "Free", "One CSV, Excel or Parquet file becomes a pivot you can open, filter and chart.",
+                      ["Asks about dates and numbers it could misread", "Keeps codes such as 001 as they are", "Checks group and column totals against your file"],
+                      btn("{{ROOT}}plugin/", "Install it") + btn(AGENSI_FREE, "View on Agensi", "line"))
+              + offer("Compare Two Datasets", "$5", "Two exports can have the same total and different records. See which ones changed.",
+                      ["Finds what was added, removed, changed or moved", "Shows the net change and the absolute change", "Stops on repeated IDs instead of guessing"],
+                      buy(AGENSI_COMPARE, "Compare Two Datasets"))
+              + offer("SQL to BI Dashboard", "$5", "One PostgreSQL view becomes a pivot dashboard, without write access to your database.",
+                      ["Reads in a read-only transaction", "Copies only the columns you choose", "Checks the totals PostgreSQL computes"],
+                      buy(AGENSI_SQL, "SQL to BI Dashboard")) + "</div>", "choose")
+    + band("An example: equal totals, different orders", "Made-up data. Both exports add up to $100,000, but four orders changed.", table(
+        ["Region", "Before", "After", "Net change", "Absolute change"], COMPARE_ROWS)
+        + '<p class="note">The net change alone would say that nothing happened. Compare Two Datasets opens each region down to its orders.</p>')
+    + band("What you need", "", '''<ul class="facts"><li><b>A coding agent that can run commands on your computer</b><span>The skills are tested in Claude Code and Codex on Windows.</span></li>
+<li><b>Python 3.10 or later</b><span>The skill asks before it installs its open-source packages from PyPI.</span></li>
+<li><b>Your data stays in your folder</b><span>The dashboard runs on your computer. Your agent reads column names, a few example values and the totals, under its own provider's terms.</span></li></ul>''')
+    + end("Try it on one of your files", btn("{{ROOT}}plugin/", "Install the free skill"), btn("{{ROOT}}services/", "Need help with a project?", "line")))
+
+SERVICES = Page(
+    "services/", "Consultation and AG Grid pilot pricing | ServerSide Pivot",
+    "The engine is free and MIT licensed. Get paid help from its maintainer: a 30-minute consultation, a fixed-price AG Grid pilot, or a quote for a larger project.",
+    "Services", "The engine is free. Expert help is here when you need it.",
+    "Work directly with the developer who builds ServerSide Pivot, on your grid, your queries and your database.",
+    offer="Consultation, fixed-price AG Grid pilot, or a project quote.",
+    actions=btn(PILOT_CONTACT, "Get in touch") + btn("#offers", "See the prices", "line"),
+    body=band("Clear prices, before any work starts", "", '<div class="offers">'
+              + offer("Consultation", "$99", "30 minutes on one question about your pivot or your data.",
+                      ["Architecture, a slow query or an integration", "Send your question before the call", "Written next steps afterwards"], btn(PILOT_CONTACT, "Ask for a time"))
+              + offer("AG Grid pilot", "$1,500", "Three of your Server-Side Row Model requests, compared cell by cell with SQL.",
+                      ["One dataset, on AG Grid 36.2 to 37.0", "A pass or fail result for each request", "The integration code is yours to run"], btn("{{ROOT}}ag-grid/pilot/", "See what is included"))
+              + offer("Larger project", "On quote", "Integration, performance work or a feature your team needs.",
+                      ["Scope and price agreed in writing first", "Work can start from a pilot", "Your data stays in your infrastructure"], btn(PILOT_CONTACT, "Describe your project")) + "</div>", "offers")
+    + band("Free, with no feature held back", "The whole engine is MIT licensed. Paying buys time and expertise, not a locked feature.", links([
+        ("{{ROOT}}docs/", "Documentation", "Install it and build your first pivot."), ("{{GH}}/issues", "GitHub issues", "Report a bug or ask a question in public."),
+        ("{{ROOT}}skills/", "Agent skills", "Dashboards and data checks from your coding agent.")]))
+    + band("Before you write", "", '''<ul class="facts"><li><b>Say what you use</b><span>Your framework, your database and the number of rows are enough for a first reply.</span></li>
+<li><b>Never send real data</b><span>Made-up rows show the problem just as well. Leave out passwords and licence keys.</span></li>
+<li><b>Not offered today</b><span>Round-the-clock support, guaranteed response times and hosting.</span></li></ul>''')
+    + end("Tell us what you are building", btn(PILOT_CONTACT, "Get in touch"), btn("{{ROOT}}docs/", "Start for free", "line")))
+
+PAGES = [HOME, DATABASE_GUIDE, RUN_ANYWHERE, STREAMLIT, DASH, REACT, AGGRID, PILOT, BENCHMARKS, LIVE, ENTERPRISE, EXAMPLES_PAGE, DOCS, DUCKDB, CSV, COMPARE_AG, COMPARE_PSP, AI, PLUGIN, SKILLS_PAGE, SERVICES]
