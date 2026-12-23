@@ -62,6 +62,9 @@ class ScalablePivotController:
         bind_values: bool = True,
         oracle_cancellation: bool = True,
         oracle_restrict_leaf_partials: bool = False,
+        *,
+        memory_limit: Optional[str] = None,
+        threads: Optional[int] = None,
         **cache_options: Any
     ):
         if distributed_runtime is None:
@@ -90,10 +93,15 @@ class ScalablePivotController:
         allow_memory_fallback = bool(cache_options.pop("allow_memory_fallback", False))
         self._ibis_options = {
             "bind_values": bind_values,
+            "resource_limits": self.resource_limits,
             "oracle_cancellation": oracle_cancellation,
             "oracle_restrict_leaf_partials": oracle_restrict_leaf_partials,
             "max_connections": max(10, self.resource_limits.max_queries),
         }
+        if memory_limit is not None:
+            self._ibis_options["memory_limit"] = memory_limit
+        if threads is not None:
+            self._ibis_options["threads"] = threads
         try:
             self.backend: Any = IbisBackend(connection_uri=backend_uri, **self._ibis_options)
         except Exception as e:

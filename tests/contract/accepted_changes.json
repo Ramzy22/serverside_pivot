@@ -7,5 +7,13 @@
   "python.pivot_engine.SsrmOptions": "An alias of an existing name on the documented import path.",
   "python.pivot_engine.register_ssrm_api": "An alias of an existing name on the documented import path.",
   "python.pivot_engine.runtime.SsrmOptions": "An alias of an existing name on the documented import path."
+ },
+ "0.4.7": {
+  "python.pivot_engine.PivotController(memory_limit)": "Part of the DuckDB limits fix: the limits are now opt-in, so there must be a way to set them. In 0.4.6 this name only reached the Redis cache, which has no such option, and was ignored otherwise.",
+  "python.pivot_engine.PivotController(threads)": "Part of the DuckDB limits fix: the limits are now opt-in, so there must be a way to set them. In 0.4.6 this name only reached the Redis cache, which has no such option, and was ignored otherwise.",
+  "python.pivot_engine.ScalablePivotController(memory_limit)": "Part of the DuckDB limits fix: the limits are now opt-in, so there must be a way to set them. In 0.4.6 this name only reached the Redis cache, which has no such option, and was ignored otherwise.",
+  "python.pivot_engine.ScalablePivotController(threads)": "Part of the DuckDB limits fix: the limits are now opt-in, so there must be a way to set them. In 0.4.6 this name only reached the Redis cache, which has no such option, and was ignored otherwise.",
+  "python.pivot_engine.create_tanstack_adapter(memory_limit)": "Part of the DuckDB limits fix: the limits are now opt-in, so there must be a way to set them. Omitted, nothing changes for the caller.",
+  "python.pivot_engine.create_tanstack_adapter(threads)": "Part of the DuckDB limits fix: the limits are now opt-in, so there must be a way to set them. Omitted, nothing changes for the caller."
  }
 }

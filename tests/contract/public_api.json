@@ -2459,6 +2459,16 @@
       "name": "oracle_restrict_leaf_partials"
      },
      {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "memory_limit"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "threads"
+     },
+     {
       "kind": "var_keyword",
       "name": "cache_options"
      }
@@ -3299,6 +3309,16 @@
       "name": "oracle_restrict_leaf_partials"
      },
      {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "memory_limit"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "threads"
+     },
+     {
       "kind": "var_keyword",
       "name": "cache_options"
      }
@@ -3777,6 +3797,16 @@
       "default": null,
       "kind": "keyword_only",
       "name": "distributed_runtime"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "memory_limit"
+     },
+     {
+      "default": null,
+      "kind": "keyword_only",
+      "name": "threads"
      }
     ],
     "type": "function"

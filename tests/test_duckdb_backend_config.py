@@ -7,6 +7,75 @@ from pivot_engine.backends.duckdb_backend import (
     _validate_duckdb_memory_limit,
     _validate_duckdb_threads,
 )
+from pivot_engine.backends.ibis_backend import IbisBackend
+from pivot_engine.resource_governor import ResourceLimits
+from pivot_engine.scalable_pivot_controller import ScalablePivotController
+from pivot_engine.tanstack_adapter import create_tanstack_adapter
+
+
+def _settings(connection):
+    return connection.execute(
+        "SELECT current_setting('memory_limit'), current_setting('threads')"
+    ).fetchone()
+
+
+@pytest.mark.parametrize("use_ibis", [False, True])
+@pytest.mark.parametrize("options", [{}, {"threads": 2}, {"memory_limit": "96MB"}])
+def test_duckdb_preserves_unspecified_connection_settings(monkeypatch, use_ibis, options):
+    monkeypatch.delenv("PIVOT_DUCKDB_MEMORY_LIMIT", raising=False)
+    assert ResourceLimits.from_environment().duckdb_memory_limit_bytes is None
+    if use_ibis:
+        connection = pytest.importorskip("ibis").duckdb.connect()
+        raw = connection.con
+    else:
+        connection = raw = pytest.importorskip("duckdb").connect()
+    raw.execute("SET memory_limit='128MB'")
+    raw.execute("SET threads=3")
+    original_memory, original_threads = _settings(raw)
+    raw.execute("SET memory_limit='96MB'")
+    requested_memory, _ = _settings(raw)
+    raw.execute("SET memory_limit='128MB'")
+    backend = (IbisBackend if use_ibis else DuckDBBackend)(connection=connection, **options)
+    try:
+        assert backend.memory_limit == options.get("memory_limit")
+        assert _settings(raw) == (
+            requested_memory if "memory_limit" in options else original_memory,
+            options.get("threads", original_threads),
+        )
+    finally:
+        backend.close()
+
+
+@pytest.mark.parametrize("custom", [False, True])
+def test_adapter_duckdb_settings_are_opt_in(monkeypatch, custom):
+    monkeypatch.delenv("PIVOT_DUCKDB_MEMORY_LIMIT", raising=False)
+    duckdb = pytest.importorskip("duckdb")
+    with duckdb.connect() as reference:
+        if custom:
+            reference.execute("SET threads=2")
+            reference.execute("SET memory_limit='128MB'")
+        expected = _settings(reference)
+    options = {"memory_limit": "128MB", "threads": 2} if custom else {}
+    adapter = create_tanstack_adapter(":memory:optional_settings", **options)
+    try:
+        assert _settings(adapter.controller.con.con) == expected
+    finally:
+        adapter.controller.close()
+
+
+def test_controller_respects_explicit_resource_limits(monkeypatch):
+    monkeypatch.delenv("PIVOT_DUCKDB_MEMORY_LIMIT", raising=False)
+    limits = ResourceLimits(duckdb_memory_limit_bytes=128 * 1024**2)
+    controller = ScalablePivotController(":memory:host_settings", resource_limits=limits)
+    try:
+        assert controller.backend.memory_limit == f"{limits.duckdb_memory_limit_bytes}B"
+    finally:
+        controller.close()
+
+
+def test_ibis_rejects_invalid_duckdb_threads():
+    with pytest.raises(ValueError, match="threads"):
+        IbisBackend(connection_uri=":memory:", threads=0)
 
 
 @pytest.mark.parametrize(
