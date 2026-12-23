@@ -680,14 +680,30 @@ SERVICES = Page(
 <li><b>Not offered today</b><span>Round-the-clock support, guaranteed response times and hosting.</span></li></ul>''')
     + end("Tell us what you are building", btn(PILOT_CONTACT, "Get in touch"), btn("{{ROOT}}docs/", "Start for free", "line")))
 
+def lane(cls: str, name: str, note: str, items: list[tuple[str, str]]) -> str:
+    return (f'<div class="lane {cls}"><div class="who"><h2>{name}</h2><p>{note}</p></div><ol>'
+            + "".join(f"<li><b>{step}</b><span>{cost}</span></li>" for step, cost in items) + "</ol></div>")
+
+
+SKILL_LANES = ('<section class="band lanes" id="why-skills"><div class="wrap">'
+    + lane("alone", "Your agent alone", "It learns on your API bill.", [
+        ("Read the docs", "+ tokens"), ("Try", "+ tokens"), ("Fail", "+ tokens"), ("Fix", "+ tokens"), ("Try again", "+ tokens"), ("Your dashboard", "At last")])
+    + lane("skilled", "Your agent with a skill", "It already knows the way.", [
+        ("Get the skill", "$5, once"), ("Ask", "In plain words"), ("Your dashboard", "Done")])
+    + grid([
+        ("Pay $5, not the learning curve", "Reading the docs, trying, failing, starting again: it all goes on your API bill. The skill skips it."),
+        ("Made by the people behind the engine", "We know the architecture, so your agent takes the right path the first time."),
+        ("Buy once, use it everywhere", "Your next project starts from the skill, not from zero.")])
+    + "</div></section>")
+
 SUPPORT = Page(
     "support/", "Support and enterprise: choose your level | ServerSide Pivot",
     "Four levels of help with ServerSide Pivot: the free engine, ready-made skills for your AI agent, expert help at a fixed price, and enterprise projects.",
-    "Support &amp; Enterprise", "AI changed how you build. Pick the help you need now.",
-    "Your agent can write the code. It still has to learn the engine, make the right choices and prove the numbers. We built the engine, so we can shorten that part.",
+    "Support &amp; Enterprise", "Why buy a skill when AI can write the code?",
+    "Your agent can work it out alone, but you pay for every token while it learns. With a skill, it already knows the way.",
     offer="Free engine, agent skills, expert help and enterprise projects.",
-    actions=btn("#levels", "Compare the levels") + btn(PILOT_CONTACT, "Talk to an expert", "line"),
-    body=band("Four levels, one engine", "Every level runs on the same open-source engine. Start free, and move up only when it saves you time.", '<div class="offers four">'
+    actions=btn("{{ROOT}}skills/", "See the skills") + btn("#levels", "Compare the levels", "line"),
+    body=SKILL_LANES + band("Four levels, one engine", "Every level runs on the same open-source engine. Start free, and move up only when it saves you time.", '<div class="offers four">'
               + offer("1. Open source", "Free", "You build it, alone or with your agent.",
                       ["The whole engine, MIT licensed", "Streamlit, Dash, React and AG Grid", "Public documentation and issues"], btn("{{ROOT}}docs/", "Start building"))
               + offer("2. Skills", "$0 to $5", "Your agent builds it, with our instructions and checks.",
@@ -696,11 +712,6 @@ SUPPORT = Page(
                       ["A 30-minute consultation, $99", "An AG Grid pilot, $1,500 fixed", "Price known before work starts"], btn("{{ROOT}}services/", "See the services"))
               + offer("4. Enterprise", "On quote", "We help you bring it into your own application.",
                       ["Integration with your data and access rules", "Performance work on your queries", "Runs in your infrastructure"], btn(PILOT_CONTACT, "Describe your project")) + "</div>", "levels")
-    + band("Why buy a skill when AI can write the code?", "Your agent can work it out alone, but you pay for every token while it learns. With a skill, it already knows the way.", grid([
-        ("Pay $5, not the learning curve", "Reading the docs, trying, failing, starting again: it all goes on your API bill. The skill skips it."),
-        ("Made by the people behind the engine", "We know the architecture, so your agent takes the right path the first time."),
-        ("Buy once, use it everywhere", "Your next project starts from the skill, not from zero.")])
-        + '<div class="act" style="margin-top:32px">' + btn("{{ROOT}}skills/", "See the skills") + "</div>", "why-skills")
     + band("Which level is yours?", "", links([
         ("{{ROOT}}docs/", "You are adding a pivot to your own app", "Open source. The guides and the integration skill for coding agents are free."),
         ("{{ROOT}}skills/", "You have a file or a PostgreSQL view", "A skill. Get a dashboard on your computer without designing one."),
