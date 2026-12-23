@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - A measure keeps the decimals written in its format, such as `fixed:2` or `compact:1`, when `decimalPlaces` is not set. They were replaced by 0, so an average of 1,214.58 showed as 1,215. Copy and Excel export follow the same rule. An explicit `decimalPlaces`, 0 included, still applies to every measure.
 - In client-side mode, `rank`, `dense_rank`, `cumulative`, `running_avg` and `moving_avg` work without DuckDB-Wasm and with column fields. They showed the plain measure instead.
+- A measure with an `id` and no `alias` shows its values in server-side mode when there are no column fields. Its column was empty.
 
 ## [0.4.6] - 2026-12-23
 

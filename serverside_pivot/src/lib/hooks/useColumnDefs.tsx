@@ -3,6 +3,7 @@ import type { ColumnDefsOptions } from './columns/options';
 import { useMemo } from 'react';
 import React from 'react';
 import { formatDisplayLabel } from '../utils/helpers';
+import { getServerMeasureIds } from '../utils/measureIdentity';
 import {
     buildPivotSparklinePoints, buildSparklineHeader, normalizeSparklinePoints,
     resolveSparklineMetricValue,
@@ -262,6 +263,7 @@ export function useColumnDefs(options: ColumnDefsOptions) {
                     }
                 }];
             } else {
+                const serverIds = serverSide ? getServerMeasureIds(valConfigs) : null;
                 dataCols = applyMeasureHeaderGroups(valConfigs.filter(c => !isSparklineHiddenColumn(getValKey(c))).map(c => {
                 const fsc = getSparklineConfig(c);
                 const isFieldSpark = Boolean(fsc && fsc.source === 'field');
@@ -269,12 +271,13 @@ export function useColumnDefs(options: ColumnDefsOptions) {
                 // Use the agg-suffixed key so it matches what the backend returns
                 // (e.g. price_norm_history_last). Fall back to bare field name when
                 // data is passed directly without a backend aggregation step.
-                const colId = getValKey(c);
+                const ownId = getValKey(c);
+                const colId = (serverIds && serverIds[valConfigs.indexOf(c)]) || ownId;
                 return {
                     id: colId,
 
                     accessorFn: (row: InteropValue) => {
-                        let v = row && row[colId] !== undefined ? row[colId] : undefined;
+                        let v = row && row[colId] !== undefined ? row[colId] : (row ? row[ownId] : undefined);
                         if (v === undefined && row && c.agg === 'formula' && !c.id && !c.alias && c.field) {
                             v = row[`${c.field}_formula`] !== undefined ? row[`${c.field}_formula`] : row[c.field];
                         }
