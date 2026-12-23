@@ -192,9 +192,6 @@ def start_live_trades(adapter, table, history, rows):
     # loaded rows rather than a copy of them, and the server adds up its totals once.
     stack = adapter.get_streaming_stack()
     stack["source_adapter"].register_immutable_arrow_source(table, rows)
-    # serverside-pivot 0.4.4 deletes the comparison once the last visitor has left, and the
-    # next one sees the pivot Offline. Remove this line when the app requires 0.4.6.
-    stack["snapshot_provider"].close = lambda: None
     before = adapter.capture_baseline(table, label="Before live trades", ttl_seconds=365 * 24 * 3600)
     month = history.execute("SELECT max(month) FROM rows").fetchone()[0]
     instruments = history.execute(
