@@ -1,6 +1,6 @@
 {
   "name": "serverside_pivot",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "description": "Enterprise-grade analytical pivot table & virtualized data grid for React. Dual-engine: zero-network in-browser analytics (DuckDB-WASM & in-memory) and scalable server-side pushdown. Built with TanStack Table v8, ECharts 6, and 2D virtualization.",
   "main": "build/index.js",
   "scripts": {
@@ -9,7 +9,7 @@
     "build:py": "python -m dash.development.component_generator ./src/lib/components serverside_pivot -p package-info.json",
     "build": "npm run build:js && npm run build:py"
   },
-  "author": "Ramzy <ramzyelawady@gmail.com>",
+  "author": "ServerSide Pivot Labs <serversidepivot@gmail.com>",
   "license": "MIT",
   "dependencies": {
     "@tanstack/react-table": "^8.10.7",
