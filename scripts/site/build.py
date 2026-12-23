@@ -35,9 +35,14 @@ SITE_ASSETS = ("pivot-demo.mp4", "pivot-demo.webm", "pivot-demo.webp", "demo_liv
                "demo_inline_cell_chart.gif", "logo-mark.svg")
 MENU = [("streamlit/", "Streamlit"), ("dash/", "Dash"), ("react/", "React"), ("ag-grid/", "AG Grid backend")]
 NAV = [("examples/", "Examples"), ("databases/", "Databases"), ("run-anywhere/", "Run anywhere"), ("benchmarks/", "Benchmarks"), ("docs/", "Docs")]
-OFFERS = [("support/", "Compare the levels"), ("skills/", "Skills"), ("services/", "Services"), ("ag-grid/pilot/", "AG Grid pilot")]
-SUPPORT_MENU = [(*OFFERS[0], "Find the one that fits"), (*OFFERS[1], "Your agent builds it"), (*OFFERS[2], "We solve it with you"),
-                (*OFFERS[3], "Three requests, fixed price"), ("enterprise/", "Enterprise", "Security, limits and scaling")]
+OFFERS = [("skills/", "Skills"), ("support/", "Support"), ("services/", "Services"), ("ag-grid/pilot/", "AG Grid pilot")]
+# Each label is a link to its main page, with a menu beside it.
+MENUS = [
+    ("skills/", "AI &amp; Skills", [("skills/", "All skills", "Free and $5"), ("ai/#skill", "Developer skill", "Build features in your app"),
+                                    ("ai/#prompts", "Prompts", "Copy one and start"), ("plugin/", "File to dashboard", "Install the free plugin")]),
+    ("support/", "Support &amp; Enterprise", [("support/", "Compare support", "Find the one that fits"), ("services/", "Services", "We solve it with you"),
+                                              ("ag-grid/pilot/", "AG Grid pilot", "Three requests, fixed price"), ("enterprise/", "Enterprise", "Security, limits and scaling")]),
+]
 # Plugin directories link here and do not allow a link to anything on sale, so this page leaves OFFERS out.
 NO_OFFERS = {"plugin/"}
 FOOTER = [
@@ -76,6 +81,14 @@ def json_ld(page, version: str) -> str:
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
 
 
+def _split(href: str, name: str, items: list[tuple[str, str, str]], current: str) -> str:
+    # A page outside the menu's own list, such as ai/, still belongs to the menu that links to it.
+    inside = any(t.split("#")[0] == current for t, _, _ in items)
+    return (f'<span class="split{" here" if inside else ""}">' + _link(href, name, current)
+            + f'<details class="menu support"><summary aria-label="Open the {name} menu"></summary><div>'
+            + "".join(_link(t, f"<b>{n}</b><small>{d}</small>", current) for t, n, d in items) + "</div></details></span>")
+
+
 def render(page, version: str, digest: str) -> str:
     hero = "" if not page.path else (
         f'<section class="hero"><div class="wrap"><p class="crumb"><a href="{{{{HOME}}}}">Home</a> / {page.name}</p><div class="intro"><h1>{page.h1}</h1>'
@@ -84,13 +97,11 @@ def render(page, version: str, digest: str) -> str:
     offers = [] if page.path in NO_OFFERS else OFFERS
     nav = ('<details class="menu"><summary>Get Started</summary><div>' + "".join(_link(t, n, page.path) for t, n in MENU) + "</div></details>"
            + "".join(_link(t, n, page.path) for t, n in NAV)
-           + ('<span class="split">' + _link("support/", "Support &amp; Enterprise", page.path)
-              + '<details class="menu support"><summary aria-label="Open the Support &amp; Enterprise menu"></summary><div>' + "".join(
-               _link(t, f"<b>{n}</b><small>{d}</small>", page.path) for t, n, d in SUPPORT_MENU) + "</div></details></span>" if offers else ""))
+           + "".join(_split(*menu, page.path) for menu in MENUS if offers))
     footer = '<div class="links">' + "".join(f"<div><b>{t}</b>{''.join(_link(*item) for item in items if item not in OFFERS or offers)}</div>" for t, items in FOOTER if offers or items is not OFFERS) + "</div>"
     text = (HERE / "layout.html").read_text(encoding="utf-8")
     for key, value in {
-        "NAV": nav, "COMPACT": "".join(_link(t, n, page.path) for t, n in MENU + NAV[:-1] + offers + [("live-analytics/", "Live analytics"), ("enterprise/", "Enterprise"), (STREAMLIT_DEMO, "Live demo"), (GH, "GitHub")]), "FOOTER": footer, "BODY": hero + page.body, "TITLE": html.escape(page.title), "DESC": html.escape(page.desc),
+        "NAV": nav, "COMPACT": "".join(_link(t, n, page.path) for t, n in MENU + NAV[:-1] + offers + [("ai/", "Coding agents"), ("live-analytics/", "Live analytics"), ("enterprise/", "Enterprise"), (STREAMLIT_DEMO, "Live demo"), (GH, "GitHub")]), "FOOTER": footer, "BODY": hero + page.body, "TITLE": html.escape(page.title), "DESC": html.escape(page.desc),
         "URL": SITE_URL + page.path, "CARD": f"{SITE_URL}assets/social/{slug(page.path)}.png", "JSONLD": json_ld(page, version),
         "MARK": MARK, "VERSION": version, "HASH": digest, "GH": GH, "BLOB": BLOB, "DEMO": STREAMLIT_DEMO, "HOME": root or "./", "ROOT": root,
     }.items():

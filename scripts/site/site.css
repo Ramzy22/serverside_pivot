@@ -582,5 +582,6 @@ footer .links{grid-template-columns:repeat(5,minmax(0,1fr))}
 .split{display:flex;flex:none;border-radius:6px}.split:hover{background:#1f1f1f}.light-view .split:hover{background:#f1f1f3}
 .split>a{padding-right:4px}.split>a:hover,.split summary:hover{background:none!important}
 .split summary{height:100%;padding:10px 12px 10px 4px}.split summary:after{margin-left:2px}.split .menu div{top:100%}
-.split:has([aria-current=page]){box-shadow:inset 0 -3px var(--red)}.split:has([aria-current=page])>a{color:#fff}
+.split.here{box-shadow:inset 0 -3px var(--red)}.split.here>a{color:#fff}
 .split>a[aria-current=page],.split .menu:has([aria-current=page]) summary{box-shadow:none!important}
+@media(min-width:1180px){.top .wrap{gap:10px}.top nav{gap:0}.top nav a,.menu summary{padding-inline:8px;font-size:14px}.split>a{padding-right:2px}.split summary{padding-inline:2px 8px}.menu div a{padding-inline:12px}.top .wrap>.btn{padding:0 14px}}
