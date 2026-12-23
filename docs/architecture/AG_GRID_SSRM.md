@@ -1,6 +1,6 @@
 # AG Grid Server-Side Row Model
 
-The adapter serves AG Grid Enterprise 36.2 from the same pivot runtime as the other hosts.
+The adapter serves AG Grid Enterprise 36.2, 36.3 and 37.0 from the same pivot runtime as the other hosts.
 Install `serverside-pivot[api]` and register the routes on your FastAPI app. Supply your
 existing runtime service, user dependency and dataset authorizer. Access defaults to denied.
 The user object needs an `id`, one `role` and an `attributes` dictionary, as in
