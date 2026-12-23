@@ -522,10 +522,6 @@ html:has(dialog[open]){overflow:hidden}
 .offer ul{margin:0 0 24px;padding-left:18px;color:var(--muted)}.offer li{margin:6px 0}
 .offer .act{margin-top:auto}.offer .soon{font-weight:600;color:var(--muted);padding:10px 0}
 @media(max-width:960px){.offers{grid-template-columns:minmax(0,1fr)}}
-.offers.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.four .offer{padding:20px}.four .price{font-size:30px}
-@media(max-width:1100px){.offers.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.offers.four{grid-template-columns:minmax(0,1fr)}}
-
 /* The two ways to a dashboard, with and without a skill */
 .lane{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin-bottom:18px}
 .lane h2{font-size:23px;line-height:1.15;margin:0}.lane p{margin:6px 0 0;color:var(--muted);font-size:15.5px}
@@ -541,3 +537,27 @@ html:has(dialog[open]){overflow:hidden}
 @keyframes step{from{opacity:0;transform:translateY(8px)}}
 @media(max-width:960px){.lane{grid-template-columns:minmax(0,1fr);gap:18px;padding:20px}}
 @media(max-width:640px){.lane ol{flex-direction:column;gap:24px}.lane li{min-height:0;flex-direction:row;justify-content:space-between;align-items:center;text-align:left}.lane li span{margin:0}.lane li+li:before{left:50%;top:-15px;transform:translateX(-50%) rotate(135deg)}}
+
+/* Support page: levels, needs and what never changes */
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+.level{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;padding:26px 22px 22px}
+.level.pick{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 7%,transparent)}
+.level p{margin:0}.level .num{color:var(--muted);font-size:14px}.level h3{font-size:22px;margin:4px 0 0}
+.level .price{font:800 36px/1.1 var(--head);margin:16px 0 14px}.level .what{min-height:3.2em;font-weight:600}
+.level .flag{position:absolute;top:-13px;left:20px;background:#df002a;color:#fff;font-size:13px;font-weight:700;padding:3px 12px;border-radius:20px}
+.meter{display:flex;align-items:center;gap:6px;margin:16px 0 18px;font-size:13px;color:var(--muted)}
+.meter i{flex:1;height:6px;border-radius:3px;background:var(--line)}.meter i.on{background:var(--red)}
+.level ul{list-style:none;margin:0 0 24px;padding:0;color:var(--muted);font-size:15.5px}.level li{padding:9px 0;border-top:1px solid var(--line)}
+.level .act{margin-top:auto}.level .btn{width:100%}
+.needs{border-top:1px solid var(--line)}
+.needs a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,5fr) 130px 20px;gap:24px;align-items:center;padding:20px 12px;border-bottom:1px solid var(--line);text-decoration:none}
+.needs a:after{content:"";width:9px;height:9px;border:solid var(--red);border-width:2px 2px 0 0;transform:rotate(45deg);transition:translate .15s}
+.needs a:hover{background:color-mix(in srgb,var(--red) 7%,transparent)}.needs a:hover:after{translate:5px 0}
+.needs b{font-size:19px}.needs span{color:var(--muted)}
+.needs em{justify-self:start;font-style:normal;font-size:13.5px;font-weight:600;border:1px solid var(--line);border-radius:20px;padding:4px 12px;white-space:nowrap}
+.always .wrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:32px;align-items:start}
+.always ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.always li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:4px 12px;align-items:center;align-content:start}.always li b{font-size:17px}.always li span{grid-column:2;color:var(--muted);font-size:15.5px}
+@media(max-width:1100px){.levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.level .what{min-height:0}}
+@media(max-width:860px){.always .wrap,.always ul{grid-template-columns:minmax(0,1fr)}.needs a{grid-template-columns:minmax(0,1fr) 20px;gap:4px 12px;padding:18px 4px}.needs span,.needs em{grid-column:1}.needs em{margin-top:6px}.needs a:after{grid-column:2;grid-row:1}}
+@media(max-width:640px){.levels{grid-template-columns:minmax(0,1fr)}}

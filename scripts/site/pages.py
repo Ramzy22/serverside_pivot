@@ -696,6 +696,19 @@ SKILL_LANES = ('<section class="band lanes" id="why-skills"><div class="wrap">'
         ("Buy once, use it everywhere", "Your next project starts from the skill, not from zero.")])
     + "</div></section>")
 
+CHECK = ('<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#df002a"/>'
+         '<path d="m7 12.5 3.3 3.3L17 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+def level(number: int, name: str, price: str, text: str, points: list[str], share: int, action: str, flag: str = "") -> str:
+    """One level. share, from 0 to 3, is how much of the work is ours in the small meter."""
+    meter = "".join(f'<i{" class=" + chr(34) + "on" + chr(34) if n < share else ""}></i>' for n in range(3))
+    return (f'<div class="level{" pick" if flag else ""}">' + (f'<span class="flag">{flag}</span>' if flag else "")
+            + f'<p class="num">Level {number}</p><h3>{name}</h3><p class="price">{price}</p><p class="what">{text}</p>'
+            + f'<div class="meter" aria-hidden="true"><span>You</span>{meter}<span>Us</span></div><ul>'
+            + "".join(f"<li>{x}</li>" for x in points) + f'</ul><div class="act">{action}</div></div>')
+
+
 SUPPORT = Page(
     "support/", "Support and enterprise: choose your level | ServerSide Pivot",
     "Four levels of help with ServerSide Pivot: the free engine, ready-made skills for your AI agent, expert help at a fixed price, and enterprise projects.",
@@ -703,25 +716,25 @@ SUPPORT = Page(
     "Your agent can work it out alone, but you pay for every token while it learns. With a skill, it already knows the way.",
     offer="Free engine, agent skills, expert help and enterprise projects.",
     actions=btn("{{ROOT}}skills/", "See the skills") + btn("#levels", "Compare the levels", "line"),
-    body=SKILL_LANES + band("Four levels, one engine", "Every level runs on the same open-source engine. Start free, and move up only when it saves you time.", '<div class="offers four">'
-              + offer("1. Open source", "Free", "You build it, alone or with your agent.",
-                      ["The whole engine, MIT licensed", "Streamlit, Dash, React and AG Grid", "Public documentation and issues"], btn("{{ROOT}}docs/", "Start building"))
-              + offer("2. Skills", "$0 to $5", "Your agent builds it, with our instructions and checks.",
-                      ["Made by the developer of the engine", "Asks before it guesses", "Checks the totals against your data"], btn("{{ROOT}}skills/", "See the skills"))
-              + offer("3. Expert help", "From $99", "We work on your question with you.",
-                      ["A 30-minute consultation, $99", "An AG Grid pilot, $1,500 fixed", "Price known before work starts"], btn("{{ROOT}}services/", "See the services"))
-              + offer("4. Enterprise", "On quote", "We help you bring it into your own application.",
-                      ["Integration with your data and access rules", "Performance work on your queries", "Runs in your infrastructure"], btn(PILOT_CONTACT, "Describe your project")) + "</div>", "levels")
-    + band("Which level is yours?", "", links([
-        ("{{ROOT}}docs/", "You are adding a pivot to your own app", "Open source. The guides and the integration skill for coding agents are free."),
-        ("{{ROOT}}skills/", "You have a file or a PostgreSQL view", "A skill. Get a dashboard on your computer without designing one."),
-        ("{{ROOT}}ag-grid/pilot/", "Your AG Grid server must return the right rows", "The pilot. Three of your requests, compared cell by cell with SQL."),
-        ("{{ROOT}}services/", "You are stuck on one question", "A consultation. 30 minutes with the developer of the engine."),
-        ("{{ROOT}}enterprise/", "Many teams share one application", "Enterprise. See row-level security, limits per tenant and scaling.")]))
-    + band("What stays the same at every level", "", grid([
-        ("No locked features", "The engine is complete and free. You pay for time saved and expertise."),
-        ("Your data stays with you", "The engine runs on your computer or your servers. We never ask for real data."),
-        ("You keep the code", "The dashboards and integrations you get are yours to run and change.")]))
+    body=SKILL_LANES
+    + band("Four levels. Pick how much you want to do yourself.", "The engine is the same at every level. What changes is who does the work.", '<div class="levels">'
+           + level(1, "Open source", "Free", "You build it, alone or with your agent.", ["The whole engine, MIT licensed", "Streamlit, Dash, React and AG Grid", "Public docs and issues"], 0, btn("{{ROOT}}docs/", "Start building", "line"))
+           + level(2, "Skills", "$5", "Your agent builds it, the way we would.", ["Made by the people behind the engine", "Ask in plain words", "One skill is free, to try first"], 1, btn("{{ROOT}}skills/", "See the skills"), "Start here")
+           + level(3, "Expert help", "From $99", "We solve it with you.", ["30-minute consultation, $99", "AG Grid pilot, $1,500 fixed", "Price known before work starts"], 2, btn("{{ROOT}}services/", "See the services", "line"))
+           + level(4, "Enterprise", "On quote", "We bring it into your application.", ["Your data and your access rules", "Tuned to your own queries", "Runs in your infrastructure"], 3, btn(PILOT_CONTACT, "Describe your project", "line"))
+           + "</div>", "levels")
+    + band("What do you need today?", "", '<div class="needs">' + "".join(
+        f'<a href="{href}"><b>{need}</b><span>{answer}</span><em>{tag}</em></a>' for href, need, answer, tag in [
+            ("{{ROOT}}docs/", "A pivot inside my own app", "Follow the guide for your framework.", "Open source"),
+            ("{{ROOT}}skills/", "A dashboard from a file or a database view", "Let your agent build it with a skill.", "Skills"),
+            ("{{ROOT}}services/", "An answer to one difficult question", "Spend 30 minutes with the developer of the engine.", "Expert help"),
+            ("{{ROOT}}ag-grid/pilot/", "The right rows in my AG Grid", "Bring three requests to a fixed-price pilot.", "Expert help"),
+            ("{{ROOT}}enterprise/", "One application for many teams", "See row-level security, limits per tenant and scaling.", "Enterprise")]) + "</div>")
+    + '<section class="band always"><div class="wrap"><h2>At every level</h2><ul>'
+    + "".join(f"<li>{CHECK}<b>{title}</b><span>{text}</span></li>" for title, text in [
+        ("No locked features", "The engine is complete and free."),
+        ("Your data stays with you", "It runs on your computer or your servers."),
+        ("You keep the code", "What you get is yours to run and change.")]) + "</ul></div></section>"
     + end("Not sure which level fits?", btn(PILOT_CONTACT, "Ask us"), btn("{{ROOT}}docs/", "Start for free", "line")))
 
 PAGES = [HOME, DATABASE_GUIDE, RUN_ANYWHERE, STREAMLIT, DASH, REACT, AGGRID, PILOT, BENCHMARKS, LIVE, ENTERPRISE, EXAMPLES_PAGE, DOCS, DUCKDB, CSV, COMPARE_AG, COMPARE_PSP, AI, PLUGIN, SUPPORT, SKILLS_PAGE, SERVICES]
