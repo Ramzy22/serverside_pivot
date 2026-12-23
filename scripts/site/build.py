@@ -35,9 +35,20 @@ SITE_ASSETS = ("pivot-demo.mp4", "pivot-demo.webm", "pivot-demo.webp", "demo_liv
                "demo_inline_cell_chart.gif", "logo-mark.svg")
 MENU = [("streamlit/", "Streamlit"), ("dash/", "Dash"), ("react/", "React"), ("ag-grid/", "AG Grid backend")]
 NAV = [("examples/", "Examples"), ("databases/", "Databases"), ("run-anywhere/", "Run anywhere"), ("benchmarks/", "Benchmarks"), ("docs/", "Docs")]
+OFFERS = [("skills/", "Skills"), ("support/", "Support"), ("services/", "Services"), ("ag-grid/pilot/", "AG Grid pilot")]
+# Each label is a link to its main page, with a menu beside it.
+MENUS = [
+    ("skills/", "AI &amp; Skills", [("skills/", "All skills", "Free and $5"), ("ai/#skill", "Developer skill", "Build features in your app"),
+                                    ("ai/#prompts", "Prompts", "Copy one and start"), ("plugin/", "File to dashboard", "Install the free plugin")]),
+    ("support/", "Support &amp; Enterprise", [("support/", "Compare support", "Find the one that fits"), ("services/", "Services", "We solve it with you"),
+                                              ("ag-grid/pilot/", "AG Grid pilot", "Three requests, fixed price"), ("enterprise/", "Enterprise", "Security, limits and scaling")]),
+]
+# Plugin directories link here and do not allow a link to anything on sale, so this page leaves OFFERS out.
+NO_OFFERS = {"plugin/"}
 FOOTER = [
     ("Get Started", MENU),
     ("Product", [(STREAMLIT_DEMO, "Live demo"), ("csv-pivot-table/", "CSV pivot table"), *NAV[:-1], ("live-analytics/", "Live analytics"), ("enterprise/", "Enterprise")]),
+    ("Support", OFFERS),
     ("Learn", [("docs/", "Documentation"), ("docs/#faq", "FAQ"), ("guides/duckdb-pivot-table/", "DuckDB tutorial"), ("compare/ag-grid/", "AG Grid alternative"),
                ("compare/perspective/", "Perspective alternative"), ("ai/", "Coding agents")]),
     ("Project", [(GH, "GitHub"), ("https://pypi.org/project/serverside-pivot/", "PyPI"), ("https://www.npmjs.com/package/serverside_pivot", "npm"),
@@ -66,8 +77,16 @@ def json_ld(page, version: str) -> str:
     if page.path:
         graph.append({"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "ServerSide Pivot", "item": SITE_URL},
-            {"@type": "ListItem", "position": 2, "name": page.name, "item": SITE_URL + page.path}]})
+            {"@type": "ListItem", "position": 2, "name": html.unescape(page.name), "item": SITE_URL + page.path}]})
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
+
+
+def _split(href: str, name: str, items: list[tuple[str, str, str]], current: str) -> str:
+    # A page outside the menu's own list, such as ai/, still belongs to the menu that links to it.
+    inside = any(t.split("#")[0] == current for t, _, _ in items)
+    return (f'<span class="split{" here" if inside else ""}">' + _link(href, name, current)
+            + f'<details class="menu support"><summary aria-label="Open the {name} menu"></summary><div>'
+            + "".join(_link(t, f"<b>{n}</b><small>{d}</small>", current) for t, n, d in items) + "</div></details></span>")
 
 
 def render(page, version: str, digest: str) -> str:
@@ -75,12 +94,14 @@ def render(page, version: str, digest: str) -> str:
         f'<section class="hero"><div class="wrap"><p class="crumb"><a href="{{{{HOME}}}}">Home</a> / {page.name}</p><div class="intro"><h1>{page.h1}</h1>'
         f'<div><p class="sub">{page.lede}</p>{f"<div class={chr(34)}act{chr(34)}>{page.actions}</div>" if page.actions else ""}</div></div></div></section>')
     root = "../" * page.path.count("/")
+    offers = [] if page.path in NO_OFFERS else OFFERS
     nav = ('<details class="menu"><summary>Get Started</summary><div>' + "".join(_link(t, n, page.path) for t, n in MENU) + "</div></details>"
-           + "".join(_link(t, n, page.path) for t, n in NAV))
-    footer = '<div class="links">' + "".join(f"<div><b>{t}</b>{''.join(_link(*item) for item in items)}</div>" for t, items in FOOTER) + "</div>"
+           + "".join(_link(t, n, page.path) for t, n in NAV[:-1])
+           + "".join(_split(*menu, page.path) for menu in MENUS if offers) + _link(*NAV[-1], page.path))
+    footer = '<div class="links">' + "".join(f"<div><b>{t}</b>{''.join(_link(*item) for item in items if item not in OFFERS or offers)}</div>" for t, items in FOOTER if offers or items is not OFFERS) + "</div>"
     text = (HERE / "layout.html").read_text(encoding="utf-8")
     for key, value in {
-        "NAV": nav, "COMPACT": "".join(_link(t, n, page.path) for t, n in MENU + NAV[:-1] + [("live-analytics/", "Live analytics"), ("enterprise/", "Enterprise"), (STREAMLIT_DEMO, "Live demo"), (GH, "GitHub")]), "FOOTER": footer, "BODY": hero + page.body, "TITLE": html.escape(page.title), "DESC": html.escape(page.desc),
+        "NAV": nav, "COMPACT": "".join(_link(t, n, page.path) for t, n in MENU + NAV[:-1] + offers + [("ai/", "Coding agents"), ("live-analytics/", "Live analytics"), ("enterprise/", "Enterprise"), (STREAMLIT_DEMO, "Live demo"), (GH, "GitHub")]), "FOOTER": footer, "BODY": hero + page.body, "TITLE": html.escape(page.title), "DESC": html.escape(page.desc),
         "URL": SITE_URL + page.path, "CARD": f"{SITE_URL}assets/social/{slug(page.path)}.png", "JSONLD": json_ld(page, version),
         "MARK": MARK, "VERSION": version, "HASH": digest, "GH": GH, "BLOB": BLOB, "DEMO": STREAMLIT_DEMO, "HOME": root or "./", "ROOT": root,
     }.items():
@@ -170,7 +191,7 @@ Pass it as `dataset_authorizer` to the HTTP and SSRM routes, or as `runtime_data
 
 
 def llms(pages, version: str) -> str:
-    listed = "\n".join(f"- [{p.name}]({SITE_URL}{p.path}): {p.desc}" for p in pages)
+    listed = "\n".join(f"- [{html.unescape(p.name)}]({SITE_URL}{p.path}): {p.desc}" for p in pages)
     return f"""# ServerSide Pivot
 
 > Open-source (MIT) analytics engine and interactive pivot workspace for Streamlit, Dash, React and AG Grid. It groups, pivots, sorts and filters inside the database, sends only the visible cells to the browser and streams live changes. Current version: {version}.
@@ -322,6 +343,27 @@ location.replace(['file', 'cloud'].includes(view) ? `../embed/${{view}}/` : url.
     print(f"{len(PAGES)} pages written to {out}")
 
 
+def build_moved(out: Path) -> None:
+    """The old address, https://ramzy22.github.io/serverside_pivot/: every page sends visitors to its new one.
+
+    The other files stay as they are, because an agent that reads skill/SKILL.md or llms.txt follows no HTML redirect.
+    """
+    build_site(out)
+    for file in out.rglob("*.html"):
+        path = file.relative_to(out).as_posix().removesuffix("index.html")
+        file.write_text(moved_page(SITE_URL + path), encoding="utf-8", newline="\n")
+    (out / "404.html").write_text(moved_page(SITE_URL), encoding="utf-8", newline="\n")
+    (out / "sitemap.xml").unlink()
+    (out / "robots.txt").unlink()
+
+
+def moved_page(url: str) -> str:
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ServerSide Pivot has moved</title>
+<link rel="canonical" href="{url}"><script>location.replace({json.dumps(url)} + location.search + location.hash)</script>
+<meta http-equiv="refresh" content="0; url={url}"></head><body><p>This page is now at <a href="{url}">{url}</a>.</p></body></html>
+'''
+
+
 def build_readme(check: bool) -> int:
     stale = []
     for name, text in readme_files().items():
@@ -360,7 +402,7 @@ def build_social_cards() -> None:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             source = Path(tmp) / "card.html"
             source.write_text("<!DOCTYPE html><meta charset=utf-8><style>html,body{margin:0;background:#0e0e0e}svg{display:block}</style>"
-                              + social_card(html.unescape(re.sub(r"<[^>]+>", "", page.card or page.h1)), home=not page.path), encoding="utf-8")
+                              + social_card(html.unescape(re.sub(r"<[^>]+>", "", page.card or page.h1)), home=not page.path, offer=page.offer), encoding="utf-8")
             subprocess.run([find_chrome(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
                             "--window-size=1200,630", f"--user-data-dir={Path(tmp) / 'profile'}",
                             f"--screenshot={folder / (slug(page.path) + '.png')}", source.as_uri()], check=True, capture_output=True, timeout=60)
@@ -379,10 +421,15 @@ def main() -> int:
     readme.add_argument("--check", action="store_true", help="fail instead of writing when a file is out of date")
     site = sub.add_parser("site", help="build the website")
     site.add_argument("--out", type=Path, default=ROOT / "_site")
+    moved = sub.add_parser("moved", help="build the old address, which redirects to the website")
+    moved.add_argument("--out", type=Path, default=ROOT / "_moved")
     sub.add_parser("social-cards", help="redraw docs/assets/social with Chrome")
     args = parser.parse_args()
     if args.command == "readme":
         return build_readme(args.check)
+    if args.command == "moved":
+        build_moved(args.out.resolve())
+        return 0
     if args.command == "site":
         build_site(args.out.resolve())
     else:

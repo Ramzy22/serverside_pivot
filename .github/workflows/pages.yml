@@ -1,6 +1,8 @@
 name: Website
 
-# Builds https://ramzy22.github.io/serverside_pivot/ from scripts/site and publishes it from master.
+# The website is https://serversidepivot.github.io/. The repository serversidepivot/serversidepivot.github.io
+# builds it from this repository's master. This workflow checks that build, and publishes the old address,
+# https://ramzy22.github.io/serverside_pivot/, whose pages lead to the new one.
 # One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
 
 on:
@@ -36,6 +38,9 @@ on:
 permissions:
   contents: read
 
+env:
+  PILOT_CONTACT: mailto:serversidepivot@gmail.com
+
 jobs:
   build:
     name: Build website
@@ -68,11 +73,14 @@ jobs:
       - name: Build the website
         run: python scripts/site/build.py site --out _site
 
+      - name: Build the old address, which leads to the website
+        run: python scripts/site/build.py moved --out _moved
+
       - name: Upload the website
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
+          path: _moved
 
   deploy:
     name: Publish to GitHub Pages

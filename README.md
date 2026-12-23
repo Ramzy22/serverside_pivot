@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1><a href="https://ramzy22.github.io/serverside_pivot/"><picture>
+<h1><a href="https://serversidepivot.github.io/"><picture>
   <source media="(max-width: 600px)" srcset="docs/assets/readme/banner-narrow.svg">
   <img src="docs/assets/banner.svg" width="100%" alt="ServerSide Pivot: millions of rows, real-time analytics, one open-source engine. 63 of 63 benchmark scenarios won against an AG Grid SSRM datasource, up to 29.4× faster at 10M rows, 192,978 result cells checked with no mismatch, 207 browser test cases.">
 </picture></a></h1>
@@ -9,7 +9,7 @@
 
 **Connect any SQL database or cloud warehouse • Handle high-concurrency multi-user workloads • [Up to 29.4× faster than AG Grid SSRM](#faster-than-ag-grid-ssrm) • Real-time live updates (SSE / WebSockets / CDC) • 23 chart types, sparklines, formulas & exports**
 
-<a href="https://ramzy22.github.io/serverside_pivot/"><img src="docs/assets/readme/button-website.svg" height="40" alt="Website"></a>
+<a href="https://serversidepivot.github.io/"><img src="docs/assets/readme/button-website.svg" height="40" alt="Website"></a>
 <a href="https://serverside-pivot.streamlit.app"><img src="docs/assets/readme/button-demo.svg" height="40" alt="Live demo"></a>
 <a href="#quickstart"><img src="docs/assets/readme/button-quickstart.svg" height="40" alt="Quickstart"></a>
 
@@ -19,9 +19,9 @@
 [**Operations guide**](docs/OPERATIONS.md) •
 [**Public API**](docs/PUBLIC_API.md)
 
-**[ramzy22.github.io/serverside_pivot](https://ramzy22.github.io/serverside_pivot/)**: interactive benchmark, connection code for each database and quickstarts for every host
+**[serversidepivot.github.io](https://serversidepivot.github.io/)**: interactive benchmark, connection code for each database and quickstarts for every host
 
-[![Website: ramzy22.github.io/serverside_pivot](https://img.shields.io/badge/Website-ramzy22.github.io%2Fserverside__pivot-e4002b?style=flat-square&logo=googlechrome&logoColor=white&labelColor=161617)](https://ramzy22.github.io/serverside_pivot/)
+[![Website: serversidepivot.github.io](https://img.shields.io/badge/Website-serversidepivot.github.io-e4002b?style=flat-square&logo=googlechrome&logoColor=white&labelColor=161617)](https://serversidepivot.github.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3d3d3d?style=flat-square&labelColor=161617)](LICENSE)
 [![Python Version](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-3d3d3d?style=flat-square&labelColor=161617)](https://www.python.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3d3d3d?style=flat-square&labelColor=161617)](https://www.typescriptlang.org/)
