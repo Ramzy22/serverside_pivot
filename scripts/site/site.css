@@ -557,16 +557,16 @@ html:has(dialog[open]){overflow:hidden}
 :is(.level,.skill) .btn.line{color:var(--ink);border-color:light-dark(#b9b9c0,#5a5a5a)}:is(.level,.skill) .btn.line:hover{border-color:var(--ink)}
 .levels.three{grid-template-columns:repeat(3,minmax(0,1fr))}.steps3{grid-template-columns:minmax(0,1fr)}.lane.steps3{margin-bottom:0}
 .steps3 li{padding:18px 14px}
-/* Skills page: what you ask, what you get */
-.skills{display:grid;gap:20px}
-.skill{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;border:1px solid var(--line);border-radius:16px;padding:30px}
-.skill.pick{border:2px solid var(--red)}
-.skill>div:first-child{display:flex;flex-direction:column}
-.skill h3{font-size:26px;margin:0}.skill p{margin:0}.skill .price{font:800 40px/1.1 var(--head);margin:12px 0 14px}.skill .about{color:var(--muted);font-size:17px;margin-bottom:24px}
-.skill .act{margin-top:auto}.skill .soon{font-weight:600;border:1px dashed var(--line);border-radius:8px;padding:9px 16px}
-.chat{background:var(--chip);border-radius:12px;padding:24px}.chat small{display:block;color:var(--muted);font-size:13.5px;margin-bottom:8px}
-.chat .ask{background:#df002a;color:#fff;font-size:18px;font-weight:600;line-height:1.35;padding:14px 18px;border-radius:14px 14px 14px 3px;margin-bottom:22px;width:fit-content}
-.chat ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}.chat li{display:flex;gap:12px;align-items:center;font-weight:600}.chat li svg{flex:none;width:22px;height:22px}
+/* Skills page: the way there without and with each skill */
+.skills{display:grid;gap:28px}
+.skill{border:1px solid var(--line);border-radius:16px;padding:30px}
+.skill .top-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px 36px;align-items:center;margin-bottom:26px}
+.skill h3{font-size:28px;margin:0 0 6px}.skill p{margin:0}.skill .top-row div>p{color:var(--muted);font-size:17px}.skill .price{font:800 40px/1 var(--head)}
+.skill .soon{font-weight:600;border:1px dashed var(--line);border-radius:8px;padding:9px 16px}
+.skill .lane{grid-template-columns:180px minmax(0,1fr);padding:18px 20px;margin-bottom:14px}.skill .lane h4{font-size:18px;line-height:1.2;margin:0}
+.skill .lane .who p{font-size:14.5px}.skill .skilled li b{font-size:17px}
+.gets{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px}
+.gets li{display:flex;gap:12px;align-items:center;font-weight:600;font-size:15.5px}.gets svg{flex:none;width:22px;height:22px}
 .diff td:last-child{color:var(--red);font-weight:700}
 /* Support menu */
 .menu.support div{left:auto;right:0;min-width:270px}.menu.support a{display:grid;gap:1px}.menu.support small{color:#a6a6a6;font-size:13px}.menu.support b{font-weight:600}
@@ -574,7 +574,9 @@ html:has(dialog[open]){overflow:hidden}
 .light-view .menu.support small{color:#6a6a72}
 footer .links{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:1100px){.levels.three{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:860px){.skill{grid-template-columns:minmax(0,1fr);gap:24px;padding:22px}.chat{padding:18px}}
+@media(max-width:960px){.skill{padding:22px}.skill .lane{grid-template-columns:minmax(0,1fr)}.gets{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.skill .top-row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.skill{padding:18px 14px}.lane li span{text-align:right}}
 @media(max-width:760px){footer .links{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .level .what+ul{margin-top:18px}
 .split{display:flex;flex:none;border-radius:6px}.split:hover{background:#1f1f1f}.light-view .split:hover{background:#f1f1f3}

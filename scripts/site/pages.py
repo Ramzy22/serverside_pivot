@@ -628,8 +628,8 @@ COMPARE_ROWS = [
     ['<b>Total</b>', '<b>$100,000</b>', '<b>$100,000</b>', '<b>$0</b>', '<b>$24,000</b>'],
 ]
 
-def lane(cls: str, name: str, note: str, items: list[tuple[str, str]]) -> str:
-    return (f'<div class="lane {cls}"><div class="who"><h2>{name}</h2><p>{note}</p></div><ol>'
+def lane(cls: str, name: str, note: str, items: list[tuple[str, str]], tag: str = "h2") -> str:
+    return (f'<div class="lane {cls}"><div class="who"><{tag}>{name}</{tag}><p>{note}</p></div><ol>'
             + "".join(f"<li><b>{step}</b><span>{cost}</span></li>" for step, cost in items) + "</ol></div>")
 
 
@@ -667,10 +667,12 @@ def needs(items: list[tuple[str, str, str, str]]) -> str:
     return '<div class="needs">' + "".join(f'<a href="{h}"><b>{n}</b><span>{x}</span><em>{tag}</em></a>' for h, n, x, tag in items) + "</div>"
 
 
-def skill(name: str, price: str, text: str, ask: str, gets: list[str], action: str, cls: str = "") -> str:
-    return (f'<div class="skill {cls}"><div><h3>{name}</h3><p class="price">{price}</p><p class="about">{text}</p><div class="act">{action}</div></div>'
-            f'<div class="chat"><small>You ask</small><p class="ask">{ask}</p><small>You get</small><ul>'
-            + "".join(f"<li>{CHECK}{g}</li>" for g in gets) + "</ul></div></div>")
+def skill(name: str, price: str, text: str, alone: list[str], ask: str, result: str, gets: list[str], action: str, cls: str = "") -> str:
+    """One skill: the way there without it, where every step costs tokens, and the way there with it."""
+    return (f'<div class="skill {cls}"><div class="top-row"><div><h3>{name}</h3><p>{text}</p></div><p class="price">{price}</p><div class="act">{action}</div></div>'
+            + lane("alone", "Your agent alone", "It learns on your API bill.", [(step, "+ tokens") for step in alone] + [(result, "At last")], "h4")
+            + lane("skilled", "With the skill", "It already knows the way.", [("Get the skill", "Free" if price == "Free" else f"{price}, once"), ("Ask", f"“{ask}”"), (result, "Done")], "h4")
+            + '<ul class="gets">' + "".join(f"<li>{CHECK}{g}</li>" for g in gets) + "</ul></div>")
 
 
 SKILLS_PAGE = Page(
@@ -682,15 +684,15 @@ SKILLS_PAGE = Page(
     actions=btn("{{ROOT}}plugin/", "Install the free skill") + btn("#choose", "See all three", "line"),
     body='<section class="band" id="choose"><div class="wrap"><div class="skills">'
     + skill("File to Pivot Dashboard", "Free", "Turn one data file into a pivot you can open, filter and chart.",
-            "Make an interactive dashboard from orders.csv, by region and month.",
+            ["Read the docs", "Write the app", "Dates are wrong", "Fix it", "Check the totals"], "orders.csv, by region and month", "Your dashboard",
             ["A dashboard from CSV, Excel or Parquet", "A question when a date or number is unclear", "Totals that match your file"],
             btn("{{ROOT}}plugin/", "Install it") + btn(AGENSI_FREE, "View on Agensi", "line"), "pick")
     + skill("Compare Two Datasets", "$5", "The totals are the same. Are the records? See exactly what moved.",
-            "Compare orders-may.csv with orders-june.csv and show me what changed.",
-            ["What was added, removed, changed or moved", "The net change and the absolute change", "Every difference, down to the record"],
+            ["Match the records", "Miss the moved ones", "Fix it", "Check the totals", "Build the report"], "What changed from May to June?", "Every difference",
+            ["Added, removed, changed or moved", "The net change and the absolute change", "A full list, largest change first"],
             buy(AGENSI_COMPARE, "Compare Two Datasets"))
     + skill("SQL to BI Dashboard", "$5", "Turn one PostgreSQL view into a dashboard, without write access to your database.",
-            "Build a dashboard from the view sales.monthly, by region and product.",
+            ["Explore the tables", "Write the queries", "Totals are wrong", "Fix it", "Build the app"], "sales.monthly, by region and product", "Your dashboard",
             ["A dashboard from one view or table", "Only the columns you choose", "Totals that match your database"],
             buy(AGENSI_SQL, "SQL to BI Dashboard")) + "</div></div></section>"
     + band("Same total. Four orders changed.", "Two exports of the same orders, both at $100,000. This is what Compare Two Datasets shows you.", table(
