@@ -1,3 +1,13 @@
 {
-  "exceptions": []
+  "exceptions": [
+    {
+      "id": "CVE-2026-137940",
+      "package": "pillow",
+      "version": "13.0.0",
+      "owner": "Ramzy22",
+      "ticket": "https://github.com/advisories/GHSA-rr9w-vmjp-9cg9",
+      "rationale": "Only ImageMath integer division or modulo by -1 on a crafted image can crash the process. Pillow is installed through Streamlit. Neither this project nor its installed Python dependencies call ImageMath. All versions up to 13.0.0 are affected and no fixed version is on PyPI. Remove this entry when one is.",
+      "expires": "2027-01-22"
+    }
+  ]
 }
