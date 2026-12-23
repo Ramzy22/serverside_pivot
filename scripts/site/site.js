@@ -19,6 +19,20 @@
   }
 
   const menus = $$('.top details');
+  // Support & Enterprise: the label is a link, and the mouse opens the menu beside it. Touch and keyboard use the arrow.
+  for (const split of $$('.split')) {
+    const menu = $('details', split);
+    let hovered = false;
+    split.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') menu.open = hovered = true;
+    });
+    split.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') menu.open = hovered = false;
+    });
+    $('summary', menu).addEventListener('click', (e) => {
+      if (hovered) e.preventDefault();
+    });
+  }
   document.addEventListener('click', e => {
     for (const menu of menus) {
       if (!menu.contains(e.target) || e.target.closest('a')) menu.open = false;

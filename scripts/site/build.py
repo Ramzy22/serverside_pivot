@@ -84,8 +84,9 @@ def render(page, version: str, digest: str) -> str:
     offers = [] if page.path in NO_OFFERS else OFFERS
     nav = ('<details class="menu"><summary>Get Started</summary><div>' + "".join(_link(t, n, page.path) for t, n in MENU) + "</div></details>"
            + "".join(_link(t, n, page.path) for t, n in NAV)
-           + ('<details class="menu support"><summary>Support &amp; Enterprise</summary><div>' + "".join(
-               _link(t, f"<b>{n}</b><small>{d}</small>", page.path) for t, n, d in SUPPORT_MENU) + "</div></details>" if offers else ""))
+           + ('<span class="split">' + _link("support/", "Support &amp; Enterprise", page.path)
+              + '<details class="menu support"><summary aria-label="Open the Support &amp; Enterprise menu"></summary><div>' + "".join(
+               _link(t, f"<b>{n}</b><small>{d}</small>", page.path) for t, n, d in SUPPORT_MENU) + "</div></details></span>" if offers else ""))
     footer = '<div class="links">' + "".join(f"<div><b>{t}</b>{''.join(_link(*item) for item in items if item not in OFFERS or offers)}</div>" for t, items in FOOTER if offers or items is not OFFERS) + "</div>"
     text = (HERE / "layout.html").read_text(encoding="utf-8")
     for key, value in {
