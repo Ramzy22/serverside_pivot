@@ -680,4 +680,39 @@ SERVICES = Page(
 <li><b>Not offered today</b><span>Round-the-clock support, guaranteed response times and hosting.</span></li></ul>''')
     + end("Tell us what you are building", btn(PILOT_CONTACT, "Get in touch"), btn("{{ROOT}}docs/", "Start for free", "line")))
 
-PAGES = [HOME, DATABASE_GUIDE, RUN_ANYWHERE, STREAMLIT, DASH, REACT, AGGRID, PILOT, BENCHMARKS, LIVE, ENTERPRISE, EXAMPLES_PAGE, DOCS, DUCKDB, CSV, COMPARE_AG, COMPARE_PSP, AI, PLUGIN, SKILLS_PAGE, SERVICES]
+SUPPORT = Page(
+    "support/", "Support and enterprise: choose your level | ServerSide Pivot",
+    "Four levels of help with ServerSide Pivot: the free engine, ready-made skills for your AI agent, expert help at a fixed price, and enterprise projects.",
+    "Support &amp; Enterprise", "AI changed how you build. Pick the help you need now.",
+    "Your agent can write the code. It still has to learn the engine, make the right choices and prove the numbers. We built the engine, so we can shorten that part.",
+    offer="Free engine, agent skills, expert help and enterprise projects.",
+    actions=btn("#levels", "Compare the levels") + btn(PILOT_CONTACT, "Talk to an expert", "line"),
+    body=band("Four levels, one engine", "Every level runs on the same open-source engine. Start free, and move up only when it saves you time.", '<div class="offers four">'
+              + offer("1. Open source", "Free", "You build it, alone or with your agent.",
+                      ["The whole engine, MIT licensed", "Streamlit, Dash, React and AG Grid", "Public documentation and issues"], btn("{{ROOT}}docs/", "Start building"))
+              + offer("2. Skills", "$0 to $5", "Your agent builds it, with our instructions and checks.",
+                      ["Made by the developer of the engine", "Asks before it guesses", "Checks the totals against your data"], btn("{{ROOT}}skills/", "See the skills"))
+              + offer("3. Expert help", "From $99", "We work on your question with you.",
+                      ["A 30-minute consultation, $99", "An AG Grid pilot, $1,500 fixed", "Price known before work starts"], btn("{{ROOT}}services/", "See the services"))
+              + offer("4. Enterprise", "On quote", "We help you bring it into your own application.",
+                      ["Integration with your data and access rules", "Performance work on your queries", "Runs in your infrastructure"], btn(PILOT_CONTACT, "Describe your project")) + "</div>", "levels")
+    + band("Why buy a skill when AI can write the code?", "It can, and the engine is public. The skill removes the work your agent would otherwise repeat, and you would have to review.", table(
+        ["", "Your agent alone", "Your agent with a skill"], [
+            ["What it writes", "Often a new application each time", "A short settings file, checked before use"],
+            ["How it learns the engine", "Reads the documentation and tries", "Follows steps written by the engine's developer"],
+            ["Unclear dates or repeated IDs", "Depends on what you thought to ask", "Stops and asks you"],
+            ["Are the totals right?", "You check them", "Compared with your file or database"],
+            ["What you pay", "Tokens and review time, on each attempt", "$0 or $5 once, plus a shorter task for your agent"]]))
+    + band("Which level is yours?", "", links([
+        ("{{ROOT}}docs/", "You are adding a pivot to your own app", "Open source. The guides and the integration skill for coding agents are free."),
+        ("{{ROOT}}skills/", "You have a file or a PostgreSQL view", "A skill. Get a dashboard on your computer without designing one."),
+        ("{{ROOT}}ag-grid/pilot/", "Your AG Grid server must return the right rows", "The pilot. Three of your requests, compared cell by cell with SQL."),
+        ("{{ROOT}}services/", "You are stuck on one question", "A consultation. 30 minutes with the developer of the engine."),
+        ("{{ROOT}}enterprise/", "Many teams share one application", "Enterprise. See row-level security, limits per tenant and scaling.")]))
+    + band("What stays the same at every level", "", grid([
+        ("No locked features", "The engine is complete and free. You pay for time saved and expertise."),
+        ("Your data stays with you", "The engine runs on your computer or your servers. We never ask for real data."),
+        ("You keep the code", "The dashboards and integrations you get are yours to run and change.")]))
+    + end("Not sure which level fits?", btn(PILOT_CONTACT, "Ask us"), btn("{{ROOT}}docs/", "Start for free", "line")))
+
+PAGES = [HOME, DATABASE_GUIDE, RUN_ANYWHERE, STREAMLIT, DASH, REACT, AGGRID, PILOT, BENCHMARKS, LIVE, ENTERPRISE, EXAMPLES_PAGE, DOCS, DUCKDB, CSV, COMPARE_AG, COMPARE_PSP, AI, PLUGIN, SUPPORT, SKILLS_PAGE, SERVICES]

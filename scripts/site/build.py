@@ -35,7 +35,7 @@ SITE_ASSETS = ("pivot-demo.mp4", "pivot-demo.webm", "pivot-demo.webp", "demo_liv
                "demo_inline_cell_chart.gif", "logo-mark.svg")
 MENU = [("streamlit/", "Streamlit"), ("dash/", "Dash"), ("react/", "React"), ("ag-grid/", "AG Grid backend")]
 NAV = [("examples/", "Examples"), ("databases/", "Databases"), ("run-anywhere/", "Run anywhere"), ("benchmarks/", "Benchmarks"), ("docs/", "Docs")]
-OFFERS = [("skills/", "Skills"), ("services/", "Services")]
+OFFERS = [("support/", "Support &amp; Enterprise"), ("skills/", "Skills"), ("services/", "Services")]
 # Plugin directories link here and do not allow a link to anything on sale, so this page leaves OFFERS out.
 NO_OFFERS = {"plugin/"}
 FOOTER = [
@@ -69,7 +69,7 @@ def json_ld(page, version: str) -> str:
     if page.path:
         graph.append({"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "ServerSide Pivot", "item": SITE_URL},
-            {"@type": "ListItem", "position": 2, "name": page.name, "item": SITE_URL + page.path}]})
+            {"@type": "ListItem", "position": 2, "name": html.unescape(page.name), "item": SITE_URL + page.path}]})
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
 
 
@@ -80,7 +80,7 @@ def render(page, version: str, digest: str) -> str:
     root = "../" * page.path.count("/")
     offers = [] if page.path in NO_OFFERS else OFFERS
     nav = ('<details class="menu"><summary>Get Started</summary><div>' + "".join(_link(t, n, page.path) for t, n in MENU) + "</div></details>"
-           + "".join(_link(t, n, page.path) for t, n in NAV + offers))
+           + "".join(_link(t, n, page.path) for t, n in NAV + offers[:1]))
     footer = '<div class="links">' + "".join(f"<div><b>{t}</b>{''.join(_link(*item) for item in items if item not in OFFERS or offers)}</div>" for t, items in FOOTER) + "</div>"
     text = (HERE / "layout.html").read_text(encoding="utf-8")
     for key, value in {
@@ -174,7 +174,7 @@ Pass it as `dataset_authorizer` to the HTTP and SSRM routes, or as `runtime_data
 
 
 def llms(pages, version: str) -> str:
-    listed = "\n".join(f"- [{p.name}]({SITE_URL}{p.path}): {p.desc}" for p in pages)
+    listed = "\n".join(f"- [{html.unescape(p.name)}]({SITE_URL}{p.path}): {p.desc}" for p in pages)
     return f"""# ServerSide Pivot
 
 > Open-source (MIT) analytics engine and interactive pivot workspace for Streamlit, Dash, React and AG Grid. It groups, pivots, sorts and filters inside the database, sends only the visible cells to the browser and streams live changes. Current version: {version}.
