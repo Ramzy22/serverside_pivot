@@ -51,6 +51,8 @@ export function useRuntimeCellSelection({
     prevDragStartRef.current = dragStart;
     dragStartRef.current = dragStart ?? null;
   }
+  // The cell the drag last reached. Redrawing the cell under a still pointer reports it again.
+  const dragCellRef = useRef('');
   const isFillingRef = useRef(Boolean(isFilling));
   const prevIsFillingRef = useRef(isFilling);
   if (!Object.is(prevIsFillingRef.current, isFilling)) {
@@ -339,6 +341,7 @@ export function useRuntimeCellSelection({
     }
     const anchor = captureAnchor(rowIndex, colIndex);
     isSelectAllServerRef.current = false;
+    dragCellRef.current = `${rowIndex}:${colIndex}`;
     isDraggingRef.current = true;
     dragStartRef.current = anchor;
     setIsDragging(true);
@@ -369,6 +372,10 @@ export function useRuntimeCellSelection({
 
   /** @type {(...args: any[]) => any} */
   const handleCellMouseEnter = useCallback((rowIndex, colIndex) => {
+    if (!isDraggingRef.current && !isFillingRef.current) return;
+    const cell = `${rowIndex}:${colIndex}`;
+    if (dragCellRef.current === cell) return;
+    dragCellRef.current = cell;
     const activeDragStart = dragStartRef.current;
     if (isDraggingRef.current && activeDragStart) {
       setSelectedCells(selectRange(activeDragStart, captureAnchor(rowIndex, colIndex)));
