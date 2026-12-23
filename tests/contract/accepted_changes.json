@@ -1,5 +1,5 @@
 {
- "0.4.5": {
+ "0.4.6": {
   "dash.colFields": "A fix: the items were declared as objects, so Dash rejected valid values with debug=True. Any item is accepted now.",
   "dash.rowFields": "A fix: the items were declared as objects, so Dash rejected valid values with debug=True. Any item is accepted now.",
   "dash.sorting": "A fix: the items were declared as objects, so Dash rejected valid values with debug=True. Any item is accepted now.",

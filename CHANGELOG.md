@@ -6,7 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [0.4.5] - 2026-12-22
+## [0.4.6] - 2026-12-23
+
+Version 0.4.5 was not published. Its changes are part of this version.
 
 ### Added
 
@@ -37,10 +39,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - In client-side mode, a `streamUpdates` batch that updates or deletes rows needs `keyFields`, or rows with an `id`, as on a server. Without them it is refused with a console error. It used to add the rows again.
 - In client-side mode, percentages are right when row totals or the grand total are hidden. They showed 0, blanks or plain sums.
 - A drill-through request that fails returns an error instead of an empty list.
+- The hosted Streamlit demo reloads its views when their file is updated. Streamlit Cloud updates files without restarting the app, so new code could run with old views and stop with an error.
 
 ### Changed
 
 - Automated tests now cover Streamlit live updates: requests use the pivot's own route and carry the session's access grant. The 0.4.3 fix was only checked by hand.
+- The GitHub README has the look of the website. Its text, links and code are the same.
 
 ## [0.4.4] - 2026-12-21
 

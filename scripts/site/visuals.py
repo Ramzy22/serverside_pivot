@@ -1,4 +1,4 @@
-"""SVG visuals for the README and the website, and the benchmark data they show.
+"""SVG visuals of the website, and the benchmark data that it shares with the README images in readme_visuals.py.
 
 Every figure here is read from docs/BENCHMARK.md or tests/flagship_requirements.json,
 so the README and the website change when the report changes.
@@ -192,41 +192,7 @@ def connect(p: dict, inline: bool = False) -> str:
     return svg(1000, 640, label, "\n".join(o), inline, "connect")
 
 
-# ---------------------------------------------------------------- the README benchmark chart
-
-def benchmark(p: dict) -> str:
-    rows = chart_rows()
-    W, top, step = 1000, 60, 60
-    H = top + step * len(rows) + 16
-    x0, x1 = 300, 860
-    scale = (x1 - x0) / (max(ag for _, ag, _, _ in rows) * 1.035)
-    o = [f'<rect x="{x0}" y="14" width="14" height="14" fill="{p["bar"]}"/>',
-         f'<text x="{x0 + 22}" y="26" font-size="14" fill="{p["ink"]}">AG Grid SSRM datasource</text>',
-         f'<rect x="{x0 + 230}" y="14" width="14" height="14" fill="{p["accent"]}"/>',
-         f'<text x="{x0 + 252}" y="26" font-size="14" font-weight="700" fill="{p["ink"]}">serverside-pivot</text>',
-         f'<text x="{W - 4}" y="26" text-anchor="end" font-size="13" fill="{p["muted"]}">10M rows, median ms</text>']
-    for i, (name, ag, sp, speed) in enumerate(rows):
-        y = top + i * step
-        wa, ws = ag * scale, max(sp * scale, 2)
-        o += [f'<line x1="0" x2="{W}" y1="{y - 12}" y2="{y - 12}" stroke="{p["line"]}"/>',
-              f'<text x="0" y="{y + 18}" font-size="15" fill="{p["ink"]}">{escape(name)}</text>',
-              f'<rect x="{x0}" y="{y}" width="{wa:.1f}" height="16" fill="{p["bar"]}"/>',
-              f'<text x="{x0 + wa + 8:.1f}" y="{y + 13}" font-size="13" fill="{p["muted"]}">{ag:,.1f} ms</text>',
-              f'<rect x="{x0}" y="{y + 22}" width="{ws:.1f}" height="16" fill="{p["accent"]}"/>',
-              f'<text x="{x0 + ws + 8:.1f}" y="{y + 35}" font-size="13" font-weight="700" fill="{p["ink"]}">{sp:,.1f} ms</text>',
-              f'<text x="{W - 4}" y="{y + 26}" text-anchor="end" font-size="22" font-weight="800" fill="{p["accent"]}">{speed}</text>']
-    label = (f"At 10M rows serverside-pivot is {rows[0][3]} to {rows[-1][3]} faster than an AG Grid SSRM datasource: "
-             + "; ".join(f"{n} {ag:,.1f} ms vs {sp:,.1f} ms ({s})" for n, ag, sp, s in rows))
-    return svg(W, H, label, "\n".join(o))
-
-
-def chart_alt() -> str:
-    rows = chart_rows()
-    return ("At 10M rows, median server time with an AG Grid SSRM datasource vs serverside-pivot: "
-            + "; ".join(f"{n.lower() if i else n} {ag:,.1f} ms vs {sp:,.1f} ms ({s})" for i, (n, ag, sp, s) in enumerate(rows)))
-
-
-# ---------------------------------------------------------------- the README banner and the social card
+# ---------------------------------------------------------------- the social card
 
 BANNER_HOSTS = [("plotly", "Dash"), ("streamlit", "Streamlit"), ("react", "React"), ("grid", "AG Grid SSRM")]
 
@@ -261,79 +227,6 @@ def _host_chips(x: float, y: float) -> list[str]:
               f'<text x="{x + 42}" y="{y + 28}" font-size="16" font-weight="600" fill="{BAND["ink"]}">{escape(name)}</text>']
         x += w + 12
     return o
-
-
-def _grid(x0: float, y0: float) -> list[str]:
-    """A schematic pivot with data bars. Three cells change and their totals follow. It shows no figures."""
-    w, head, rh, first = 480, 40, 38, 178
-    rows = [("EMEA", 0, True, [.62, .70, .58, .81]), ("United Kingdom", 1, False, [.42, .38, .36, .47]),
-            ("Germany", 1, False, [.31, .36, .33, .39]), ("France", 1, False, [.22, .27, .21, .28]),
-            ("Americas", 0, True, [.74, .66, .79, .71]), ("Asia Pacific", 0, True, [.41, .48, .44, .55]),
-            ("Grand total", 0, True, [.92, .95, .90, .99])]
-    h = head + rh * len(rows)
-    colw = (w - first - 12) / 4
-    o = [f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" rx="10" fill="{BAND["cell"]}" stroke="{BAND["line"]}"/>',
-         f'<path d="M{x0} {y0 + head}H{x0 + w}" stroke="{BAND["line"]}"/>',
-         f'<text x="{x0 + 16}" y="{y0 + 25}" font-size="14" font-weight="700" fill="{BAND["muted"]}">Region</text>']
-    for c, q in enumerate(("Q1", "Q2", "Q3", "Q4")):
-        o.append(f'<text x="{x0 + first + c * colw + 6:.1f}" y="{y0 + 25}" font-size="14" '
-                 f'font-weight="700" fill="{BAND["muted"]}">{q}</text>')
-    o.append(f'<circle class="pulse" cx="{x0 + w - 62}" cy="{y0 - 18}" r="5" fill="{BAND["accent"]}"/>')
-    o.append(f'<text x="{x0 + w}" y="{y0 - 13}" text-anchor="end" font-size="13" font-weight="800" letter-spacing="1.5" fill="{BAND["accent"]}">LIVE</text>')
-    live = {(1, 2): "a", (4, 1): "b", (6, 2): "a", (0, 2): "a", (6, 1): "b", (4, 3): "c", (6, 3): "c"}
-    for r, (name, depth, group, vals) in enumerate(rows):
-        y = y0 + head + r * rh
-        if name == "Grand total":
-            o.append(f'<path d="M{x0} {y}H{x0 + w}" stroke="{BAND["chip"]}" stroke-width="1.5"/>')
-        elif r:
-            o.append(f'<path d="M{x0 + 12} {y}H{x0 + w - 12}" stroke="{BAND["line"]}" stroke-opacity=".6"/>')
-        tx = x0 + 16 + depth * 22
-        if group and name != "Grand total":
-            caret = "M0 0l5 5 5-5" if name == "EMEA" else "M0 0l5 5-5 5"
-            cy = y + rh / 2 - (2.5 if name == "EMEA" else 5)
-            o.append(f'<path transform="translate({tx} {cy})" d="{caret}" fill="none" stroke="{BAND["ink"]}" stroke-width="1.8"/>')
-            tx += 18
-        o.append(f'<text x="{tx}" y="{y + rh / 2 + 5}" font-size="15" font-weight="{700 if group else 400}" '
-                 f'fill="{BAND["ink"] if group else "#cfcfcf"}">{escape(name)}</text>')
-        for c, v in enumerate(vals):
-            bx = x0 + first + c * colw + 6
-            cls = live.get((r, c))
-            fill = "#6a6a6a" if group or cls else "#4a4a4a"
-            anim = f' class="bar {cls}"' if cls else ""
-            if cls:
-                o.append(f'<rect class="flash {cls}" x="{bx - 4:.1f}" y="{y + 5}" width="{colw - 4:.1f}" height="{rh - 10}" rx="4" fill="{BAND["accent"]}"/>')
-            o.append(f'<rect{anim} x="{bx:.1f}" y="{y + rh / 2 - 6}" width="{(colw - 14) * v:.1f}" height="12" rx="2" fill="{fill}"/>')
-    return o
-
-
-BANNER_STYLE = """<style>
-  .bar{transform-box:fill-box;transform-origin:left center;animation:grow 4.8s ease-in-out infinite}
-  .flash{opacity:0;animation:flash 4.8s ease-out infinite}
-  .b{animation-delay:-1.6s}.c{animation-delay:-3.2s}
-  .pulse{animation:pulse 1.6s ease-in-out infinite}
-  @keyframes grow{0%,30%{transform:scaleX(1);fill:#6a6a6a}34%,62%{transform:scaleX(.82);fill:#ff2e48}70%,100%{transform:scaleX(1);fill:#6a6a6a}}
-  @keyframes flash{0%,29%{opacity:0}31%{opacity:.28}46%,100%{opacity:0}}
-  @keyframes pulse{50%{opacity:.25}}
-  @media (prefers-reduced-motion:reduce){.bar,.flash,.pulse{animation:none}}
-</style>"""
-
-
-def banner() -> str:
-    f = load_figures()
-    W, H = 1280, 672
-    o = [BANNER_STYLE, f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="20" fill="{BAND["bg"]}" stroke="#30363d"/>',
-         mark_at(64, 60, 48, BAND["accent"]),
-         f'<text x="128" y="96" font-size="30" font-weight="800" fill="{BAND["ink"]}">ServerSide Pivot</text>']
-    for k, line in enumerate(("Millions of rows.", "Real-time analytics.", "One open-source engine.")):
-        o.append(f'<text x="64" y="{192 + k * 58}" font-size="48" font-weight="800" letter-spacing="-1" fill="{BAND["ink"]}">{line}</text>')
-    o += _host_chips(64, 372)
-    o += _grid(736, 76)
-    o.append(f'<path d="M64 470H{W - 64}" stroke="{BAND["line"]}"/>')
-    o += _figures(f, 64, 496, W - 128, 50)
-    label = (f"ServerSide Pivot: millions of rows, real-time analytics, one open-source engine for Dash, Streamlit, React and AG Grid SSRM. "
-             f"{f['wins']} benchmark scenarios won against an AG Grid SSRM datasource, up to {f['best']} faster at 10M rows, "
-             f"{f['cells']} result cells checked with no mismatch, {f['cases']} browser test cases.")
-    return svg(W, H, label, "\n".join(o))
 
 
 def _wrap(text: str, width: int) -> list[str]:
@@ -380,13 +273,3 @@ def logo_mark() -> str:
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24">'
             '<title>serverside-pivot</title><rect width="24" height="24" rx="5" fill="#e4002b"/>'
             f'<path transform="translate(2.4 2.4) scale(.8)" fill="#fff" d="{BOLT}"/></svg>\n')
-
-
-def readme_files() -> dict[str, str]:
-    """The SVG files under docs/assets that the README and the website use."""
-    return {
-        "banner.svg": banner(),
-        "connect-light.svg": connect(PALETTES["light"]), "connect-dark.svg": connect(PALETTES["dark"]),
-        "benchmark-light.svg": benchmark(PALETTES["light"]), "benchmark-dark.svg": benchmark(PALETTES["dark"]),
-        "logo-mark.svg": logo_mark(),
-    }
