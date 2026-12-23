@@ -38,6 +38,7 @@ from pivot_engine.backends.duckdb_backend import (
     _fetch_arrow_table,
     _resolve_duckdb_memory_limit,
     _validate_duckdb_memory_envelope,
+    _validate_duckdb_threads,
 )
 from pivot_engine.resource_governor import ResourceLimits
 from ..core.authority.scope import run_in_executor_scoped
@@ -70,6 +71,12 @@ def _connect_ibis_uri(connection_uri: str, **connection_kwargs) -> Any:
 
     uri = str(connection_uri).strip()
     lower = uri.lower()
+
+    def connect_duckdb(target):
+        threads = connection_kwargs.pop("threads", None)
+        if threads is not None:
+            connection_kwargs["threads"] = _validate_duckdb_threads(threads)
+        return ibis.duckdb.connect(target, **connection_kwargs)
 
     if lower.startswith(("postgres://", "postgresql://")):
         parsed = urlparse(uri)
@@ -173,17 +180,17 @@ def _connect_ibis_uri(connection_uri: str, **connection_kwargs) -> Any:
             normalized_md = "md:" + uri[len("motherduck://"):]
         elif lower.startswith("md://"):
             normalized_md = "md:" + uri[len("md://"):]
-        return ibis.duckdb.connect(normalized_md, **connection_kwargs)
+        return connect_duckdb(normalized_md)
     if lower.startswith("duckdb://") or uri == ":memory:":
         target = uri[len("duckdb://"):] if lower.startswith("duckdb://") else uri
         if len(target) >= 3 and target[0] == "/" and target[2] == ":":
             target = target[1:]
-        return ibis.duckdb.connect(target, **connection_kwargs)
+        return connect_duckdb(target)
 
     if "://" in uri and hasattr(ibis, "connect"):
         return ibis.connect(uri, **connection_kwargs)
 
-    return ibis.duckdb.connect(uri, **connection_kwargs)
+    return connect_duckdb(uri)
 
 
 class IbisBackend:
@@ -236,16 +243,17 @@ class IbisBackend:
         backend_name = str(getattr(self.con, "name", "") or "").lower()
         is_duckdb = backend_name == "duckdb" and raw_connection is not None
         if is_duckdb:
-            allocated_bytes = _validate_duckdb_memory_envelope(resolved_memory_limit, self.resource_limits)
             configure = getattr(raw_connection, "execute", None)
-            if callable(configure):
-                configure(f"SET memory_limit='{resolved_memory_limit}'")
-                if "threads" not in connection_kwargs:
-                    cpu_count = os.cpu_count() or 4
-                    mem_budget_threads = max(4, allocated_bytes // (128 * 1024 * 1024))
-                    auto_threads = min(cpu_count, mem_budget_threads)
-                    if auto_threads < cpu_count:
-                        configure(f"SET threads={auto_threads}")
+            if resolved_memory_limit is not None:
+                _validate_duckdb_memory_envelope(resolved_memory_limit, self.resource_limits)
+                if callable(configure):
+                    configure(f"SET memory_limit='{resolved_memory_limit}'")
+            # URI connections receive threads at connect time. Existing connections
+            # keep their settings unless the caller explicitly overrides them.
+            if not connection_uri and connection_kwargs.get("threads") is not None:
+                safe_threads = _validate_duckdb_threads(connection_kwargs["threads"])
+                if callable(configure):
+                    configure(f"SET threads={safe_threads}")
         self.memory_limit = resolved_memory_limit
 
         # Track query stats — lock guards counters updated from executor threads.

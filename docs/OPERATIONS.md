@@ -215,20 +215,42 @@ mapping fails discovery. A value outside the chosen decimal range or scale
 can fail a read. Each registration owns its mapping. For registered SQL,
 declare the corresponding types in the existing `schema` argument.
 
+## DuckDB memory and threads
+
+By default the pivot engine leaves DuckDB's memory limit and thread count
+unchanged. An existing connection keeps its settings. Set either option
+independently on `create_tanstack_adapter` or `ScalablePivotController`.
+
+```python
+from pivot_engine import create_tanstack_adapter
+
+adapter = create_tanstack_adapter(memory_limit="512MB", threads=4)
+```
+
+Omit either argument or pass `None` to use the host configuration. For memory,
+an explicit argument takes precedence over `PIVOT_DUCKDB_MEMORY_LIMIT`, which
+accepts a size such as `512MB` or a positive byte count. Setting a memory limit
+alone leaves the thread count unchanged. The thread count applies to DuckDB
+queries and does not cap the CPU usage of the whole process.
+
 ## Worker memory envelope
 
 The worker owns one declared memory envelope. `PIVOT_WORKER_MEMORY_HARD_LIMIT_BYTES`
 is the container/process hard ceiling; `PIVOT_RESOURCE_MAX_BYTES` is the
 application-accounted budget; `PIVOT_NATIVE_HEADROOM_BYTES` reserves space for
 Arrow, DuckDB, Python, and extension allocations; and
-`PIVOT_DUCKDB_MEMORY_LIMIT` configures DuckDB's native allocator. Startup
-fails closed unless:
+`PIVOT_DUCKDB_MEMORY_LIMIT` optionally configures DuckDB's native allocator.
+When an explicit DuckDB memory limit is configured, startup requires
+the following condition.
 
 ```text
 DuckDB limit + application budget + native headroom <= worker hard limit
 ```
 
-The direct and Ibis-backed DuckDB constructors apply the reconciled setting.
+The direct and Ibis-backed DuckDB constructors apply the configured setting.
+Without an explicit limit, the worker budget check covers the application
+budget and native headroom only. Set a DuckDB limit explicitly when its
+memory use must fit a fixed worker budget.
 Memory errors remain behind the existing stable backend error boundary. The
 admin health endpoint is authenticated and reports only aggregate current RSS,
 RSS high-water, reservations, admissions, and rejection counts. Accounted
@@ -274,7 +296,7 @@ authoritative recomputation. CDC job IDs distinguish accounting owners even
 when their aggregate specs match. After a restart, register a tenant-owned job
 under the same trusted account before replaying its events.
 
-Recommended baseline environment:
+Example environment for a worker with a fixed memory budget
 
 ```env
 PIVOT_WORKER_MEMORY_HARD_LIMIT_BYTES=2147483648

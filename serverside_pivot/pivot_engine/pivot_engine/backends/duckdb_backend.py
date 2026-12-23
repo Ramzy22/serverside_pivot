@@ -143,7 +143,7 @@ def _memory_limit_literal_from_bytes(value: int) -> str:
 
 def _resolve_duckdb_memory_limit(
     memory_limit: Optional[str], resource_limits: ResourceLimits
-) -> str:
+) -> Optional[str]:
     """Resolve an explicit limit or the documented environment setting.
 
     ``ResourceLimits`` stores bytes for arithmetic, while operators commonly
@@ -164,6 +164,8 @@ def _resolve_duckdb_memory_limit(
             raise ValueError(
                 "PIVOT_DUCKDB_MEMORY_LIMIT must be a DuckDB size literal or positive byte count."
             ) from None
+    if resource_limits.duckdb_memory_limit_bytes is None:
+        return None
     return _memory_limit_literal_from_bytes(resource_limits.duckdb_memory_limit_bytes)
 
 
@@ -360,7 +362,8 @@ class DuckDBBackend:
             uri: Database path or ":memory:" for in-memory
             read_only: Open in read-only mode
             threads: Number of threads (None = auto)
-            memory_limit: Memory limit (e.g., "4GB")
+            memory_limit: Optional DuckDB size (e.g., "512MB"). By default,
+                preserve the connection setting unless a policy specifies a limit.
             connection: Optional existing DuckDB connection
             max_connections: Max concurrent connections/cursors
         """
@@ -370,7 +373,8 @@ class DuckDBBackend:
         self.uri = uri
         self.resource_limits = resource_limits or ResourceLimits.from_environment()
         resolved_memory_limit = _resolve_duckdb_memory_limit(memory_limit, self.resource_limits)
-        _validate_duckdb_memory_envelope(resolved_memory_limit, self.resource_limits)
+        if resolved_memory_limit is not None:
+            _validate_duckdb_memory_envelope(resolved_memory_limit, self.resource_limits)
         self.memory_limit = resolved_memory_limit
         self._query_timeout_seconds = resolve_query_timeout_seconds(
             query_timeout_seconds
@@ -389,7 +393,7 @@ class DuckDBBackend:
         # a settings API. Native DuckDB connections always do, and receive the
         # reconciled limit before pooled cursors are created.
         configure = getattr(self.con, "execute", None)
-        if callable(configure):
+        if resolved_memory_limit is not None and callable(configure):
             configure(f"SET memory_limit='{resolved_memory_limit}'")
             
         # Initialize connection pool

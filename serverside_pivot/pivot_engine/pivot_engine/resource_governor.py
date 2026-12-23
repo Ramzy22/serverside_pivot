@@ -139,11 +139,13 @@ class ResourceLimits:
     worker_hard_limit_bytes: int = 2 * _GIB
     rss_soft_limit_bytes: int = int(2 * _GIB * 0.85)
     native_headroom_bytes: int = 256 * _MIB
-    duckdb_memory_limit_bytes: int = 512 * _MIB
+    duckdb_memory_limit_bytes: int | None = None
 
     def __post_init__(self) -> None:
         for item in fields(self):
             value = getattr(self, item.name)
+            if item.name == "duckdb_memory_limit_bytes" and value is None:
+                continue
             if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
                 raise ValueError(f"{item.name} must be a positive integer")
 
@@ -154,7 +156,7 @@ class ResourceLimits:
                 "rss_soft_limit_bytes must not exceed worker memory hard limit"
             )
         if (
-            self.duckdb_memory_limit_bytes
+            (self.duckdb_memory_limit_bytes or 0)
             + self.total_bytes
             + self.native_headroom_bytes
             > self.worker_hard_limit_bytes
@@ -237,9 +239,8 @@ class ResourceLimits:
             native_headroom_bytes=value(
                 "PIVOT_NATIVE_HEADROOM_BYTES", defaults.native_headroom_bytes
             ),
-            duckdb_memory_limit_bytes=value(
-                "PIVOT_DUCKDB_MEMORY_LIMIT", defaults.duckdb_memory_limit_bytes
-            ),
+            # Size literals such as "512MB" are resolved by the DuckDB backend.
+            duckdb_memory_limit_bytes=value("PIVOT_DUCKDB_MEMORY_LIMIT", 0) or None,
         )
         available = resolved.total_bytes - resolved.headroom_bytes
         if resolved.tenant_bytes > available or resolved.system_bytes > available:
@@ -273,7 +274,7 @@ class ResourceLimits:
             "worker_hard_limit_bytes": 4096,
             "rss_soft_limit_bytes": 3481,
             "native_headroom_bytes": 1,
-            "duckdb_memory_limit_bytes": 1,
+            "duckdb_memory_limit_bytes": None,
         }
         unknown = set(overrides).difference(base)
         if unknown:

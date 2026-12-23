@@ -3049,14 +3049,21 @@ def create_tanstack_adapter(
     debug: bool = False,
     *,
     distributed_runtime: Optional[Any] = None,
+    memory_limit: Optional[str] = None,
+    threads: Optional[int] = None,
 ) -> TanStackPivotAdapter:
-    """Create a TanStack adapter with a configured controller"""
+    """Create an adapter with optional DuckDB memory and thread limits.
+
+    Omit either option to keep the corresponding database or host setting.
+    """
     controller = ScalablePivotController(
         backend_uri=backend_uri,
         enable_streaming=True,
         enable_incremental_views=True,
         cache_ttl=300,
         distributed_runtime=distributed_runtime,
+        memory_limit=memory_limit,
+        threads=threads,
     )
     return TanStackPivotAdapter(controller, debug=debug)
 
