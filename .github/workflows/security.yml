@@ -25,7 +25,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip "setuptools>=84.1.0"
           python -m pip install -r security/requirements-security.txt
-          python -m pip install -e "serverside_pivot[dev,api,redis]"
+          python -m pip install -e "serverside_pivot[dev,api,redis,streamlit,security]"
       - name: Create reports directory
         id: security_reports
         run: mkdir -p security/reports
