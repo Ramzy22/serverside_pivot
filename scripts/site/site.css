@@ -525,3 +525,6 @@ html:has(dialog[open]){overflow:hidden}
 .offers.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.four .offer{padding:20px}.four .price{font-size:30px}
 @media(max-width:1100px){.offers.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.offers.four{grid-template-columns:minmax(0,1fr)}}
+.paths .offer{border-top-color:var(--line)}.paths .offer:last-child{border-top-color:var(--red)}
+.paths h3{font-size:21px}.offer ol{margin:0 0 20px;padding-left:20px;color:var(--muted)}.offer ol li{margin:10px 0}.offer ol b{color:var(--ink)}
+.offer .sum{margin:auto 0 0;padding-top:16px;border-top:1px solid var(--line);font-weight:600}

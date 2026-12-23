@@ -696,13 +696,20 @@ SUPPORT = Page(
                       ["A 30-minute consultation, $99", "An AG Grid pilot, $1,500 fixed", "Price known before work starts"], btn("{{ROOT}}services/", "See the services"))
               + offer("4. Enterprise", "On quote", "We help you bring it into your own application.",
                       ["Integration with your data and access rules", "Performance work on your queries", "Runs in your infrastructure"], btn(PILOT_CONTACT, "Describe your project")) + "</div>", "levels")
-    + band("Why buy a skill when AI can write the code?", "It can, and the engine is public. The skill removes the work your agent would otherwise repeat, and you would have to review.", table(
-        ["", "Your agent alone", "Your agent with a skill"], [
-            ["What it writes", "Often a new application each time", "A short settings file, checked before use"],
-            ["How it learns the engine", "Reads the documentation and tries", "Follows steps written by the engine's developer"],
-            ["Unclear dates or repeated IDs", "Depends on what you thought to ask", "Stops and asks you"],
-            ["Are the totals right?", "You check them", "Compared with your file or database"],
-            ["What you pay", "Tokens and review time, on each attempt", "$0 or $5 once, plus a shorter task for your agent"]]))
+    + band("Why buy a skill when AI can write the code?", "Because writing the code is the easy part. Your agent first has to discover the engine, and you pay for that in tokens, failed attempts and review time. We already did that work.",
+           '''<div class="two paths"><div class="offer"><h3>Without a skill, you pay for the discovery</h3><ol>
+<li><b>Learn the engine.</b> Your agent reads the documentation and works out which parts it needs.</li>
+<li><b>Try, fail, fix.</b> It writes an application, meets an error and starts again.</li>
+<li><b>Risk the traps.</b> A date read the wrong way round or a repeated ID can give a total that looks right.</li>
+<li><b>Leave the proof to you.</b> You check the numbers yourself.</li></ol>
+<p class="sum">Next project, new session: the discovery starts again, unless you turn it into instructions and keep them up to date.</p></div>
+<div class="offer"><h3>With a skill, the discovery is done</h3><ol>
+<li><b>Start from what works.</b> The steps come from the developer who designed the engine.</li>
+<li><b>Write less.</b> Your agent fills in a short settings file. Tested code builds the dashboard.</li>
+<li><b>Stop at the traps.</b> It asks you about unclear dates and refuses repeated IDs.</li>
+<li><b>Get the proof.</b> The totals are compared with your file or database.</li></ol>
+<p class="sum">You pay $5 once per skill, or nothing for the free one, and use it on every project.</p></div></div>
+<p class="note" style="margin-top:24px">You can still do it all yourself: the engine and its documentation are public. The skill is for when your time is worth more than $5.</p>''', "why-skills")
     + band("Which level is yours?", "", links([
         ("{{ROOT}}docs/", "You are adding a pivot to your own app", "Open source. The guides and the integration skill for coding agents are free."),
         ("{{ROOT}}skills/", "You have a file or a PostgreSQL view", "A skill. Get a dashboard on your computer without designing one."),
