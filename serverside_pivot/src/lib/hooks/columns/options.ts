@@ -47,7 +47,7 @@ export interface ColumnDefsOptions {
     toggleCol: (key: string) => void;
     pendingRowTransitions: InteropValue;
     pendingRowTransitionsRef: React.MutableRefObject<InteropValue>;
-    decimalPlaces: number;
+    decimalPlaces: number | null;
     defaultValueFormat: string;
     numberGroupSeparator: string;
     columnDecimalOverrides: Record<string, number>;

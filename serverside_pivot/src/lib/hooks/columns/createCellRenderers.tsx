@@ -5,6 +5,7 @@ import SparklineCell from '../../components/Table/SparklineCell';
 import {
     formatValue, formatDisplayLabel, isDisplayNegative, resolveNumericDisplayValue,
     unwrapNumericDisplayFormat,
+    resolveColumnDecimalPlaces,
 } from '../../utils/helpers';
 import { CELL_CONTENT_RESET_STYLE, isDarkTheme } from '../../utils/styles';
 import {
@@ -329,10 +330,6 @@ export function createCellRenderers(
             ? reportFormat.numberFormat.trim()
             : null;
 
-        const cellDec = colId !== undefined && columnDecimalOverrides && columnDecimalOverrides[colId] !== undefined
-            ? columnDecimalOverrides[colId]
-            : decimalPlaces;
-
         const effectiveGroupSeparator = colId !== undefined && columnGroupSeparatorOverrides && columnGroupSeparatorOverrides[colId] !== undefined
             ? columnGroupSeparatorOverrides[colId]
             : numberGroupSeparator;
@@ -340,6 +337,7 @@ export function createCellRenderers(
         const effectiveFormat = colId !== undefined && columnFormatOverrides && Object.prototype.hasOwnProperty.call(columnFormatOverrides, colId)
             ? columnFormatOverrides[colId]
             : (reportNumberFormat || fmt || defaultValueFormat || null);
+        const cellDec = resolveColumnDecimalPlaces(colId === undefined ? undefined : columnDecimalOverrides?.[colId], decimalPlaces, effectiveFormat);
         const unwrappedFormat = unwrapNumericDisplayFormat(effectiveFormat);
         const isPillVariant = Boolean(
             (matchedColConfig && matchedColConfig.displayVariant === 'pill') || unwrappedFormat.isPill

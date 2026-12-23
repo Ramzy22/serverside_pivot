@@ -66,6 +66,11 @@ export const clampDecimalPlaces = (value: unknown, fallback = 0) => {
     return Math.max(0, Math.min(6, Math.floor(normalized)));
 };
 
+/** The workspace setting, or null when the host leaves the decimals to each measure's format. */
+export const normalizeDecimalPlaces = (value: unknown): number | null => (
+    value === undefined || value === null || value === '' || !Number.isFinite(Number(value)) ? null : clampDecimalPlaces(value)
+);
+
 export const normalizeDefaultValueFormat = (value: unknown) => {
     const normalized = typeof value === 'string' ? value.trim() : '';
     if (normalized.startsWith('currency:') || normalized.startsWith('accounting:')) return normalized;

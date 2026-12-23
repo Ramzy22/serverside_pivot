@@ -99,7 +99,7 @@ assert.deepEqual(restoredScopes,[['sales'],null],'legacy views restore global co
 assert.deepEqual(restoredMaximums,[{sales:200},undefined],'legacy view clears previous fixed bounds');
 
 
-const decimalStart = core.indexOf('  useEffect(() => {\n    const normalizedExternal = clampDecimalPlaces(stage.externalDecimalPlaces, 0);');
+const decimalStart = core.indexOf('  useEffect(() => {\n    const normalizedExternal = normalizeDecimalPlaces(stage.externalDecimalPlaces);');
 assert(decimalStart > 0, 'real decimal sync effect must be found');
 const decimalEndToken = '  }, [stage.externalDecimalPlaces]);';
 const decimalEffect = core.slice(decimalStart, core.indexOf(decimalEndToken, decimalStart)+decimalEndToken.length);
@@ -112,7 +112,7 @@ const mountEffects=[{offset:restoreStart,code:restoreCode},{offset:decimalStart,
 for(const effect of mountEffects) {
  new Function('stage','appliedViewStateRef','useEffect','VALID_CHART_TYPES','VALID_CHART_SORT_MODES',
  'VALID_CHART_INTERACTION_MODES','VALID_CHART_SERVER_SCOPES','getPinnedSideForRow','GRAND_TOTAL_ROW_ID',
- 'getPreferredChartOrientation','clampDecimalPlaces','isValidChartMeasureIds',effect.code)(viewStage,{current:null},fn=>fn(),new Set(),new Set(),new Set(),new Set(),()=>null,'Grand Total',()=>"rows",value=>value,isValidChartMeasureIds);
+ 'getPreferredChartOrientation','normalizeDecimalPlaces','isValidChartMeasureIds',effect.code)(viewStage,{current:null},fn=>fn(),new Set(),new Set(),new Set(),new Set(),()=>null,'Grand Total',()=>"rows",value=>value,isValidChartMeasureIds);
 }
 assert.equal(displayedDecimals,2,'initial prop sync must not overwrite restored snapshot formatting');
 

@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 
 import { buildMergedHeaderRows, buildStyledHtmlTableExport, writeClipboardPayload } from '../utils/exportUtils';
-import { formatDisplayLabel, formatValue, isDisplayNegative, resolveNumericDisplayValue, stripAggLabelSuffix } from '../utils/helpers';
+import { formatDisplayLabel, formatValue, isDisplayNegative, resolveColumnDecimalPlaces, resolveNumericDisplayValue, stripAggLabelSuffix } from '../utils/helpers';
 
 /** @type {any} */
 const EXPORT_SKIP_COL_IDS = new Set(['__row_number__', '__report_config__']);
@@ -253,9 +253,11 @@ export function useRuntimeClipboardExportPresentation({
   const resolveColumnValueFormat = useCallback(columnId => {
     /** @type {any} */
     const matchingValueConfig = Array.isArray(valConfigs) ? valConfigs.find(config => matchesSelectedColumnToValueConfig(columnId, config)) || null : null;
+    /** @type {any} */
+    const format = Object.prototype.hasOwnProperty.call(columnFormatOverrides || {}, columnId) ? columnFormatOverrides[columnId] : matchingValueConfig && matchingValueConfig.format || defaultValueFormat || null;
     return {
-      format: Object.prototype.hasOwnProperty.call(columnFormatOverrides || {}, columnId) ? columnFormatOverrides[columnId] : matchingValueConfig && matchingValueConfig.format || defaultValueFormat || null,
-      decimalPlaces: columnDecimalOverrides && columnDecimalOverrides[columnId] !== undefined ? columnDecimalOverrides[columnId] : decimalPlaces,
+      format,
+      decimalPlaces: resolveColumnDecimalPlaces(columnDecimalOverrides?.[columnId], decimalPlaces, format),
       groupSeparator: columnGroupSeparatorOverrides && columnGroupSeparatorOverrides[columnId] !== undefined ? columnGroupSeparatorOverrides[columnId] : numberGroupSeparator,
       valueScale: matchingValueConfig && matchingValueConfig.valueScale !== undefined ? matchingValueConfig.valueScale : valueScale,
       unitSuffix: matchingValueConfig && matchingValueConfig.unitSuffix !== undefined ? matchingValueConfig.unitSuffix : unitSuffix,
@@ -391,9 +393,7 @@ export function useRuntimeClipboardExportPresentation({
       ? columnFormatOverrides[column.id]
       : matchingValueConfig && matchingValueConfig.format || defaultValueFormat || null;
     /** @type {any} */
-    const effectiveDec = column && column.id && columnDecimalOverrides && columnDecimalOverrides[column.id] !== undefined
-      ? columnDecimalOverrides[column.id]
-      : decimalPlaces;
+    const effectiveDec = resolveColumnDecimalPlaces(column && column.id ? columnDecimalOverrides?.[column.id] : undefined, decimalPlaces, effectiveFormat);
     /** @type {Record<string, any>} */
     const exportScaleOpts = {
       valueScale: matchingValueConfig && matchingValueConfig.valueScale !== undefined ? matchingValueConfig.valueScale : valueScale,
@@ -579,13 +579,18 @@ export function useRuntimeClipboardExportPresentation({
     }).rows.map(/** @param {any} p0 @returns {any} */ ({ cells }) => cells.map(/** @param {any} p0 @returns {any} */ ({ label, columnIds, colSpan, rowSpan, styleColumnId }) => ({
       label, columnIds, colSpan, rowSpan, styleColumnId,
     }))) : [];
+    // The exporter gets the decimals that each column shows, including those written in its format.
+    const shownDecimals = decimalPlaces ?? 0;
+    const formatDecimals = Object.fromEntries(requestedIds
+      .map(/** @param {any} columnId @returns {[string, any]} */ columnId => [columnId, resolveColumnValueFormat(columnId).decimalPlaces])
+      .filter(/** @param {[string, any]} entry @returns {boolean} */ ([, decimals]) => decimals !== shownDecimals));
     return {
       includeHeaders: withHeaders, mergedHeaders, mergedHeaderSeparator, fontFamily: fontFamily || "'Inter', ui-sans-serif, system-ui, sans-serif", fontSize: fontSize || '13px', rowHeight,
       theme: { text: theme.text, textSec: theme.textSec, border: theme.border, background: theme.background, surfaceBg: theme.surfaceBg, surfaceInset: theme.surfaceInset, headerBg: theme.headerBg, headerSubtleBg: theme.headerSubtleBg, headerText: theme.headerText, hierarchyBg: theme.hierarchyBg, totalBg: theme.totalBg, totalBgStrong: theme.totalBgStrong, totalText: theme.totalText, select: theme.select, primary: theme.primary, negativeText: theme.negativeText, positiveText: theme.positiveText, headerGroupBg: theme.headerGroupBg, headerGroupText: theme.headerGroupText, groupBg: theme.groupBg, groupText: theme.groupText, leafBg: theme.leafBg },
-      headerLabels, mergedHeaderRows, headerFormatting, columnWidths, decimalPlaces, defaultValueFormat, numberGroupSeparator, columnDecimalOverrides, columnFormatOverrides, columnGroupSeparatorOverrides, valConfigs, conditionalFormatting, cellFormatRules, colorScaleMode, colorPalette,
+      headerLabels, mergedHeaderRows, headerFormatting, columnWidths, decimalPlaces: shownDecimals, defaultValueFormat, numberGroupSeparator, columnDecimalOverrides: { ...columnDecimalOverrides, ...formatDecimals }, columnFormatOverrides, columnGroupSeparatorOverrides, valConfigs, conditionalFormatting, cellFormatRules, colorScaleMode, colorPalette,
       colorScaleStats: colorScaleStats ? { byCol: colorScaleStats.byCol || {}, table: colorScaleStats.table || null } : null,
     };
-  }, [cellFormatRules, colorPalette, colorScaleMode, colorScaleStats, columnDecimalOverrides, columnFormatOverrides, columnGroupSeparatorOverrides, conditionalFormatting, decimalPlaces, defaultValueFormat, fontFamily, fontSize, getDisplayHeaderTextForColumn, getDisplayHeaderTextStackForColumn, getDisplayOrderedLeafColumns, getExportHeaderLabel, getInstantiatedExportColIds, headerFormatting, isExportableColumnId, mergedHeaderSeparator, numberGroupSeparator, rowHeight, table, theme, valConfigs]);
+  }, [cellFormatRules, colorPalette, colorScaleMode, colorScaleStats, columnDecimalOverrides, columnFormatOverrides, columnGroupSeparatorOverrides, conditionalFormatting, decimalPlaces, defaultValueFormat, fontFamily, fontSize, getDisplayHeaderTextForColumn, getDisplayHeaderTextStackForColumn, getDisplayOrderedLeafColumns, getExportHeaderLabel, getInstantiatedExportColIds, headerFormatting, isExportableColumnId, mergedHeaderSeparator, numberGroupSeparator, resolveColumnValueFormat, rowHeight, table, theme, valConfigs]);
 
   /** @type {(...args: any[]) => any} */
   const copyToClipboard = useCallback(payload => writeClipboardPayload(payload && typeof payload === 'object' && (payload.html !== undefined || payload.text !== undefined) ? payload : { text: payload }), []);

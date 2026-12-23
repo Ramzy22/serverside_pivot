@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { formatDisplayLabel, formatValue } from '../utils/helpers';
+import { formatDisplayLabel, formatValue, resolveColumnDecimalPlaces } from '../utils/helpers';
 import { createTextWidthMeasurer, measureColumnFitMetric, measureHeaderLabel } from '../utils/pivotLayoutUtils';
 
 const HIERARCHY_INDENT_PX = 24;
@@ -60,12 +60,10 @@ export function useRuntimeColumnAutoSizing({
     const matchingValueConfig = Array.isArray(valConfigs)
       ? valConfigs.find(config => matchesSelectedColumnToValueConfig(columnId, config)) || null
       : null;
-    const effectiveDecimalPlaces = columnDecimalOverrides && columnDecimalOverrides[columnId] !== undefined
-      ? columnDecimalOverrides[columnId]
-      : decimalPlaces;
     const effectiveFormat = Object.prototype.hasOwnProperty.call(columnFormatOverrides || {}, columnId)
       ? columnFormatOverrides[columnId]
       : ((matchingValueConfig && matchingValueConfig.format) || defaultValueFormat || null);
+    const effectiveDecimalPlaces = resolveColumnDecimalPlaces(columnDecimalOverrides?.[columnId], decimalPlaces, effectiveFormat);
     const effectiveGroupSeparator = columnGroupSeparatorOverrides && columnGroupSeparatorOverrides[columnId] !== undefined
       ? columnGroupSeparatorOverrides[columnId]
       : numberGroupSeparator;

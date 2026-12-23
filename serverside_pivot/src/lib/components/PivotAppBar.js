@@ -1,10 +1,10 @@
-import React, { useState, useRef, useEffect, useMemo, useLayoutEffect } from 'react';
+import React, { useCallback, useState, useRef, useEffect, useMemo, useLayoutEffect } from 'react';
 import ReactDOM from 'react-dom';
 import Icons from '../utils/Icons';
 import ThemedSelect from './ThemedSelect';
 import { GlobalSearchInput } from './GlobalSearchInput';
 import { themes, buildEditedCellVisualStyle, buildThemeCssVars, colorToInputHex } from '../utils/styles';
-import { DEFAULT_CURRENCY_SYMBOL, formatValue, normalizeNumberGroupSeparator } from '../utils/helpers';
+import { DEFAULT_CURRENCY_SYMBOL, formatValue, normalizeNumberGroupSeparator, resolveColumnDecimalPlaces } from '../utils/helpers';
 import { EDITED_CELL_FORMAT_KEY } from '../utils/formatting';
 import { usePivotTheme } from '../contexts/PivotThemeContext';
 import { usePivotConfig } from '../contexts/PivotConfigContext';
@@ -1371,12 +1371,21 @@ export const PivotAppBar = React.memo(/** @param {{ setShowSubtotals?: { (update
     /** @type {any} */
     const hasSelection = Object.keys(selectedCells || {}).length > 0;
 
+    /** The decimals a selected column shows now. @type {(colId: string, override: any) => any} */
+    const shownDecimalPlaces = useCallback((/** @type {string} */ colId, /** @type {any} */ override) => resolveColumnDecimalPlaces(
+        override,
+        decimalPlaces,
+        columnFormatOverrides && Object.prototype.hasOwnProperty.call(columnFormatOverrides, colId)
+            ? columnFormatOverrides[colId]
+            : selectionValueFormat || defaultValueFormat
+    ), [columnFormatOverrides, decimalPlaces, defaultValueFormat, selectionValueFormat]);
+
     /** @param {any} [delta] @returns {any} */
     const handleDecimalChange = (delta) => {
         /** @type {any} */
         const keys = Object.keys(selectedCells || {});
         if (keys.length === 0) {
-            setDecimalPlaces(/** @param {any} [prev] @returns {any} */ prev => Math.max(0, Math.min(6, prev + delta)));
+            setDecimalPlaces(/** @param {any} [prev] @returns {any} */ prev => Math.max(0, Math.min(6, (prev ?? 0) + delta)));
             return;
         }
         /** @type {any[]} */
@@ -1390,7 +1399,7 @@ export const PivotAppBar = React.memo(/** @param {{ setShowSubtotals?: { (update
             const next = { ...prev };
             colIds.forEach(colId => {
                 /** @type {any} */
-                const cur = next[colId] !== undefined ? next[colId] : decimalPlaces;
+                const cur = shownDecimalPlaces(colId, next[colId]);
                 next[colId] = Math.max(0, Math.min(6, cur + delta));
             });
             return next;
@@ -1401,14 +1410,14 @@ export const PivotAppBar = React.memo(/** @param {{ setShowSubtotals?: { (update
     const displayDecimal = useMemo(() => {
         /** @type {any} */
         const keys = Object.keys(selectedCells || {});
-        if (keys.length === 0) return decimalPlaces;
+        if (keys.length === 0) return decimalPlaces ?? 0;
         const k = keys[0];
         /** @type {any} */
         const idx = k.indexOf(':');
         /** @type {any} */
         const colId = idx >= 0 ? k.substring(idx + 1) : k;
-        return columnDecimalOverrides[colId] !== undefined ? columnDecimalOverrides[colId] : decimalPlaces;
-    }, [selectedCells, columnDecimalOverrides, decimalPlaces]);
+        return shownDecimalPlaces(colId, columnDecimalOverrides[colId]);
+    }, [selectedCells, columnDecimalOverrides, shownDecimalPlaces]);
     /** @type {any} */
     const activeSelectionColumnIds = useMemo(() => Array.from(selectedCellColIds || []), [selectedCellColIds]);
     /** @type {any} */
@@ -1560,7 +1569,7 @@ export const PivotAppBar = React.memo(/** @param {{ setShowSubtotals?: { (update
     }, [displayedNumberGroupSeparator]);
     const hasNumberFormatCustomization = (
         Boolean(defaultValueFormat) ||
-        decimalPlaces !== 0 ||
+        Boolean(decimalPlaces) ||
         normalizeNumberGroupSeparator(numberGroupSeparator) !== 'comma' ||
         Object.keys(columnDecimalOverrides || {}).length > 0 ||
         Object.keys(columnFormatOverrides || {}).length > 0 ||

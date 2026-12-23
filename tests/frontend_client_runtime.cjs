@@ -281,6 +281,58 @@ if (process.env.PIVOT_CLIENT_BATCH_INPUT && process.env.PIVOT_CLIENT_BATCH_OUTPU
         assert.equal(telemetry.rowCount, SAMPLE_DATASET.length);
     });
 
+    test('ranks and running figures follow the siblings without DuckDB', async () => {
+        const { ClientPivotTransport } = loadClientModule();
+        const transport = new ClientPivotTransport({ executionMode: 'client', data: SAMPLE_DATASET, tableName: 'sales' });
+        const read = async (colFields) => {
+            const response = await transport.request({
+                schemaVersion: 1, requestId: `req-rank-${colFields.length}`, kind: 'data', table: 'sales',
+                state: {
+                    viewMode: 'pivot', rowFields: ['region', 'country'], colFields,
+                    valConfigs: ['rank', 'dense_rank', 'cumulative', 'running_avg'].map((windowFn) => (
+                        { field: 'revenue', agg: 'sum', id: windowFn, windowFn })),
+                    expanded: { AMER: true, EMEA: true }, showRowTotals: true, showColTotals: true,
+                },
+                payload: { start: 0, end: 47, layout_mode: 'hierarchy' },
+            });
+            assert.equal(response.status, 'data');
+            return Object.fromEntries(response.data.map((row) => [row._path, row]));
+        };
+        // AMER 3700 (Canada 1200, USA 2500), EMEA 3000 (France 1000, UK 2000)
+        const flat = await read([]);
+        const figures = (row) => [row.rank, row.dense_rank, row.cumulative, row.running_avg];
+        assert.deepEqual(figures(flat.AMER), [1, 1, 3700, 3700]);
+        assert.deepEqual(figures(flat.EMEA), [2, 2, 6700, 3350]);
+        assert.deepEqual(figures(flat['AMER|||Canada']), [2, 2, 1200, 1200]);
+        assert.deepEqual(figures(flat['AMER|||USA']), [1, 1, 3700, 1850]);
+        assert.deepEqual(figures(flat['EMEA|||UK']), [1, 1, 3000, 1500]);
+        assert.deepEqual(figures(flat.__grand_total__), [1, 1, 6700, 6700]);
+
+        // 2024: AMER 1500, EMEA 1200. 2025: AMER 2200, EMEA 1800. EMEA children tie nowhere.
+        const pivoted = await read(['year']);
+        assert.equal(pivoted.AMER['2024_rank'], 1);
+        assert.equal(pivoted.EMEA['2025_rank'], 2);
+        assert.equal(pivoted.EMEA['2025_cumulative'], 4000);
+        assert.equal(pivoted['AMER|||USA'].__RowTotal__rank, 1);
+        assert.equal(pivoted['AMER|||USA'].__RowTotal____rank, 1);
+    });
+
+    test('ranks share ties and skip empty values', async () => {
+        const { ClientPivotTransport } = loadClientModule();
+        const data = [['a', 5], ['b', 5], ['c', 1], ['d', null]].map(([name, value]) => ({ name, value }));
+        const transport = new ClientPivotTransport({ executionMode: 'client', data, tableName: 'ties' });
+        const response = await transport.request({
+            schemaVersion: 1, requestId: 'req-ties', kind: 'data', table: 'ties',
+            state: {
+                viewMode: 'pivot', rowFields: ['name'], colFields: [],
+                valConfigs: ['rank', 'dense_rank'].map((windowFn) => ({ field: 'value', agg: 'max', id: windowFn, windowFn })),
+            },
+            payload: { start: 0, end: 47 },
+        });
+        const rows = response.data.filter((row) => !row.__isGrandTotal__);
+        assert.deepEqual(rows.map((row) => [row.rank, row.dense_rank]), [[1, 1], [1, 1], [3, 2], [null, null]]);
+    });
+
     test('ClientPivotTransport supports tree, report, table, filter_options, chart, detail, drill, and export', async () => {
         const { ClientPivotTransport } = loadClientModule();
         const transport = new ClientPivotTransport({

@@ -178,6 +178,52 @@ test('B5 & B7: compact number format, valueScale, unitSuffix, and -0 normalizati
     assert.equal(formatValue(-400, 'number', 0, 'comma', { valueScale: 1000 }), '0');
 });
 
+test('a measure with an id and no alias reads the column the server returns it in', () => {
+    const loader = createSourceLoader();
+    const React = localRequire('react');
+    const ReactDOMServer = localRequire('react-dom/server');
+    const { useColumnDefs } = loader.load('src/lib/hooks/useColumnDefs.tsx');
+    const valConfigs = [{ id: 'average', field: 'amount', agg: 'avg' }, { field: 'amount', agg: 'sum' }];
+    const columnsFor = (serverSide) => {
+        let columns = null;
+        const Probe = () => {
+            columns = useColumnDefs({
+                sortOptions: {}, sorting: [], serverSide, showRowNumbers: false, layoutMode: 'hierarchy', viewMode: 'pivot',
+                rowFields: ['region'], colFields: [], valConfigs, customDimensions: [], minMax: {}, colorScaleMode: 'none',
+                colExpanded: {}, props: {}, responseColumns: [], filteredData: [], rowCount: 1, theme: {},
+                defaultColumnWidths: { schemaFallback: 180, rowNumber: 56, hierarchy: 240, dimension: 180, measure: 140, subtotal: 145, collapsedPlaceholder: 60 },
+                isColExpanded: () => true, toggleCol: () => {}, decimalPlaces: null, defaultValueFormat: 'number',
+                handleContextMenu: () => {}, renderEditableCell: () => null,
+            });
+            return null;
+        };
+        ReactDOMServer.renderToStaticMarkup(React.createElement(Probe));
+        return columns;
+    };
+    const server = columnsFor(true).find((column) => column.id === 'amount_avg');
+    assert.equal(server.accessorFn({ amount_avg: 12.5, amount_sum: 25 }), 12.5);
+    const browser = columnsFor(false).find((column) => column.id === 'average');
+    assert.equal(browser.accessorFn({ average: 12.5, amount_sum: 25 }), 12.5);
+});
+
+test('a measure keeps the decimals written in its format unless the workspace sets a number', () => {
+    const { formatValue, resolveColumnDecimalPlaces } = loader.load('src/lib/utils/helpers.js');
+    const { normalizeDecimalPlaces } = loader.load('src/lib/hooks/normalization/common.ts');
+    const show = (fmt, workspace, override) => formatValue(
+        1214.58, fmt, resolveColumnDecimalPlaces(override, normalizeDecimalPlaces(workspace), fmt));
+
+    assert.equal(show('fixed:2', undefined), '1,214.58');
+    assert.equal(show('fixed:2', null), '1,214.58');
+    assert.equal(show('pill:fixed:1', undefined), '1,214.6');
+    assert.equal(show('compact:2', undefined), '1.21K');
+    // An explicit number still wins, zero included.
+    assert.equal(show('fixed:2', 0), '1,215');
+    assert.equal(show('fixed:2', undefined, 1), '1,214.6');
+    // Formats without a number look as before.
+    assert.equal(show(null, undefined), '1,215');
+    assert.equal(show('currency', undefined), '$1,215');
+});
+
 test('B5: computeFitToWidthLayout shrinks widths and fontSize proportionally on phone containers', () => {
     const { computeFitToWidthLayout } = loader.load('src/lib/utils/pivotLayoutUtils.js');
 

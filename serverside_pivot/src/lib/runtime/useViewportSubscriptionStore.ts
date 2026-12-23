@@ -204,10 +204,6 @@ export class ViewportSubscriptionStore {
         this.transitionInFlight = Boolean(inFlight);
     }
 
-    public isTransitionInFlight(): boolean {
-        return this.transitionInFlight;
-    }
-
     /**
      * Clear cell/row maps on structural query changes (filter, sort, dimensions)
      * so cells immediately display the authoritative new grid response without
@@ -269,10 +265,6 @@ export class ViewportSubscriptionStore {
     public hasRowChanged(rowKey: string): boolean {
         if (!rowKey) return false;
         return this.changedRowKeys.has(rowKey);
-    }
-
-    public getChangedRowKeyCount(): number {
-        return this.changedRowKeys.size;
     }
 
     public subscribeRow(rowKey: string, listener: () => void): () => void {

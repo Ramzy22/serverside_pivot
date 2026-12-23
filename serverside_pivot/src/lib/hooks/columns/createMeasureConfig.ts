@@ -1,5 +1,5 @@
 import type { InteropValue } from '../interop';
-import { formatValue, formatAggLabel } from '../../utils/helpers';
+import { formatValue, formatAggLabel, resolveColumnDecimalPlaces } from '../../utils/helpers';
 import { findMeasureConfig, getMeasureId, isMeasureColumn } from '../../utils/measureIdentity';
 import { normalizeSparklineConfig } from '../../utils/sparklines';
 import { formatCustomAwareFieldLabel } from '../usePivotNormalization';
@@ -62,10 +62,6 @@ export function createMeasureConfig(
         const numericValue = Number(value);
         if (!Number.isFinite(numericValue)) return '';
 
-        const cellDec = columnId !== undefined && columnDecimalOverrides && columnDecimalOverrides[columnId] !== undefined
-            ? columnDecimalOverrides[columnId]
-            : decimalPlaces;
-
         const effectiveGroupSeparator = columnId !== undefined && columnGroupSeparatorOverrides && columnGroupSeparatorOverrides[columnId] !== undefined
             ? columnGroupSeparatorOverrides[columnId]
             : numberGroupSeparator;
@@ -73,6 +69,7 @@ export function createMeasureConfig(
         const effectiveFormat = columnId !== undefined && columnFormatOverrides && Object.prototype.hasOwnProperty.call(columnFormatOverrides, columnId)
             ? columnFormatOverrides[columnId]
             : (getConfigDisplayFormat(config) || defaultValueFormat || null);
+        const cellDec = resolveColumnDecimalPlaces(columnId === undefined ? undefined : columnDecimalOverrides?.[columnId], decimalPlaces, effectiveFormat);
         return formatValue(numericValue, effectiveFormat, cellDec, effectiveGroupSeparator);
     };
     /** A change always carries its sign: "+48", "-12", "0".
