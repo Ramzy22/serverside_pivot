@@ -597,7 +597,8 @@ PLUGIN = Page(
     "A free plugin for Claude Code and Codex. It asks about dates and numbers it could misread, then checks the pivot's totals against your file.",
     offer="Free and open source. Runs on your computer.",
     actions=btn(SKILLS, "View the code") + btn("#privacy", "Privacy", "line"),
-    body=band("Install it, then ask", "It needs Python 3.10 or later, and uv for Claude Code. The agent asks before installing the packages.", steps([
+    body=band("Install it, then ask", "It needs Python 3.10 or later.", steps([
+        ("Install the command", "", command("python -m pip install serverside-pivot-apps")),
         ("In Claude Code", "", command("/plugin install serverside-pivot --marketplace serversidepivot/serverside-pivot-skills")),
         ("In Codex", "", code("codex plugin marketplace add serversidepivot/serverside-pivot-skills\ncodex plugin add serverside-pivot@serverside-pivot-skills", "bash")),
         ("Ask for a dashboard", "Name the file, the groups and the number that matters.", command("Make an interactive dashboard from orders.csv, by region and month."))]), "install")
@@ -605,7 +606,7 @@ PLUGIN = Page(
 <li><b>What it reads</b><span>The data file you name, to build your dashboard and check its totals.</span></li>
 <li><b>What it keeps</b><span>A folder on your computer with the columns you chose, the settings and your file's location. Delete the folder to remove them.</span></li>
 <li><b>Who else sees data</b><span>Your coding agent reads the column names, a few example values and the totals, under its own provider's terms.</span></li>
-<li><b>What it runs</b><span>In Claude, one local MCP server that starts the pivot engine. In Codex, the <code>pivot-app</code> command.</span></li>
+<li><b>What it runs</b><span>The plugin contains no code and installs nothing. Your agent runs the <code>pivot-app</code> command you installed.</span></li>
 <li><b>Network</b><span>Installing the packages contacts PyPI. The dashboard contacts no outside address.</span></li></ul>''', "privacy")
     + band("Support", "", f'<div class="prose"><p><a href="{SKILLS}/issues">Open an issue on GitHub</a>. Please describe the problem with made-up data.</p></div>', "support")
     + band("Terms", "", '<div class="prose"><p>Free and open source, under the MIT licence, without warranty.</p></div>', "terms"))
