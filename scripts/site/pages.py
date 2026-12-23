@@ -589,7 +589,7 @@ AI = Page(
            + '<p class="note" style="margin-top:24px">There is no MCP server yet.</p>'))
 
 # The plugin directories of Claude and OpenAI link to this page, so it shows no price and no offer.
-SKILLS = "https://github.com/Ramzy22/serverside-pivot-skills"
+SKILLS = "https://github.com/serversidepivot/serverside-pivot-skills"
 PLUGIN = Page(
     "plugin/", "Pivot dashboard plugin for coding agents | ServerSide Pivot",
     "A free plugin for Claude Code and Codex: turn a CSV, Excel or Parquet file into a checked pivot dashboard on your computer. Install, privacy and support.",
@@ -598,8 +598,8 @@ PLUGIN = Page(
     offer="Free and open source. Runs on your computer.",
     actions=btn(SKILLS, "View the code") + btn("#privacy", "Privacy", "line"),
     body=band("Install it, then ask", "It needs Python 3.10 or later. The agent asks before installing the packages.", steps([
-        ("In Claude Code", "", command("/plugin install serverside-pivot --marketplace Ramzy22/serverside-pivot-skills")),
-        ("In Codex", "", code("codex plugin marketplace add Ramzy22/serverside-pivot-skills\ncodex plugin add serverside-pivot@serverside-pivot-skills", "bash")),
+        ("In Claude Code", "", command("/plugin install serverside-pivot --marketplace serversidepivot/serverside-pivot-skills")),
+        ("In Codex", "", code("codex plugin marketplace add serversidepivot/serverside-pivot-skills\ncodex plugin add serverside-pivot@serverside-pivot-skills", "bash")),
         ("Ask for a dashboard", "Name the file, the groups and the number that matters.", command("Make an interactive dashboard from orders.csv, by region and month."))]), "install")
     + band("Privacy", "The plugin runs on your computer. It has no server, no account and no analytics, and sends us nothing.", '''<ul class="facts">
 <li><b>What it reads</b><span>The data file you name, to build your dashboard and check its totals.</span></li>
