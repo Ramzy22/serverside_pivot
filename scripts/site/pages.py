@@ -696,23 +696,11 @@ SUPPORT = Page(
                       ["A 30-minute consultation, $99", "An AG Grid pilot, $1,500 fixed", "Price known before work starts"], btn("{{ROOT}}services/", "See the services"))
               + offer("4. Enterprise", "On quote", "We help you bring it into your own application.",
                       ["Integration with your data and access rules", "Performance work on your queries", "Runs in your infrastructure"], btn(PILOT_CONTACT, "Describe your project")) + "</div>", "levels")
-    + band("Why buy a skill when AI can write the code?", "Because the API bill for rediscovering the engine can be higher than the price of the skill. We know its architecture, we already paid for the trial and error, and you get the result for $5.",
-           '''<div class="limits bill"><div><b>$5</b><span>The skill. You pay once.</span></div>
-<div><b>30 steps</b><span>What the same $5 buys in API usage, at about $0.16 for each agent step.</span></div>
-<div><b>120+ steps</b><span>What it took us to build, test and publish the dashboard builder behind the skills. About $20 in API usage.</span></div></div>
-<div class="two paths"><div class="offer"><h3>Without a skill, you pay the API to discover</h3><ol>
-<li><b>Learn the engine.</b> Your agent reads the documentation and the code. Every page it keeps in context is billed again at each step.</li>
-<li><b>Try, fail, fix.</b> It writes an application, meets an error and tries again. You pay for the failed attempts too.</li>
-<li><b>Risk the traps.</b> A date read the wrong way round or a repeated ID can give a total that looks right.</li>
-<li><b>Leave the proof to you.</b> You check the numbers yourself.</li></ol>
-<p class="sum">Next project, new session: the discovery starts again, unless you turn it into instructions and keep them up to date.</p></div>
-<div class="offer"><h3>With a skill, the discovery is done</h3><ol>
-<li><b>Start from what works.</b> The steps come from the developer who designed the engine.</li>
-<li><b>Write less.</b> Your agent fills in a short settings file. Tested code builds the dashboard.</li>
-<li><b>Stop at the traps.</b> It asks you about unclear dates and refuses repeated IDs.</li>
-<li><b>Get the proof.</b> The totals are compared with your file or database.</li></ol>
-<p class="sum">You pay $5 once per skill, or nothing for the free one, and use it on every project.</p></div></div>
-<p class="note" style="margin-top:24px">Measured on our own long coding sessions with Claude Opus 5.6 in December 2026, at API list prices, prompt caching included. Your cost depends on the model and the length of the session. Running a skill also uses some tokens. The engine, its documentation and the dashboard builder are public, so you can still do it all yourself.</p>''', "why-skills")
+    + band("Why buy a skill when AI can write the code?", "Your agent can work it out alone, but you pay for every token while it learns. With a skill, it already knows the way.", grid([
+        ("Pay $5, not the learning curve", "Reading the docs, trying, failing, starting again: it all goes on your API bill. The skill skips it."),
+        ("Made by the people behind the engine", "We know the architecture, so your agent takes the right path the first time."),
+        ("Buy once, use it everywhere", "Your next project starts from the skill, not from zero.")])
+        + '<div class="act" style="margin-top:32px">' + btn("{{ROOT}}skills/", "See the skills") + "</div>", "why-skills")
     + band("Which level is yours?", "", links([
         ("{{ROOT}}docs/", "You are adding a pivot to your own app", "Open source. The guides and the integration skill for coding agents are free."),
         ("{{ROOT}}skills/", "You have a file or a PostgreSQL view", "A skill. Get a dashboard on your computer without designing one."),
