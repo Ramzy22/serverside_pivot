@@ -14,4 +14,4 @@ def test_keyboard_copy_event_ownership_executes_actual_runtime_listeners():
     result = subprocess.run([node, "--test", str(script)], cwd=script.resolve().parents[1],
         capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "# pass 9" in result.stdout and "# fail 0" in result.stdout and "# skipped 0" in result.stdout
+    assert "# pass 10" in result.stdout and "# fail 0" in result.stdout and "# skipped 0" in result.stdout
