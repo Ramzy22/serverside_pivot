@@ -1,6 +1,6 @@
 # Website and README visuals
 
-This folder builds the project website, https://ramzy22.github.io/serverside_pivot/, and the SVG images at the top of the README.
+This folder builds the project website, https://ramzy22.github.io/serverside_pivot/, and the SVG images of the README.
 
 ```bash
 python -m pip install pygments                    # the only dependency
@@ -43,7 +43,9 @@ Add a `Page` to `PAGES` in `pages.py`, run `build.py social-cards`, then link to
 | `parts.py`, `layout.html` | Shared HTML |
 | `site.css`, `site.js` | Styles and script |
 | `playground/` | The live pivots, built with the published npm package |
-| `visuals.py` | The SVG images and the readers for the benchmark report |
+| `visuals.py` | The website's SVG images and the readers for the benchmark report |
+| `readme_visuals.py` | The README's SVG images, with a narrow version for phones |
+| `glyphs.py`, `glyphs.json` | The website's typeface as outlines, because GitHub loads no web font |
 | `build.py` | Command line, search files and checks |
 | `icons/` | Brand icons |
 

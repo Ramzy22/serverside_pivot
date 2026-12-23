@@ -26,7 +26,8 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 from parts import ASSETS, BLOB, GH, MARK, SITE_URL, STREAMLIT_DEMO
-from visuals import ROOT, readme_files, social_card
+from readme_visuals import readme_files
+from visuals import ROOT, social_card
 
 HERE = Path(__file__).resolve().parent
 PLAYGROUND = HERE / "playground" / "dist"
@@ -330,6 +331,7 @@ def build_readme(check: bool) -> int:
         if check:
             stale.append(name)
         else:
+            path.parent.mkdir(exist_ok=True)
             path.write_text(text, encoding="utf-8", newline="\n")
             print(f"wrote docs/assets/{name}")
     if stale:
