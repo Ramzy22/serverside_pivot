@@ -14,19 +14,25 @@ import os
 from dataclasses import dataclass
 from typing import Any, Callable, Iterable, Optional
 
-from .runtime.async_bridge import run_awaitable_in_worker_thread
+from .core.authority.scope import ScopeError, connections_of, scoped_execution
 from .production_security import (
     ProductionSecuritySettings,
     install_flask_security,
     resolve_runtime_environment,
 )
-from .security_events import log_authorization_denied
 from .runtime import (
     PivotRuntimeService,
     RuntimeDatasetAuthorizer,
     SessionRequestGate,
     register_dash_pivot_transport_callback,
 )
+from .runtime.async_bridge import run_awaitable_in_worker_thread, run_awaitable_sync
+from .runtime.dash_callbacks import (
+    _resolve_dash_principal,
+    resolve_dash_authorization_requirement as _resolve_dash_auth,
+)
+from .runtime.dataset_authorization import RuntimeDatasetAuthorizationError
+from .security_events import log_authorization_denied
 
 
 def _component_props(component: Any) -> dict:
@@ -102,7 +108,14 @@ def _is_production_environment() -> bool:
     return resolve_runtime_environment() == "production"
 
 
-from .runtime.dash_callbacks import resolve_dash_authorization_requirement as _resolve_dash_auth
+@dataclass(frozen=True)
+class _DrillBinding:
+    adapter_getter: Callable[[], Any]
+    drill_authorizer: Optional[Callable[[Any, str], bool]]
+    dataset_authorizer: Optional[RuntimeDatasetAuthorizer]
+    principal_getter: Optional[Callable[[Any], Any]]
+    require_authorization: bool
+    production: bool
 
 
 def register_pivot_app(
@@ -143,6 +156,8 @@ def register_pivot_app(
         Optional allowlist for the ``/api/drill-through`` table parameter.
         Provide this for every production application so the endpoint cannot
         be used to discover unrelated tables on the shared connection.
+        Pivots sharing this route must use disjoint allowlists or share
+        the same adapter getter and authorization hooks for overlapping tables.
     drill_authorizer:
         A synchronous ``(flask_request, table_name) -> bool`` authorization
         callback for drill-through. It is required in a production environment
@@ -150,8 +165,8 @@ def register_pivot_app(
         or ``prod``). Dash runtime callbacks should still be protected by the
         host application's normal authentication middleware.
     runtime_dataset_authorizer:
-        Server-owned per-table policy for Dash runtime data, exports, and
-        filter values. In production it must be paired with
+        Server-owned per-table policy for Dash runtime data, drill-through,
+        exports, and filter values. In production it must be paired with
         ``runtime_principal_getter``; otherwise the callback fails closed.
     runtime_principal_getter:
         ``(flask_request) -> principal`` resolver used for every Dash runtime
@@ -160,6 +175,9 @@ def register_pivot_app(
     """
     security_settings = ProductionSecuritySettings.from_env()
     production = security_settings.is_production
+    require_authorization = _resolve_dash_auth(
+        True if production else None, dev_unauthenticated=dev_unauthenticated
+    )
     if production:
         # Install before drill and Dash callback routes become public. The
         # installer is idempotent, so multiple pivot instances share one host
@@ -191,7 +209,17 @@ def register_pivot_app(
             )
         return _runtime_service.service
 
-    # --- drill-through REST endpoint (guard against double-registration) ---
+    # The shared URL identifies only a table. Never select a policy by registration order.
+    drill_bindings = app.server.extensions.setdefault("serverside_pivot.drill", [])
+    drill_binding = _DrillBinding(
+        adapter_getter=adapter_getter,
+        drill_authorizer=drill_authorizer,
+        dataset_authorizer=runtime_dataset_authorizer,
+        principal_getter=runtime_principal_getter,
+        require_authorization=require_authorization,
+        production=production,
+    )
+    drill_bindings.append((allowed_table_names, drill_binding))
     if "_api_drill_through" not in app.server.view_functions:
         @app.server.route("/api/drill-through")
         def _api_drill_through():
@@ -216,10 +244,17 @@ def register_pivot_app(
                 error_msg = "Missing required parameter" if not debug else "table param required"
                 return jsonify({"error": error_msg}), 400
 
-            if allowed_table_names and table not in allowed_table_names:
+            matches = [binding for tables, binding in drill_bindings if not tables or table in tables]
+            if not matches:
                 # Avoid revealing whether an unapproved table exists.
                 return jsonify({"error": "Not found"}), 404
-            if production and drill_authorizer is None:
+            binding = matches[0]
+            if any(other != binding for other in matches[1:]):
+                log_authorization_denied(
+                    principal=None, table=table, operation="drill", reason="ambiguous_drill_policy",
+                )
+                return jsonify({"error": "Forbidden"}), 403
+            if binding.production and binding.drill_authorizer is None:
                 log_authorization_denied(
                     principal=None,
                     table=table,
@@ -227,9 +262,9 @@ def register_pivot_app(
                     reason="drill_authorizer_not_configured",
                 )
                 return jsonify({"error": "Drill-through is not configured"}), 403
-            if drill_authorizer is not None:
+            if binding.drill_authorizer is not None:
                 try:
-                    allowed = bool(drill_authorizer(flask_request, table))
+                    allowed = bool(binding.drill_authorizer(flask_request, table))
                 except Exception:
                     # Authorization errors must fail closed and must not leak
                     # an implementation detail to the browser.
@@ -242,6 +277,26 @@ def register_pivot_app(
                         reason="drill_authorizer_denied",
                     )
                     return jsonify({"error": "Forbidden"}), 403
+
+            try:
+                authorization = run_awaitable_sync(_resolve_dash_principal(
+                    dataset_authorizer=binding.dataset_authorizer,
+                    principal_getter=binding.principal_getter,
+                    table=table,
+                    operation="read",
+                    require_authorization=binding.require_authorization,
+                ))
+            except RuntimeDatasetAuthorizationError:
+                return jsonify({"error": "Forbidden"}), 403
+            except Exception:
+                log_authorization_denied(
+                    principal=None, table=table, operation="drill", reason="dataset_authorization_failed",
+                )
+                return jsonify({"error": "Forbidden"}), 403
+            if binding.dataset_authorizer is not None and (
+                authorization.principal is None or getattr(authorization.row_scope, "table", None) != table
+            ):
+                return jsonify({"error": "Forbidden"}), 403
 
             # The core refuses unknown names. Dropping one here would return a wider set of rows.
             row_fields = [f for f in row_fields_raw.split(",") if f]
@@ -271,21 +326,28 @@ def register_pivot_app(
                 ]
 
             spec = PivotSpec(table=table, rows=[], measures=[], filters=[])
+
             async def _load_drill_through_data():
-                adapter = adapter_getter()
-                return await adapter.controller.get_drill_through_data(
-                    spec,
-                    drill_filters,
-                    limit=page_size,
-                    offset=page * page_size,
-                    sort_col=sort_col,
-                    sort_dir=sort_dir,
-                    text_filter=text_filter,
-                    **node,
-                )
+                adapter = binding.adapter_getter()
+                with scoped_execution(authorization.row_scope, connections=connections_of(adapter)):
+                    return await adapter.controller.get_drill_through_data(
+                        spec,
+                        drill_filters,
+                        limit=page_size,
+                        offset=page * page_size,
+                        sort_col=sort_col,
+                        sort_dir=sort_dir,
+                        text_filter=text_filter,
+                        **node,
+                    )
 
             try:
                 result = run_awaitable_in_worker_thread(_load_drill_through_data())
+            except ScopeError:
+                log_authorization_denied(
+                    principal=authorization.principal, table=table, operation="drill", reason="row_scope_denied",
+                )
+                return jsonify({"error": "Forbidden"}), 403
             except RequestRejected:
                 return _bad_request("invalid_drill_request", "The drill-through request does not match the dataset")
             return jsonify(
@@ -317,7 +379,5 @@ def register_pivot_app(
         sort_options_default=_layout_sort_options,
         dataset_authorizer=runtime_dataset_authorizer,
         principal_getter=runtime_principal_getter,
-        require_dataset_authorization=_resolve_dash_auth(
-            True if production else None, dev_unauthenticated=dev_unauthenticated
-        ),
+        require_dataset_authorization=require_authorization,
     )
