@@ -7,7 +7,7 @@ import os
 from visuals import ROOT, logo_path
 
 ASSETS = ROOT / "docs" / "assets"
-SITE_URL = "https://ramzy22.github.io/serverside_pivot/"
+SITE_URL = "https://serversidepivot.github.io/"
 GH = "https://github.com/Ramzy22/serverside_pivot"
 BLOB = GH + "/blob/master/"
 STREAMLIT_DEMO = os.environ.get("PIVOT_DEMO_URL", "https://serverside-pivot.streamlit.app").rstrip("/") + "/"

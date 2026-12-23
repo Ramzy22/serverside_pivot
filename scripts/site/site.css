@@ -27,7 +27,7 @@ p{margin:0 0 12px}
 .btn.red{background:#df002a;color:#fff}.btn.red:hover{filter:brightness(1.08)}
 .btn.line{border-color:#5a5a5a;color:#f2f2f2}.btn.line:hover{border-color:#f2f2f2}
 .compact,.compact-docs{display:none}
-@media(max-width:959px){
+@media(max-width:1179px){
   .top .wrap{flex-wrap:nowrap;gap:12px;min-height:60px}
   .top .wrap>nav,.top .wrap>.btn{display:none}
   .compact-docs{display:block;margin-left:auto;padding:10px 3px;text-decoration:none;font-size:15px;font-weight:600}
@@ -514,3 +514,74 @@ html:has(dialog[open]){overflow:hidden}
 .light-view :is(.preview-tabs button,.preview-bar .launch){color:#5c5c64}
 .light-view :is(.preview-tabs button[aria-selected=true],.preview-tabs button:hover,.preview-bar .launch:hover){color:#0e0e0e}
 .light-view footer{color:#45454b;border-top:1px solid #e4e4e7}.light-view footer a{color:#0e0e0e}.light-view footer :is(small,.links b){color:#6a6a72}
+
+/* The two ways to a dashboard, with and without a skill */
+.lane{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin-bottom:18px}
+.lane h2{font-size:23px;line-height:1.15;margin:0}.lane p{margin:6px 0 0;color:var(--muted);font-size:15.5px}
+.lane ol{list-style:none;margin:0;padding:0;display:flex;gap:26px}
+.lane li{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:78px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;text-align:center}
+.lane li b{font-size:15.5px;line-height:1.25}.lane li span{font-size:13.5px;color:var(--muted);margin-top:4px}
+.lane li+li:before{content:"";position:absolute;left:-18px;top:50%;width:8px;height:8px;border:solid var(--muted);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.alone li:last-child{border-style:solid}
+.skilled{border:2px solid var(--red);margin-bottom:52px}.skilled li{border-style:solid}.skilled li b{font-size:18px}
+.skilled li:last-child{background:#df002a;border-color:#df002a;color:#fff}.skilled li:last-child span{color:#fff}
+.skilled li+li:before{border-color:var(--red)}
+@media(prefers-reduced-motion:no-preference){.lane li{animation:step .4s both}.lane li:nth-child(2){animation-delay:.35s}.lane li:nth-child(3){animation-delay:.7s}.lane li:nth-child(4){animation-delay:1.05s}.lane li:nth-child(5){animation-delay:1.4s}.lane li:nth-child(6){animation-delay:1.75s}}
+@keyframes step{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:960px){.lane{grid-template-columns:minmax(0,1fr);gap:18px;padding:20px}}
+@media(max-width:640px){.lane ol{flex-direction:column;gap:24px}.lane li{min-height:0;flex-direction:row;justify-content:space-between;align-items:center;text-align:left}.lane li span{margin:0}.lane li+li:before{left:50%;top:-15px;transform:translateX(-50%) rotate(135deg)}}
+
+/* Support page: levels, needs and what never changes */
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+.level{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;padding:26px 22px 22px}
+.level.pick{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 7%,transparent)}
+.level p{margin:0}.level .num{color:var(--muted);font-size:14px}.level h3{font-size:22px;margin:4px 0 0}
+.level .price{font:800 36px/1.1 var(--head);margin:16px 0 14px}.level .what{min-height:3.2em;font-weight:600}
+.level .flag{position:absolute;top:-13px;left:20px;background:#df002a;color:#fff;font-size:13px;font-weight:700;padding:3px 12px;border-radius:20px}
+.meter{display:flex;align-items:center;gap:6px;margin:16px 0 18px;font-size:13px;color:var(--muted)}
+.meter i{flex:1;height:6px;border-radius:3px;background:var(--line)}.meter i.on{background:var(--red)}
+.level ul{list-style:none;margin:0 0 24px;padding:0;color:var(--muted);font-size:15.5px}.level li{padding:9px 0;border-top:1px solid var(--line)}
+.level .act{margin-top:auto}.level .btn{width:100%}
+.needs{border-top:1px solid var(--line)}
+.needs a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,5fr) 130px 20px;gap:24px;align-items:center;padding:20px 12px;border-bottom:1px solid var(--line);text-decoration:none}
+.needs a:after{content:"";width:9px;height:9px;border:solid var(--red);border-width:2px 2px 0 0;transform:rotate(45deg);transition:translate .15s}
+.needs a:hover{background:color-mix(in srgb,var(--red) 7%,transparent)}.needs a:hover:after{translate:5px 0}
+.needs b{font-size:19px}.needs span{color:var(--muted)}
+.needs em{justify-self:start;font-style:normal;font-size:13.5px;font-weight:600;border:1px solid var(--line);border-radius:20px;padding:4px 12px;white-space:nowrap}
+.always .wrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:32px;align-items:start}
+.always ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.always li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:4px 12px;align-items:center;align-content:start}.always li b{font-size:17px}.always li span{grid-column:2;color:var(--muted);font-size:15.5px}
+@media(max-width:1100px){.levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.level .what{min-height:0}}
+@media(max-width:860px){.always .wrap,.always ul{grid-template-columns:minmax(0,1fr)}.needs a{grid-template-columns:minmax(0,1fr) 20px;gap:4px 12px;padding:18px 4px}.needs span,.needs em{grid-column:1}.needs em{margin-top:6px}.needs a:after{grid-column:2;grid-row:1}}
+@media(max-width:640px){.levels{grid-template-columns:minmax(0,1fr)}}
+:is(.level,.skill) .btn.line{color:var(--ink);border-color:light-dark(#b9b9c0,#5a5a5a)}:is(.level,.skill) .btn.line:hover{border-color:var(--ink)}
+.levels.three{grid-template-columns:repeat(3,minmax(0,1fr))}.steps3{grid-template-columns:minmax(0,1fr)}.lane.steps3{margin-bottom:0}
+.steps3 li{padding:18px 14px}
+/* Skills page: the way there without and with each skill */
+.skills{display:grid;gap:28px}
+.skill{border:1px solid var(--line);border-radius:16px;padding:30px}
+.skill .top-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px 36px;align-items:center;margin-bottom:26px}
+.skill h3{font-size:28px;margin:0 0 6px}.skill p{margin:0}.skill .top-row div>p{color:var(--muted);font-size:17px}.skill .price{font:800 40px/1 var(--head)}
+.skill .soon{font-weight:600;border:1px dashed var(--line);border-radius:8px;padding:9px 16px}
+.skill .lane{grid-template-columns:180px minmax(0,1fr);padding:18px 20px;margin-bottom:14px}.skill .lane h4{font-size:18px;line-height:1.2;margin:0}
+.skill .lane .who p{font-size:14.5px}.skill .skilled li b{font-size:17px}
+.gets{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px}
+.gets li{display:flex;gap:12px;align-items:center;font-weight:600;font-size:15.5px}.gets svg{flex:none;width:22px;height:22px}
+.diff td:last-child{color:var(--red);font-weight:700}
+/* Support menu */
+.menu.support div{left:auto;right:0;min-width:270px}.menu.support a{display:grid;gap:1px}.menu.support small{color:#a6a6a6;font-size:13px}.menu.support b{font-weight:600}
+.menu:has([aria-current=page]) summary{color:#fff;box-shadow:inset 0 -3px var(--red)}
+.light-view .menu.support small{color:#6a6a72}
+footer .links{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1100px){.levels.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:960px){.skill{padding:22px}.skill .lane{grid-template-columns:minmax(0,1fr)}.gets{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.skill .top-row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.skill{padding:18px 14px}.lane li span{text-align:right}}
+@media(max-width:760px){footer .links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.level .what+ul{margin-top:18px}
+.split{display:flex;flex:none;border-radius:6px}.split:hover{background:#1f1f1f}.light-view .split:hover{background:#f1f1f3}
+.split>a{padding-right:4px}.split>a:hover,.split summary:hover{background:none!important}
+.split summary{height:100%;padding:10px 12px 10px 4px}.split summary:after{margin-left:2px}.split .menu div{top:100%}
+.split.here{box-shadow:inset 0 -3px var(--red)}.split.here>a{color:#fff}
+.split>a[aria-current=page],.split .menu:has([aria-current=page]) summary{box-shadow:none!important}
+@media(min-width:1180px){.top .wrap{gap:10px}.top nav{gap:0}.top nav a,.menu summary{padding-inline:8px;font-size:14px}.split>a{padding-right:2px}.split summary{padding-inline:2px 8px}.menu div a{padding-inline:12px}.top .wrap>.btn{padding:0 14px}}

@@ -18,7 +18,7 @@ if getattr(showcases, "LOADED", None) != Path(showcases.__file__).stat().st_mtim
 MACROS, SHOWCASES = showcases.MACROS, showcases.SHOWCASES
 
 REPOSITORY = "https://github.com/Ramzy22/serverside_pivot"
-WEBSITE = os.environ.get("PIVOT_SITE_URL", "https://ramzy22.github.io/serverside_pivot/")
+WEBSITE = os.environ.get("PIVOT_SITE_URL", "https://serversidepivot.github.io/")
 PYPI = "https://pypi.org/project/serverside-pivot/"
 
 FEATURES = [

@@ -101,6 +101,32 @@ const gridOptions = {
   },
 }
 '''
+# The pilot page. The case was run as shown on 20,000 made-up orders, and the report is its output.
+PILOT_CASE = '''{
+  "name": "Second page inside South, one quarter",
+  "request": {
+    "startRow": 10, "endRow": 20,
+    "rowGroupCols": [
+      {"id": "region", "field": "region"},
+      {"id": "customer", "field": "customer"}
+    ],
+    "groupKeys": ["South"],
+    "valueCols": [
+      {"id": "amount", "field": "amount", "aggFunc": "sum"}
+    ],
+    "filterModel": {
+      "quarter": {"filterType": "set", "values": ["2026-Q1"]}
+    },
+    "sortModel": [{"colId": "amount", "sort": "desc"}]
+  }
+}'''
+PILOT_SQL = '''SELECT customer, sum(amount) AS amount
+FROM data
+WHERE region = 'South' AND quarter = '2026-Q1'
+GROUP BY customer
+ORDER BY amount DESC, customer'''
+PILOT_REPORT = [["Second page inside South, one quarter", "pass", "6"],
+                ["The same, with the SQL one cent off", "FAIL: row 0, amount: got 24275.00, expected 24275.01", "1"]]
 RLS = '''
 from pivot_engine import RuntimeDatasetAuthorizer
 

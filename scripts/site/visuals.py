@@ -241,7 +241,8 @@ def _wrap(text: str, width: int) -> list[str]:
     return lines
 
 
-def social_card(headline: str, *, home: bool = False) -> str:
+def social_card(headline: str, *, home: bool = False, offer: str = "") -> str:
+    """A link preview. `offer` replaces the benchmark figures with one line of text."""
     f = load_figures()
     W, H = 1200, 630
     size, lines = next((size, lines) for size, width in ((62, 30), (56, 35), (48, 42)) if len(lines := _wrap(headline, width)) <= 3)
@@ -262,6 +263,10 @@ def social_card(headline: str, *, home: bool = False) -> str:
         o.append(f'<path d="M64 462H1136" stroke="{BAND["line"]}"/>')
         o.append(f'<text x="64" y="523" font-size="27" font-weight="700" fill="{BAND["ink"]}">Open source · MIT licensed</text>')
         o.append(f'<text x="64" y="570" font-size="21" fill="{BAND["muted"]}">100M rows tested on the server in the November 2026 DuckDB scaling study.</text>')
+        return svg(W, H, headline, "\n".join(o))
+    if offer:
+        o.append(f'<path d="M64 462H1136" stroke="{BAND["line"]}"/>')
+        o.append(f'<text x="64" y="532" font-size="30" font-weight="700" fill="{BAND["ink"]}">{escape(offer)}</text>')
         return svg(W, H, headline, "\n".join(o))
     o.append(f'<text x="1136" y="394" text-anchor="end" font-size="17" fill="{BAND["muted"]}">Interactive queries · DuckDB · v0.1.0</text>')
     o.append(f'<path d="M64 442H{W - 64}" stroke="{BAND["line"]}"/>')
