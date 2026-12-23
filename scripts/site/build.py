@@ -35,12 +35,15 @@ SITE_ASSETS = ("pivot-demo.mp4", "pivot-demo.webm", "pivot-demo.webp", "demo_liv
                "demo_inline_cell_chart.gif", "logo-mark.svg")
 MENU = [("streamlit/", "Streamlit"), ("dash/", "Dash"), ("react/", "React"), ("ag-grid/", "AG Grid backend")]
 NAV = [("examples/", "Examples"), ("databases/", "Databases"), ("run-anywhere/", "Run anywhere"), ("benchmarks/", "Benchmarks"), ("docs/", "Docs")]
-OFFERS = [("support/", "Support &amp; Enterprise"), ("skills/", "Skills"), ("services/", "Services")]
+OFFERS = [("support/", "Compare the levels"), ("skills/", "Skills"), ("services/", "Services"), ("ag-grid/pilot/", "AG Grid pilot")]
+SUPPORT_MENU = [(*OFFERS[0], "Find the one that fits"), (*OFFERS[1], "Your agent builds it"), (*OFFERS[2], "We solve it with you"),
+                (*OFFERS[3], "Three requests, fixed price"), ("enterprise/", "Enterprise", "Security, limits and scaling")]
 # Plugin directories link here and do not allow a link to anything on sale, so this page leaves OFFERS out.
 NO_OFFERS = {"plugin/"}
 FOOTER = [
     ("Get Started", MENU),
-    ("Product", [(STREAMLIT_DEMO, "Live demo"), ("csv-pivot-table/", "CSV pivot table"), *NAV[:-1], ("live-analytics/", "Live analytics"), ("enterprise/", "Enterprise"), *OFFERS]),
+    ("Product", [(STREAMLIT_DEMO, "Live demo"), ("csv-pivot-table/", "CSV pivot table"), *NAV[:-1], ("live-analytics/", "Live analytics"), ("enterprise/", "Enterprise")]),
+    ("Support", OFFERS),
     ("Learn", [("docs/", "Documentation"), ("docs/#faq", "FAQ"), ("guides/duckdb-pivot-table/", "DuckDB tutorial"), ("compare/ag-grid/", "AG Grid alternative"),
                ("compare/perspective/", "Perspective alternative"), ("ai/", "Coding agents")]),
     ("Project", [(GH, "GitHub"), ("https://pypi.org/project/serverside-pivot/", "PyPI"), ("https://www.npmjs.com/package/serverside_pivot", "npm"),
@@ -80,8 +83,10 @@ def render(page, version: str, digest: str) -> str:
     root = "../" * page.path.count("/")
     offers = [] if page.path in NO_OFFERS else OFFERS
     nav = ('<details class="menu"><summary>Get Started</summary><div>' + "".join(_link(t, n, page.path) for t, n in MENU) + "</div></details>"
-           + "".join(_link(t, n, page.path) for t, n in NAV + offers[:1]))
-    footer = '<div class="links">' + "".join(f"<div><b>{t}</b>{''.join(_link(*item) for item in items if item not in OFFERS or offers)}</div>" for t, items in FOOTER) + "</div>"
+           + "".join(_link(t, n, page.path) for t, n in NAV)
+           + ('<details class="menu support"><summary>Support &amp; Enterprise</summary><div>' + "".join(
+               _link(t, f"<b>{n}</b><small>{d}</small>", page.path) for t, n, d in SUPPORT_MENU) + "</div></details>" if offers else ""))
+    footer = '<div class="links">' + "".join(f"<div><b>{t}</b>{''.join(_link(*item) for item in items if item not in OFFERS or offers)}</div>" for t, items in FOOTER if offers or items is not OFFERS) + "</div>"
     text = (HERE / "layout.html").read_text(encoding="utf-8")
     for key, value in {
         "NAV": nav, "COMPACT": "".join(_link(t, n, page.path) for t, n in MENU + NAV[:-1] + offers + [("live-analytics/", "Live analytics"), ("enterprise/", "Enterprise"), (STREAMLIT_DEMO, "Live demo"), (GH, "GitHub")]), "FOOTER": footer, "BODY": hero + page.body, "TITLE": html.escape(page.title), "DESC": html.escape(page.desc),

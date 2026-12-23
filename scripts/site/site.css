@@ -27,7 +27,7 @@ p{margin:0 0 12px}
 .btn.red{background:#df002a;color:#fff}.btn.red:hover{filter:brightness(1.08)}
 .btn.line{border-color:#5a5a5a;color:#f2f2f2}.btn.line:hover{border-color:#f2f2f2}
 .compact,.compact-docs{display:none}
-@media(max-width:1159px){
+@media(max-width:1179px){
   .top .wrap{flex-wrap:nowrap;gap:12px;min-height:60px}
   .top .wrap>nav,.top .wrap>.btn{display:none}
   .compact-docs{display:block;margin-left:auto;padding:10px 3px;text-decoration:none;font-size:15px;font-weight:600}
@@ -515,13 +515,6 @@ html:has(dialog[open]){overflow:hidden}
 .light-view :is(.preview-tabs button[aria-selected=true],.preview-tabs button:hover,.preview-bar .launch:hover){color:#0e0e0e}
 .light-view footer{color:#45454b;border-top:1px solid #e4e4e7}.light-view footer a{color:#0e0e0e}.light-view footer :is(small,.links b){color:#6a6a72}
 
-/* Skills and services: three offers side by side */
-.offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.offer{display:flex;flex-direction:column;border:1px solid var(--line);border-top:3px solid var(--red);border-radius:10px;padding:24px}
-.offer p{margin:0 0 12px}.offer .price{font:800 40px/1.1 var(--head);margin:10px 0 14px}
-.offer ul{margin:0 0 24px;padding-left:18px;color:var(--muted)}.offer li{margin:6px 0}
-.offer .act{margin-top:auto}.offer .soon{font-weight:600;color:var(--muted);padding:10px 0}
-@media(max-width:960px){.offers{grid-template-columns:minmax(0,1fr)}}
 /* The two ways to a dashboard, with and without a skill */
 .lane{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin-bottom:18px}
 .lane h2{font-size:23px;line-height:1.15;margin:0}.lane p{margin:6px 0 0;color:var(--muted);font-size:15.5px}
@@ -561,4 +554,26 @@ html:has(dialog[open]){overflow:hidden}
 @media(max-width:1100px){.levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.level .what{min-height:0}}
 @media(max-width:860px){.always .wrap,.always ul{grid-template-columns:minmax(0,1fr)}.needs a{grid-template-columns:minmax(0,1fr) 20px;gap:4px 12px;padding:18px 4px}.needs span,.needs em{grid-column:1}.needs em{margin-top:6px}.needs a:after{grid-column:2;grid-row:1}}
 @media(max-width:640px){.levels{grid-template-columns:minmax(0,1fr)}}
-:is(.level,.offer) .btn.line{color:var(--ink);border-color:light-dark(#b9b9c0,#5a5a5a)}:is(.level,.offer) .btn.line:hover{border-color:var(--ink)}
+:is(.level,.skill) .btn.line{color:var(--ink);border-color:light-dark(#b9b9c0,#5a5a5a)}:is(.level,.skill) .btn.line:hover{border-color:var(--ink)}
+.levels.three{grid-template-columns:repeat(3,minmax(0,1fr))}.steps3{grid-template-columns:minmax(0,1fr)}.lane.steps3{margin-bottom:0}
+.steps3 li{padding:18px 14px}
+/* Skills page: what you ask, what you get */
+.skills{display:grid;gap:20px}
+.skill{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;border:1px solid var(--line);border-radius:16px;padding:30px}
+.skill.pick{border:2px solid var(--red)}
+.skill>div:first-child{display:flex;flex-direction:column}
+.skill h3{font-size:26px;margin:0}.skill p{margin:0}.skill .price{font:800 40px/1.1 var(--head);margin:12px 0 14px}.skill .about{color:var(--muted);font-size:17px;margin-bottom:24px}
+.skill .act{margin-top:auto}.skill .soon{font-weight:600;border:1px dashed var(--line);border-radius:8px;padding:9px 16px}
+.chat{background:var(--chip);border-radius:12px;padding:24px}.chat small{display:block;color:var(--muted);font-size:13.5px;margin-bottom:8px}
+.chat .ask{background:#df002a;color:#fff;font-size:18px;font-weight:600;line-height:1.35;padding:14px 18px;border-radius:14px 14px 14px 3px;margin-bottom:22px;width:fit-content}
+.chat ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}.chat li{display:flex;gap:12px;align-items:center;font-weight:600}.chat li svg{flex:none;width:22px;height:22px}
+.diff td:last-child{color:var(--red);font-weight:700}
+/* Support menu */
+.menu.support div{left:auto;right:0;min-width:270px}.menu.support a{display:grid;gap:1px}.menu.support small{color:#a6a6a6;font-size:13px}.menu.support b{font-weight:600}
+.menu:has([aria-current=page]) summary{color:#fff;box-shadow:inset 0 -3px var(--red)}
+.light-view .menu.support small{color:#6a6a72}
+footer .links{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1100px){.levels.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.skill{grid-template-columns:minmax(0,1fr);gap:24px;padding:22px}.chat{padding:18px}}
+@media(max-width:760px){footer .links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.level .what+ul{margin-top:18px}
