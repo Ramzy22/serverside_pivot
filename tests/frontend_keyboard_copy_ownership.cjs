@@ -178,3 +178,21 @@ test('same-tick mousedown and mouseenter extends selection before React commits 
         assert.deepEqual(h.state.selectedCells, {'0:A':42, '0:B':84});
     } finally {h.cleanup();}
 });
+
+test('redrawing the clicked cell under a still pointer keeps the cells added with Ctrl', () => {
+    const h = harness({columns: ['A', 'B', 'C']});
+    try {
+        h.windowTarget.dispatchEvent(new Event('mouseup'));
+        h.render();
+        h.getSelection().handleCellMouseDown({button:0}, 0, 0, '0', 'A', 42);
+        h.windowTarget.dispatchEvent(new Event('mouseup'));
+        h.render();
+        h.getSelection().handleCellMouseDown({button:0, ctrlKey:true}, 0, 2, '0', 'C', 126);
+        h.render();
+        h.getSelection().handleCellMouseEnter(0, 2);
+        assert.deepEqual(h.state.selectedCells, {'0:A':42, '0:C':126});
+        h.getSelection().handleCellMouseEnter(0, 1);
+        h.getSelection().handleCellMouseEnter(0, 2);
+        assert.deepEqual(Object.keys(h.state.selectedCells), ['0:C'], 'a drag back to its first cell still counts');
+    } finally {h.cleanup();}
+});
