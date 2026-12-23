@@ -1,6 +1,6 @@
 # Website and README visuals
 
-This folder builds the project website, https://ramzy22.github.io/serverside_pivot/, and the SVG images of the README.
+This folder builds the project website, https://serversidepivot.github.io/, and the SVG images of the README.
 
 ```bash
 python -m pip install pygments                    # the only dependency
@@ -31,7 +31,15 @@ Add a `Page` to `PAGES` in `pages.py`, run `build.py social-cards`, then link to
 
 ## Publishing
 
-`.github/workflows/pages.yml` builds the site on every pull request that touches these inputs, and publishes it when they change on `master`. It needs a one-time switch in the repository settings: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
+[serversidepivot/serversidepivot.github.io](https://github.com/serversidepivot/serversidepivot.github.io) publishes the website. Its workflow builds this folder from `master` every day and on demand:
+
+```bash
+gh workflow run website.yml --repo serversidepivot/serversidepivot.github.io
+```
+
+`.github/workflows/pages.yml` builds the site on every pull request that touches these inputs. From `master` it publishes the old address, https://ramzy22.github.io/serverside_pivot/, whose pages lead to the new one (`build.py moved`).
+
+The build needs the contact address in `PILOT_CONTACT`, such as `mailto:name@example.com`.
 
 ## Files
 
