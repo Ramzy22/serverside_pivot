@@ -28,9 +28,29 @@ DATA_BAR_IDS = (*SCALE_IDS, "q2-munchen", "q1-sao-paulo")
 
 def _choose_native_theme_override(driver, field, wait):
     """Use Chrome's real RGB picker, preserving trusted browser input events."""
+    from selenium.common.exceptions import TimeoutException
     from selenium.webdriver.common.action_chains import ActionChains
     from selenium.webdriver.common.keys import Keys
+    from selenium.webdriver.support.ui import WebDriverWait
     driver.execute_script("arguments[0].scrollIntoView({block:'center'})", field)
+    is_open = lambda current: current.execute_script("return arguments[0].matches(':open')", field)
+    # The page cannot see when the native popup takes the keyboard. Keys sent before that are
+    # lost and leave the popup open with its color unchanged, so cancel it and start again.
+    for _ in range(2):
+        _type_native_color(driver, field, wait)
+        try:
+            WebDriverWait(driver, 5).until(lambda current: not is_open(current))
+            return
+        except TimeoutException:
+            ActionChains(driver).send_keys(Keys.ESCAPE).perform()
+            wait.until(lambda current: not is_open(current))
+    _type_native_color(driver, field, wait)
+    wait.until(lambda current: not is_open(current))
+
+
+def _type_native_color(driver, field, wait):
+    from selenium.webdriver.common.action_chains import ActionChains
+    from selenium.webdriver.common.keys import Keys
     field.click()
     wait.until(lambda current: current.execute_script("return arguments[0].matches(':open')", field))
     # Opening and laying out the popup are asynchronous. Allow its initial
@@ -41,7 +61,6 @@ def _choose_native_theme_override(driver, field, wait):
     (ActionChains(driver).send_keys(*([Keys.TAB] * 5))
      .key_down(Keys.CONTROL).send_keys("a").key_up(Keys.CONTROL)
      .send_keys("15", Keys.ENTER).perform())
-    wait.until(lambda current: not current.execute_script("return arguments[0].matches(':open')", field))
 
 
 def starting_state(requirement):

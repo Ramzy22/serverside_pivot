@@ -430,7 +430,8 @@ export function useCellRenderers(
                 data-report-row-selected={isReportConfigGutter && selectedRowKeys?.has(rowPath) ? 'true' : undefined}
                 data-report-config-gutter={isReportConfigGutter ? 'true' : undefined}
                 onMouseDown={isReportConfigGutter ? undefined : (e) => handleCellMouseDown(e, virtualRowIndex, colIndex, row.id, col.id, resolvedCellValue)}
-                onMouseEnter={isReportConfigGutter ? undefined : () => handleCellMouseEnter(virtualRowIndex, colIndex)}
+                // Not onMouseEnter: React skips it when the cell the pointer left was redrawn, so a fast drag kept only its first cell.
+                onMouseOver={isReportConfigGutter ? undefined : () => handleCellMouseEnter(virtualRowIndex, colIndex)}
                 onClick={!onApiCellClick || isReportConfigGutter ? undefined : (e) => {
                     if (!e.defaultPrevented && window.getSelection?.()?.isCollapsed !== false) {
                         onApiCellClick(String(row.id), col.id, resolvedCellValue, e.nativeEvent);
