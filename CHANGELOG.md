@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.6] - 2026-12-23
+
+### Fixed
+
+- The hosted Streamlit demo reloads its views when their file is updated. Streamlit Cloud updates files without restarting the app, so new code could run with old views and stop with an error.
+
+### Changed
+
+- The GitHub README has the look of the website. Its text, links and code are the same.
+
 ## [0.4.5] - 2026-12-22
 
 ### Added
