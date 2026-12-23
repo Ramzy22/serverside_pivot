@@ -635,13 +635,13 @@ def lane(cls: str, name: str, note: str, items: list[tuple[str, str]], tag: str 
 
 SKILL_LANES = ('<section class="band lanes" id="why-skills"><div class="wrap">'
     + lane("alone", "Your agent alone", "It learns on your API bill.", [
-        ("Read the docs", "+ tokens"), ("Try", "+ tokens"), ("Fail", "+ tokens"), ("Fix", "+ tokens"), ("Try again", "+ tokens"), ("Your dashboard", "At last")])
+        ("Read the docs", "+ tokens"), ("Try", "+ tokens"), ("Fail", "+ tokens"), ("Fix", "+ tokens"), ("Try again", "+ tokens"), ("Your feature", "At last")])
     + lane("skilled", "Your agent with a skill", "It already knows the way.", [
-        ("Get the skill", "$5, once"), ("Ask", "In plain words"), ("Your dashboard", "Done")])
+        ("Get the skill", "Free or $5, once"), ("Ask", "In plain words"), ("Your feature", "Done")])
     + grid([
         ("Pay $5, not the learning curve", "Reading the docs, trying, failing, starting again: it all goes on your API bill. The skill skips it."),
         ("Made by the people behind the engine", "We know the architecture, so your agent takes the right path the first time."),
-        ("Buy once, use it everywhere", "Your next project starts from the skill, not from zero.")])
+        ("Buy once, use it everywhere", "Your next feature starts from the skill, not from zero.")])
     + "</div></section>")
 
 CHECK = ('<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#df002a"/>'
@@ -676,13 +676,17 @@ def skill(name: str, price: str, text: str, alone: list[str], ask: str, result: 
 
 
 SKILLS_PAGE = Page(
-    "skills/", "Agent skills for pivot dashboards and data checks | ServerSide Pivot",
-    "Skills for coding agents: turn a file into a pivot dashboard, find what changed between two exports, or build a dashboard from a PostgreSQL view.",
-    "Skills", "Ask your agent. Get the dashboard.",
-    "Ready-made skills for Claude Code and Codex, from the people behind the engine. Say what you want, and your agent builds it on your computer.",
+    "skills/", "Agent skills to build pivot features and dashboards | ServerSide Pivot",
+    "Skills for coding agents: develop pivot features in your own app, turn a file or a PostgreSQL view into a dashboard, and compare two exports.",
+    "Skills", "Ask your agent. Ship the feature.",
+    "Skills for Claude Code and Codex, from the people behind the engine. Develop features in your app without paying your agent to learn how it works.",
     offer="For Claude Code and Codex. They run on your computer.",
-    actions=btn("{{ROOT}}plugin/", "Install the free skill") + btn("#choose", "See all three", "line"),
+    actions=btn("{{ROOT}}ai/#skill", "Install the developer skill") + btn("#choose", "See all four", "line"),
     body='<section class="band" id="choose"><div class="wrap"><div class="skills">'
+    + skill("Build Features in Your App", "Free", "Add pivots, drill-downs and live analytics to the product you are developing.",
+            ["Read the docs", "Try the wrong call", "Fix it", "Connect the data", "Add access rules"], "Add a sales pivot to our app", "Your feature",
+            ["For Streamlit, Dash, React and AG Grid", "Works with your own database", "Knows the mistakes to avoid"],
+            btn("{{ROOT}}ai/#skill", "Install it") + btn("{{ROOT}}ai/#prompts", "Copy a prompt", "line"))
     + skill("File to Pivot Dashboard", "Free", "Turn one data file into a pivot you can open, filter and chart.",
             ["Read the docs", "Write the app", "Dates are wrong", "Fix it", "Check the totals"], "orders.csv, by region and month", "Your dashboard",
             ["A dashboard from CSV, Excel or Parquet", "A question when a date or number is unclear", "Totals that match your file"],
@@ -698,18 +702,18 @@ SKILLS_PAGE = Page(
     + band("Same total. Four orders changed.", "Two exports of the same orders, both at $100,000. This is what Compare Two Datasets shows you.", table(
         ["Region", "Before", "After", "Net change", "Absolute change"], COMPARE_ROWS, "diff"))
     + band("Up and running in three steps", "", '<div class="lane skilled steps3"><ol><li><b>Install</b><span>Add the skill to your agent</span></li>'
-           "<li><b>Ask</b><span>Name your file and what you want to see</span></li><li><b>Open</b><span>Your dashboard, in your browser</span></li></ol></div>")
+           "<li><b>Ask</b><span>Say what you want to build</span></li><li><b>Ship</b><span>Your feature or your dashboard</span></li></ol></div>")
     + promises("Good to know", [
-        ("Your data stays in your folder", "The dashboard runs on your computer. Your agent sees column names, a few values and the totals."),
+        ("Your data stays in your folder", "The dashboards run on your computer. Your agent sees column names, a few values and the totals."),
         ("Buy once", "Use the skill on every project."),
         ("You need Python 3.10", "Or later. The skill asks before it installs anything.")])
-    + end("Try it on one of your files", btn("{{ROOT}}plugin/", "Install the free skill"), btn("{{ROOT}}services/", "Need more help?", "line")))
+    + end("Build your next feature with it", btn("{{ROOT}}ai/#skill", "Install the developer skill"), btn("{{ROOT}}services/", "Or let us build it", "line")))
 
 SERVICES = Page(
     "services/", "Consultation and AG Grid pilot pricing | ServerSide Pivot",
-    "The engine is free and MIT licensed. Get paid help from its maintainer: a 30-minute consultation, a fixed-price AG Grid pilot, or a quote for a larger project.",
+    "The engine is free and MIT licensed. Get paid help from its maintainer: a 30-minute consultation, a fixed-price AG Grid pilot, or a feature built for you.",
     "Services", "Stuck? Work with the developer who built the engine.",
-    "Bring your grid, your queries or your database problem. You know the price before we start.",
+    "Bring the feature you need, your grid or your slow query. You know the price before we start.",
     offer="Consultation, fixed-price AG Grid pilot, or a project quote.",
     actions=btn(PILOT_CONTACT, "Get in touch") + btn("#offers", "See the prices", "line"),
     body=band("Three ways to work together", "", '<div class="levels three">'
@@ -717,14 +721,14 @@ SERVICES = Page(
                       ["Architecture, a slow query or an integration", "You send the question before the call", "You leave with written next steps"], btn(PILOT_CONTACT, "Ask for a time", "line"))
               + level("One result", "AG Grid pilot", "$1,500", "Three of your grid's requests, returning the right rows.",
                       ["Compared cell by cell with your SQL", "On AG Grid 36.2 to 37.0", "The integration code is yours"], btn("{{ROOT}}ag-grid/pilot/", "See what is included"), flag="Fixed price")
-              + level("One project", "Larger project", "On quote", "Integration, performance or a feature your team needs.",
-                      ["Scope and price agreed in writing", "Can start from a pilot", "Runs in your infrastructure"], btn(PILOT_CONTACT, "Describe your project", "line"))
+              + level("One feature", "Feature development", "On quote", "We build the feature your product needs.",
+                      ["In the engine or in your application", "Scope and price agreed in writing", "Runs in your infrastructure"], btn(PILOT_CONTACT, "Describe your feature", "line"))
               + '</div><p class="note" style="margin-top:24px">Round-the-clock support, guaranteed response times and hosting are not included today.</p>', "offers")
     + band("How it works", "", '<div class="lane skilled steps3"><ol><li><b>Write to us</b><span>Your framework, your database, your problem</span></li>'
            "<li><b>Agree</b><span>On the scope and the price</span></li><li><b>We do the work</b><span>With you, on made-up data</span></li><li><b>You keep the code</b><span>Yours to run and change</span></li></ol></div>")
     + band("Not ready to pay? Start free.", "", needs([
         ("{{ROOT}}docs/", "Build it myself", "Install the engine and follow the guides.", "Docs"),
-        ("{{ROOT}}skills/", "Let my agent build it", "Start with the free skill.", "Skills"),
+        ("{{ROOT}}ai/", "Let my agent build it", "Start with the free developer skill.", "Skills"),
         ("{{GH}}/issues", "Report a bug or ask in public", "Open an issue on GitHub.", "Community")]))
     + promises("Before you write", [
         ("Keep real data at home", "Made-up rows show the problem just as well."),
@@ -736,18 +740,20 @@ SUPPORT = Page(
     "support/", "Support and enterprise: choose your level | ServerSide Pivot",
     "Four levels of help with ServerSide Pivot: the free engine, ready-made skills for your AI agent, expert help at a fixed price, and enterprise projects.",
     "Support &amp; Enterprise", "Why buy a skill when AI can write the code?",
-    "Your agent can work it out alone, but you pay for every token while it learns. With a skill, it already knows the way.",
+    "Your agent can develop the feature alone, but you pay for every token while it learns the engine. With a skill, it already knows the way.",
     offer="Free engine, agent skills, expert help and enterprise projects.",
     actions=btn("{{ROOT}}skills/", "See the skills") + btn("#levels", "Compare the levels", "line"),
     body=SKILL_LANES
     + band("Four levels. Pick how much you want to do yourself.", "The engine is the same at every level. What changes is who does the work.", '<div class="levels">'
            + level("Level 1", "Open source", "Free", "You build it, alone or with your agent.", ["The whole engine, MIT licensed", "Streamlit, Dash, React and AG Grid", "Public docs and issues"], btn("{{ROOT}}docs/", "Start building", "line"), 0)
-           + level("Level 2", "Skills", "$5", "Your agent builds it, the way we would.", ["Made by the people behind the engine", "Ask in plain words", "One skill is free, to try first"], btn("{{ROOT}}skills/", "See the skills"), 1, "Start here")
+           + level("Level 2", "Skills", "$5", "Your agent builds it, the way we would.", ["Develop features in your own app", "Build dashboards from your data", "Two skills are free, to try first"], btn("{{ROOT}}skills/", "See the skills"), 1, "Start here")
            + level("Level 3", "Expert help", "From $99", "We solve it with you.", ["30-minute consultation, $99", "AG Grid pilot, $1,500 fixed", "Price known before work starts"], btn("{{ROOT}}services/", "See the services", "line"), 2)
-           + level("Level 4", "Enterprise", "On quote", "We bring it into your application.", ["Your data and your access rules", "Tuned to your own queries", "Runs in your infrastructure"], btn(PILOT_CONTACT, "Describe your project", "line"), 3)
+           + level("Level 4", "Enterprise", "On quote", "We bring it into your application.", ["New features built for you", "Tuned to your own queries", "Runs in your infrastructure"], btn(PILOT_CONTACT, "Describe your project", "line"), 3)
            + "</div>", "levels")
     + band("What do you need today?", "", needs([
-            ("{{ROOT}}docs/", "A pivot inside my own app", "Follow the guide for your framework.", "Open source"),
+            ("{{ROOT}}ai/", "A new feature in my own app", "Give your agent the free developer skill.", "Skills"),
+            ("{{ROOT}}services/", "A feature built for my team", "Tell us what you need and get a quote.", "Expert help"),
+            ("{{ROOT}}docs/", "To code it myself", "Follow the guide for your framework.", "Open source"),
             ("{{ROOT}}skills/", "A dashboard from a file or a database view", "Let your agent build it with a skill.", "Skills"),
             ("{{ROOT}}services/", "An answer to one difficult question", "Spend 30 minutes with the developer of the engine.", "Expert help"),
             ("{{ROOT}}ag-grid/pilot/", "The right rows in my AG Grid", "Bring three requests to a fixed-price pilot.", "Expert help"),
