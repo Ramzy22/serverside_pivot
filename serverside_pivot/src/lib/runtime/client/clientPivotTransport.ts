@@ -1,11 +1,7 @@
 import type { PayloadReference, RuntimeTransportRequestOptions } from '../httpTransport';
 import { RUNTIME_SCHEMA_VERSION, type JsonObject, type JsonValue, type RuntimeRequestV1, type RuntimeResponseV1 } from '../runtimeContract';
 import {
-    buildPreparedExportPayload,
-    ClientExportBuilder,
     ClientResponsePostProcessor,
-    encodeBytesBase64,
-    encodeBytesToUtf8,
     type ClientVisibleTree,
 } from './clientResponsePostProcessor';
 import { ClientSqlPlanner } from './clientSqlPlanner';
@@ -296,6 +292,9 @@ export class ClientPivotTransport implements ClientPivotTransportInterface {
                 } as RuntimeResponseV1;
             }
 
+            const {
+                buildPreparedExportPayload, ClientExportBuilder, encodeBytesBase64, encodeBytesToUtf8,
+            } = await import(/* webpackChunkName: "pivot-client-core" */ './clientExport');
             const plan = ClientSqlPlanner.compile(request, defaultTable);
             const requiresCore = plan.valConfigs.some((measure) => measure.windowFn?.toLowerCase() === 'percent_of_parent');
             const core = requiresCore
@@ -306,7 +305,7 @@ export class ClientPivotTransport implements ClientPivotTransportInterface {
                     { message: 'unsupported_query' });
             }
             const executed = core?.executed ?? await this.executor.execute(plan);
-            const prepared = ClientResponsePostProcessor.prepareExport(plan, executed, core?.result);
+            const prepared = ClientExportBuilder.prepare(plan, executed, core?.result);
 
             let storedContent: string | Uint8Array;
             let byteLength = 0;
