@@ -39,6 +39,7 @@ Version 0.4.5 was not published. Its changes are part of this version.
 - In client-side mode, a `streamUpdates` batch that updates or deletes rows needs `keyFields`, or rows with an `id`, as on a server. Without them it is refused with a console error. It used to add the rows again.
 - In client-side mode, percentages are right when row totals or the grand total are hidden. They showed 0, blanks or plain sums.
 - A drill-through request that fails returns an error instead of an empty list.
+- A fast mouse drag selects every cell it covers. When the pointer jumped straight to the last cell, only the first one was sometimes selected.
 - The hosted Streamlit demo reloads its views when their file is updated. Streamlit Cloud updates files without restarting the app, so new code could run with old views and stop with an error.
 
 ### Changed

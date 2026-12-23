@@ -1,4 +1,4 @@
-import { g as Re, r as Ne } from "./index-CNjwnX_E.js";
+import { g as Re, r as Ne } from "./index-MJgm5QfD.js";
 class S extends Error {
   constructor(n, s = !0) {
     super(`emitter does not support: ${n}`), this.fallbackAllowed = s, this.name = "EmitterUnsupported";

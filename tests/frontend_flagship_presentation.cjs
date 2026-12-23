@@ -134,4 +134,10 @@ const autoCell={id:'r_sales',row:{id:'r',original:{_path:'r'},getIsGrouped:()=>f
   column:{id:'sales',columnDef:{cell:()=>''},getSize:()=>170},getValue:()=>100,getContext:()=>({})};
 assert(Math.abs(parseFloat(automatic.renderCell(autoCell,0).props.children[0].props.style.width)-100/3)<1e-9,
   'Auto still uses real column extrema');
+// React skips onMouseEnter when the cell the pointer left was redrawn, as the first cell of a drag is.
+const entered=[];
+const draggable=useRenderHelpers({...opts,handleCellMouseEnter:(...at)=>entered.push(at)}).renderCell(autoCell,3);
+assert.equal(draggable.props.onMouseEnter,undefined);
+draggable.props.onMouseOver();
+assert.deepEqual(entered,[[3,0]],'a drag must reach a cell without onMouseEnter');
 console.log('flagship presentation runtime passed');
