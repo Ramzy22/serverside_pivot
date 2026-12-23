@@ -561,3 +561,4 @@ html:has(dialog[open]){overflow:hidden}
 @media(max-width:1100px){.levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.level .what{min-height:0}}
 @media(max-width:860px){.always .wrap,.always ul{grid-template-columns:minmax(0,1fr)}.needs a{grid-template-columns:minmax(0,1fr) 20px;gap:4px 12px;padding:18px 4px}.needs span,.needs em{grid-column:1}.needs em{margin-top:6px}.needs a:after{grid-column:2;grid-row:1}}
 @media(max-width:640px){.levels{grid-template-columns:minmax(0,1fr)}}
+:is(.level,.offer) .btn.line{color:var(--ink);border-color:light-dark(#b9b9c0,#5a5a5a)}:is(.level,.offer) .btn.line:hover{border-color:var(--ink)}
