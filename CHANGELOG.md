@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [0.4.7] - 2026-12-23
 
+### Security
+
+- The Dash drill-through route `/api/drill-through` applies `runtime_dataset_authorizer` and its row scope, as the other Dash callbacks do. It checked only the table allowlist and `drill_authorizer`, so it could return rows outside a user's row scope. When two pivots of one app allow the same table with different policies, the route refuses the request.
+
 ### Fixed
 
 - A measure keeps the decimals written in its format, such as `fixed:2` or `compact:1`, when `decimalPlaces` is not set. They were replaced by 0, so an average of 1,214.58 showed as 1,215. Copy and Excel export follow the same rule. An explicit `decimalPlaces`, 0 included, still applies to every measure.
@@ -16,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- DuckDB keeps its own memory limit and thread count by default. The engine set 512 MB, and could lower the thread count. Pass `memory_limit` or `threads` to `create_tanstack_adapter` or `ScalablePivotController`, or set `PIVOT_DUCKDB_MEMORY_LIMIT`, to choose them. A worker with a fixed memory budget should set the limit.
 - The packages name ServerSide Pivot Labs as their author, with serversidepivot@gmail.com as the contact address. The license and the repository stay the same.
 
 ## [0.4.6] - 2026-12-23
