@@ -136,6 +136,7 @@ function makeCommandOptions(overrides = {}) {
             '../utils/helpers': {
                 formatDisplayLabel: value => String(value),
                 formatValue: value => String(value),
+                resolveColumnDecimalPlaces: (override, decimalPlaces) => override ?? decimalPlaces ?? 0,
             },
         },
     );
@@ -266,6 +267,7 @@ function makeCommandOptions(overrides = {}) {
             '../utils/helpers': {
                 formatDisplayLabel: value => String(value),
                 formatValue: value => String(Math.round(value)),
+                resolveColumnDecimalPlaces: (override, decimalPlaces) => override ?? decimalPlaces ?? 0,
             },
         },
     );

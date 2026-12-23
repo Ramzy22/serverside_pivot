@@ -541,7 +541,7 @@ export interface WorkspacePresentation {
     readonly dataBarsColumns: readonly string[];
     readonly dataBarMaximums: WorkspaceRecord;
     readonly dataBarVariant?: 'fill' | 'underbar';
-    readonly decimalPlaces: number;
+    readonly decimalPlaces: number | null;
     readonly defaultValueFormat: string;
     readonly detailConfig: WorkspaceRecord | null;
     readonly detailSurface: React.ReactNode | null;

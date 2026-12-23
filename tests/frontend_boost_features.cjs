@@ -178,6 +178,24 @@ test('B5 & B7: compact number format, valueScale, unitSuffix, and -0 normalizati
     assert.equal(formatValue(-400, 'number', 0, 'comma', { valueScale: 1000 }), '0');
 });
 
+test('a measure keeps the decimals written in its format unless the workspace sets a number', () => {
+    const { formatValue, resolveColumnDecimalPlaces } = loader.load('src/lib/utils/helpers.js');
+    const { normalizeDecimalPlaces } = loader.load('src/lib/hooks/normalization/common.ts');
+    const show = (fmt, workspace, override) => formatValue(
+        1214.58, fmt, resolveColumnDecimalPlaces(override, normalizeDecimalPlaces(workspace), fmt));
+
+    assert.equal(show('fixed:2', undefined), '1,214.58');
+    assert.equal(show('fixed:2', null), '1,214.58');
+    assert.equal(show('pill:fixed:1', undefined), '1,214.6');
+    assert.equal(show('compact:2', undefined), '1.21K');
+    // An explicit number still wins, zero included.
+    assert.equal(show('fixed:2', 0), '1,215');
+    assert.equal(show('fixed:2', undefined, 1), '1,214.6');
+    // Formats without a number look as before.
+    assert.equal(show(null, undefined), '1,215');
+    assert.equal(show('currency', undefined), '$1,215');
+});
+
 test('B5: computeFitToWidthLayout shrinks widths and fontSize proportionally on phone containers', () => {
     const { computeFitToWidthLayout } = loader.load('src/lib/utils/pivotLayoutUtils.js');
 

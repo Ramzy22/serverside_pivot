@@ -635,6 +635,46 @@ function hasWindowFunctions(plan: LogicalPivotPlan): boolean {
     return plan.valConfigs.some((vc) => typeof vc.windowFn === 'string' && Boolean(vc.windowFn.trim()));
 }
 
+const SIBLING_WINDOWS = new Set(['rank', 'dense_rank', 'cumulative', 'running_avg', 'moving_avg']);
+
+/** Rows under the same parent, in display order. */
+function siblingGroups(rows: Array<{ [key: string]: unknown }>): Array<Array<{ [key: string]: unknown }>> {
+    const groups = new Map<string, Array<{ [key: string]: unknown }>>();
+    for (const row of rows) {
+        const path = Array.isArray(row._pivotPath) ? row._pivotPath : String(row._path ?? '').split('|||');
+        const key = JSON.stringify([path.length, path.slice(0, -1).map((part) => (part == null ? null : String(part)))]);
+        const group = groups.get(key);
+        if (group) group.push(row);
+        else groups.set(key, [row]);
+    }
+    return [...groups.values()];
+}
+
+/** The same definitions as the core: ranks put the largest first, running figures follow the display order. */
+function applySiblingWindow(rows: Array<{ [key: string]: unknown }>, key: string, fn: string): void {
+    const values = rows.map((row) => {
+        const value = row[key];
+        return value === null || value === undefined || !Number.isFinite(Number(value)) ? null : Number(value);
+    });
+    if (fn === 'rank' || fn === 'dense_rank') {
+        const ordered = values.filter((value): value is number => value !== null).sort((a, b) => b - a);
+        const ranks = new Map<number, number>();
+        ordered.forEach((value, i) => { if (!ranks.has(value)) ranks.set(value, fn === 'rank' ? i + 1 : ranks.size + 1); });
+        rows.forEach((row, i) => { row[key] = values[i] === null ? null : ranks.get(values[i] as number); });
+        return;
+    }
+    let sum = 0;
+    let count = 0;
+    rows.forEach((row, i) => {
+        const value = values[i];
+        if (value !== null) {
+            sum += value;
+            count += 1;
+        }
+        row[key] = count === 0 ? null : (fn === 'cumulative' ? sum : sum / count);
+    });
+}
+
 /** `totals` holds the grand total's values, which the percentages need when its row is hidden. */
 function applyWindowFunctions(
     rows: Array<{ [key: string]: unknown }>,
@@ -659,6 +699,19 @@ function applyWindowFunctions(
         const rawFn = (vc.windowFn || '').trim().toLowerCase();
         const fn = rawFn === 'percent_of_total' ? 'percent_of_grand_total' : rawFn;
         const suffix = getMeasureSuffix(vc);
+
+        if (SIBLING_WINDOWS.has(fn)) {
+            const keys = plan.colFields.length === 0
+                ? [suffix]
+                : [...colCombinations.map((colPrefix) => `${colPrefix}_${suffix}`), `__RowTotal__${suffix}`];
+            for (const group of [...siblingGroups(rows), ...(grandTotalRow ? [[grandTotalRow]] : [])]) {
+                for (const key of keys) applySiblingWindow(group, key, fn);
+                if (plan.colFields.length > 0) {
+                    for (const row of group) row[`__RowTotal____${suffix}`] = row[`__RowTotal__${suffix}`];
+                }
+            }
+            continue;
+        }
 
         if (plan.colFields.length === 0) {
             if (fn === 'percent_of_col' || fn === 'percent_of_grand_total') {

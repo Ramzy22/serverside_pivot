@@ -262,6 +262,18 @@ export const unwrapNumericDisplayFormat = (fmt) => {
     return { isPill: false, innerFormat: raw };
 };
 
+/**
+ * The decimals a column shows: its own override, the workspace setting, the number
+ * written in its format (fixed:2, compact:1, signed_percent:1), else none.
+ * @param {any} [override] @param {any} [decimalPlaces] @param {any} [fmt] @returns {any}
+ */
+export const resolveColumnDecimalPlaces = (override, decimalPlaces, fmt) => {
+    if (override !== undefined) return override;
+    if (decimalPlaces !== undefined && decimalPlaces !== null) return decimalPlaces;
+    const written = /^(?:fixed|compact|signed_percent):(\d+)$/.exec(unwrapNumericDisplayFormat(fmt).innerFormat);
+    return written ? Math.min(20, Number(written[1])) : 0;
+};
+
 /** @param {any} [fmtStr] @returns {{ decimals: number | null } | null} */
 const parseSignedPercentFormat = (fmtStr) => {
     if (fmtStr === 'signed_percent') return { decimals: null };

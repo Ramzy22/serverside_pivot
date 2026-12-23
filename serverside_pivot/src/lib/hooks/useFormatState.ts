@@ -8,7 +8,7 @@ import { normalizeDataBarMaximums, normalizeDataBarVariant } from '../utils/data
  * rules, zoom, and hovered row path.
  */
 export interface FormatStateOptions {
-    normalizedInitialDecimalPlaces: number;
+    normalizedInitialDecimalPlaces: number | null;
     normalizedInitialDefaultValueFormat: string;
     normalizedInitialNumberGroupSeparator: string;
 }

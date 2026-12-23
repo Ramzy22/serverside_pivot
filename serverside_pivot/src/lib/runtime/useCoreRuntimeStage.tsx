@@ -10,7 +10,7 @@ import { normalizeColumnOrderValue, areStringArraysEqual } from '../utils/column
 import { buildMeasureAxisRuntimeConfig, normalizeMeasureAxisValue } from '../utils/measureAxis';
 import { buildClientFilterOptionMap, collectDataFieldIds, isAutoDataFieldId } from '../utils/filterOptions';
 import { buildReportEditorSelectionFromRow } from '../utils/reportEditorSelection';
-import { DEFAULT_CHART_PANEL_ROW_LIMIT, DEFAULT_CHART_PANEL_COLUMN_LIMIT, DEFAULT_CHART_GRAPH_HEIGHT, DEFAULT_FLOATING_CHART_PANEL_HEIGHT, DEFAULT_TABLE_CANVAS_SIZE, VALID_CHART_TYPES, VALID_CHART_SORT_MODES, isValidChartMeasureIds, VALID_CHART_INTERACTION_MODES, VALID_CHART_SERVER_SCOPES, GRAND_TOTAL_ROW_ID, MISSING_PERSISTED_VALUE, normalizeCustomDimensionsValue, applyCustomDimensionsToRows, decorateAvailableFieldsWithCustomDimensions, getPreferredChartOrientation, cloneSerializable, normalizeViewModeValue, normalizeDetailModeValue, normalizeTreeConfigValue, normalizeDetailConfigValue, normalizeLegacyPivotModeValue, normalizeReportDefValue, collectReportFields, normalizeSavedReportsValue, normalizeActiveReportIdValue, clampFloatingChartRect, normalizeChartDefinition, sanitizeChartDefinitions, normalizeLockedChartRequest, sanitizeChartCanvasPanes, normalizeChartServerWindowConfig, coerceTransportNumber, normalizeRuntimeDataEnvelope, clampSidebarWidth, clampDecimalPlaces, normalizeDefaultValueFormat, mergeSparseColSchema, isSparseSchemaRangeLoaded, normalizePerformanceConfigValue, buildLargeColumnAdvisory, normalizeRowPinningState, getPinnedSideForRow, sanitizeGrandTotalPinOverride, resolveGrandTotalPinState } from '../hooks/usePivotNormalization';
+import { DEFAULT_CHART_PANEL_ROW_LIMIT, DEFAULT_CHART_PANEL_COLUMN_LIMIT, DEFAULT_CHART_GRAPH_HEIGHT, DEFAULT_FLOATING_CHART_PANEL_HEIGHT, DEFAULT_TABLE_CANVAS_SIZE, VALID_CHART_TYPES, VALID_CHART_SORT_MODES, isValidChartMeasureIds, VALID_CHART_INTERACTION_MODES, VALID_CHART_SERVER_SCOPES, GRAND_TOTAL_ROW_ID, MISSING_PERSISTED_VALUE, normalizeCustomDimensionsValue, applyCustomDimensionsToRows, decorateAvailableFieldsWithCustomDimensions, getPreferredChartOrientation, cloneSerializable, normalizeViewModeValue, normalizeDetailModeValue, normalizeTreeConfigValue, normalizeDetailConfigValue, normalizeLegacyPivotModeValue, normalizeReportDefValue, collectReportFields, normalizeSavedReportsValue, normalizeActiveReportIdValue, clampFloatingChartRect, normalizeChartDefinition, sanitizeChartDefinitions, normalizeLockedChartRequest, sanitizeChartCanvasPanes, normalizeChartServerWindowConfig, coerceTransportNumber, normalizeRuntimeDataEnvelope, clampSidebarWidth, normalizeDecimalPlaces, normalizeDefaultValueFormat, mergeSparseColSchema, isSparseSchemaRangeLoaded, normalizePerformanceConfigValue, buildLargeColumnAdvisory, normalizeRowPinningState, getPinnedSideForRow, sanitizeGrandTotalPinOverride, resolveGrandTotalPinState } from '../hooks/usePivotNormalization';
 const EXPAND_ALL_STATE_KEY = '__ALL__';
 // One stable empty dataset: a fresh `[]` default per render invalidated the client caches and DuckDB registration.
 const EMPTY_DATA = [];
@@ -146,7 +146,7 @@ export function useCoreRuntimeStage(props: any, payloadTransport?: any) {
     sortOptions: stage.sortOptions = {},
     columnVisibility: stage.initialColumnVisibility = {},
     columnOrder: stage.externalColumnOrder = null,
-    decimalPlaces: stage.externalDecimalPlaces = 0,
+    decimalPlaces: stage.externalDecimalPlaces,
     fieldPanelSizes: stage.externalFieldPanelSizes = null,
     defaultValueFormat: stage.externalDefaultValueFormat = '',
     numberGroupSeparator: stage.externalNumberGroupSeparator = DEFAULT_NUMBER_GROUP_SEPARATOR,
@@ -230,7 +230,7 @@ export function useCoreRuntimeStage(props: any, payloadTransport?: any) {
   }), [stage.chartDefaults, stage.initialColFields, stage.normalizedInitialChartServerWindow.scope]);
   stage.initialChartDefinitions = useMemo(() => sanitizeChartDefinitions(stage.chartDefinitions, stage.initialChartDefinition), [stage.chartDefinitions, stage.initialChartDefinition]);
   stage.normalizedInitialFieldPanelSizes = useMemo(() => sanitizeFieldPanelSizes(stage.externalFieldPanelSizes && typeof stage.externalFieldPanelSizes === 'object' ? stage.externalFieldPanelSizes : DEFAULT_FIELD_PANEL_SIZES), [stage.externalFieldPanelSizes]);
-  stage.normalizedInitialDecimalPlaces = useMemo(() => clampDecimalPlaces(stage.externalDecimalPlaces, 0), [stage.externalDecimalPlaces]);
+  stage.normalizedInitialDecimalPlaces = useMemo(() => normalizeDecimalPlaces(stage.externalDecimalPlaces), [stage.externalDecimalPlaces]);
   stage.normalizedInitialDefaultValueFormat = useMemo(() => normalizeDefaultValueFormat(stage.externalDefaultValueFormat), [stage.externalDefaultValueFormat]);
   stage.normalizedEditingConfig = useMemo(() => normalizeEditingConfig(stage.externalEditingConfig), [stage.externalEditingConfig]);
   stage.normalizedInitialNumberGroupSeparator = useMemo(() => normalizeNumberGroupSeparator(stage.externalNumberGroupSeparator), [stage.externalNumberGroupSeparator]);
@@ -672,7 +672,7 @@ export function useCoreRuntimeStage(props: any, payloadTransport?: any) {
   stage.openSparklineDataModalRef.current = stage.setSparklineDataModal;
   stage.lastTableCanvasSizePropRef = useRef(null);
   stage.lastValConfigsPropRef = useRef(null);
-  stage.lastDecimalPlacesPropRef = useRef(null);
+  stage.lastDecimalPlacesPropRef = useRef(stage.normalizedInitialDecimalPlaces);
   stage.lastFieldPanelSizesPropRef = useRef(null);
   stage.lastDefaultValueFormatPropRef = useRef(null);
   stage.lastNumberGroupSeparatorPropRef = useRef(null);
@@ -1350,7 +1350,7 @@ export function useCoreRuntimeStage(props: any, payloadTransport?: any) {
     stage.setMeasureAxis(stage.normalizedInitialMeasureAxis);
   }, [stage.hasExternalMeasureAxis, stage.normalizedInitialMeasureAxis]);
   useEffect(() => {
-    const normalizedExternal = clampDecimalPlaces(stage.externalDecimalPlaces, 0);
+    const normalizedExternal = normalizeDecimalPlaces(stage.externalDecimalPlaces);
     if (normalizedExternal === stage.lastDecimalPlacesPropRef.current) return;
     stage.lastDecimalPlacesPropRef.current = normalizedExternal;
     stage.setDecimalPlaces(normalizedExternal);
@@ -1541,7 +1541,7 @@ export function useCoreRuntimeStage(props: any, payloadTransport?: any) {
     }
     if (restored.columnSizing && typeof restored.columnSizing === 'object') stage.setColumnSizing(restored.columnSizing);
     if (restored.colExpanded && typeof restored.colExpanded === 'object') stage.setColExpanded(restored.colExpanded);
-    if (typeof restored.decimalPlaces === 'number') stage.setDecimalPlaces(restored.decimalPlaces);
+    if (restored.decimalPlaces === null || typeof restored.decimalPlaces === 'number') stage.setDecimalPlaces(restored.decimalPlaces);
     if (typeof restored.defaultValueFormat === 'string') {
       stage.setDefaultValueFormat(normalizeDefaultValueFormat(restored.defaultValueFormat));
     }

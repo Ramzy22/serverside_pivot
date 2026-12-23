@@ -34,7 +34,7 @@ const debugLog = (...args) => {
 import useStickyStyles from '../hooks/useStickyStyles';
 import { useServerSideRowModel } from '../hooks/useServerSideRowModel';
 import { useColumnVirtualizer } from '../hooks/useColumnVirtualizer';
-import { formatDisplayLabel, formatValue, getAllLeafIdsFromColumn, isGroupColumn, stripAggLabelSuffix } from '../utils/helpers';
+import { formatDisplayLabel, formatValue, getAllLeafIdsFromColumn, isGroupColumn, resolveColumnDecimalPlaces, stripAggLabelSuffix } from '../utils/helpers';
 import { useColumnDefs } from '../hooks/useColumnDefs';
 import { findSortSpecifier, isAbsoluteSortSpecifier, normalizeSortingState, resolveColumnSortOptions, updateSortingForColumn } from '../utils/sorting';
 import { useRuntimeChartModels } from '../runtime/useRuntimeChartModels';
@@ -1990,12 +1990,10 @@ export function useViewportRuntimeStage(input, transport, rowEvents?: PivotRowOp
       const matchingCfg = Array.isArray(stage.valConfigs) && typeof stage.matchesSelectedColumnToValueConfig === 'function'
         ? stage.valConfigs.find(cfg => stage.matchesSelectedColumnToValueConfig(colId, cfg)) || null
         : null;
-      const effectiveDec = stage.columnDecimalOverrides && stage.columnDecimalOverrides[colId] !== undefined
-        ? stage.columnDecimalOverrides[colId]
-        : stage.decimalPlaces;
       const effectiveFmt = Object.prototype.hasOwnProperty.call(stage.columnFormatOverrides || {}, colId)
         ? stage.columnFormatOverrides[colId]
         : ((matchingCfg && matchingCfg.format) || stage.defaultValueFormat || null);
+      const effectiveDec = resolveColumnDecimalPlaces(stage.columnDecimalOverrides?.[colId], stage.decimalPlaces, effectiveFmt);
       const effectiveSep = stage.columnGroupSeparatorOverrides && stage.columnGroupSeparatorOverrides[colId] !== undefined
         ? stage.columnGroupSeparatorOverrides[colId]
         : stage.numberGroupSeparator;

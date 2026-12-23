@@ -24,7 +24,7 @@ export {
 export {
     getPreferredChartOrientation, isValidChartMeasureIds, sanitizeChartDefinitionName,
     createChartDefinitionId, cloneSerializable, getOrCreateSessionId, createClientInstanceId,
-    clampSidebarWidth, clampDecimalPlaces, normalizeDefaultValueFormat,
+    clampSidebarWidth, clampDecimalPlaces, normalizeDecimalPlaces, normalizeDefaultValueFormat,
 } from './normalization/common';
 export {
     normalizeViewModeValue, normalizeDetailModeValue, normalizeTreeSourceTypeValue,
