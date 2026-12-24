@@ -208,3 +208,17 @@ def test_an_ancestor_above_the_measure_axis_label_sorts_by_its_own_cell():
             assert [r["path"] for r in execute(query, con.table, strategy=strategy).records()] == expected
     finally:
         _disconnect(con)
+
+
+@pytest.mark.parametrize("backend", ["duckdb", "sqlite"])
+def test_a_cell_sort_on_the_measure_axis_with_closed_groups(backend):
+    """REQ-SORT-004 (found by the oracle property, 2026-12-24; in v0.4.7): for a level below the open groups, the
+    long-form lowering looked for the measure axis's value column in the source, which does not have it."""
+    from pivot_engine.core.ir import SortKey, Unpivot, UnpivotMember
+
+    records = [{"r": "A", "k": "x", "v": 1}, {"r": "B", "k": "y", "v": 2}]
+    axis = Unpivot("mn", "mv", "mk", (UnpivotMember("V", "v", 0),), False)
+    for member in ("x", "absent"):
+        query = PivotQuery(dataset="t", rows=("mn", "r"), measures=(MeasureRef("m", "sum", "mv"),), unpivot=axis,
+                           sort=(SortKey("m", member=(member,)),), columns=("k",), expanded=frozenset())
+        _assert_equal(_run(backend, pa.Table.from_pylist(records), query), _oracle(records, query))

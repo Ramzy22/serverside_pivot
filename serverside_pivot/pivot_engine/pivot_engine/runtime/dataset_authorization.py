@@ -8,6 +8,7 @@ from dataclasses import dataclass, field, replace
 from types import MappingProxyType
 from typing import Any, FrozenSet, Mapping, NoReturn, Optional
 
+from ..core.authority.scope import names_no_rows
 from ..core.identity import CanonicalScalarCodec
 from ..security_events import log_authorization_denied
 from .contracts import RuntimeContractError
@@ -56,7 +57,7 @@ def _scope_values(value: Any) -> tuple[Any, ...]:
     else:
         values = [value]
     if not values or any(
-        item is None or isinstance(item, (dict, list, tuple, set, frozenset))
+        isinstance(item, (dict, list, tuple, set, frozenset)) or names_no_rows(item)
         for item in values
     ):
         raise RowScopeAuthorizationError()

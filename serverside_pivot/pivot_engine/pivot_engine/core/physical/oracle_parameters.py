@@ -205,6 +205,8 @@ class OracleBind(ops.Scalar):  # type: ignore[misc]  # Ibis does not ship type i
 
 
 def literal(value: Any, dtype: Any = None, *, slot: str = "") -> Any:
+    if dtype is None and isinstance(value, int) and abs(value) >= 2**63:  # a sum of integers can be this wide
+        value = Decimal(value)
     if dtype is None and isinstance(value, Decimal) and value.is_finite():
         exp = value.as_tuple().exponent
         scale = -exp if isinstance(exp, int) and exp < 0 else 0

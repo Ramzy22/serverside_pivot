@@ -318,10 +318,13 @@ class PivotFlightServer(fl.FlightServerBase):
             
             # The result is a PyArrow Table.  The grant is bound to dataset
             # access for the query (REQ-SEC-001), not only to the spec.
-            from .core.authority.scope import connections_of, scoped_execution
+            from .core.authority.scope import ScopeError, connections_of, scoped_execution
 
-            with scoped_execution(row_scope, connections=connections_of(self._controller)):
-                table = self._controller.run_pivot_arrow(scoped_spec)
+            try:
+                with scoped_execution(row_scope, connections=connections_of(self._controller)):
+                    table = self._controller.run_pivot_arrow(scoped_spec)
+            except ScopeError as exc:
+                raise fl.FlightUnauthorizedError("Flight dataset access is not authorized.") from exc
             ticket_id = self._store_result(
                 table,
                 table_name=table_name if self._require_auth else None,

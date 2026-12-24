@@ -6,6 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.8] - 2026-12-24
+
+### Security
+
+- With row rules in `claims` mode, a user attribute that is blank, or a list with a blank item, is refused with status 403, as a missing attribute already was. This applies to every route, export, live view and edit. Upgrade if some of your users can have a blank attribute. If you give an adapter users without a dataset policy, their blank attributes are refused too.
+
+### Fixed
+
+- A user attribute that does not fit its column, such as text for a number column, is refused with status 403 and the code `authorization_denied`. It was a server error, and repeated ones could make the server refuse other users for a while.
+- On PostgreSQL, a pivot with a filter works. It was refused with `ssrm_ambiguous_pivot_member`, and a filter's list of values could repeat a value.
+- On PostgreSQL, the average of integer and decimal columns works, and sums and averages keep every digit. Averages failed with a server error or lost digits.
+- On PostgreSQL, a new pivot value becomes a column on the next AG Grid request. The totals included it, but its column never appeared.
+- On PostgreSQL, an adapter created with `backend_uri` works again after the server closes its connection. The new connection has the same settings, and an edit is never sent twice. The engine does not replace a connection that you supplied, or one whose settings were changed with SQL: requests fail with the code `backend_unavailable` until you provide a new one. `docs/OPERATIONS.md` explains this.
+- On PostgreSQL, a query stopped by `statement_timeout` is a timeout: status 504 with the code `query_timeout` on the AG Grid routes. It was a server error.
+- The sum of an integer column can exceed 64 bits. DuckDB answered with a server error. The AG Grid routes send large sums as exact text, as they already did for large integers.
+- On DuckDB, the average of a decimal column is much faster, with the same exact result. A pivot of 1,000 rows took several seconds and now takes about a tenth of a second.
+- On SQLite, sorting by a pivot column works when the value fields are on rows and some groups are closed. It failed with a database error.
+- An AG Grid request for a dataset that the policy allows but the server has not loaded gets status 422 with the code `ssrm_unknown_dataset`. It was a server error.
+- An error in your own service or adapter getter is a server error on the AG Grid routes and `/v1/runtime`. It was reported as `invalid_dataset_parameters`, a fault of the request, and `/v1/runtime` could show its text.
+
+### Changed
+
+- On PostgreSQL, a `numeric` column without a declared scale shows the digits it has, such as `35.1`. It always had nine decimals, such as `35.100000000`. The average of a decimal column has up to 12 more decimals than the column, as on DuckDB.
+- With `return_format="arrow"`, an integer sum that exceeds 64 bits is a `decimal256(39, 0)` column. Sums that fit keep their type.
+- On PostgreSQL and other remote databases except Oracle, the list of pivot columns is read on every request and no longer kept, which adds one small query per pivot request.
+
 ## [0.4.7] - 2026-12-23
 
 ### Security

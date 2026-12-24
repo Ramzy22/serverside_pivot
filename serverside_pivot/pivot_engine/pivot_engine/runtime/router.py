@@ -101,10 +101,15 @@ class RuntimeRequestRouter:
         """Return a stable client error without serializing backend exception text."""
         if isinstance(exc, DatabaseExecutionError):
             return exc.code
+        from ..core.authority.scope import ScopeError
+        from ..core.physical import BackendCapabilityError
+        from ..core.postgres import ConnectionLostError
         from ..transport.core_bridge import CoreUnsupported
 
-        from ..core.physical import BackendCapabilityError
-
+        if isinstance(exc, ConnectionLostError):
+            return "backend_unavailable"
+        if isinstance(exc, ScopeError):  # the grant cannot be applied to this dataset: no row was read
+            return "authorization_denied"
         if isinstance(exc, (CoreUnsupported, BackendCapabilityError)):  # not expressible here: a stable code
             return "unsupported_query"
         return "database_execution_failed"

@@ -49,12 +49,42 @@ objects or session settings that pooled connections cannot reproduce. Other
 Ibis adapters advertise `cancellation_unavailable` when a physical statement
 cannot be interrupted.
 
-PostgreSQL support requires a separate opt-in integration adapter and service
-test. That adapter must target the exact driver connection, issue native
-`cancel()` when available, scope `statement_timeout` to the statement or
-transaction, and prove the connection is usable or discarded after timeout.
-Do not enable PostgreSQL hard deadlines based only on an application-level
-`asyncio.wait_for` wrapper.
+Hard deadlines set by the engine are not available on PostgreSQL. They need an
+adapter that targets the exact driver connection, issues native `cancel()` when
+available, and proves the connection is usable or discarded after a timeout. Do
+not enable them based only on an application-level `asyncio.wait_for` wrapper.
+Use the server's own `statement_timeout`, as described below.
+
+## PostgreSQL
+
+An adapter uses one connection, so its queries run one after the other. Run
+several workers to serve many users at once.
+
+Put session settings in the connection string, not in SQL sent later:
+
+```python
+create_tanstack_adapter(
+    backend_uri="postgresql://reader:password@host/db?options=-c%20statement_timeout%3D30s",
+)
+```
+
+- **Timeouts.** A query stopped by `statement_timeout` is reported as
+  `query_timeout`, with status 504 on the AG Grid routes. The connection stays
+  usable.
+- **Lost connections.** If the server closes a connection that the engine opened
+  from `backend_uri`, the next read opens a new one from the same URI, with the
+  same settings. Only a single read, or the start of an edit, is sent again. An
+  edit that had started fails and is never repeated.
+- **When it does not reconnect.** The engine does not replace a connection that
+  you supplied, or one whose session SQL has changed (`SET`, `set_config`, a
+  temporary table), because the new one could lose a setting such as read-only.
+  Requests fail with the code `backend_unavailable`, status 503 on the AG Grid
+  routes, and the log says why. Create a new adapter, or supply a new connection. The engine cannot see a
+  setting changed inside a stored function that a query calls.
+- **New values.** The AG Grid routes read the pivot columns from the database on
+  each request, so a value inserted by another program appears with the totals.
+  Dash and React pages keep a view for up to `PIVOT_VIEWPORT_CACHE_TTL_SECONDS`
+  (300), figures and columns together.
 
 ## Cloud warehouses
 

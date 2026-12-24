@@ -1,4 +1,4 @@
-"""Who may use a DuckDB backend's native connection, and when.
+"""Who may use a DuckDB or PostgreSQL backend's native connection, and when.
 
 An Ibis DuckDB backend owns one native connection (``backend.con``). It holds one
 transaction and one pending result, so two threads using it at once corrupt each
@@ -16,6 +16,11 @@ frozen inside the driver. Nothing in the package may touch it except through her
 Lock order: an owner must not wait for a table, store or catalog build lock. Run
 cache invalidation after releasing the connection.
 
+PostgreSQL has no cursors that read beside a transaction: one psycopg connection has
+one transaction, and savepoints opened by two threads end in the wrong order. Reads,
+lookups and writes therefore take turns on it. :func:`once_more` handles a connection
+that the server closed (``core.postgres``).
+
 Other backends keep their driver's own rules; these helpers pass them through.
 """
 
@@ -24,11 +29,14 @@ from __future__ import annotations
 import threading
 import weakref
 from contextlib import contextmanager
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 
 from .literals import exact_decimals
+from .postgres import ConnectionLostError, is_postgres, lost, reopen, to_arrow
+from .results import ExactArrowData
 
-__all__ = ["base_lookup", "exclusive", "lookup", "prepare", "read", "read_batches", "session"]
+__all__ = ["base_lookup", "exclusive", "lookup", "once_more", "prepare", "read", "read_batches",
+           "session"]
 
 _OWNER_ATTR = "_pivot_connection_owner"
 _CREATE_LOCK = threading.Lock()
@@ -44,6 +52,9 @@ class _Owner:
 
     def held(self) -> bool:
         return self._depth > 0 and self._thread == threading.get_ident()
+
+    def nested(self) -> bool:
+        return self._depth > 1
 
     def __enter__(self) -> None:
         self._lock.acquire()
@@ -76,11 +87,28 @@ def _owner(backend: Any) -> _Owner:
 @contextmanager
 def exclusive(backend: Any) -> Iterator[None]:
     """Own ``backend``'s native connection (re-entrant)."""
-    if not _is_duckdb(backend):
+    if not _is_duckdb(backend) and not is_postgres(backend):
         yield
         return
     with _owner(backend):
         yield
+
+
+def once_more(backend: Any, statement: Callable[[], Any]) -> Any:
+    """Run a statement that changes nothing (a read, or the ``BEGIN`` of a write) on the connection this thread
+    owns. If the server had closed the connection, run it once more on a new one, when there may be one."""
+    if not is_postgres(backend):
+        return statement()
+    # Inside a transaction the earlier statements are lost with the connection: the caller must know.
+    alone = not _owner(backend).nested() and backend.con.info.transaction_status.name in {"IDLE", "UNKNOWN"}
+    try:
+        return statement()
+    except Exception as exc:
+        if not lost(backend):
+            raise
+        if not alone or not reopen(backend):
+            raise ConnectionLostError() from exc
+    return statement()
 
 
 @contextmanager
@@ -124,16 +152,28 @@ def _read(expr: Any, method: str) -> Any:
         backend = expr._find_backend()
     except Exception:  # noqa: BLE001 - no single backend (in-memory tables only): Ibis decides
         backend = None
+    if is_postgres(backend):
+        with exclusive(backend):
+            return once_more(backend, lambda: to_arrow(backend, expr) if method == "to_pyarrow"
+                             else getattr(expr, method)())
     if not _is_duckdb(backend):
         return getattr(expr, method)()
     if not _owner(backend).held():
         try:
             with session(backend) as view:
-                return getattr(view, method)(expr)
+                return _run(view, expr, method)
         except _catalog_errors():
             pass  # a temporary table lives on the native connection only
     with exclusive(backend):
+        return _run(backend, expr, method)
+
+
+def _run(backend: Any, expr: Any, method: str) -> Any:
+    if method != "to_pyarrow":
         return getattr(backend, method)(expr)
+    # What Ibis's own ``to_pyarrow`` does, except that an integer sum may be wider than its declared type.
+    relation = backend._to_duckdb_relation(expr)
+    return expr.__pyarrow_result__(relation.to_arrow_table(), data_mapper=ExactArrowData)
 
 
 @contextmanager
@@ -173,6 +213,9 @@ def base_lookup(backend: Any, name: str, **location: Any) -> Any:
 
     guard = connection_guard(backend)
     native = guard.raw_table if guard is not None else backend.table
+    if is_postgres(backend):
+        with exclusive(backend):
+            return once_more(backend, lambda: native(name, **location))
     if not _is_duckdb(backend):
         return native(name, **location)
     if not _owner(backend).held():
@@ -192,7 +235,8 @@ def prepare(backend: Any, expr: Any) -> None:
     cursor registers its own in-memory tables. A statement without functions never waits for an owner.
     """
     if not _is_duckdb(backend):
-        backend._run_pre_execute_hooks(expr)
+        with exclusive(backend):
+            backend._run_pre_execute_hooks(expr)
         return
     from ibis.expr.operations import ScalarUDF
 

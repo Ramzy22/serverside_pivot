@@ -367,6 +367,7 @@ def _get_dev_user():
         attributes={} 
     )
 
+from .core.authority.scope import ScopeValueError, names_no_rows
 from .types.pivot_spec import PivotSpec
 
 
@@ -440,12 +441,16 @@ def apply_rls_to_spec(
                 values = list(value)
                 if isinstance(value, (set, frozenset)):
                     values = sorted(values, key=lambda item: str(item))
+                if not values or any(names_no_rows(item) for item in values):
+                    raise ScopeValueError("Row-level access is not authorized.")
                 spec.filters.append({
                     "field": field,
                     "op": "in",
                     "value": values,
                 })
                 continue
+            if names_no_rows(value):
+                raise ScopeValueError("Row-level access is not authorized.")
             spec.filters.append({
                 "field": field,
                 "op": "=",

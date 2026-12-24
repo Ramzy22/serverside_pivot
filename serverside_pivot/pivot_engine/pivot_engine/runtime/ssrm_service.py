@@ -45,8 +45,10 @@ class SsrmRuntimeService:
             accounting_account=account_for_principal(principal),
             dataset_parameters=request.get("datasetParameters"),
         )
+        service = self._runtime_service_getter()
+        service._adapter_getter()  # the application's own code: its errors are not the request's
         try:
-            return self._runtime_service_getter().bind_dataset_parameters(context)
+            return service.bind_dataset_parameters(context)
         except ValueError:
             raise SsrmRequestError("invalid_dataset_parameters", "Invalid dataset parameters.") from None
 
@@ -137,7 +139,10 @@ def register_ssrm_api(app: Any, runtime_service_getter: Callable[[], Any], *, ro
     except ImportError as exc:  # pragma: no cover - optional API dependency
         raise RuntimeError("FastAPI support requires serverside-pivot[api].") from exc
 
+    from ..core.authority.scope import ScopeError
+    from ..core.postgres import ConnectionLostError
     from ..resource_governor import ResourceExhaustedError
+    from ..security_events import log_authorization_denied
     from .dataset_authorization import RuntimeDatasetAuthorizationError
     from .resilience import CircuitBreakerOpen, PivotRequestTimeout
 
@@ -148,27 +153,31 @@ def register_ssrm_api(app: Any, runtime_service_getter: Callable[[], Any], *, ro
     service = SsrmRuntimeService(runtime_service_getter, dataset_authorizer=dataset_authorizer, options=options)
     router = APIRouter(prefix="/" + route_prefix.strip("/"), tags=["pivot-ssrm"])
 
-    async def answer(call: Callable[[], Any]) -> Any:
+    async def answer(call: Callable[[], Any], table: str, user: Any) -> Any:
         try:
             return await call()
         except RuntimeDatasetAuthorizationError as exc:
             return JSONResponse(status_code=403, content={"code": "authorization_denied", "message": str(exc)})
+        except ScopeError:  # the grant cannot be applied, such as text for a number column; the detail is server-side
+            log_authorization_denied(principal=user, table=table, operation="read", reason="row_scope_denied")
+            return JSONResponse(status_code=403, content={
+                "code": "authorization_denied", "message": "Row-level access is not authorized."})
         except SsrmRequestError as exc:
             return JSONResponse(status_code=422, content={"code": exc.code, "message": str(exc)})
         except ResourceExhaustedError as exc:
             return JSONResponse(status_code=503, content={"code": ResourceExhaustedError.code, "message": str(exc)})
-        except CircuitBreakerOpen as exc:  # the backend failed repeatedly: retry after its cooldown
+        except (CircuitBreakerOpen, ConnectionLostError) as exc:  # the backend failed: retry later
             return JSONResponse(status_code=503, content={"code": "backend_unavailable", "message": str(exc)})
         except PivotRequestTimeout as exc:
             return JSONResponse(status_code=504, content={"code": PivotRequestTimeout.code, "message": str(exc)})
 
     @router.post("/{table}/rows")
     async def ssrm_rows(table: str, request: Any = Body(...), user: Any = Depends(current_user_dependency)):
-        return await answer(lambda: service.rows(table, request, principal=user))
+        return await answer(lambda: service.rows(table, request, principal=user), table, user)
 
     @router.post("/{table}/filter-values")
     async def ssrm_filter_values(table: str, request: Any = Body(...), user: Any = Depends(current_user_dependency)):
-        return await answer(lambda: service.filter_values(table, request, principal=user))
+        return await answer(lambda: service.filter_values(table, request, principal=user), table, user)
 
     app.include_router(router)
     return service

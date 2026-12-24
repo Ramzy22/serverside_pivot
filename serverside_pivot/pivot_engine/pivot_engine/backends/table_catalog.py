@@ -44,6 +44,13 @@ class _RawConnection:
         return base_lookup(self._con, name, **location)
 
 
+class DatasetNotRegisteredError(ValueError):
+    """A catalog limited to registered datasets was asked for another one."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__(f"Dataset {name!r} is not registered")
+
+
 class IbisTableCatalog:
     """Registry of lazy Ibis table expressions and cached schema metadata."""
 
@@ -205,7 +212,7 @@ class IbisTableCatalog:
         with self._lock:
             registered = self._registered_tables.get(key)
             if registered is None and self._registered_only:
-                raise ValueError(f"Dataset {key!r} is not registered")
+                raise DatasetNotRegisteredError(key)
             if registered is not None:
                 return registered
 
@@ -278,7 +285,7 @@ class IbisTableCatalog:
         if self.schema_cache_ttl > 0 and not force_refresh:
             with self._lock:
                 if self._registered_only and key not in self._registered_tables:
-                    raise ValueError(f"Dataset {key!r} is not registered")
+                    raise DatasetNotRegisteredError(key)
                 cached = self._schema_cache.get(key)
                 if cached is not None and cached[2] > now:
                     return cached[0], list(cached[1])

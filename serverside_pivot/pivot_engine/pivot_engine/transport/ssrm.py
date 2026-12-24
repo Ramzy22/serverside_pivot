@@ -739,6 +739,17 @@ def _typed(read: Callable[[], Dict[str, Any]]) -> Dict[str, Any]:
         raise SsrmRequestError("ssrm_too_many_pivot_columns", f"more than {exc.at_most} pivot members.") from None
 
 
+def _dataset_families(resolve: Callable[[str], Any], dataset: str) -> Dict[str, str]:
+    from ibis.common.exceptions import TableNotFound
+
+    from ..backends.table_catalog import DatasetNotRegisteredError
+
+    try:
+        return type_families(resolve(dataset))
+    except (TableNotFound, DatasetNotRegisteredError):
+        raise SsrmRequestError("ssrm_unknown_dataset", f"dataset {dataset!r} is not loaded on the server.") from None
+
+
 def read_rows(request: Any, resolve: Callable[[str], Any], *, dataset: str,
               security: Security = _no_security, options: SsrmOptions = SsrmOptions(),
               level_store: Optional[Callable[[Any], Any]] = None) -> Dict[str, Any]:
@@ -750,7 +761,7 @@ def read_rows(request: Any, resolve: Callable[[str], Any], *, dataset: str,
     from ..core import exec as core
 
     def read() -> Dict[str, Any]:
-        families = type_families(resolve(dataset))
+        families = _dataset_families(resolve, dataset)
         server, protected = security(families)
         key = tuple(options.record_keys.get(dataset, ()))
         if any(k not in families for k in key):
@@ -785,7 +796,7 @@ def read_filter_values(request: Any, resolve: Callable[[str], Any], *, dataset: 
     def read() -> Dict[str, Any]:
         body = _Json.obj(request, "the request")
         column = _Json.text(body.get("field"), "field")
-        families = type_families(resolve(dataset))
+        families = _dataset_families(resolve, dataset)
         grid = _Grid({}, families, options, dataset)
         fld = grid.field_of(column)
         if fld is None:

@@ -16,6 +16,7 @@ from dataclasses import replace
 from decimal import Decimal
 from typing import Any, Callable, Dict, Iterable, List, Optional
 
+from ..core.authority.scope import ScopeError
 from ..types.tanstack import TanStackOperation, TanStackRequest
 from ..security import MutationAuthorizationError
 from ..security_events import log_authorization_denied
@@ -38,6 +39,7 @@ from .models import (
 )
 from .mutation_authorization import RuntimeMutationAuthorizer
 from .dataset_authorization import (
+    RowScopeAuthorizationError,
     RuntimeDatasetAuthorizationError,
     RuntimeDatasetAuthorizer,
 )
@@ -711,6 +713,7 @@ class RuntimeHttpGateway:
         # Bind before export jobs and filter options, which do not pass through process_async.
         bind_parameters = getattr(service, "bind_dataset_parameters", None)
         if callable(bind_parameters):
+            service._adapter_getter()  # the application's own code: its errors are not the request's
             try:
                 context = bind_parameters(context)
             except ValueError as exc:
@@ -720,9 +723,12 @@ class RuntimeHttpGateway:
         if kind == "export" and payload.get("action") == "start":
             return self._process_export_job(request, context, state)
         if request["kind"] == "filter_options":
-            result = await self._process_filter_options(
-                service, state, context, _object(request.get("payload"))
-            )
+            try:
+                result = await self._process_filter_options(
+                    service, state, context, _object(request.get("payload"))
+                )
+            except ScopeError as exc:
+                raise RowScopeAuthorizationError() from exc
         else:
             process_async = getattr(service, "process_async", None)
             if callable(process_async):
@@ -731,6 +737,8 @@ class RuntimeHttpGateway:
             else:
                 result = service.process(state, context)
                 result = await result if inspect.isawaitable(result) else result
+            if getattr(result, "message", None) == "authorization_denied":
+                raise RowScopeAuthorizationError()
         response = self._response_from_service(
             result, request=request, context=context, row_fields=state.row_fields
         )
@@ -942,6 +950,13 @@ def register_runtime_http_transport(
             headers["Content-Disposition"] = f'attachment; filename="{safe_filename}"'
         return Response(content=item.body, media_type=item.content_type, headers=headers)
 
+    def _row_scope_denied(user: Any, table: str, operation: str) -> Any:
+        """The grant cannot be applied to the dataset. The reason stays on the server."""
+        log_authorization_denied(principal=user, table=table, operation=operation, reason="row_scope_denied")
+        return JSONResponse(status_code=403, content={
+            "type": "AUTH_REVOKED", "code": "authorization_denied", "message": str(RowScopeAuthorizationError()),
+        })
+
     @router.post("/subscription")
     async def runtime_subscription_command(
         body: Any = Body(...),
@@ -991,6 +1006,8 @@ def register_runtime_http_transport(
                 status_code=403,
                 content={"type": "AUTH_REVOKED", "code": "authorization_denied", "message": str(exc)},
             )
+        except ScopeError:
+            return _row_scope_denied(user, table, dataset_op)
         except SnapshotExpiredError as exc:
             return JSONResponse(
                 status_code=410,
@@ -1063,6 +1080,8 @@ def register_runtime_http_transport(
                 baseline_id=str(baseline_id) if baseline_id else None,
                 known_revision=int(known_rev) if known_rev is not None else None,
             )
+        except ScopeError:
+            return _row_scope_denied(user, table, "read")
         except SnapshotExpiredError as exc:
             return JSONResponse(
                 status_code=410,
