@@ -44,6 +44,7 @@ from pivot_engine.resource_governor import ResourceLimits
 from ..core.authority.scope import run_in_executor_scoped
 from ..core.connection import exclusive, lookup, prepare, read, read_batches
 from ..core.exec import compiled_sql
+from ..core.results import ExactArrowData
 from pivot_engine.backends.execution import (
     CancellationUnavailableError,
     DatabaseExecution,
@@ -490,11 +491,9 @@ class IbisBackend:
                 raise QueryCancelledError()
 
             if ibis_expr is not None:
-                from ibis.backends.duckdb.converter import DuckDBPyArrowData
-
                 result = ibis_expr.__pyarrow_result__(
                     raw_table,
-                    data_mapper=DuckDBPyArrowData,
+                    data_mapper=ExactArrowData,
                 )
             else:
                 result = raw_table

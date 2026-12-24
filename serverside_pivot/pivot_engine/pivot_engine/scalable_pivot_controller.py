@@ -28,6 +28,7 @@ from .cdc.cdc_manager import PivotCDCManager
 from .core.cache import CacheKey, CacheManager, key_for
 from .core.connection import exclusive, read
 from .core.physical.oracle_parameters import OracleCteMode, OracleDatasetParameters, registered_cte_modes
+from .core.results import values as arrow_values
 from .editing.mutation_executor import DatabaseMutationExecutor
 from .execution_locks import TableExecutionLockRegistry
 from .export_executor import PivotExportExecutor
@@ -601,7 +602,7 @@ class ScalablePivotController:
                 return isoformat()
             return value
 
-        column_values = [table.column(column).to_pylist() for column in columns]
+        column_values = [arrow_values(table.column(column)) for column in columns]
         rows = [[normalize_cell(value) for value in row] for row in zip(*column_values)]
         next_cursor = None
         if spec.limit and table.num_rows == spec.limit:  # a full page: continue after it, in the same order

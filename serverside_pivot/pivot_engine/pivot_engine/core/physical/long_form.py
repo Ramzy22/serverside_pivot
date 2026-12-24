@@ -36,6 +36,14 @@ def duck_type(t: Any) -> str:
     return str(DuckDBType.from_ibis(t).sql(dialect="duckdb"))
 
 
+def storage_type(query: PivotQuery, name: str, t: Any) -> str:
+    """The DuckDB type that stores a block's column ``name``. DuckDB adds integers in 128 bits, but Ibis calls the
+    sum int64: a sum, or a running total of one, keeps DuckDB's own width."""
+    sums = {m.alias for m in query.measures if m.agg == "sum"}
+    sums |= {d.alias for d in query.derived if d.func == "cumulative"}
+    return "HUGEINT" if name in sums and t.is_integer() else duck_type(t)
+
+
 def _duck_type(t: Any) -> str:
     return duck_type(t)
 

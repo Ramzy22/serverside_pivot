@@ -11,6 +11,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 
 from .identity import CanonicalScalarCodec
+from .results import values
 
 DEPTH = "__depth"
 ORD = "__ord"  # a row's 0-based position in the whole ordered tree
@@ -49,7 +50,7 @@ def _col_to_pylist(chunked: Any) -> List[Any]:
         for idx in np.flatnonzero(~valid):
             out[int(idx)] = None
         return out
-    return list(arr.to_pylist())
+    return values(arr)
 
 
 def _slice_indices(table: pa.Table, hits: Any) -> pa.Table:

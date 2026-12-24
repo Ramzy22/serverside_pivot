@@ -28,6 +28,7 @@ from .physical.capabilities import refusing_untranslatable
 from .physical.oracle_parameters import bind_values, binding
 from .registry import type_family
 from .rejection import RequestRejected
+from .results import conform
 
 __all__ = ["CatalogTooLarge", "canonical", "clear_compile_cache", "compile_query", "compiled_sql",
            "execute", "execute_async", "fingerprint", "locate_row", "materialize",
@@ -61,8 +62,7 @@ def materialize(expr: Any) -> Any:
         # whereas Ibis applies the expression's public Arrow schema.
         if expr.kind == "read":
             target_schema = expr.schema if expr.schema is not None else expr.expr.schema().to_pyarrow()
-            if result.schema != target_schema:
-                return result.cast(target_schema)
+            return conform(result, target_schema)
         return result
     check_capabilities(expr)
     runner = _RUNNER.get()

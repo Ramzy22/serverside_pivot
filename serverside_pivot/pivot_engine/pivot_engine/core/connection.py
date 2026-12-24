@@ -27,6 +27,7 @@ from contextlib import contextmanager
 from typing import Any, Iterator
 
 from .literals import exact_decimals
+from .results import ExactArrowData
 
 __all__ = ["base_lookup", "exclusive", "lookup", "prepare", "read", "read_batches", "session"]
 
@@ -129,11 +130,19 @@ def _read(expr: Any, method: str) -> Any:
     if not _owner(backend).held():
         try:
             with session(backend) as view:
-                return getattr(view, method)(expr)
+                return _run(view, expr, method)
         except _catalog_errors():
             pass  # a temporary table lives on the native connection only
     with exclusive(backend):
+        return _run(backend, expr, method)
+
+
+def _run(backend: Any, expr: Any, method: str) -> Any:
+    if method != "to_pyarrow":
         return getattr(backend, method)(expr)
+    # What Ibis's own ``to_pyarrow`` does, except that an integer sum may be wider than its declared type.
+    relation = backend._to_duckdb_relation(expr)
+    return expr.__pyarrow_result__(relation.to_arrow_table(), data_mapper=ExactArrowData)
 
 
 @contextmanager

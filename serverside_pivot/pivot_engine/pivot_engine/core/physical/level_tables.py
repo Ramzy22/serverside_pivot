@@ -543,7 +543,7 @@ class LevelTableStore:
                                 col_exprs.append(lf.quote(lf.CELL))
                             else:
                                 m = next(x for x in meaning.measures if x.alias == c)
-                                cast_type = lf.duck_type(block_schema[c])
+                                cast_type = lf.storage_type(meaning, c, block_schema[c])
                                 col_exprs.append(f'CAST({agg_map[m.agg]}({lf.quote(c)}) AS {cast_type})')
                         gb = ', '.join([*(lf.quote(c) for c in meaning.columns), lf.quote(lf.CELL)])
                         ctas_sql = (
@@ -561,12 +561,12 @@ class LevelTableStore:
                         ctas_complete = True
                         ctas_rows = inserted
                 else:
-                    columns = ", ".join(f'{lf.quote(k)} {lf.duck_type(t)}'
+                    columns = ", ".join(f'{lf.quote(k)} {lf.storage_type(meaning, k, t)}'
                                         for k, t in block_schema.items())
                     materialize(BoundStatement(proof, f'CREATE TABLE {target} ({columns})', kind="create",
                                                target=self.backend, verified_capabilities=True))
             else:
-                columns = ", ".join(f'{lf.quote(k)} {lf.duck_type(t)}'
+                columns = ", ".join(f'{lf.quote(k)} {lf.storage_type(meaning, k, t)}'
                                     for k, t in block_schema.items())
                 materialize(BoundStatement(proof, f'CREATE TABLE {target} ({columns})', kind="create",
                                            target=self.backend, verified_capabilities=True))
@@ -845,7 +845,7 @@ class LevelTableStore:
             self._ensure_schema(blocks[max(depth, 1)].relation)
             name = "s_" + uuid.uuid4().hex
             out_schema = si.schema(query, block_schema)
-            columns = ", ".join(f'{lf.quote(k)} {lf.duck_type(t)}' for k, t in out_schema.items())
+            columns = ", ".join(f'{lf.quote(k)} {lf.storage_type(query, k, t)}' for k, t in out_schema.items())
             proof = blocks[max(depth, 1)].relation
             try:
                 materialize(BoundStatement(proof, f'CREATE TABLE {self._table_ref(name)} ({columns})',

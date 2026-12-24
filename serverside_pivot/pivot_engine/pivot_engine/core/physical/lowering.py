@@ -8,9 +8,11 @@ a lowering (or the reverse) can never ship.
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Any, Callable, Dict, Optional
 
 import ibis
+import ibis.expr.datatypes as dt
 
 from ..registry import REGISTRY, Registry
 from .capabilities import backend_name
@@ -30,61 +32,73 @@ def _duck_mod(a: int, b: int) -> int:  # type: ignore[empty-body]
     """DuckDB integer remainder with dividend sign (preserves HUGEINT when given HUGEINT operands)."""
 
 
+@ibis.udf.scalar.builtin(name="factorial")  # type: ignore[untyped-decorator]  # Ibis decorators are untyped
+def _duck_factorial(a: int) -> int:  # type: ignore[empty-body]
+    """DuckDB's factorial: a constant HUGEINT, a type Ibis cannot name."""
+
+
+@ibis.udf.scalar.builtin(name="lpad")  # type: ignore[untyped-decorator]  # Ibis decorators are untyped
+def _duck_lpad(text: str, width: int, fill: str) -> str:  # type: ignore[empty-body]
+    """DuckDB's lpad. Ibis spells its own with five copies of ``text``."""
+
+
+@ibis.udf.scalar.builtin(name="left")  # type: ignore[untyped-decorator]  # Ibis decorators are untyped
+def _duck_left(text: str, width: int) -> str:  # type: ignore[empty-body]
+    """DuckDB's left. Ibis spells its own with two copies of ``text``."""
+
+
+@ibis.udf.scalar.builtin(name="div", signature=(  # type: ignore[untyped-decorator]
+    (dt.decimal, dt.decimal), dt.Decimal(38, 0)))
+def _postgres_div(a: Any, b: Any) -> Any:
+    """PostgreSQL's exact integer quotient of two numerics."""
+
+
 def widened_decimal_scale(precision: Optional[int], scale: int) -> int:
     """Preserve the input integer range and add up to 12 fractional digits within precision 38."""
     eff_precision = precision if precision is not None else 38
     return scale + min(12, max(0, 38 - eff_precision))
 
 
+def _signed_decimal(total: Any, magnitude: Any, dtype: Any, scale: int) -> Any:
+    """``magnitude / 10**scale`` with the sign of ``total``, as DECIMAL(38, scale). Multiplying by the power of
+    ten is exact; a decimal division is not."""
+    signed = (magnitude * (total < 0).ifelse(-1, 1)).cast(dt.Decimal(38, 0))
+    if scale:
+        signed = signed * ibis.literal(format(Decimal(1).scaleb(-scale), "f")).cast(dt.Decimal(38, scale))
+    return signed.cast(dtype.copy(precision=38, scale=scale))
+
+
 def _duckdb_decimal_avg(col: Any, dtype: Any) -> Any:
     """Exact fixed-point decimal AVG on DuckDB (avoids DuckDB's lossy DOUBLE AVG(DECIMAL)).
 
     Matches Oracle's widened NUMBER(38, scale + min(12, max(0, 38 - precision))) with
-    round-half-away-from-zero semantics.
+    round-half-away-from-zero semantics. Each step repeats the aggregates it uses, and a level can hold
+    hundreds of these: keep the formula short, or compiling it takes longer than running it.
     """
     scale = int(dtype.scale)
     target_scale = widened_decimal_scale(dtype.precision, scale)
-    extra = target_scale - scale
-    pow_e = 10**extra
-
+    one = _duck_factorial(1)  # a HUGEINT: arithmetic with it is 128-bit
     total = col.sum()
-    cnt = col.count()
-    # In DuckDB, SUM(BIGINT) evaluates in HUGEINT (128-bit exact integer).
-    zero_h = col.notnull().ifelse(ibis.literal(0, type="int64"), ibis.literal(0, type="int64")).sum().coalesce(0)
-    abs_digits = total.abs().cast("string").replace(".", "").lpad(39, "0")
-    ten13 = ibis.literal(10**13, type="int64") + zero_h
-    h0 = abs_digits.substr(0, 13).cast("int64") + zero_h
-    h1 = abs_digits.substr(13, 13).cast("int64") + zero_h
-    h2 = abs_digits.substr(26, 13).cast("int64") + zero_h
-    abs_u = (h0 * ten13 + h1) * ten13 + h2
+    digits = _duck_lpad(total.abs().cast("string").replace(".", ""), 38, "0")  # total * 10**scale
+    units = (_duck_left(digits, 19).cast("uint64") * one * ibis.literal(10**19, type="uint64")
+             + digits.right(19).cast("uint64"))
+    n = col.count().nullif(0) * one
+    widen = ibis.literal(10 ** (target_scale - scale), type="int64")
+    # units * widen can exceed 128 bits; the whole part and the remainder do not.
+    magnitude = _duck_div(units, n) * widen + _duck_div(_duck_mod(units, n) * 2 * widen + n, n * 2)
+    return _signed_decimal(total, magnitude, dtype, target_scale)
 
-    n = cnt.nullif(0) + zero_h
-    q = _duck_div(abs_u, n)
-    r = _duck_mod(abs_u, n)
-    pe = ibis.literal(pow_e, type="int64") + zero_h
-    frac_num = r * pe
-    frac_q = _duck_div(frac_num, n)
-    frac_r = _duck_mod(frac_num, n)
-    two = ibis.literal(2, type="int64") + zero_h
-    one = ibis.literal(1, type="int64") + zero_h
-    round_up = (frac_r * two >= n).ifelse(one, zero_h)
-    scaled_abs = q * pe + frac_q + round_up
 
-    sign = ((total < 0) & (scaled_abs > zero_h)).ifelse("-", "")
-    if target_scale == 0:
-        formatted = sign + scaled_abs.cast("string")
-    else:
-        pt = one
-        rem = target_scale
-        while rem > 0:
-            step = min(18, rem)
-            pt = pt * (ibis.literal(10**step, type="int64") + zero_h)
-            rem -= step
-        whole = _duck_div(scaled_abs, pt).cast("string")
-        frac = _duck_mod(scaled_abs, pt).cast("string").lpad(target_scale, "0")
-        formatted = sign + whole + "." + frac
-    target_type = dtype.copy(precision=38, scale=target_scale)
-    return (cnt == 0).ifelse(ibis.null().cast(target_type), formatted.cast(target_type))
+def _postgres_decimal_avg(col: Any, dtype: Any) -> Any:
+    """The same value on PostgreSQL, whose AVG(numeric) keeps about 16 significant digits."""
+    target_scale = widened_decimal_scale(dtype.precision, int(dtype.scale))
+    total = col.sum()
+    n = col.count().nullif(0).cast(dt.Decimal(38, 0))
+    doubled = total.abs() * 2
+    for digits in (target_scale // 2, target_scale - target_scale // 2):  # 10**38 is not a DECIMAL(38, 0)
+        doubled = doubled * ibis.literal(10**digits, type=dt.Decimal(38, 0))
+    magnitude = _postgres_div(doubled + n, n * 2)
+    return _signed_decimal(total, magnitude, dtype, target_scale)
 
 
 def _sum(col: Any, _t: Any, _m: Any) -> Any:
@@ -106,6 +120,8 @@ def _avg(col: Any, t: Any, _m: Any) -> Any:
             return col.mean().cast(col_dtype.copy(precision=38, scale=scale))
         if name == "duckdb":
             return _duckdb_decimal_avg(col, col_dtype)
+        if name == "postgres":
+            return _postgres_decimal_avg(col, col_dtype)
     return col.mean()
 
 

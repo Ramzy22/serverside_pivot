@@ -180,7 +180,7 @@ def sql(query: PivotQuery, depth: int, tables: Dict[int, str], block_schema: Any
                 aggregate = f"sum({v})" if d.func == "cumulative" else f"avg({v}::DOUBLE)"
                 val = (f"{aggregate} OVER ({siblings}ORDER BY o.{_ORDER} ROWS BETWEEN "
                        f"{bound(lo, True)} AND {bound(hi, False)})")
-            out_type = lf.duck_type(derived_type(q, d.func, d.of, block_schema))
+            out_type = lf.storage_type(q, d.alias, derived_type(q, d.func, d.of, block_schema))
             expressions.append(f"CAST({val} AS {out_type}) AS {quote(d.alias)}")
         ctes.append("d AS (SELECT o.*, " + ", ".join(expressions) + f" FROM o{derived_join})")  # nosec B608
         last = "d"
