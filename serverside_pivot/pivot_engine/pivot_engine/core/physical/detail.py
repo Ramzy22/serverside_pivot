@@ -12,7 +12,7 @@ from __future__ import annotations
 from typing import Any, List, Tuple
 
 from ..ir import DetailQuery, DistinctQuery
-from .union_all import _member_condition, filtered, magnitude_ties, sort_terms
+from .union_all import _member_condition, distinct_rows, filtered, magnitude_ties, sort_terms
 
 __all__ = ["lower_detail", "lower_distinct", "lower_records"]
 
@@ -68,7 +68,7 @@ def lower_distinct(query: DistinctQuery, relation: Any) -> Tuple[Any, Any]:
     if query.search:
         col = table[query.column]
         table = table.filter(col.cast("string").lower().contains(query.search.lower()).fill_null(False))
-    values = table.select(query.column).distinct()
+    values = distinct_rows(table, [query.column])
     page = values.order_by([values[query.column].isnull().ifelse(1, 0), values[query.column].asc()])
     if query.window.limit is not None or query.window.offset:
         page = page.limit(query.window.limit, offset=query.window.offset)

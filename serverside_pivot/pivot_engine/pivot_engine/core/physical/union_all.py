@@ -28,7 +28,8 @@ from .oracle_parameters import literal as engine_literal
 from .oracle_parameters import membership
 from .parameters import ParentPaths
 
-__all__ = ["AggregateProvider", "DEPTH", "LevelAggregate", "ORD", "Restriction", "TOTAL", "build", "filtered",
+__all__ = ["AggregateProvider", "DEPTH", "LevelAggregate", "ORD", "Restriction", "TOTAL", "build",
+           "distinct_rows", "filtered",
            "lower", "output_columns",
            "ordered_tree", "restrict", "tree", "tree_of", "windowed"]
 
@@ -434,6 +435,14 @@ def filtered(relation: Any, query: Any) -> Any:
     """E0 before measure filters: the prepared relation with the row filters applied."""
     relation = prepared(relation, query)
     return relation.filter([_predicate(relation, p) for p in query.filters]) if query.filters else relation
+
+
+def distinct_rows(relation: Any, columns: Sequence[str]) -> Any:
+    """The distinct combinations of ``columns``: groups, not ``.distinct()``.
+
+    When a filtered ``SELECT DISTINCT`` is then ordered, Ibis 12 adds every column of the source to the
+    DISTINCT on PostgreSQL, Oracle, Snowflake, BigQuery and others, so a member came back once per record."""
+    return relation.group_by(list(columns)).aggregate()
 
 
 def _semi_join_on_keys(left: Any, right: Any, keys: Sequence[str]) -> Any:

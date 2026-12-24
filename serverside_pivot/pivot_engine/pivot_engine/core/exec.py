@@ -532,7 +532,7 @@ def _column_members(query: PivotQuery, resolve: Resolver, *, limit: Optional[int
     its member order (REQ-DIM-006).  ``offset``/``limit`` select a column
     window.  The result feeds ``PivotQuery.column_members``.
     """
-    from .physical.union_all import DEPTH, filtered, magnitude_ties, sort_terms, tenor_days
+    from .physical.union_all import DEPTH, distinct_rows, filtered, magnitude_ties, sort_terms, tenor_days
 
     relation = source_relation(resolve, query.dataset)
     schema = relation.schema()
@@ -543,7 +543,7 @@ def _column_members(query: PivotQuery, resolve: Resolver, *, limit: Optional[int
     keyed = axis is not None and axis.label in query.columns  # REQ-DIM-006: the label orders by member order
     extra = [axis.key] if keyed and axis is not None else []
     e0 = filtered(relation, query)
-    source = e0.select(*query.columns, *extra).distinct()
+    source = distinct_rows(e0, [*query.columns, *extra])
     by_field: Dict[str, ColumnOrder] = {o.field: o for o in order if o.field in query.columns}
     aliases = {m.alias for m in query.measures} | {d.alias for d in query.derived}
 

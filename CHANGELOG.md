@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - A user attribute that does not fit its column, such as text for a number column, is refused with status 403 and the code `authorization_denied`. It was a server error, and repeated ones could make the server refuse other users for a while.
+- On PostgreSQL, a pivot with a filter works. It was refused with `ssrm_ambiguous_pivot_member`, and a filter's list of values could repeat a value.
 - The sum of an integer column can exceed 64 bits. DuckDB answered with a server error. The AG Grid routes send large sums as exact text, as they already did for large integers.
 - On DuckDB, the average of a decimal column is much faster, with the same exact result. A pivot of 1,000 rows took several seconds and now takes about a tenth of a second.
 
