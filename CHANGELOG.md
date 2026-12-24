@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A user attribute that does not fit its column, such as text for a number column, is refused with status 403 and the code `authorization_denied`. It was a server error, and repeated ones could make the server refuse other users for a while.
 - On PostgreSQL, a pivot with a filter works. It was refused with `ssrm_ambiguous_pivot_member`, and a filter's list of values could repeat a value.
 - On PostgreSQL, the average of integer and decimal columns works, and sums and averages keep every digit. Averages failed with a server error or lost digits.
+- On PostgreSQL, a new pivot value becomes a column on the next AG Grid request. The totals included it, but its column never appeared.
 - On PostgreSQL, an adapter created with `backend_uri` works again after the server closes its connection. The new connection has the same settings, and an edit is never sent twice. The engine does not replace a connection that you supplied, or one whose settings were changed with SQL: requests fail with the code `backend_unavailable` until you provide a new one. `docs/OPERATIONS.md` explains this.
 - On PostgreSQL, a query stopped by `statement_timeout` is a timeout: status 504 with the code `query_timeout` on the AG Grid routes. It was a server error.
 - The sum of an integer column can exceed 64 bits. DuckDB answered with a server error. The AG Grid routes send large sums as exact text, as they already did for large integers.
@@ -24,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - On PostgreSQL, a `numeric` column without a declared scale shows the digits it has, such as `35.1`. It always had nine decimals, such as `35.100000000`. The average of a decimal column has up to 12 more decimals than the column, as on DuckDB.
 - With `return_format="arrow"`, an integer sum that exceeds 64 bits is a `decimal256(39, 0)` column. Sums that fit keep their type.
+- On PostgreSQL and other remote databases except Oracle, the list of pivot columns is read on every request and no longer kept, which adds one small query per pivot request.
 
 ## [0.4.7] - 2026-12-23
 

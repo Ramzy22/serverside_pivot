@@ -159,6 +159,24 @@ def test_a_pivot_with_a_filter_has_each_member_once(client):
     assert (north["Q1_amount"], north["Q2_amount"]) == ("10.10", "5.00")
 
 
+def test_a_new_member_becomes_a_column_and_agrees_with_the_totals(client, admin):
+    assert client.ask(**PIVOT)["pivotResultFields"] == ["Q1_amount", "Q2_amount"]
+    admin.execute(f"INSERT INTO {client.table} (region, quarter, amount) VALUES ('N', 'Q3', 100)")
+    answer = client.ask(**PIVOT)
+    assert answer["pivotResultFields"] == ["Q1_amount", "Q2_amount", "Q3_amount"]
+    assert answer["grandTotalData"]["Q3_amount"] == "100.00"
+    assert answer["grandTotalData"]["amount"] == "127.97"
+    admin.execute(f"DELETE FROM {client.table} WHERE quarter = 'Q1'")
+    assert client.ask(**PIVOT)["pivotResultFields"] == ["Q2_amount", "Q3_amount"]
+
+
+def test_case_insensitive_filters_see_new_spellings(client, admin):
+    same = {"filterModel": {"region": {"filterType": "text", "type": "equals", "filter": "n"}}, "rowGroupCols": []}
+    before = client.ask(**same)["rowCount"]
+    admin.execute(f"INSERT INTO {client.table} (region) VALUES ('n')")
+    assert client.ask(**same)["rowCount"] == before + 1
+
+
 def test_filter_values_are_listed_once(client):
     response = client.http.post(f"/v1/ssrm/{client.table}/filter-values", json={"field": "quarter", **SOME})
     assert response.status_code == 200, response.text

@@ -81,6 +81,10 @@ create_tanstack_adapter(
   Requests fail with the code `backend_unavailable`, status 503 on the AG Grid
   routes, and the log says why. Create a new adapter, or supply a new connection. The engine cannot see a
   setting changed inside a stored function that a query calls.
+- **New values.** The AG Grid routes read the pivot columns from the database on
+  each request, so a value inserted by another program appears with the totals.
+  Dash and React pages keep a view for up to `PIVOT_VIEWPORT_CACHE_TTL_SECONDS`
+  (300), figures and columns together.
 
 ## Cloud warehouses
 

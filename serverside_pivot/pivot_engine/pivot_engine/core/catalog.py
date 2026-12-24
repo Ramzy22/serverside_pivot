@@ -28,10 +28,15 @@ def store_for(backend: Any) -> CatalogStore:
 
 class CatalogStore:
     def __init__(self, backend: Any, budget: int = 32 * 1024 * 1024) -> None:
+        from .physical.capabilities import level_tables
+
         self.backend = backend
         self.lock = threading.RLock()
         self.cache = CacheManager(budgets={"catalog": budget})
         self.revisions: Dict[str, int] = {}
+        # Totals are read from the source every time. Beside them, a catalog may be kept only where the engine
+        # knows when it goes stale: its own writes (DuckDB), or an expiry (Oracle, ``refresh_oracle_dataset``).
+        self.keeps = level_tables(backend) or getattr(backend, "name", "") == "oracle"
         self.generation = 0  # every invalidation, of one dataset or all: guards publishing (``get``)
 
     def invalidate(self, dataset: Optional[str] = None) -> None:
@@ -47,10 +52,12 @@ class CatalogStore:
 
     def get(self, query: PivotQuery, relation: Any, identity: str, compute: Callable[[], Any],
             keep: Callable[[Any], bool] = lambda _data: True) -> Any:
-        """The cached catalog entry, else ``compute()``: published if ``keep`` accepts it (a bounded probe
-        keeps only a complete catalog) and no invalidation ran while it was computed. The engine read runs
-        outside the lock, so an invalidation never waits on it, and a result read before an invalidation is
+        """The cached catalog entry (where ``keeps``), else ``compute()``: published if ``keep`` accepts it (a
+        bounded probe keeps only a complete catalog) and no invalidation ran while it was computed. The engine
+        read runs outside the lock, so an invalidation never waits on it, and a result read before an invalidation is
         never published after it (it could predate the change the invalidation announces)."""
+        if not self.keeps:
+            return compute()
         with self.lock:
             key = self._key(query, relation, identity)
             entry = self.cache.get(key)
