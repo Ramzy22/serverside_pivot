@@ -39,12 +39,13 @@ OFFERS = [("skills/", "Skills"), ("support/", "Support"), ("services/", "Service
 # Each label is a link to its main page, with a menu beside it.
 MENUS = [
     ("skills/", "AI &amp; Skills", [("skills/", "All skills", "Free and $5"), ("ai/#skill", "Developer skill", "Build features in your app"),
-                                    ("ai/#prompts", "Prompts", "Copy one and start"), ("plugin/", "File to dashboard", "Install the free plugin")]),
+                                    ("ai/#prompts", "Prompts", "Copy one and start"), ("plugin/", "File to dashboard", "Install the free plugin"),
+                                    ("chat-app/", "Chat app", "A pivot in Claude or ChatGPT")]),
     ("support/", "Support &amp; Enterprise", [("support/", "Compare support", "Find the one that fits"), ("services/", "Services", "We solve it with you"),
                                               ("ag-grid/pilot/", "AG Grid pilot", "Three requests, fixed price"), ("enterprise/", "Enterprise", "Security, limits and scaling")]),
 ]
-# Plugin directories link here and do not allow a link to anything on sale, so this page leaves OFFERS out.
-NO_OFFERS = {"plugin/"}
+# Plugin directories link here and do not allow a link to anything on sale, so these pages leave OFFERS out.
+NO_OFFERS = {"plugin/", "chat-app/"}
 FOOTER = [
     ("Get Started", MENU),
     ("Product", [(STREAMLIT_DEMO, "Live demo"), ("csv-pivot-table/", "CSV pivot table"), *NAV[:-1], ("live-analytics/", "Live analytics"), ("enterprise/", "Enterprise")]),

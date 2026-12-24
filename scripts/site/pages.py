@@ -586,7 +586,7 @@ AI = Page(
     + band("Prompts to copy", "", steps([(t, "", f'<div class="code prompt"><button class="copy" type="button">Copy</button><pre tabindex="0"><code>{esc(p)}</code></pre></div>') for t, p in PROMPTS]), "prompts")
     + band("Files for language models", "", links([
         ("{{ROOT}}llms.txt", "llms.txt", "A short map of this website."), ("{{ROOT}}llms-full.txt", "llms-full.txt", "The README, the AG Grid guide and the operations guide in one file."), ("{{ROOT}}skill/SKILL.md", "SKILL.md", "The integration skill.")])
-           + '<p class="note" style="margin-top:24px">There is no MCP server yet.</p>'))
+           + '<p class="note" style="margin-top:24px">To see a pivot inside a chat, use the <a href="{{ROOT}}chat-app/">app for Claude and ChatGPT</a>.</p>'))
 
 # The plugin directories of Claude and OpenAI link to this page, so it shows no price and no offer.
 SKILLS = "https://github.com/serversidepivot/serverside-pivot-skills"
@@ -611,10 +611,37 @@ PLUGIN = Page(
     + band("Support", "", f'<div class="prose"><p><a href="{SKILLS}/issues">Open an issue on GitHub</a>. Please describe the problem with made-up data.</p></div>', "support")
     + band("Terms", "", '<div class="prose"><p>Free and open source, under the MIT licence, without warranty.</p></div>', "terms"))
 
+# The app directories of Claude and OpenAI link to this page too: no price and no offer here either.
+APP_URL = "https://serverside-pivot.serversidepivot.workers.dev/mcp"
+CHAT_APP = Page(
+    "chat-app/", "Pivot table app for Claude and ChatGPT | ServerSide Pivot",
+    "Show records as an interactive pivot table inside Claude or ChatGPT: open groups, sort, filter, chart and export to Excel. Setup, privacy, support and terms.",
+    "Chat app", "A pivot table, inside your chat.",
+    "Ask Claude or ChatGPT for a pivot. Open the groups, sort, filter, chart and export to Excel without leaving the conversation.",
+    offer="Open source engine. No account needed.",
+    actions=btn("#use", "Add the app") + btn("#privacy", "Privacy", "line"),
+    body=band("Add it, then ask", "It works where Claude or ChatGPT accepts a custom MCP server.", steps([
+        ("Add this address", "In Claude, add a custom connector. In ChatGPT, open Plugins, then Add custom MCP server. Choose no authentication.", command(APP_URL)),
+        ("Give it records", "Paste them, or ask about records already in the chat. The limit is 2,000 records.", command("Show these sales as a pivot by region, then product, with the total amount.")),
+        ("Or open a file", "Choose a CSV or Excel file in the pivot itself. It shows the first 100,000 rows.", command("Open an empty pivot so I can load my own file."))]), "use")
+    + band("If something looks wrong", "", steps([
+        ("A column cannot be added up", "It holds text, such as an amount with a currency sign. Ask for numbers only.", ""),
+        ("The pivot does not appear", "Ask again and name ServerSide Pivot. The app needs a version of Claude or ChatGPT that shows interactive apps.", ""),
+        ("Too many records", "Open the file in the pivot instead of pasting it.", "")]), "help")
+    + band("Privacy", "The app has no account, no analytics and no database. It does not keep your records.", '''<ul class="facts">
+<li><b>What our server receives</b><span>The title, the column names, the records and the settings that Claude or ChatGPT sends to show your pivot. It uses them to check the request and work out the totals.</span></li>
+<li><b>Files you open</b><span>A CSV or Excel file that you open in the pivot is read in your browser. It is not sent to our server.</span></li>
+<li><b>How long we keep it</b><span>We do not store your records. They are gone when the answer is sent.</span></li>
+<li><b>Who else handles data</b><span>Cloudflare runs our server. Like any host, it handles connection data such as IP addresses to deliver and protect the service, under its own privacy policy, and shows us request counts. Claude or ChatGPT handles your conversation under its provider's terms. We sell and share nothing.</span></li>
+<li><b>Your choices</b><span>Do not send records you do not want to share: open them as a file instead. Remove the app in Claude or ChatGPT to stop using it. Delete the conversation there to remove what it holds.</span></li>
+<li><b>Questions</b><span>Write to <a href="mailto:serversidepivot@gmail.com">serversidepivot@gmail.com</a>. Policy of 24 December 2026.</span></li></ul>''', "privacy")
+    + band("Support", "", f'<div class="prose"><p>Write to <a href="mailto:serversidepivot@gmail.com">serversidepivot@gmail.com</a>, or <a href="{GH}/issues">open an issue on GitHub</a>. Please describe the problem with made-up data.</p></div>', "support")
+    + band("Terms", "", '<div class="prose"><p>The app is provided by ServerSide Pivot Labs as it is, without warranty. Check the figures before you rely on them. Do not use it to break the law or to disturb the service. The pivot engine is open source, under the MIT licence.</p></div>', "terms"))
+
 # The skills on sale at Agensi. An empty address shows "Coming soon" and no button: fill it in once the skill can be bought.
 AGENSI_FREE = "https://www.agensi.io/skills/file-to-pivot-dashboard-csv-excel-parquet"
-AGENSI_COMPARE = ""
-AGENSI_SQL = ""
+AGENSI_COMPARE = "https://www.agensi.io/skills/compare-two-datasets-find-what-changed"
+AGENSI_SQL = "https://www.agensi.io/skills/sql-to-bi-dashboard-for-postgresql"
 
 
 def buy(href: str, name: str) -> str:
@@ -760,4 +787,4 @@ SUPPORT = Page(
         ("You keep the code", "What you get is yours to run and change.")])
     + end("Not sure what you need?", btn(PILOT_CONTACT, "Ask us"), btn("{{ROOT}}docs/", "Start for free", "line")))
 
-PAGES = [HOME, DATABASE_GUIDE, RUN_ANYWHERE, STREAMLIT, DASH, REACT, AGGRID, PILOT, BENCHMARKS, LIVE, ENTERPRISE, EXAMPLES_PAGE, DOCS, DUCKDB, CSV, COMPARE_AG, COMPARE_PSP, AI, PLUGIN, SUPPORT, SKILLS_PAGE, SERVICES]
+PAGES = [HOME, DATABASE_GUIDE, RUN_ANYWHERE, STREAMLIT, DASH, REACT, AGGRID, PILOT, BENCHMARKS, LIVE, ENTERPRISE, EXAMPLES_PAGE, DOCS, DUCKDB, CSV, COMPARE_AG, COMPARE_PSP, AI, PLUGIN, CHAT_APP, SUPPORT, SKILLS_PAGE, SERVICES]
