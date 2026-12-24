@@ -103,17 +103,24 @@ def verify_clean_python_install(
     pypi_package: str,
     version: str,
     work_dir: Path,
+    attempts: int = 10,
+    retry_seconds: float = 30,
 ) -> dict[str, str]:
     """Create an isolated venv, install from PyPI, and verify version + imports."""
     venv_dir = work_dir / "py-clean-venv"
     subprocess.run([sys.executable, "-m", "venv", str(venv_dir)], check=True)
     py = _venv_python(venv_dir)
 
-    subprocess.run(
-        [str(py), "-m", "pip", "install", "--quiet", "--no-cache-dir", f"{pypi_package}=={version}"],
-        cwd=work_dir,
-        check=True,
-    )
+    # The index that pip reads can list a new version minutes after the JSON API does (0.4.8 failed here).
+    for attempts_left in reversed(range(attempts)):
+        installed = subprocess.run(
+            [str(py), "-m", "pip", "install", "--quiet", "--no-cache-dir", f"{pypi_package}=={version}"],
+            cwd=work_dir,
+            check=not attempts_left,
+        )
+        if installed.returncode == 0:
+            break
+        time.sleep(retry_seconds)
     base_probe = (
         "import importlib.metadata as md, json, serverside_pivot, pivot_engine; "
         "from pivot_engine.runtime import PivotServiceResponse; "

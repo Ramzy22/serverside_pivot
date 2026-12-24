@@ -229,6 +229,12 @@ def _formula(e: Any, table: Any, plan: LogicalPlan, keys: Sequence[str], conditi
         return _lower(m, table, plan, keys, condition, cell).cast("float64")
     if e.op in {"round", "pow"}:
         x = _formula(args[0], table, plan, keys, condition, cell)
+        if e.op == "round" and backend_name(table) == "postgres":
+            # Its ROUND takes digits only for a numeric, and reads a double as 15 digits. For r >= 0, half up is
+            # floor(2r) - floor(r), exactly. From 2**52 on, a double is an integer, and scaling it could overflow.
+            power = 10.0 ** int(args[1])
+            half_up = x.sign() * (_floor(x.abs() * (2 * power)) - _floor(x.abs() * power)) / power
+            return ibis.ifelse(x.abs() >= 2.0**52, x, half_up)
         if e.op == "round":
             return _round(x, ibis.literal(int(args[1]), type="int32"))
         exponent = float(args[1])

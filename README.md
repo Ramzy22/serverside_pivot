@@ -440,6 +440,10 @@ Run `python examples/demo_clientside_version.py` to compare both modes, or see t
 | **Exports** | **CSV and XLSX** downloads with progress and cancel. The clipboard carries **TSV and HTML**. [Export limits](docs/OPERATIONS.md#export-contract-and-release-qualification) |
 | **Code quality** | Strict TypeScript across the frontend, with `checkJs` on every JavaScript file, and [207 browser cases](docs/flagship-functionality-certification.md) |
 
+## Who makes it
+
+Built and maintained by [ServerSide Pivot Labs](https://github.com/serversidepivot). Contact: serversidepivot@gmail.com.
+
 ## License
 
 [MIT](LICENSE). Release notes are in the [changelog](CHANGELOG.md), and security reports go through [SECURITY.md](SECURITY.md).
