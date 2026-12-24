@@ -37,7 +37,7 @@ Add a `Page` to `PAGES` in `pages.py`, run `build.py social-cards`, then link to
 gh workflow run website.yml --repo serversidepivot/serversidepivot.github.io
 ```
 
-`.github/workflows/pages.yml` builds the site on every pull request that touches these inputs. From `master` it publishes the old address, https://ramzy22.github.io/serverside_pivot/, whose pages lead to the new one (`build.py moved`).
+`.github/workflows/pages.yml` builds the site on every pull request that touches these inputs. The old address, https://ramzy22.github.io/serverside_pivot/, is served by [ramzy22.github.io](https://github.com/Ramzy22/ramzy22.github.io), whose pages lead to the new one.
 
 The build needs the contact address in `PILOT_CONTACT`, such as `mailto:name@example.com`.
 

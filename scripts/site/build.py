@@ -343,27 +343,6 @@ location.replace(['file', 'cloud'].includes(view) ? `../embed/${{view}}/` : url.
     print(f"{len(PAGES)} pages written to {out}")
 
 
-def build_moved(out: Path) -> None:
-    """The old address, https://ramzy22.github.io/serverside_pivot/: every page sends visitors to its new one.
-
-    The other files stay as they are, because an agent that reads skill/SKILL.md or llms.txt follows no HTML redirect.
-    """
-    build_site(out)
-    for file in out.rglob("*.html"):
-        path = file.relative_to(out).as_posix().removesuffix("index.html")
-        file.write_text(moved_page(SITE_URL + path), encoding="utf-8", newline="\n")
-    (out / "404.html").write_text(moved_page(SITE_URL), encoding="utf-8", newline="\n")
-    (out / "sitemap.xml").unlink()
-    (out / "robots.txt").unlink()
-
-
-def moved_page(url: str) -> str:
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ServerSide Pivot has moved</title>
-<link rel="canonical" href="{url}"><script>location.replace({json.dumps(url)} + location.search + location.hash)</script>
-<meta http-equiv="refresh" content="0; url={url}"></head><body><p>This page is now at <a href="{url}">{url}</a>.</p></body></html>
-'''
-
-
 def build_readme(check: bool) -> int:
     stale = []
     for name, text in readme_files().items():
@@ -421,15 +400,10 @@ def main() -> int:
     readme.add_argument("--check", action="store_true", help="fail instead of writing when a file is out of date")
     site = sub.add_parser("site", help="build the website")
     site.add_argument("--out", type=Path, default=ROOT / "_site")
-    moved = sub.add_parser("moved", help="build the old address, which redirects to the website")
-    moved.add_argument("--out", type=Path, default=ROOT / "_moved")
     sub.add_parser("social-cards", help="redraw docs/assets/social with Chrome")
     args = parser.parse_args()
     if args.command == "readme":
         return build_readme(args.check)
-    if args.command == "moved":
-        build_moved(args.out.resolve())
-        return 0
     if args.command == "site":
         build_site(args.out.resolve())
     else:

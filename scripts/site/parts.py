@@ -8,7 +8,7 @@ from visuals import ROOT, logo_path
 
 ASSETS = ROOT / "docs" / "assets"
 SITE_URL = "https://serversidepivot.github.io/"
-GH = "https://github.com/Ramzy22/serverside_pivot"
+GH = "https://github.com/serversidepivot/serverside_pivot"
 BLOB = GH + "/blob/master/"
 STREAMLIT_DEMO = os.environ.get("PIVOT_DEMO_URL", "https://serverside-pivot.streamlit.app").rstrip("/") + "/"
 MARK = ('<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="var(--red)"/>'

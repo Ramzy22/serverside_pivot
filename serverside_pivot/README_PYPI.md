@@ -173,6 +173,6 @@ adapter = create_tanstack_adapter(backend_uri="duckdb:///analytics.db")
 
 ## 📚 Links
 
-- **GitHub Repository & Full Documentation**: https://github.com/Ramzy22/serverside_pivot
+- **GitHub Repository & Full Documentation**: https://github.com/serversidepivot/serverside_pivot
 - **React / TypeScript Package (npm)**: https://www.npmjs.com/package/serverside_pivot
-- **Issue Tracker**: https://github.com/Ramzy22/serverside_pivot/issues
+- **Issue Tracker**: https://github.com/serversidepivot/serverside_pivot/issues

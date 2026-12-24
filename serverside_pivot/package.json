@@ -103,10 +103,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Ramzy22/serverside_pivot.git"
+    "url": "git+https://github.com/serversidepivot/serverside_pivot.git"
   },
-  "homepage": "https://github.com/Ramzy22/serverside_pivot#readme",
+  "homepage": "https://github.com/serversidepivot/serverside_pivot#readme",
   "bugs": {
-    "url": "https://github.com/Ramzy22/serverside_pivot/issues"
+    "url": "https://github.com/serversidepivot/serverside_pivot/issues"
   }
 }
