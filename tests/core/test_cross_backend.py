@@ -34,7 +34,7 @@ def _connect(name: str, table: pa.Table):
         con = ibis.connect(POSTGRES) if name == "postgres" else getattr(ibis, name).connect()
     except Exception as exc:  # noqa: BLE001 - backend extra not installed
         pytest.skip(f"ibis {name} backend unavailable: {exc}")
-    con.create_table("t", table, temp=name == "postgres")  # other sessions may run the same test
+    con.create_table("t", table, **({"temp": True} if name == "postgres" else {}))  # others may run this test there
     return con
 
 
