@@ -919,8 +919,8 @@ def _with_cell_sorts(
             for n, _s, _member in entries:
                 names[(i, n)] = f"__cell{i}_{n}"
             if i > deepest:
-                union = union.mutate(**{names[(i, n)]: ibis.null().cast(
-                    _lower(measures[s.field], source, plan, keys).type()) for n, s, _member in entries})
+                union = union.mutate(**{names[(i, n)]: ibis.null().cast(union[s.field].type())
+                                        for n, s, _member in entries})
                 continue
             lookup = provider.cell_values(keys, _level_restriction(levels, i), entries)
             aggregates = {names[(i, n)]: lookup[names[(i, n)]] for n, _s, _member in entries}

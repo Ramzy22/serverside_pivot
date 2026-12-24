@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - On PostgreSQL, a query stopped by `statement_timeout` is a timeout: status 504 with the code `query_timeout` on the AG Grid routes. It was a server error.
 - The sum of an integer column can exceed 64 bits. DuckDB answered with a server error. The AG Grid routes send large sums as exact text, as they already did for large integers.
 - On DuckDB, the average of a decimal column is much faster, with the same exact result. A pivot of 1,000 rows took several seconds and now takes about a tenth of a second.
+- On SQLite, sorting by a pivot column works when the value fields are on rows and some groups are closed. It failed with a database error.
 - An AG Grid request for a dataset that the policy allows but the server has not loaded gets status 422 with the code `ssrm_unknown_dataset`. It was a server error.
 - An error in your own service or adapter getter is a server error on the AG Grid routes and `/v1/runtime`. It was reported as `invalid_dataset_parameters`, a fault of the request, and `/v1/runtime` could show its text.
 
