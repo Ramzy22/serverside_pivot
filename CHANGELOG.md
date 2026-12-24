@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.9] - 2026-12-24
+
 ### Fixed
 
 - On PostgreSQL, the `first` and `last` aggregations and `round()` in formulas work. They failed with a database error, because the server has no such functions for these types.
