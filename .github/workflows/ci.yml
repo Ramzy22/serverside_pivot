@@ -124,6 +124,17 @@ jobs:
         # Keep in sync with scripts/ci/version_matrix.py (tests/core/test_cross_backend_ci.py checks it).
         combination: ["ceiling", "floor"]
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_INITDB_ARGS: --locale=C --encoding=UTF8
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PIVOT_TEST_POSTGRES_URI: postgresql://postgres:test@localhost:5432/postgres
+
     steps:
       - uses: actions/checkout@v4
 
@@ -137,6 +148,7 @@ jobs:
           python -m pip install --upgrade pip "setuptools>=84.1.0"
           python -m pip install -e "serverside_pivot[dev,api]" $(python scripts/ci/version_matrix.py --pins ${{ matrix.combination }})
           python scripts/ci/version_matrix.py --verify ${{ matrix.combination }}
+          python -m pip install "psycopg[binary]"
 
       - name: Oracle, conformance, cross-backend, security and live-parity suites
         run: python -m pytest -q -p no:cacheprovider $(python scripts/ci/version_matrix.py --suites)

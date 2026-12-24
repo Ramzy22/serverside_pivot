@@ -85,6 +85,10 @@ create_tanstack_adapter(
   each request, so a value inserted by another program appears with the totals.
   Dash and React pages keep a view for up to `PIVOT_VIEWPORT_CACHE_TTL_SECONDS`
   (300), figures and columns together.
+- **Text order.** PostgreSQL sorts text by the collation of the database, so
+  upper and lower case can come in another order than on DuckDB. Totals and
+  groups are the same. For the same order, add `COLLATE "C"` to the column in
+  your view.
 
 ## Cloud warehouses
 

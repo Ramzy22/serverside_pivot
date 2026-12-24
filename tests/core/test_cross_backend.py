@@ -3,11 +3,14 @@
 Each backend either returns exactly the oracle's rows or refuses the plan with
 a typed ``BackendCapabilityError`` before running it. A wrong number, a raw
 driver error or a partial result fails. DuckDB (the reference) never refuses.
-Backends that are not installed are skipped. Server backends (Postgres, Oracle,
-cloud warehouses) are not exercised yet: see docs/gates/M5.md, carried over.
+Backends that are not installed are skipped. PostgreSQL runs when
+PIVOT_TEST_POSTGRES_URI is set. Oracle and cloud warehouses are not exercised
+here: see docs/gates/M5.md, carried over.
 """
 
 from __future__ import annotations
+
+import os
 
 import ibis
 import pyarrow as pa
@@ -22,15 +25,16 @@ from .test_core_semantics import (
     _ARROW, RECORDS, VECTORS, _assert_equal, _oracle, _table, examples, queries,
 )
 
-BACKENDS = ["duckdb", "sqlite", "polars"]
+POSTGRES = os.environ.get("PIVOT_TEST_POSTGRES_URI", "")  # a database with the C collation (REQ-BACK-002)
+BACKENDS = ["duckdb", "sqlite", "polars", *(["postgres"] if POSTGRES else [])]
 
 
 def _connect(name: str, table: pa.Table):
     try:
-        con = getattr(ibis, name).connect()
+        con = ibis.connect(POSTGRES) if name == "postgres" else getattr(ibis, name).connect()
     except Exception as exc:  # noqa: BLE001 - backend extra not installed
         pytest.skip(f"ibis {name} backend unavailable: {exc}")
-    con.create_table("t", table)
+    con.create_table("t", table, temp=name == "postgres")  # other sessions may run the same test
     return con
 
 
@@ -222,3 +226,20 @@ def test_a_cell_sort_on_the_measure_axis_with_closed_groups(backend):
         query = PivotQuery(dataset="t", rows=("mn", "r"), measures=(MeasureRef("m", "sum", "mv"),), unpivot=axis,
                            sort=(SortKey("m", member=(member,)),), columns=("k",), expanded=frozenset())
         _assert_equal(_run(backend, pa.Table.from_pylist(records), query), _oracle(records, query))
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
+def test_round_and_first_and_last_on_every_backend(backend):
+    """REQ-AGG-010 (half away from zero, on the double itself) and REQ-AGG-008 (ties take the extreme value)."""
+    values = [0.5, 2.5, -2.5, 0.49999999999999994, 2.345, 1.005, -1234.5678, 9007199254740991.0, 1e300, None]
+    records = [{"r": f"{i}", "k": i // 2, "v": v} for i, v in enumerate(values)]
+    table = pa.table({"r": [r["r"] for r in records], "k": [r["k"] for r in records],
+                      "v": pa.array(values, pa.float64())})
+    rounded = tuple(MeasureRef(f"r{d}", "formula", None, expr=Expr("round", (Expr("ref", ("s",)), d))) for d in (0, 2, 12))
+    ordered = tuple(MeasureRef(agg, agg, "v", order_by="k") for agg in ("first", "last"))
+    for measures in ((MeasureRef("s", "sum", "v"), *rounded), ordered):
+        query = PivotQuery(dataset="t", rows=("r",), measures=measures)
+        got = _run(backend, table, query)
+        assert got is not None or backend in {"sqlite", "polars"}
+        if got is not None:
+            _assert_equal(got, _oracle(records, query))

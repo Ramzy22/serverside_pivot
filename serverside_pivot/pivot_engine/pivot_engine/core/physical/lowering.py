@@ -137,6 +137,8 @@ def _ordered(col: Any, t: Any, m: Any, last: bool) -> Any:
     """REQ-AGG-008: the value at the extreme order; ties resolve to the extreme value, so it is deterministic."""
     order = t[m.order_by]
     valid = col.notnull() & order.notnull()
+    if backend_name(t) == "postgres":  # it has no FIRST or LAST: the first item of the ordered values
+        return col.collect(where=valid, order_by=[order.desc(), col.desc()] if last else [order, col])[0]
     return (col.last if last else col.first)(where=valid, order_by=[order, col])
 
 
