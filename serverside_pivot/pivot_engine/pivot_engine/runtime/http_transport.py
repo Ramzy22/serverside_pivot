@@ -713,6 +713,7 @@ class RuntimeHttpGateway:
         # Bind before export jobs and filter options, which do not pass through process_async.
         bind_parameters = getattr(service, "bind_dataset_parameters", None)
         if callable(bind_parameters):
+            service._adapter_getter()  # the application's own code: its errors are not the request's
             try:
                 context = bind_parameters(context)
             except ValueError as exc:

@@ -67,6 +67,8 @@ const gridOptions = {
 - For pivot mode, match `serverSidePivotResultFieldSeparator` to `pivot_result_field_separator`
   (default `_`). Choose a separator absent from pivot labels and value IDs. The default limit
   is 2,000 pivot members. Conflicting fields and invalid requests return HTTP 422.
+- A dataset that the policy allows but the server has not loaded returns HTTP 422 with the code
+  `ssrm_unknown_dataset`. Load or register it before the first request.
 
 ## How paging works
 

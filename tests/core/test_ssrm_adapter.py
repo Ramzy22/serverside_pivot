@@ -440,6 +440,78 @@ def test_row_security_layer_scope(monkeypatch):
     assert [r["tenant"] for r in leaf["rowData"]] == ["A"]
 
 
+# Errors of the server's own setup
+
+
+def _setup_client(getter):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from pivot_engine.runtime.dataset_authorization import RuntimeDatasetAuthorizer
+    from pivot_engine.runtime.ssrm_service import register_ssrm_api
+
+    app = FastAPI()
+    user = type("User", (), {"id": "u", "attributes": {}, "role": "viewer"})()
+    policy = {name: {"roles": {"viewer"}, "rowSecurity": {"mode": "global"}} for name in ("sales", "later")}
+    register_ssrm_api(app, getter, current_user_dependency=lambda: user,
+                      dataset_authorizer=RuntimeDatasetAuthorizer(policy))
+    return TestClient(app, raise_server_exceptions=False)
+
+
+@pytest.mark.parametrize("where", ["service", "adapter"])
+def test_an_error_in_the_applications_getter_is_not_the_requests_fault(where):
+    from pivot_engine.runtime import PivotRuntimeService
+
+    def broken():
+        raise ValueError("the configuration file is missing")
+
+    client = _setup_client(broken if where == "service" else lambda: PivotRuntimeService(adapter_getter=broken))
+    for path, body in (("rows", {"startRow": 0, "endRow": 10}), ("filter-values", {"field": "region"})):
+        response = client.post(f"/v1/ssrm/sales/{path}", json=body)
+        assert response.status_code == 500 and "configuration" not in response.text
+
+
+def test_an_error_in_the_adapter_getter_is_not_shown_by_the_runtime_route():
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from pivot_engine.runtime import PivotRuntimeService
+    from pivot_engine.runtime.dataset_authorization import RuntimeDatasetAuthorizer
+    from pivot_engine.runtime.http_transport import register_runtime_http_transport
+
+    def broken():
+        raise ValueError("the configuration file is missing")
+
+    app = FastAPI()
+    user = type("User", (), {"id": "u", "attributes": {}, "role": "viewer"})()
+    register_runtime_http_transport(
+        app, lambda: PivotRuntimeService(adapter_getter=broken), current_user_dependency=lambda: user,
+        dataset_authorizer=RuntimeDatasetAuthorizer({"sales": {"roles": {"viewer"}, "rowSecurity": {"mode": "global"}}}))
+    response = TestClient(app, raise_server_exceptions=False).post("/v1/runtime", json={
+        "schemaVersion": 1, "kind": "data", "requestId": "1", "table": "sales", "state": {"rowFields": ["region"]},
+        "payload": {"start": 0, "end": 10}})
+    assert "configuration" not in response.text and "invalid_dataset_parameters" not in response.text
+    assert response.status_code >= 500 or response.json()["status"] == "error"
+
+
+@pytest.mark.parametrize("registered_only", [False, True])
+def test_a_dataset_that_was_never_loaded_is_named_and_does_not_stop_the_others(registered_only):
+    from pivot_engine import create_tanstack_adapter
+    from pivot_engine.runtime import PivotRuntimeService
+
+    adapter = create_tanstack_adapter(backend_uri=":memory:")
+    adapter.controller.load_data_from_arrow("sales", pa.table({"region": ["N"]}))
+    if registered_only:
+        adapter.controller.catalog._registered_only = True
+        adapter.controller.register_ibis_table("sales", adapter.controller.con.table("sales"))
+    service = PivotRuntimeService(adapter_getter=lambda: adapter)
+    client = _setup_client(lambda: service)
+    for path, body in (("rows", {"startRow": 0, "endRow": 10}), ("filter-values", {"field": "region"})) * 6:
+        response = client.post(f"/v1/ssrm/later/{path}", json=body)
+        assert (response.status_code, response.json()["code"]) == (422, "ssrm_unknown_dataset"), response.text
+    assert client.post("/v1/ssrm/sales/rows", json={"startRow": 0, "endRow": 10}).json()["rowCount"] == 1
+
+
 # Group keys and record identity
 
 

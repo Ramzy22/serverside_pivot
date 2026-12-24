@@ -45,8 +45,10 @@ class SsrmRuntimeService:
             accounting_account=account_for_principal(principal),
             dataset_parameters=request.get("datasetParameters"),
         )
+        service = self._runtime_service_getter()
+        service._adapter_getter()  # the application's own code: its errors are not the request's
         try:
-            return self._runtime_service_getter().bind_dataset_parameters(context)
+            return service.bind_dataset_parameters(context)
         except ValueError:
             raise SsrmRequestError("invalid_dataset_parameters", "Invalid dataset parameters.") from None
 
@@ -138,9 +140,9 @@ def register_ssrm_api(app: Any, runtime_service_getter: Callable[[], Any], *, ro
         raise RuntimeError("FastAPI support requires serverside-pivot[api].") from exc
 
     from ..core.authority.scope import ScopeError
+    from ..core.postgres import ConnectionLostError
     from ..resource_governor import ResourceExhaustedError
     from ..security_events import log_authorization_denied
-    from ..core.postgres import ConnectionLostError
     from .dataset_authorization import RuntimeDatasetAuthorizationError
     from .resilience import CircuitBreakerOpen, PivotRequestTimeout
 
