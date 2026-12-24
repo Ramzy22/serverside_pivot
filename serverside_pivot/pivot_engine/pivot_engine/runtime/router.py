@@ -103,8 +103,11 @@ class RuntimeRequestRouter:
             return exc.code
         from ..core.authority.scope import ScopeError
         from ..core.physical import BackendCapabilityError
+        from ..core.postgres import ConnectionLostError
         from ..transport.core_bridge import CoreUnsupported
 
+        if isinstance(exc, ConnectionLostError):
+            return "backend_unavailable"
         if isinstance(exc, ScopeError):  # the grant cannot be applied to this dataset: no row was read
             return "authorization_denied"
         if isinstance(exc, (CoreUnsupported, BackendCapabilityError)):  # not expressible here: a stable code

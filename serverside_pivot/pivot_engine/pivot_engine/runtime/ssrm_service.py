@@ -140,6 +140,7 @@ def register_ssrm_api(app: Any, runtime_service_getter: Callable[[], Any], *, ro
     from ..core.authority.scope import ScopeError
     from ..resource_governor import ResourceExhaustedError
     from ..security_events import log_authorization_denied
+    from ..core.postgres import ConnectionLostError
     from .dataset_authorization import RuntimeDatasetAuthorizationError
     from .resilience import CircuitBreakerOpen, PivotRequestTimeout
 
@@ -163,7 +164,7 @@ def register_ssrm_api(app: Any, runtime_service_getter: Callable[[], Any], *, ro
             return JSONResponse(status_code=422, content={"code": exc.code, "message": str(exc)})
         except ResourceExhaustedError as exc:
             return JSONResponse(status_code=503, content={"code": ResourceExhaustedError.code, "message": str(exc)})
-        except CircuitBreakerOpen as exc:  # the backend failed repeatedly: retry after its cooldown
+        except (CircuitBreakerOpen, ConnectionLostError) as exc:  # the backend failed: retry later
             return JSONResponse(status_code=503, content={"code": "backend_unavailable", "message": str(exc)})
         except PivotRequestTimeout as exc:
             return JSONResponse(status_code=504, content={"code": PivotRequestTimeout.code, "message": str(exc)})

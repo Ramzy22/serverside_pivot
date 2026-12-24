@@ -42,8 +42,9 @@ from pivot_engine.backends.duckdb_backend import (
 )
 from pivot_engine.resource_governor import ResourceLimits
 from ..core.authority.scope import run_in_executor_scoped
-from ..core.connection import exclusive, lookup, prepare, read, read_batches
+from ..core.connection import exclusive, lookup, once_more, prepare, read, read_batches
 from ..core.exec import compiled_sql
+from ..core.postgres import is_postgres, reopenable, statement_timed_out
 from ..core.results import ExactArrowData
 from pivot_engine.backends.execution import (
     CancellationUnavailableError,
@@ -236,6 +237,7 @@ class IbisBackend:
         # Support for different database backends based on URI
         if connection_uri:
             self.con = _connect_ibis_uri(connection_uri, **connection_kwargs)
+            reopenable(self.con)
 
         # Reconcile and apply the policy only for DuckDB. Other Ibis dialects
         # must not receive a DuckDB-specific SET statement, but callers still
@@ -542,7 +544,7 @@ class IbisBackend:
     ) -> Any:
         """Preserve normal async Ibis execution when no hard deadline is requested."""
         loop = asyncio.get_running_loop()
-        task = run_in_executor_scoped(loop, None, self.execute, query, params, return_arrow)
+        task = run_in_executor_scoped(loop, None, self._timed(self.execute), query, params, return_arrow)
         query_id = f"ibis-query-{next(self._query_id_counter)}"
         with self._running_queries_lock:
             self._running_queries[query_id] = task
@@ -722,6 +724,21 @@ class IbisBackend:
             finally:
                 execution.finish()
 
+    def _timed(self, work: Callable[..., Any]) -> Callable[..., Any]:
+        """``work``, with PostgreSQL's own ``statement_timeout`` reported as a query timeout."""
+        def run(*args: Any) -> Any:
+            try:
+                return work(*args)
+            except Exception as exc:
+                if is_postgres(self.con):
+                    with exclusive(self.con):
+                        timed_out = statement_timed_out(self.con, exc)
+                    if timed_out:
+                        raise QueryTimeoutError() from exc
+                raise
+
+        return run
+
     async def run_statements(self, work: Callable[[], Any], *, timeout_seconds: Optional[float] = None) -> Any:
         """Run ``work`` (synchronous, any number of core statements) with request-level cancellation.
 
@@ -741,7 +758,7 @@ class IbisBackend:
         if getattr(self, "_duckdb_pool", None) is None and getattr(self, "_oracle_pool", None) is None:
             if requested_timeout is not None and not getattr(self, "_allow_soft_timeout", False):
                 raise CancellationUnavailableError()
-            task = run_in_executor_scoped(loop, None, work)
+            task = run_in_executor_scoped(loop, None, self._timed(work))
             try:
                 if requested_timeout is None:
                     return await asyncio.shield(task)
@@ -1089,7 +1106,7 @@ class IbisBackend:
         """
         # The connection has one transaction: it belongs to this thread until it ends.
         with exclusive(self.con):
-            self._execute_transaction_sql("BEGIN TRANSACTION")
+            once_more(self.con, lambda: self._execute_transaction_sql("BEGIN TRANSACTION"))
             try:
                 yield
                 self._execute_transaction_sql("COMMIT")

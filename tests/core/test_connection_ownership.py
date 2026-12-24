@@ -118,6 +118,7 @@ ALLOWED = {
     ("core/connection.py", "prepare"),
     ("core/physical/fetch.py", "to_pyarrow"), ("core/physical/fetch.py", "_sqlite_to_pyarrow"),
     # Run inside exclusive() by their only callers.
+    ("core/postgres.py", "to_arrow"),
     ("editing/mutation_executor.py", "_fetchone"), ("editing/mutation_executor.py", "_fetchall"),
     ("editing/mutation_executor.py", "_mutate"), ("backends/ibis_backend.py", "_execute_transaction_sql"),
 }

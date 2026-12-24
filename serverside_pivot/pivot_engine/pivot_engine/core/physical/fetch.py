@@ -11,7 +11,8 @@ SQLite's parser has a fixed stack: a core tree nests enough derived tables
 the derived tables are hoisted into top-level CTEs (sqlglot's
 ``eliminate_subqueries``, same meaning) before the statement runs, and the
 result is converted exactly as Ibis converts it.  DuckDB reads on its own cursor
-(``core.connection``).  Every other backend uses Ibis's ``to_pyarrow`` unchanged.
+(``core.connection``), and PostgreSQL's numbers are read as the server computed
+them (``core.postgres``).  Every other backend uses Ibis's ``to_pyarrow`` unchanged.
 """
 
 from __future__ import annotations
@@ -44,7 +45,7 @@ def to_pyarrow(expr: Any, backend: Optional[Any] = None) -> Any:
     if name == "oracle":
         backend._run_pre_execute_hooks(expr.as_table())
         return oracle_to_pyarrow(expr, backend.con)
-    if name == "duckdb" and backend is _backend(expr):
+    if name in {"duckdb", "postgres"} and backend is _backend(expr):
         return read(expr)
     return backend.to_pyarrow(expr)
 
