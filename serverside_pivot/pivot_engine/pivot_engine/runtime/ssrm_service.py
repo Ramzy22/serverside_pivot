@@ -137,7 +137,9 @@ def register_ssrm_api(app: Any, runtime_service_getter: Callable[[], Any], *, ro
     except ImportError as exc:  # pragma: no cover - optional API dependency
         raise RuntimeError("FastAPI support requires serverside-pivot[api].") from exc
 
+    from ..core.authority.scope import ScopeError
     from ..resource_governor import ResourceExhaustedError
+    from ..security_events import log_authorization_denied
     from .dataset_authorization import RuntimeDatasetAuthorizationError
     from .resilience import CircuitBreakerOpen, PivotRequestTimeout
 
@@ -148,11 +150,15 @@ def register_ssrm_api(app: Any, runtime_service_getter: Callable[[], Any], *, ro
     service = SsrmRuntimeService(runtime_service_getter, dataset_authorizer=dataset_authorizer, options=options)
     router = APIRouter(prefix="/" + route_prefix.strip("/"), tags=["pivot-ssrm"])
 
-    async def answer(call: Callable[[], Any]) -> Any:
+    async def answer(call: Callable[[], Any], table: str, user: Any) -> Any:
         try:
             return await call()
         except RuntimeDatasetAuthorizationError as exc:
             return JSONResponse(status_code=403, content={"code": "authorization_denied", "message": str(exc)})
+        except ScopeError:  # the grant cannot be applied, such as text for a number column; the detail is server-side
+            log_authorization_denied(principal=user, table=table, operation="read", reason="row_scope_denied")
+            return JSONResponse(status_code=403, content={
+                "code": "authorization_denied", "message": "Row-level access is not authorized."})
         except SsrmRequestError as exc:
             return JSONResponse(status_code=422, content={"code": exc.code, "message": str(exc)})
         except ResourceExhaustedError as exc:
@@ -164,11 +170,11 @@ def register_ssrm_api(app: Any, runtime_service_getter: Callable[[], Any], *, ro
 
     @router.post("/{table}/rows")
     async def ssrm_rows(table: str, request: Any = Body(...), user: Any = Depends(current_user_dependency)):
-        return await answer(lambda: service.rows(table, request, principal=user))
+        return await answer(lambda: service.rows(table, request, principal=user), table, user)
 
     @router.post("/{table}/filter-values")
     async def ssrm_filter_values(table: str, request: Any = Body(...), user: Any = Depends(current_user_dependency)):
-        return await answer(lambda: service.filter_values(table, request, principal=user))
+        return await answer(lambda: service.filter_values(table, request, principal=user), table, user)
 
     app.include_router(router)
     return service

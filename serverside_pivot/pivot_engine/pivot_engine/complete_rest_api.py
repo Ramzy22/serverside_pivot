@@ -367,6 +367,11 @@ class CompletePivotAPI:
                 if export_limits is not None:
                     export_limits.ensure_rows(int(pivot_spec.limit))
                 
+                # The body is read after the 200: refuse now a grant that cannot be applied to this dataset.
+                resolve_table = getattr(self.controller, "resolve_table", None)
+                if callable(resolve_table):
+                    resolve_table(pivot_spec.table)
+
                 # Async generators are already valid StreamingResponse bodies and
                 # must not be awaited before Starlette iterates them.
                 stream = self.controller.run_pivot_export(pivot_spec, format=export_format)

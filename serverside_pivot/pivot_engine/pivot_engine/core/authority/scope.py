@@ -34,8 +34,12 @@ from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from types import MappingProxyType
 from typing import Any, Callable, Dict, FrozenSet, Iterable, Iterator, List, Mapping, Optional, Tuple
+from uuid import UUID
+
+from ibis.common.exceptions import IbisError
 
 from ..literals import float_literal
+from ..rejection import RequestRejected
 
 __all__ = [
     "bind_request_scope",
@@ -48,6 +52,7 @@ __all__ = [
     "current_scope",
     "install_scope_guard",
     "is_protecting",
+    "names_no_rows",
     "unguarded_table",
     "require_proven_path",
     "row_scoped",
@@ -57,8 +62,8 @@ __all__ = [
 ]
 
 
-class ScopeError(PermissionError):
-    """Base class: every scope failure is an authorization failure."""
+class ScopeError(PermissionError, RequestRejected):
+    """Base class: every scope failure is an authorization failure, never evidence of an unhealthy backend."""
 
 
 class UnscopedAccessError(ScopeError):
@@ -123,6 +128,15 @@ def current_scope() -> ScopeContext:
 # --------------------------------------------------------------------- predicate
 
 
+def names_no_rows(value: Any) -> bool:
+    """A user attribute that identifies nobody's rows: missing, blank text or NaN. It refuses, as if absent."""
+    return value is None or (isinstance(value, (str, bytes)) and not value.strip()) or bool(value != value)
+
+
+# DuckDB and Ibis read shorter texts as dates too ("5"), or fail on them only while the statement runs.
+_CALENDAR_TEXT = re.compile(r"\s*\d{4}-\d{1,2}-\d{1,2}(?!\d)")
+
+
 def _coerce_exact(value: Any, dtype: Any, field_name: str) -> Any:
     if value is None:
         return None
@@ -140,13 +154,26 @@ def _coerce_exact(value: Any, dtype: Any, field_name: str) -> Any:
                 return int(value)
             raise ScopeValueError(f"Scope value for {field_name!r} is not an exact integer.")
         if dtype.is_decimal():
-            return Decimal(str(value))
+            number = Decimal(str(value))
+            held = number.is_finite() and (
+                dtype.precision is None or dtype.scale is None or number.adjusted() < dtype.precision - dtype.scale)
+            if number and not held:
+                raise ScopeValueError(f"Scope value for {field_name!r} is not a value of its column.")
+            return number
         if dtype.is_floating():
-            return float(Decimal(str(value)))
+            number = Decimal(str(value))
+            double = float(number)
+            if math.isnan(double) or (math.isinf(double) and number.is_finite()):
+                raise ScopeValueError(f"Scope value for {field_name!r} is not a value of its column.")
+            return double
         if dtype.is_boolean():
             if isinstance(value, bool):
                 return value
             raise ScopeValueError(f"Scope value for {field_name!r} is not a boolean.")
+        if dtype.is_temporal() and not dtype.is_time() and isinstance(value, str) and not _CALENDAR_TEXT.match(value):
+            raise ScopeValueError(f"Scope value for {field_name!r} is not a date.")
+        if dtype.is_uuid():
+            return UUID(str(value))
     except (InvalidOperation, ValueError) as exc:
         raise ScopeValueError(f"Scope value for {field_name!r} is invalid.") from exc
     return value
@@ -178,7 +205,10 @@ def compile_scope_predicate(relation: Any, grant: Any) -> Any:
             # Oracle converts text to a number by the session's locale; its literals are read exactly.
             if dtype.is_floating() and backend_name(relation) != "oracle":
                 non_null = [float_literal(v) if math.isfinite(v) else v for v in non_null]
-            terms.append(column == non_null[0] if len(non_null) == 1 else column.isin(non_null))
+            try:
+                terms.append(column == non_null[0] if len(non_null) == 1 else column.isin(non_null))
+            except (IbisError, TypeError, ValueError) as exc:  # text for a date, a number for a UUID, ...
+                raise ScopeValueError(f"Scope value for {field_name!r} is invalid.") from exc
         if any(v is None for v in values):
             terms.append(column.isnull())
         term = terms[0] if len(terms) == 1 else (terms[0] | terms[1])

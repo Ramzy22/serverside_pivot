@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+
+- With row rules in `claims` mode, a user attribute that is blank, or a list with a blank item, is refused with status 403, as a missing attribute already was. This applies to every route, export, live view and edit. Upgrade if some of your users can have a blank attribute. If you give an adapter users without a dataset policy, their blank attributes are refused too.
+
+### Fixed
+
+- A user attribute that does not fit its column, such as text for a number column, is refused with status 403 and the code `authorization_denied`. It was a server error, and repeated ones could make the server refuse other users for a while.
+
 ## [0.4.7] - 2026-12-23
 
 ### Security
