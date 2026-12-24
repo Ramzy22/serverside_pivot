@@ -129,7 +129,7 @@ app.layout = html.Div(
                             children=[
                                 html.A(
                                     "GitHub Repo",
-                                    href="https://github.com/Ramzy22/serverside_pivot",
+                                    href="https://github.com/serversidepivot/serverside_pivot",
                                     target="_blank",
                                     style={"color": "#F8FAFC", "textDecoration": "none", "fontSize": "13px", "fontWeight": 600, "padding": "8px 16px", "borderRadius": "8px", "background": "#1E293B", "border": "1px solid #334155"},
                                 ),

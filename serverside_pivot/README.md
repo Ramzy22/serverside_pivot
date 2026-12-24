@@ -377,7 +377,7 @@ Use `'text'` to keep every digit. For direct runtime XLSX requests, set
 - **Streamlit**: `pip install "serverside-pivot[streamlit]"` (`from streamlit_serverside_pivot import st_serverside_pivot`)
 - **Backend Pushdown**: Powered by **DuckDB**, **PyArrow**, and **Ibis** (Snowflake, BigQuery, Postgres, ClickHouse, MotherDuck, Databricks, Trino)
 
-For comprehensive documentation, live Python/Dash showcases, and interactive examples, visit the **[GitHub Repository](https://github.com/Ramzy22/serverside_pivot)**.
+For comprehensive documentation, live Python/Dash showcases, and interactive examples, visit the **[GitHub Repository](https://github.com/serversidepivot/serverside_pivot)**.
 
 > Cell editing and edit transactions are not a supported public capability in this release. Legacy edit-related Dash inputs are accepted as no-ops only for layout compatibility.
 

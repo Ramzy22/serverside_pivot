@@ -17,7 +17,7 @@ if getattr(showcases, "LOADED", None) != Path(showcases.__file__).stat().st_mtim
     importlib.reload(showcases)
 MACROS, SHOWCASES = showcases.MACROS, showcases.SHOWCASES
 
-REPOSITORY = "https://github.com/Ramzy22/serverside_pivot"
+REPOSITORY = "https://github.com/serversidepivot/serverside_pivot"
 WEBSITE = os.environ.get("PIVOT_SITE_URL", "https://serversidepivot.github.io/")
 PYPI = "https://pypi.org/project/serverside-pivot/"
 
