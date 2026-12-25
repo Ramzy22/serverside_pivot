@@ -8,7 +8,7 @@ VALUES = [{"field": "revenue", "agg": "sum", "label": "Revenue", "format": "curr
 EXPANDED = {r: True for r in ("Europe", "Americas", "Asia Pacific", "Africa")}
 
 
-def sales_data():
+def sales_data(row_count=1_000_000):
     with duckdb.connect() as db:
         return db.execute("""
             SELECT
@@ -18,8 +18,8 @@ def sales_data():
                 ['Direct', 'Partner'][1 + (i // 48) % 2] AS channel,
                 'Account ' || lpad(((i // 96) % 5000)::VARCHAR, 4, '0') AS account,
                 (10 + hash(i, 42) % 991)::BIGINT AS revenue
-            FROM range(1000000) AS orders(i)
-        """).to_arrow_table()
+            FROM range(?) AS orders(i)
+        """, [row_count]).to_arrow_table()
 
 
 def make_adapter(rows):

@@ -2,6 +2,31 @@
 
 Explore synthetic order revenue by region, product and quarter, then add a sales channel to the columns. The example generates data locally with DuckDB and uses the published [ServerSide Pivot 0.4.8 package](https://pypi.org/project/serverside-pivot/0.4.8/). No credentials or external dataset are required.
 
+## Benchmark a 10-million-row server-side pivot
+
+After installing the requirements below, use the same Python environment to run
+
+```bash
+python benchmark.py --rows 10000000 --runs 5
+```
+
+Each child process generates synthetic orders and loads a fresh in-memory adapter. The report separates these two setup times from the duration of `PivotRuntimeService.process`. The first view groups by region and product with quarters across the top. The next view splits each quarter into Direct and Partner. Both views include subtotals and a grand total.
+
+The script prints five JSON records. In each timing array the first entry measures the structural request. The next five entries request the same viewport and can reuse cached work. The summary gives the median of five first requests and the median of 25 repeats for each layout. The second layout reuses the loaded adapter. After timing, each response must match a separate DuckDB SQL ROLLUP over the original orders, including all 85 and 153 numeric cells respectively.
+
+This is a single-user runtime measurement. It excludes HTTP, the browser, data preparation and reference SQL. The in-memory source needs more RAM at larger sizes. Use `--rows 1000000` for a smaller trial. The interactive examples still use one million rows by default.
+
+### Results on 10 million synthetic orders
+
+The [five recorded runs](benchmark-10m.json) used a Windows laptop with an Intel Core i7-11800H, 16 GB of RAM, Python 3.12.6, DuckDB 1.5.6 and ServerSide Pivot 0.4.8. The median setup times were 3.82 seconds to generate the orders and 0.57 seconds to load the adapter.
+
+| Layout | First request, median of 5 | Same viewport, median of 25 | Numeric values verified per response |
+| --- | ---: | ---: | ---: |
+| Quarter | 338.3 ms | 1.5 ms | 85 |
+| Quarter and channel | 449.7 ms | 1.4 ms | 153 |
+
+The five first requests for the initial layout ranged from 328.8 to 373.1 ms. The two layouts each returned 17 rows with totals. All 60 responses agreed with SQL, including the grand total of 5,049,929,129. These results apply to the small number of output groups in this example. Measure your own grouping cardinality, filters and concurrency before planning capacity.
+
 ## Compare with Streamlit Pivot
 
 After the quick start, install the optional component with `python -m pip install streamlit-pivot==0.6.0` in the same environment. Keep the first app running and open a second terminal in this folder.
