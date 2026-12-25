@@ -461,6 +461,26 @@ test('a synchronous cancel dispatch failure keeps the job cancellable and retrie
     } finally {h.ref.current?.dispose(); timers.restore();}
 });
 
+for (const [code, words, retryable] of [
+    ['export_unsupported_calculation', /Formulas and calculated values/, false],
+    ['export_unsupported_layout', /layout cannot be exported/, false],
+    ['export_too_many_columns', /too many columns/, false],
+    ['export_layout_changed', /changed during the export/, true],
+]) test(`a refused export says why: ${code}`, () => {
+    const timers = fakeTimers(); const h = harness();
+    try {
+        h.commands.exportPivot('csv');
+        h.respond(h.snapshot('running'));
+        h.commands.pollExportJob('job-1');
+        h.respond({code}, h.requests.at(-1), 'error');
+        assert.equal(h.state.progress.phase, 'failed');
+        assert.match(h.state.progress.reason, words);
+        assert.equal(h.state.progress.retryable, retryable);
+        assert.equal(h.notices.length, 1);
+        assert.equal(timers.pending.size, 0);
+    } finally {h.ref.current?.dispose(); timers.restore();}
+});
+
 test('a job stopped at a server export limit ends failed once, tells the user, and never retries', () => {
     const timers = fakeTimers(); const h = harness();
     try {

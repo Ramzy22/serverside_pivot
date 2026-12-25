@@ -50,6 +50,77 @@
     window.addEventListener('hashchange', followSection);
   }
 
+  // The red waves beside the headline, and their reflection beside the preview, sway. Their background shows the same lines, still, until this runs or when motion is reduced.
+  const waves = $$('.wave');
+  if (waves.length) fetch('assets/signal.svg').then(r => r.text()).then(text => {
+    const svg = new DOMParser().parseFromString(text, 'image/svg+xml');
+    const [, , width, height] = svg.documentElement.getAttribute('viewBox').split(' ').map(Number);
+    const thickness = $('g', svg).getAttribute('stroke-width');
+    const fade = $('linearGradient', svg);
+    const red = waves[0].getContext('2d').createLinearGradient(fade.getAttribute('x1'), 0, fade.getAttribute('x2'), 0);
+    for (const s of $$('stop', fade)) {
+      const [r, g, b] = s.getAttribute('stop-color').match(/\w\w/g).map(v => parseInt(v, 16));
+      red.addColorStop(s.getAttribute('offset') || 0, `rgb(${r} ${g} ${b} / ${s.getAttribute('stop-opacity')})`);
+    }
+    // Each line is "M x y C x y x y x y S x y x y": six points, at the same x in every line.
+    const lines = $$('path', svg).map(p => p.getAttribute('d').match(/-?[\d.]+/g).map(Number));
+    const xs = lines[0].filter((_, i) => i % 2 === 0);
+    const middles = xs.map((_, k) => lines.reduce((sum, l) => sum + l[2 * k + 1], 0) / lines.length);
+    const draw = (canvas, seconds, side) => {
+      const pen = canvas.getContext('2d');
+      pen.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+      pen.clearRect(0, 0, width, height);
+      pen.strokeStyle = red;
+      pen.lineWidth = thickness;
+      // Two slow swings of different length, so the movement never visibly repeats. It starts from the still
+      // drawing, travels inwards and dies out at the end of the lines, behind the preview.
+      const sway = xs.map(x => {
+        const reach = Math.min(seconds / 3, 1) * (1 - x / xs[5]);
+        return [22 * reach * Math.sin(seconds * .8 - x / 130 + side), 1 + .3 * reach * Math.sin(seconds * .55 - x / 210 + side)];
+      });
+      for (const line of lines) {
+        const y = sway.map(([lift, twist], k) => middles[k] + lift + (line[2 * k + 1] - middles[k]) * twist);
+        pen.beginPath();
+        pen.moveTo(xs[0], y[0]);
+        pen.bezierCurveTo(xs[1], y[1], xs[2], y[2], xs[3], y[3]);
+        pen.bezierCurveTo(2 * xs[3] - xs[2], 2 * y[3] - y[2], xs[4], y[4], xs[5], y[5]);
+        pen.stroke();
+      }
+    };
+
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const seen = new Set();
+    let seconds = 0, last = 0, frame = 0;
+    // Left and right are out of step. A reflection moves with the wave above it.
+    const paint = some => waves.forEach((canvas, i) => { if (some.has(canvas)) draw(canvas, seconds, i % 2); });
+    const tick = now => {
+      seconds += Math.min(now - last, 50) / 1000;
+      last = now;
+      paint(seen);
+      frame = requestAnimationFrame(tick);
+    };
+    const update = () => {
+      cancelAnimationFrame(frame);
+      for (const w of waves) w.classList.toggle('moving', !still.matches);
+      if (still.matches) for (const w of waves) w.width = w.width;
+      else if (seen.size) { last = performance.now(); frame = requestAnimationFrame(tick); }
+    };
+    const resized = new ResizeObserver(() => {
+      for (const w of waves) {
+        w.width = Math.round(w.clientWidth * devicePixelRatio);
+        w.height = Math.round(w.clientHeight * devicePixelRatio);
+      }
+      if (!still.matches) paint(new Set(waves));
+    });
+    const shown = new IntersectionObserver(entries => {
+      for (const e of entries) seen[e.isIntersecting ? 'add' : 'delete'](e.target);
+      update();
+    });
+    for (const w of waves) { resized.observe(w); shown.observe(w); }
+    still.addEventListener('change', update);
+    update();
+  });
+
   const menus = $$('.top details');
   // Support & Enterprise: the label is a link, and the mouse opens the menu beside it. Touch and keyboard use the arrow.
   for (const split of $$('.split')) {

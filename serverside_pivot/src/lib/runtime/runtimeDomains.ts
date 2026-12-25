@@ -388,6 +388,10 @@ export interface ExportJobProgress {
     readonly percent: number | null;
     readonly delivery?: 'pending' | 'delivered' | 'failed';
     readonly deliveryFailed?: boolean;
+    /** Why a failed export failed, in words for the user. */
+    readonly reason?: string;
+    /** False when the same export would be refused again. */
+    readonly retryable?: boolean;
 }
 
 /** Imperative lifecycle port; job state stays private to its owner. */

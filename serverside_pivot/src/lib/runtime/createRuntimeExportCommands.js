@@ -3,6 +3,18 @@ import { exportPivotTable, exportPivotTableCsv } from '../utils/exportUtils';
 /** @type {any} */
 const terminalExportPhases = new Set(['cancelled', 'completed', 'failed', 'interrupted']);
 
+/** What the user reads when an export is refused or fails, by the server's code. @type {Record<string, string>} */
+const exportFailureReasons = {
+  PIVOT_EXPORT_MAX_ROWS: 'Export limit exceeded (row count). Narrow the selection and export again.',
+  PIVOT_EXPORT_MAX_BYTES: 'Export limit exceeded (file size). Narrow the selection and export again.',
+  export_too_many_columns: 'This pivot has too many columns to export. Filter the field in columns, or move it to rows, then export again.',
+  export_unsupported_calculation: 'Formulas and calculated values, such as a percentage of the total, cannot be exported yet. Remove them, then export again.',
+  export_unsupported_layout: 'This layout cannot be exported in full. If the value fields are on rows or in a report, use the standard pivot layout, then export again.',
+  export_layout_changed: 'The pivot changed during the export. Export again.',
+};
+/** The same request can only succeed again for these. @type {any} */
+const retryableExportReasons = new Set(['export_layout_changed']);
+
 /** One host-neutral owner for export identity, polling, and delivery.  @param {any} [initialPorts] @returns {any} */
 function createExportJobController(initialPorts) {
   let ports = initialPorts;
@@ -28,6 +40,7 @@ function createExportJobController(initialPorts) {
     const {phase, rowsWritten, bytesWritten, totalRows} = candidate;
     ports.setExportProgress({phase, rowsWritten, bytesWritten, totalRows,
       delivery: candidate.delivery, deliveryFailed: candidate.deliveryFailed,
+      reason: candidate.reason, retryable: candidate.retryable,
       percent: totalRows > 0 ? Math.min(100, Math.floor(rowsWritten / totalRows * 100)) : null});
     ports.setIsExporting(candidate.delivery === 'pending' || !terminalExportPhases.has(phase));
   };
@@ -191,14 +204,14 @@ function createExportJobController(initialPorts) {
       if (!request) return true;
       clearTimeout(request.timer); candidate.requests.delete(requestId);
       if (response.status !== 'export_job') {
-        if (payload.limitCode) {
-          // The server stopped the job at PIVOT_EXPORT_MAX_ROWS / PIVOT_EXPORT_MAX_BYTES: final, never retried.
+        const reasonCode = payload.limitCode || payload.code;
+        const reason = exportFailureReasons[reasonCode];
+        if (reason) {
+          // The server refused the export: final, never retried by itself.
+          candidate.reason = reason;
+          candidate.retryable = retryableExportReasons.has(reasonCode);
           terminal(candidate, 'failed');
-          if (delivery && delivery.showNotification) {
-            delivery.showNotification(
-              `Export limit exceeded (${payload.limitCode === 'PIVOT_EXPORT_MAX_BYTES' ? 'file size' : 'row count'}). Narrow the selection and export again.`,
-              'error');
-          }
+          if (delivery && delivery.showNotification) delivery.showNotification(candidate.reason, 'error');
           return true;
         }
         if (candidate.cancelRequested && payload.code !== 'export_job_not_found') schedulePoll(candidate);

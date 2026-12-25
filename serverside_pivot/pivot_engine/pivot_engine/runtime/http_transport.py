@@ -46,7 +46,7 @@ from .dataset_authorization import (
 from .payload_store import RuntimePayloadStore, runtime_payload_store_from_env
 from .distributed import RedisRuntimeState, DistributedRuntimeUnavailable, distributed_runtime_from_env
 from .distributed import export_job_store_for_runtime
-from .export_jobs import ExportJobSnapshot
+from .export_jobs import EXPORT_JOB_LIMIT_CODES, ExportJobSnapshot
 from .export_job_runner import ExportJobRunner
 from .request_factory import RuntimeRequestFactory
 from .router import DistributedEditingUnavailable
@@ -230,9 +230,11 @@ class RuntimeHttpGateway:
     def _export_job_response(self, request, snapshot):
         if snapshot.phase == "failed" and snapshot.error_code:
             # Same envelope as the synchronous export limit (status "error", payload.limitCode).
+            # Other reasons use payload.code: clients read every limitCode as a size limit.
+            key = "limitCode" if snapshot.error_code in EXPORT_JOB_LIMIT_CODES else "code"
             return validate_runtime_response_v1(build_runtime_response(
                 kind="export", request_id=request.get("requestId"), status="error",
-                payload={"limitCode": snapshot.error_code},
+                payload={key: snapshot.error_code},
             ))
         response = build_export_job_response(snapshot, request_id=request.get("requestId"))
         payload = response["payload"]

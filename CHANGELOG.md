@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.10] - 2026-12-25
+
+### Fixed
+
+- Excel and CSV exports of a grouped pivot with no field in columns work in Streamlit and other apps that use the HTTP runtime. The export stopped with "failed" and no file arrived. The file has every group, whether it is open or closed on screen, with its totals.
+
+### Changed
+
+- When an export is refused, the export dialog says why and what to do, for example that formulas cannot be exported yet. It only said "Failed". `/v1/runtime` returns the reason as a stable code, listed in `docs/OPERATIONS.md`.
+
 ## [0.4.9] - 2026-12-24
 
 ### Fixed

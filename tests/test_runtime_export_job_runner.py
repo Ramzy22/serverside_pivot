@@ -797,6 +797,79 @@ def test_real_pivot_xlsx_export_job_pages_all_rows_with_group_headers(tmp_path, 
 
 
 @pytest.mark.parametrize("wrapped", [False, True])
+@pytest.mark.parametrize("fmt", ["csv", "xlsx"])
+@pytest.mark.parametrize("layout", ["hierarchy", "outline", "tabular"])
+def test_grouped_export_without_pivot_columns_contains_every_group(tmp_path, layout, fmt, wrapped):
+    """Rows only, no field in columns: every group and leaf arrives, whatever is expanded on screen."""
+    import pyarrow as pa
+    from pivot_engine import create_tanstack_adapter
+
+    adapter = create_tanstack_adapter(backend_uri=":memory:")
+    adapter.controller.load_data_from_arrow("sales", pa.table({
+        "asset": [f"A{i}" for i in range(4) for _ in range(20)],
+        "desk": [f"D{i}-{j:02d}" for i in range(4) for j in range(20)],
+        "pnl": [i * 100 + j + .5 for i in range(4) for j in range(20)],
+        "trades": [1] * 80,
+    }))
+    runner, store, payloads, _, _, context, job = setup_runner(
+        tmp_path, DelegatingAdapter(adapter) if wrapped else adapter,
+        governor=adapter.controller.resource_governor)
+    state = PivotViewState(
+        row_fields=["asset", "desk"], expanded={"A0": True}, layout_mode=layout, show_subtotals=True,
+        val_configs=[{"field": "pnl", "agg": "sum"}, {"field": "trades", "agg": "sum"}],
+        show_col_totals=True, show_row_totals=False, export_request={"format": fmt, "allRows": True})
+    try:
+        runner.start(job, context, state)
+        done = wait_for(lambda: (item := snapshot(store)).phase in {"completed", "failed"} and item, timeout=10)
+        assert done.phase == "completed"
+        path = payloads.get(done.payload_ref["id"]).file_path
+        rows = read_csv_export(path) if fmt == "csv" else read_xlsx_export(path)
+        values = [(" ".join(str(cell) for cell in row[:-2]).strip(), float(row[-2]), float(row[-1])) for row in rows[1:]]
+        assert len(values) == 80 + 4 + 1
+        for i in range(4):
+            for j in range(20):
+                assert [v[1:] for v in values if v[0].endswith(f"D{i}-{j:02d}")] == [(i * 100 + j + .5, 1.0)]
+            assert (i * 2000 + 200.0, 20.0) in [v[1:] for v in values]
+        assert values[-1] == ("Grand Total", 12800.0, 80.0)
+    finally:
+        runner.close()
+        payloads.clear()
+        adapter.controller.close()
+
+
+@pytest.mark.parametrize("change, code", [
+    ({"val_configs": [{"field": "sales", "agg": "sum", "windowFn": "percent_of_grand_total"}]}, "export_unsupported_calculation"),
+    ({"val_configs": [{"field": "sales", "agg": "sum"}, {"field": "f1", "agg": "formula", "formula": "sales * 2"}]},
+     "export_unsupported_calculation"),
+    ({"measure_axis": {"placement": "rows", "labelField": "Measure Name", "members": []}}, "export_unsupported_layout"),
+    ({"col_fields": [], "view_mode": "report"}, "export_unsupported_layout"),
+    ({"col_fields": ["day"]}, "export_too_many_columns"),
+])
+def test_refused_export_says_why(tmp_path, change, code):
+    """The job keeps a code that the grid turns into a sentence, instead of a bare "failed"."""
+    import pyarrow as pa
+    from pivot_engine import create_tanstack_adapter
+
+    adapter = create_tanstack_adapter(backend_uri=":memory:")
+    adapter.controller.load_data_from_arrow("sales", pa.table({
+        "region": [f"R{i % 3}" for i in range(300)], "day": [f"D{i:03d}" for i in range(300)], "sales": [1.0] * 300}))
+    runner, store, payloads, _, _, context, job = setup_runner(
+        tmp_path, adapter, governor=adapter.controller.resource_governor)
+    state = PivotViewState(**{
+        "row_fields": ["region"], "val_configs": [{"field": "sales", "agg": "sum"}],
+        "export_request": {"format": "csv", "allRows": True}, **change})
+    try:
+        runner.start(job, context, state)
+        done = wait_for(lambda: (item := snapshot(store)).phase in {"completed", "failed"} and item, timeout=10)
+        assert (done.phase, done.error_code) == ("failed", code)
+        assert list(tmp_path.iterdir()) == []
+    finally:
+        runner.close()
+        payloads.clear()
+        adapter.controller.close()
+
+
+@pytest.mark.parametrize("wrapped", [False, True])
 @pytest.mark.parametrize("all_rows", [False, True])
 def test_overwide_arrow_page_rejected_before_to_pylist(tmp_path, monkeypatch, all_rows, wrapped):
     import pyarrow as pa

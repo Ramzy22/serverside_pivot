@@ -15,6 +15,7 @@ from ..column_layout import MAX_LAYOUT_MANIFEST_IDS
 from ..security import MutationAuthorizationError, apply_rls_to_spec
 from .detail_service import DetailRuntimeService
 from .drill_service import RuntimeDrillService
+from ..export_limits import EXPORT_CALCULATION_CODE, EXPORT_CHANGED_CODE, EXPORT_COLUMNS_CODE, EXPORT_LAYOUT_CODE
 from .export_service import ExportLimitError, RuntimeExportService, current_export_write
 from .lifecycle import RuntimeRequestLifecycle
 from .models import (
@@ -300,7 +301,11 @@ class RuntimeRequestRouter:
 
             async def execute_export():
                 if export_lease is not None and (export_all_rows or self._supports_bounded_flat_export(adapter, state)):
-                    if export_all_rows and state.col_fields and getattr(adapter, "bounded_pivot_export_capable", False) is True:
+                    # The flat export has no group rows: a grouped pivot is paged as a pivot, with or without pivot columns.
+                    grouped = bool(state.col_fields) or (
+                        bool(state.row_fields) and state.view_mode in {"pivot", "table"}
+                        and not self._supports_bounded_flat_export(adapter, state))
+                    if export_all_rows and grouped and getattr(adapter, "bounded_pivot_export_capable", False) is True:
                         payload = await self._execute_bounded_pivot_export(
                             adapter, export_request, state, export_context, export_lease)
                     else:
@@ -977,13 +982,7 @@ class RuntimeRequestRouter:
 
     async def _execute_bounded_pivot_export(self, adapter, request, state, context, lease):
         """Page a grouped pivot into the disk-backed export writer."""
-        if (not (getattr(getattr(adapter.controller, 'backend_capabilities', None), 'supports_arrow_batches', False) or adapter.controller._uses_duckdb_ibis())
-                or (state.measure_axis and state.measure_axis.get("placement", "none") != "none")
-                or any(config.get("agg") == "formula" or config.get("showAs") or config.get("show_as")
-                       for config in state.val_configs if isinstance(config, dict))
-                or any(adapter._normalize_window_fn(column.get("windowFn")) or column.get("isFormula")
-                       for column in request.columns if isinstance(column, dict))):
-            raise ResourceExhaustedError(ResourceKind.EXPORT, reason="bounded_export_layout_unavailable")
+        self._require_bounded_export(adapter, request, state)
 
         # A page is converted to Python objects before it reaches the disk
         # spool. Keep that single-page allocation well inside the lease.
@@ -1008,13 +1007,17 @@ class RuntimeRequestRouter:
                 )
                 schema = response.col_schema if isinstance(response.col_schema, dict) else {}
                 center_count = schema.get("total_center_cols")
-                if not isinstance(center_count, int) or center_count > max_center_cols:
+                if not isinstance(center_count, int):
                     raise ResourceExhaustedError(ResourceKind.EXPORT, reason="bounded_export_columns")
+                if center_count > max_center_cols:
+                    raise ExportLimitError(
+                        f"The pivot has {center_count:,} columns; a whole-table export has at most {max_center_cols}.",
+                        limit_code=EXPORT_COLUMNS_CODE)
                 current_revision = response.layout_revision or schema.get("layoutRevision")
                 if revision is None:
                     revision = current_revision
                 elif current_revision != revision:
-                    raise ResourceExhaustedError(ResourceKind.EXPORT, reason="export_layout_changed")
+                    raise ExportLimitError("The pivot changed during the export.", limit_code=EXPORT_CHANGED_CODE)
                 if total_rows is None:
                     total_rows = max(int(response.total_rows or 0), 0)
                     self.export_service.limits.ensure_rows(total_rows)
@@ -1042,13 +1045,28 @@ class RuntimeRequestRouter:
                         _allow_prefetch=False,
                     )
                     if (total_response.layout_revision or (total_response.col_schema or {}).get("layoutRevision")) != revision:
-                        raise ResourceExhaustedError(ResourceKind.EXPORT, reason="export_layout_changed")
+                        raise ExportLimitError("The pivot changed during the export.", limit_code=EXPORT_CHANGED_CODE)
                     grand_total_row = next((row for row in total_response.data or []
                                             if row.get("_isTotal") or row.get("_id") == "Grand Total"), None)
                 if grand_total_row is not None:
                     yield TanStackResponse(data=[grand_total_row], columns=[])
 
         return await self.export_service.build_paged_export(pages(), state, state.export_request)
+
+    @staticmethod
+    def _require_bounded_export(adapter: Any, request: TanStackRequest, state: PivotViewState) -> None:
+        """Refuse what the paged exports cannot compute, with a code that the grid explains."""
+        # The request columns are those the response mapper reads, including the canonical windowFn and aliases.
+        if (any(config.get("agg") == "formula" or config.get("showAs") or config.get("show_as")
+                for config in state.val_configs if isinstance(config, dict))
+                or any(adapter._normalize_window_fn(column.get("windowFn")) or column.get("isFormula")
+                       for column in request.columns if isinstance(column, dict))):
+            raise ExportLimitError("Whole-table exports do not compute formulas or shares.",
+                                   limit_code=EXPORT_CALCULATION_CODE)
+        if ((state.measure_axis and state.measure_axis.get("placement", "none") != "none")
+                or not (getattr(getattr(adapter.controller, "backend_capabilities", None), "supports_arrow_batches", False)
+                        or adapter.controller._uses_duckdb_ibis())):
+            raise ExportLimitError("This layout has no whole-table export.", limit_code=EXPORT_LAYOUT_CODE)
 
     @staticmethod
     def _supports_bounded_flat_export(adapter: Any, state: PivotViewState) -> bool:
@@ -1063,17 +1081,9 @@ class RuntimeRequestRouter:
         import pyarrow as pa
         from ..export_executor import iter_bounded_record_batches
 
-        if (not self._supports_bounded_flat_export(adapter, state)
-                or state.view_mode not in {"pivot", "table"}
-                or (state.measure_axis and state.measure_axis.get("placement", "none") != "none")
-                or any(config.get("agg") == "formula" or config.get("showAs") or config.get("show_as")
-                       for config in state.val_configs if isinstance(config, dict))
-                # Inspect the normalized request columns consumed by the
-                # response mapper, including canonical windowFn and aliases.
-                or any(adapter._normalize_window_fn(column.get("windowFn")) or column.get("isFormula")
-                       for column in request.columns if isinstance(column, dict))
-                or not (getattr(getattr(adapter.controller, 'backend_capabilities', None), 'supports_arrow_batches', False) or adapter.controller._uses_duckdb_ibis())):
-            raise ResourceExhaustedError(ResourceKind.EXPORT, reason="bounded_export_layout_unavailable")
+        if not self._supports_bounded_flat_export(adapter, state) or state.view_mode not in {"pivot", "table"}:
+            raise ExportLimitError("This layout has no whole-table export.", limit_code=EXPORT_LAYOUT_CODE)
+        self._require_bounded_export(adapter, request, state)
         scoped = adapter._request_with_row_scope(request, context.row_scope)
         spec = adapter.convert_tanstack_request_to_pivot_spec(scoped)
         if context.principal is not None or context.row_scope is not None:

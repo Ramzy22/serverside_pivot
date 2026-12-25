@@ -415,6 +415,17 @@ rejects a request before materialization when its row count is too large, and
 budget. A rejected export returns the stable `Export limit exceeded` error and
 must leave no completed or partial download behind.
 
+A whole-table export is also refused for the reasons below. The export dialog
+says why, and `/v1/runtime` answers with status `error` and the code in
+`payload.code`:
+
+- `export_unsupported_calculation`: the pivot has a formula, or a calculated
+  value such as a percentage of the total.
+- `export_unsupported_layout`: the value fields are on rows, the view is a
+  report without a field in columns, or the backend cannot page the export.
+- `export_too_many_columns`: the pivot has more than 256 columns.
+- `export_layout_changed`: the pivot changed during the export. Export again.
+
 Run the release-equivalent browser qualification from a clean build with:
 
 ```bash

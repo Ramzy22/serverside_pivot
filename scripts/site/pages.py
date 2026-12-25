@@ -263,13 +263,13 @@ HOME = Page(
     "Put a live pivot table on any database, from thousands to billions of rows. Open source, for Streamlit, Dash, React and AG Grid.",
     "Home", "", "", card="Pivot 1 billion+ rows. Any database. Any cloud.",
     body=f'''<section class="hero home"><div class="wrap">
-<div class="pitch">
+<div class="pitch"><canvas class="wave"></canvas><canvas class="wave"></canvas>
 <p class="license">Open source <span>·</span> MIT licensed</p>
 <h1 aria-label="Pivot 1 billion+ rows. Any database. Any cloud."><span class="scale-line" aria-hidden="true">Pivot <span class="reel"><span class="strip"><span>1 million rows.</span><span>10 million rows.</span><span>50 million rows.</span><span>100 million rows.</span><span>500 million rows.</span><span>1 billion<i>+</i> rows.</span></span></span></span> <span class="tagline">Any database. Any cloud.</span></h1>
 <p class="sub">Leave your data in the cloud. Bring the answers to your app, in Streamlit, Dash, React or AG&nbsp;Grid.</p>
 <div class="act"><a href="{STREAMLIT_DEMO}" class="btn red">Try the live demo <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>{btn("docs/#start", "Get started", "line")}</div>
 </div>
-<figure class="shot">
+<figure class="shot"><canvas class="wave"></canvas><canvas class="wave"></canvas>
 <div class="showcase">
 <div class="preview-bar">
 <div class="preview-tabs" role="tablist" aria-label="Preview a use case" hidden>{PREVIEW_TABS}</div>
