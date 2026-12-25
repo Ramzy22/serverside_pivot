@@ -11,6 +11,11 @@ DEFAULT_EXPORT_MAX_ROWS = 1_000_000
 DEFAULT_EXPORT_MAX_BYTES = 512 * 1024 * 1024
 EXPORT_ROW_LIMIT_CODE = "PIVOT_EXPORT_MAX_ROWS"
 EXPORT_BYTE_LIMIT_CODE = "PIVOT_EXPORT_MAX_BYTES"
+# Why a whole-table export was refused, for reasons that no setting changes.
+EXPORT_COLUMNS_CODE = "export_too_many_columns"
+EXPORT_CALCULATION_CODE = "export_unsupported_calculation"
+EXPORT_LAYOUT_CODE = "export_unsupported_layout"
+EXPORT_CHANGED_CODE = "export_layout_changed"
 
 
 class ExportLimitError(ValueError):

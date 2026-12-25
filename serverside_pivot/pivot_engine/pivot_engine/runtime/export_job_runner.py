@@ -261,7 +261,7 @@ class ExportJobRunner:
         try:
             asyncio.run(self._execute(execution, state))
         except ExportLimitError:
-            log.info("Export %s stopped at a server limit: %s", job_id, execution.error_code)
+            log.info("Export %s refused: %s", job_id, execution.error_code)
         except BaseException:
             if not execution.control.cancelled.is_set():
                 log.exception("Export execution failed: %s", job_id)

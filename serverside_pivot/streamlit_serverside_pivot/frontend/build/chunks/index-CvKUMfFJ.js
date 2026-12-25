@@ -7844,7 +7844,7 @@ function B0(t, r = null) {
     });
   }), e.current;
 }
-function cA(t, r) {
+function dA(t, r) {
   return JSON.parse(JSON.stringify({
     colFields: Array.isArray(t) ? t : [],
     valConfigs: Array.isArray(r) ? r : []
@@ -10267,7 +10267,7 @@ function td({ variant: t = "panel", height: r = void 0, width: e = void 0, style
 }
 const Dw = Ve.lazy(() => import(
   /* webpackChunkName: "pivot-sidebar" */
-  "./SidebarPanel-wiWmj_4j.js"
+  "./SidebarPanel-D6P-_5n5.js"
 ).then((t) => ({ default: t.SidebarPanel })));
 function jw({ toolbar: t }) {
   const {
@@ -12347,7 +12347,7 @@ function C1({
 }
 const R1 = Ve.lazy(() => import(
   /* webpackChunkName: "pivot-detail-inline" */
-  "./InlineDetailPanel-Ct3168zh.js"
+  "./InlineDetailPanel-Dx_cK-z4.js"
 )), _1 = (t) => t.totalBg || t.select || t.background, Qf = (t, r, e) => {
   const n = [], o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Set(), l = (c) => {
     if (!c) return 1;
@@ -13909,15 +13909,15 @@ function P1({ error: t, onRetry: r, theme: e }) {
     )
   ] }) : null;
 }
-const F1 = Ve.lazy(() => Promise.resolve().then(() => YF).then((t) => ({ default: t.LiveStreamDiffBar }))), By = Ve.lazy(() => Promise.resolve().then(() => oA).then((t) => ({ default: t.LiveExplainSidePanel }))), A1 = Ve.lazy(() => import(
+const F1 = Ve.lazy(() => Promise.resolve().then(() => JF).then((t) => ({ default: t.LiveStreamDiffBar }))), By = Ve.lazy(() => Promise.resolve().then(() => sA).then((t) => ({ default: t.LiveExplainSidePanel }))), A1 = Ve.lazy(() => import(
   /* webpackChunkName: "pivot-detail-drawer" */
-  "./DetailDrawer-D8Pbwl2P.js"
+  "./DetailDrawer-B6c9eC4p.js"
 )), T1 = Ve.lazy(() => import(
   /* webpackChunkName: "pivot-detail-sidepanel" */
-  "./DetailSidePanel-BGXIEOcs.js"
+  "./DetailSidePanel-CNl-MH5Q.js"
 )), I1 = Ve.lazy(() => import(
   /* webpackChunkName: "pivot-edit-panel" */
-  "./EditSidePanel-D5Qu7nfM.js"
+  "./EditSidePanel-D6XbRoxq.js"
 ));
 function D1({ canvas: t, compact: r = !1 }) {
   const {
@@ -14257,7 +14257,7 @@ function L1({
   ]);
   return /* @__PURE__ */ b.jsx(hv.Provider, { value: l, children: s });
 }
-function uA() {
+function fA() {
   return y.useContext(hv);
 }
 const Gp = (t, r = 4) => {
@@ -14266,7 +14266,7 @@ const Gp = (t, r = 4) => {
 }, N1 = (t) => (Array.isArray(t) ? t : []).map((r) => Number(r && r.value)).filter((r) => Number.isFinite(r)), Vy = (t, r) => {
   const e = N1(t);
   return e.length === 0 ? "" : Gp(r === "min" ? Math.min(...e) : Math.max(...e));
-}, dA = (t, r) => {
+}, pA = (t, r) => {
   if (!Array.isArray(t) || t.length === 0) return { min: 0, max: 1 };
   let e = Math.min(...t), n = Math.max(...t);
   if ((r === "column" || r === "bar") && (e = Math.min(e, 0), n = Math.max(n, 0)), e === n) {
@@ -14274,24 +14274,24 @@ const Gp = (t, r = 4) => {
     return { min: e - o, max: n + o };
   }
   return { min: e, max: n };
-}, fA = (t, r, e, n, o) => {
+}, hA = (t, r, e, n, o) => {
   if (e === r) return (n + o) / 2;
   const s = (Number(t) - r) / (e - r);
   return o - (o - n) * s;
 };
 Ve.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-BOKHoCHy.js"
+  "./PivotCharts-BIWl28mv.js"
 ).then((t) => ({ default: t.PivotChartModal })));
 const z1 = Ve.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-BOKHoCHy.js"
+  "./PivotCharts-BIWl28mv.js"
 ).then((t) => ({ default: t.PivotChartPanel }))), O1 = Ve.lazy(() => import(
   /* webpackChunkName: "pivot-context-menu" */
-  "./ContextMenu-5fIGRUSc.js"
+  "./ContextMenu-Ojp5CzHy.js"
 )), B1 = Ve.lazy(() => import(
   /* webpackChunkName: "pivot-sparkline-detail" */
-  "./SparklineDetailGraph-DUzh1jZ2.js"
+  "./SparklineDetailGraph-q0aftTg6.js"
 ).then((t) => ({ default: t.SparklineDetailGraph }))), V1 = () => /* @__PURE__ */ b.jsx(td, { variant: "chart" }), $1 = (t) => /* @__PURE__ */ b.jsx(Ve.Suspense, { fallback: /* @__PURE__ */ b.jsx(V1, {}), children: /* @__PURE__ */ b.jsx(z1, { ...t }) }), H1 = 720;
 function W1({ zoomLevel: t, showToolbar: r, sidebarEnabled: e, sidebarOpen: n, controls: o, canvas: s, fontFamily: l, fontSize: c, children: u }) {
   var I, P;
@@ -14791,6 +14791,7 @@ function K1({ exportProgress: t, isCopying: r, theme: e, cancelActiveExportReque
   }, g = (e == null ? void 0 : e.surfaceBg) || (e == null ? void 0 : e.background) || "#fff", v = (e == null ? void 0 : e.border) || "rgba(128,128,128,0.25)", S = (e == null ? void 0 : e.primary) || (e == null ? void 0 : e.accent) || "var(--sp-primary, #4F46E5)", x = (e == null ? void 0 : e.headerSubtleBg) || (e == null ? void 0 : e.hover) || "rgba(128,128,128,0.12)", R = (e == null ? void 0 : e.text) || "inherit";
   return /* @__PURE__ */ b.jsx("div", { role: "dialog", "aria-label": "Export progress", "aria-modal": "true", "data-export-phase": c || "running", className: "sp-dialog-backdrop", style: { position: "fixed", inset: 0, background: "rgba(15, 23, 42, 0.44)", zIndex: 10003, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }, children: /* @__PURE__ */ b.jsxs("div", { className: "sp-dialog-surface", style: { background: g, color: R, borderRadius: 14, padding: "28px 34px 24px", boxShadow: (e == null ? void 0 : e.shadowMd) || "0 18px 48px rgba(0,0,0,0.32)", display: "flex", flexDirection: "column", alignItems: "center", gap: 14, minWidth: 300, maxWidth: "92vw", border: `1px solid ${v}` }, children: [
     /* @__PURE__ */ b.jsx("span", { role: "status", "aria-live": "polite", style: { fontSize: 14, fontWeight: 600 }, children: r ? "Copying to clipboard…" : m[c] || "Exporting all rows…" }),
+    c === "failed" && /* @__PURE__ */ b.jsx("span", { role: "alert", "data-export-reason": "", style: { fontSize: 13, lineHeight: 1.5, maxWidth: 380, textAlign: "center" }, children: (l == null ? void 0 : l.reason) || "The server could not finish this export. Retry. If it fails again, the server log has the cause." }),
     !d && /* @__PURE__ */ b.jsx(
       "div",
       {
@@ -14815,7 +14816,7 @@ function K1({ exportProgress: t, isCopying: r, theme: e, cancelActiveExportReque
         } })
       }
     ),
-    l && /* @__PURE__ */ b.jsxs("span", { style: { fontSize: 12, color: (e == null ? void 0 : e.textSec) || R, fontVariantNumeric: "tabular-nums" }, children: [
+    l && !l.reason && /* @__PURE__ */ b.jsxs("span", { style: { fontSize: 12, color: (e == null ? void 0 : e.textSec) || R, fontVariantNumeric: "tabular-nums" }, children: [
       l.rowsWritten.toLocaleString(),
       " rows · ",
       l.bytesWritten.toLocaleString(),
@@ -14826,7 +14827,7 @@ function K1({ exportProgress: t, isCopying: r, theme: e, cancelActiveExportReque
       "%"
     ] }),
     d ? /* @__PURE__ */ b.jsxs("div", { style: { display: "flex", gap: 10, marginTop: 4 }, children: [
-      ["failed", "interrupted", "cancelled"].includes(c) || l != null && l.deliveryFailed ? /* @__PURE__ */ b.jsx("button", { type: "button", onClick: o, className: "sp-btn sp-btn-primary", style: { padding: "7px 18px", background: S, color: "#fff", border: `1px solid ${S}`, borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer" }, children: "Retry" }) : null,
+      (l == null ? void 0 : l.retryable) !== !1 && ["failed", "interrupted", "cancelled"].includes(c) || l != null && l.deliveryFailed ? /* @__PURE__ */ b.jsx("button", { type: "button", onClick: o, className: "sp-btn sp-btn-primary", style: { padding: "7px 18px", background: S, color: "#fff", border: `1px solid ${S}`, borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer" }, children: "Retry" }) : null,
       /* @__PURE__ */ b.jsx("button", { type: "button", onClick: s, className: "sp-btn sp-btn-subtle", style: { padding: "7px 18px", background: x, color: R, border: `1px solid ${v}`, borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer" }, children: "Close" })
     ] }) : /* @__PURE__ */ b.jsx(
       "button",
@@ -15679,7 +15680,7 @@ const X1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), ds = (t, r = {}
 }, lR = (t, r) => vv(t).find(
   /** @param {any} [option] @returns {any} */
   (n) => Object.is(n.value, r) || String(n.value) === String(r)
-) || null, pA = (t, r, e) => {
+) || null, gA = (t, r, e) => {
   if (t == null) return "";
   const n = od(r && r.editor, t);
   if (n === "checkbox")
@@ -15689,7 +15690,7 @@ const X1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), ds = (t, r = {}
     return o ? o.label : String(t);
   }
   return typeof e == "function" ? e(t) : String(t);
-}, hA = (t, r, e = void 0) => {
+}, mA = (t, r, e = void 0) => {
   const n = od(r && r.editor, e);
   if (n === "checkbox")
     return typeof t == "boolean" ? t : t === "true" || t === "1" || t === 1;
@@ -15699,7 +15700,7 @@ const X1 = /* @__PURE__ */ new Set(["none", "rows", "columns"]), ds = (t, r = {}
     return Number.isNaN(o) ? t : o;
   }
   return n === "date" ? t ? String(t) : "" : t;
-}, gA = (t, r) => {
+}, yA = (t, r) => {
   const e = od(r && r.editor, t);
   return e === "checkbox" ? !!t : t == null ? "" : e === "date" ? String(t).slice(0, 10) : t;
 }, $y = (t) => t == null || t === "", cR = (t, r) => {
@@ -17341,13 +17342,13 @@ function ER({
 const PR = 48;
 Ve.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-BOKHoCHy.js"
+  "./PivotCharts-BIWl28mv.js"
 ).then((t) => ({
   default: t.PivotChartModal
 })));
 Ve.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-BOKHoCHy.js"
+  "./PivotCharts-BIWl28mv.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 })));
@@ -17908,7 +17909,7 @@ function ji(t) {
     {}
   );
 }
-function mA(t, r, e) {
+function bA(t, r, e) {
   const n = ji(t);
   if (!Object.prototype.hasOwnProperty.call(Ml, r))
     return n;
@@ -22778,7 +22779,7 @@ let ap = null;
 function db() {
   return ap || (ap = import(
     /* webpackChunkName: "pivot-client-core" */
-    "./clientCoreRuntime-U-wsbmq5.js"
+    "./clientCoreRuntime-BWGrfH97.js"
   )), ap;
 }
 function mk(t) {
@@ -22946,7 +22947,7 @@ class qu {
         encodeBytesToUtf8: x
       } = await import(
         /* webpackChunkName: "pivot-client-core" */
-        "./clientExport-BFw3WZ4T.js"
+        "./clientExport-I8bgnD2h.js"
       ), R = ku.compile(r, n), C = R.valConfigs.some((h) => {
         var A;
         return ((A = h.windowFn) == null ? void 0 : A.toLowerCase()) === "percent_of_parent";
@@ -22966,7 +22967,7 @@ class qu {
           this.loadXlsxWriter(),
           import(
             /* webpackChunkName: "pivot-xlsx" */
-            "./xlsxValues-D3WYDTQn.js"
+            "./xlsxValues-chwzH03r.js"
           )
         ]), L = A(u.xlsxLargeNumbers);
         if (e.signal && e.signal.aborted)
@@ -23154,13 +23155,13 @@ const su = [], fb = {}, bk = { levels: [] }, lp = (t) => {
 }, cp = !1;
 Ve.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-BOKHoCHy.js"
+  "./PivotCharts-BIWl28mv.js"
 ).then((t) => ({
   default: t.PivotChartModal
 })));
 Ve.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-BOKHoCHy.js"
+  "./PivotCharts-BIWl28mv.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 })));
@@ -24813,7 +24814,7 @@ async function Dk({
     Ek(),
     import(
       /* webpackChunkName: "pivot-xlsx" */
-      "./xlsxValues-D3WYDTQn.js"
+      "./xlsxValues-chwzH03r.js"
     )
   ]), v = m(d), S = Bl(t, { columns: Array.isArray(e) ? e : void 0 }), x = Array.isArray(r) ? r : Ol(t, null), R = S.map(
     /** @param {any} [column] @param {any} [columnIndex] @returns {any} */
@@ -31119,7 +31120,7 @@ const lh = (t, r = "") => {
 }, HE = 32, WE = () => {
 }, qE = Ve.lazy(() => import(
   /* webpackChunkName: "pivot-edit-panel" */
-  "./EditableCell-CHkVXrRo.js"
+  "./EditableCell-VnzetPnt.js"
 ));
 function GE(t, r) {
   const {
@@ -32630,7 +32631,7 @@ function ga(t) {
 function Eu(t) {
   return !!t && t.id !== "__report_config__";
 }
-const _s = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), lx = 50, Ib = 12, sd = 50, Hh = 12, yA = 320, bA = 760, vA = 320, Wh = ["#2563EB", "#F97316", "#0F766E", "#7C3AED", "#DC2626", "#0891B2"], cx = {
+const _s = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), lx = 50, Ib = 12, sd = 50, Hh = 12, vA = 320, xA = 760, SA = 320, Wh = ["#2563EB", "#F97316", "#0F766E", "#7C3AED", "#DC2626", "#0891B2"], cx = {
   default: ["#2563EB", "#F97316", "#0F766E", "#7C3AED", "#DC2626", "#0891B2"],
   pastel: ["#93C5FD", "#FDBA74", "#6EE7B7", "#C4B5FD", "#FCA5A5", "#67E8F9"],
   bold: ["#1D4ED8", "#EA580C", "#047857", "#7E22CE", "#B91C1C", "#0E7490"],
@@ -32640,7 +32641,7 @@ const _s = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), lx = 50, Ib
   cool: ["#2563EB", "#0891B2", "#0D9488", "#059669", "#7C3AED", "#4F46E5"],
   mono: ["#1E293B", "#475569", "#64748B", "#94A3B8", "#CBD5E1", "#334155"],
   a11y: ["#0077BB", "#EE7733", "#009988", "#CC3311", "#33BBEE", "#EE3377"]
-}, xA = Object.keys(cx), SA = (t) => cx[t] || Wh, Db = /* @__PURE__ */ new Set(["bar", "line", "area"]), jb = /* @__PURE__ */ new Set(["left", "right"]), Ku = ["bar", "line", "area"], Oo = (t, r) => {
+}, wA = Object.keys(cx), CA = (t) => cx[t] || Wh, Db = /* @__PURE__ */ new Set(["bar", "line", "area"]), jb = /* @__PURE__ */ new Set(["left", "right"]), Ku = ["bar", "line", "area"], Oo = (t, r) => {
   const e = Number(t);
   return !Number.isFinite(e) || e < 1 ? r : Math.max(1, Math.floor(e));
 }, Gr = (t) => {
@@ -32654,13 +32655,13 @@ const _s = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), lx = 50, Ib
   if (typeof t != "number" || !Number.isFinite(t)) return "";
   const r = Math.abs(t) >= 100 ? 0 : 2, n = t.toFixed(r).replace(/\.00$/, "").split(".");
   return n[0] = n[0].replace(/\B(?=(\d{3})+(?!\d))/g, ","), n.join(".");
-}, wA = [
+}, RA = [
   { value: "auto", label: "Auto" },
   { value: "number", label: "Number" },
   { value: "compact", label: "Compact" },
   { value: "percent", label: "Percent" },
   { value: "currency", label: "Currency" }
-], CA = (t, r) => {
+], _A = (t, r) => {
   if (typeof t != "number" || !Number.isFinite(t)) return "";
   if (!r || r === "auto") return sl(t);
   if (r === "compact") {
@@ -32668,7 +32669,7 @@ const _s = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), lx = 50, Ib
     return e >= 1e9 ? (t / 1e9).toFixed(1).replace(/\.0$/, "") + "B" : e >= 1e6 ? (t / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : e >= 1e3 ? (t / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : sl(t);
   }
   return r === "percent" ? sl(t) + "%" : r === "currency" ? "$" + sl(t) : sl(t);
-}, RA = (t, r = 11) => Math.ceil(String(t || "").length * r * 0.62), _A = (t, r) => {
+}, kA = (t, r = 11) => Math.ceil(String(t || "").length * r * 0.62), MA = (t, r) => {
   const e = String(t || "");
   return e.length > r ? `${e.slice(0, r)}...` : e;
 }, Sa = (t) => {
@@ -32734,7 +32735,7 @@ const _s = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), lx = 50, Ib
     name: dx(n, o),
     hidden: !1
   })
-), kA = (t = []) => {
+), EA = (t = []) => {
   const r = wa(t);
   return t.map(
     /** @param {any} [column] @returns {any} */
@@ -33189,7 +33190,7 @@ const _s = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), lx = 50, Ib
 }, du = (t, r, e, n) => ({
   x: t + e * Math.cos(n),
   y: r + e * Math.sin(n)
-}), MA = (t, r, e, n, o, s) => {
+}), PA = (t, r, e, n, o, s) => {
   const l = Math.max(1e-4, Math.min(Math.PI * 2 - 1e-4, s - o)), c = o + l, u = l > Math.PI ? 1 : 0, d = du(t, r, n, o), p = du(t, r, n, c);
   if (e <= 0)
     return [
@@ -33224,7 +33225,7 @@ const _s = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), lx = 50, Ib
     };
     s.push(S), Array.isArray(d.children) && d.children.length > 0 && dP(d.children, u, v, n + 1, o, s), u = v;
   }), s;
-}, EA = (t, r, e, n) => {
+}, FA = (t, r, e, n) => {
   if (!Array.isArray(t) || t.length === 0) return { nodes: [], links: [] };
   const o = { top: 24, right: 20, bottom: 40, left: 20 }, s = 18, l = /* @__PURE__ */ new Map();
   t.forEach((C) => {
@@ -33960,7 +33961,7 @@ const _s = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), lx = 50, Ib
     activeHierarchyLevel: o
   };
   return ba(M, c);
-}, PA = (t, r = null) => {
+}, AA = (t, r = null) => {
   const e = t.filter(
     /** @param {any} [point] @returns {any} */
     (s) => s && Number.isFinite(s.x) && Number.isFinite(s.y)
@@ -33974,7 +33975,7 @@ const _s = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), lx = 50, Ib
     o.push(`L ${s.x} ${r}`), o.push(`L ${n.x} ${r}`), o.push("Z");
   }
   return o.join(" ");
-}, FA = (t) => {
+}, TA = (t) => {
   const r = t.filter(
     /** @param {any} [point] @returns {any} */
     (n) => n && Number.isFinite(n.x) && Number.isFinite(n.y) && Number.isFinite(n.baseY)
@@ -33993,7 +33994,7 @@ const _s = /* @__PURE__ */ new Set(["hierarchy", "__row_number__"]), lx = 50, Ib
   for (let m = u; m <= d + c * 0.01; m += c)
     p.push(Math.round(m * 1e10) / 1e10);
   return p;
-}, AA = (t, r, e) => {
+}, IA = (t, r, e) => {
   const n = (t || []).filter(
     /** @param {any} [value] @returns {any} */
     (p) => typeof p == "number" && Number.isFinite(p)
@@ -36409,8 +36410,15 @@ function HP({ parentRef: t, viewState: r }) {
     return d = new MutationObserver(C), d.observe(l, { childList: !0, subtree: !0, attributes: !0 }), p = new ResizeObserver(C), p.observe(l), m.forEach((_) => l.addEventListener(_, g, { passive: !0 })), c = requestAnimationFrame(S), g;
   }, [t, r]);
 }
-const Ai = /* @__PURE__ */ new Set(["cancelled", "completed", "failed", "interrupted"]);
-function WP(t) {
+const Ai = /* @__PURE__ */ new Set(["cancelled", "completed", "failed", "interrupted"]), WP = {
+  PIVOT_EXPORT_MAX_ROWS: "Export limit exceeded (row count). Narrow the selection and export again.",
+  PIVOT_EXPORT_MAX_BYTES: "Export limit exceeded (file size). Narrow the selection and export again.",
+  export_too_many_columns: "This pivot has too many columns to export. Filter the field in columns, or move it to rows, then export again.",
+  export_unsupported_calculation: "Formulas and calculated values, such as a percentage of the total, cannot be exported yet. Remove them, then export again.",
+  export_unsupported_layout: "This layout cannot be exported in full. If the value fields are on rows or in a report, use the standard pivot layout, then export again.",
+  export_layout_changed: "The pivot changed during the export. Export again."
+}, qP = /* @__PURE__ */ new Set(["export_layout_changed"]);
+function GP(t) {
   let r = t, e = null;
   const n = /* @__PURE__ */ new Set(), o = (C) => e === C && !C.disposed, s = (C) => {
     clearTimeout(C.pollTimer), C.pollTimer = null;
@@ -36427,6 +36435,8 @@ function WP(t) {
       totalRows: B,
       delivery: C.delivery,
       deliveryFailed: C.deliveryFailed,
+      reason: C.reason,
+      retryable: C.retryable,
       percent: B > 0 ? Math.min(100, Math.floor(M / B * 100)) : null
     }), r.setIsExporting(C.delivery === "pending" || !Ai.has(_));
   }, u = (C, _) => {
@@ -36529,14 +36539,16 @@ function WP(t) {
       const k = e;
       if (!k || !o(k) || Ai.has(k.phase)) return !0;
       const B = C.payload || {}, T = k.requests.get(M) || (!k.cancelRequested && C.status === "export_job" && B.phase === "completed" && k.jobId === B.jobId ? { action: "status", timer: null } : null);
-      return T ? (clearTimeout(T.timer), k.requests.delete(M), C.status !== "export_job" ? B.limitCode ? (p(k, "failed"), _ && _.showNotification && _.showNotification(
-        `Export limit exceeded (${B.limitCode === "PIVOT_EXPORT_MAX_BYTES" ? "file size" : "row count"}). Narrow the selection and export again.`,
-        "error"
-      ), !0) : (k.cancelRequested && B.code !== "export_job_not_found" ? m(k) : p(k, B.code === "export_job_not_found" ? "interrupted" : "failed"), !0) : !B.jobId || k.jobId && k.jobId !== B.jobId ? !0 : (k.jobId = B.jobId, k.rowsWritten = Math.max(k.rowsWritten, Number(B.rowsWritten) || 0), k.bytesWritten = Math.max(k.bytesWritten, Number(B.bytesWritten) || 0), k.totalRows = Number.isFinite(B.totalRows) && B.totalRows >= k.rowsWritten ? B.totalRows : null, k.cancelRequested && (T.action === "start" || T.action === "status" && ["queued", "running"].includes(B.phase)) && !Ai.has(B.phase) && g(k, "cancel", { action: "cancel", jobId: k.jobId, table: k.payload.table }), Ai.has(B.phase) ? (B.phase === "completed" && (k.delivery = "pending"), p(k, B.phase), B.phase === "completed" && R(k, B, _), !0) : (!k.cancelRequested && B.phase === "running" && (k.phase = "running"), B.phase === "cancelling" && (k.phase = "cancelling", k.cancelRequested = !0), c(k), [...k.requests.values()].some((I) => !I.expired && I.action === "cancel") || m(k), !0))) : !0;
+      if (!T) return !0;
+      if (clearTimeout(T.timer), k.requests.delete(M), C.status !== "export_job") {
+        const I = B.limitCode || B.code, P = WP[I];
+        return P ? (k.reason = P, k.retryable = qP.has(I), p(k, "failed"), _ && _.showNotification && _.showNotification(k.reason, "error"), !0) : (k.cancelRequested && B.code !== "export_job_not_found" ? m(k) : p(k, B.code === "export_job_not_found" ? "interrupted" : "failed"), !0);
+      }
+      return !B.jobId || k.jobId && k.jobId !== B.jobId ? !0 : (k.jobId = B.jobId, k.rowsWritten = Math.max(k.rowsWritten, Number(B.rowsWritten) || 0), k.bytesWritten = Math.max(k.bytesWritten, Number(B.bytesWritten) || 0), k.totalRows = Number.isFinite(B.totalRows) && B.totalRows >= k.rowsWritten ? B.totalRows : null, k.cancelRequested && (T.action === "start" || T.action === "status" && ["queued", "running"].includes(B.phase)) && !Ai.has(B.phase) && g(k, "cancel", { action: "cancel", jobId: k.jobId, table: k.payload.table }), Ai.has(B.phase) ? (B.phase === "completed" && (k.delivery = "pending"), p(k, B.phase), B.phase === "completed" && R(k, B, _), !0) : (!k.cancelRequested && B.phase === "running" && (k.phase = "running"), B.phase === "cancelling" && (k.phase = "cancelling", k.cancelRequested = !0), c(k), [...k.requests.values()].some((I) => !I.expired && I.action === "cancel") || m(k), !0));
     }
   };
 }
-function qP({
+function UP({
   abortGenerationRef: t,
   activeExportRequestIdRef: r,
   buildExportStyleProfile: e,
@@ -36618,7 +36630,7 @@ function qP({
     setIsExporting: V,
     setPartModal: h
   };
-  d.current || (d.current = WP(H));
+  d.current || (d.current = GP(H));
   const z = d.current;
   z.configure(H);
   const G = (U = "xlsx", Y = {}) => {
@@ -37173,7 +37185,7 @@ const Ju = class Ju {
 };
 Ju.MAX_STREAM_ROWS = 2e4;
 let fh = Ju;
-function GP(t) {
+function KP(t) {
   const {
     streamingConfig: r,
     diffConfig: e,
@@ -37729,17 +37741,17 @@ const ra = "__ALL__", oa = (...t) => {
 };
 Ve.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-BOKHoCHy.js"
+  "./PivotCharts-BIWl28mv.js"
 ).then((t) => ({
   default: t.PivotChartModal
 })));
 Ve.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-BOKHoCHy.js"
+  "./PivotCharts-BIWl28mv.js"
 ).then((t) => ({
   default: t.PivotChartPanel
 })));
-function UP(t, r, e) {
+function YP(t, r, e) {
   var ye, De, ae, Ae, xe, Re, Ce, de, ze, Ge, ut, Fe, at, Qe, ot, nt, bt, Mt, Zt, fn, an;
   const n = { ...t };
   y.useEffect(() => {
@@ -38463,7 +38475,7 @@ function UP(t, r, e) {
       typeof n.requestVisibleViewportRefresh == "function" && n.requestVisibleViewportRefresh();
     }
   }), [n.patchRowsByKey, n.requestVisibleViewportRefresh]), g = !!(n.structuralInFlight || n.pendingExpansionRef && n.pendingExpansionRef.current || n.structuralPendingVersionRef && n.structuralPendingVersionRef.current);
-  n.liveSubscriptionStore = GP({
+  n.liveSubscriptionStore = KP({
     streamingConfig: n.streamingConfig,
     diffConfig: n.diffConfig,
     streamUpdates: n.streamUpdates,
@@ -39186,7 +39198,7 @@ function UP(t, r, e) {
     valueScale: n.valueScale
   });
   for (const [fe, me] of Object.entries(J)) n[fe] = me;
-  const le = qP({
+  const le = UP({
     abortGenerationRef: n.abortGenerationRef,
     activeExportRequestIdRef: n.activeExportRequestIdRef,
     buildExportStyleProfile: n.buildExportStyleProfile,
@@ -39572,8 +39584,8 @@ function UP(t, r, e) {
     n.cancelActiveExportRequest
   ]), Object.freeze(n);
 }
-const gu = 48, KP = { layoutMode: "hierarchy" }, YP = /* @__PURE__ */ new Set(["detailMode", "detailConfig", "columnPinning", "rowPinning", "grandTotalPinOverride", "columnVisibility", "columnOrder", "columnSizing"]), XP = /* @__PURE__ */ new Set(["viewMode", "detailMode", "treeConfig", "detailConfig", "reportDef", "customDimensions", "measureAxis", "rowFields", "colFields", "valConfigs", "showRowTotals", "showColTotals", "showSubtotals", "groupAllowUnbalanced", "unbalancedValues", "showGrandTotal", "layoutMode", "executionMode", "clientRuntimeActive", "clientEngine"]);
-function JP({
+const gu = 48, XP = { layoutMode: "hierarchy" }, JP = /* @__PURE__ */ new Set(["detailMode", "detailConfig", "columnPinning", "rowPinning", "grandTotalPinOverride", "columnVisibility", "columnOrder", "columnSizing"]), QP = /* @__PURE__ */ new Set(["viewMode", "detailMode", "treeConfig", "detailConfig", "reportDef", "customDimensions", "measureAxis", "rowFields", "colFields", "valConfigs", "showRowTotals", "showColTotals", "showSubtotals", "groupAllowUnbalanced", "unbalancedValues", "showGrandTotal", "layoutMode", "executionMode", "clientRuntimeActive", "clientEngine"]);
+function ZP({
   actions: {
     beginExpansionRequest: t,
     beginStructuralTransaction: r,
@@ -39638,7 +39650,7 @@ function JP({
   },
   initialState: _e
 }) {
-  const we = { ...KP, ..._e }, ue = y.useRef(we), Z = y.useRef(!1), pe = y.useRef(we), ge = y.useRef(oe);
+  const we = { ...XP, ..._e }, ue = y.useRef(we), Z = y.useRef(!1), pe = y.useRef(we), ge = y.useRef(oe);
   ge.current = oe;
   const ye = y.useRef(null), De = y.useRef(null);
   De.current = { buildLayoutRequestFields: n, markRequestPending: o };
@@ -39718,7 +39730,7 @@ function JP({
       (Ne) => Ne === "sorting"
     ), ut = Ce.length > 0 && Ce.every(
       /** @param {any} [key] @returns {any} */
-      (Ne) => YP.has(Ne)
+      (Ne) => JP.has(Ne)
     ), Fe = JSON.stringify(le) !== JSON.stringify(ue.current.serverSidePinsGrandTotal), at = e(Ae);
     if (ut && !Fe) {
       ue.current = xe, M.current(Ae);
@@ -39796,7 +39808,7 @@ function JP({
       count: gu
     }, Mt = Math.max(gu, Math.max(1, Number.isFinite(Number(bt.count)) ? Number(bt.count) : 0)), Zt = 0, fn = Mt - 1, an = s(), fe = oe && (de || Ce.some(
       /** @param {any} [key] @returns {any} */
-      (Ne) => XP.has(Ne)
+      (Ne) => QP.has(Ne)
     )), me = oe && (fe || Number(m.current || 0) === 0 && an.start === 0 && an.end === 0), Ie = me ? null : an.start, Pe = me ? null : an.end;
     o({ version: nt.version, reqStart: Zt, reqEnd: fn, colStart: Ie, colEnd: Pe }), Qe({
       table: ce || void 0,
@@ -39823,8 +39835,8 @@ function JP({
   }, [t, r, n, e, B, u, T, I, P, D, V, h, A, F, L, j, W, O, d, p, N, q, ee, H, ue, m, g, v, z, o, S, x, R, G, s, K, X, re, oe, J, le, _, l, M, U, se, Y, ne, te, ce, he, ie, ve, ke]), ae;
 }
 const cl = (t) => typeof t == "function" ? t : () => {
-}, ia = (t) => Array.isArray(t) ? t : [], QP = (t) => Number.isFinite(t) ? Number(t) : null, Ti = (t) => Object.freeze(t);
-function ZP(t, r, e) {
+}, ia = (t) => Array.isArray(t) ? t : [], eF = (t) => Number.isFinite(t) ? Number(t) : null, Ti = (t) => Object.freeze(t);
+function tF(t, r, e) {
   const n = Ti({
     ...t,
     applySelectionValueFormat: t.selection.applyValueFormat,
@@ -39832,7 +39844,7 @@ function ZP(t, r, e) {
     cancelActiveExportRequest: t.export.cancel,
     emitRuntimeRequest: r.port.emit,
     recordProfilerQueuedRequest: r.profiling.recordQueued
-  }), o = UP(n, r, e), s = JP({
+  }), o = YP(n, r, e), s = ZP({
     actions: {
       beginExpansionRequest: o.beginExpansionRequest,
       beginStructuralTransaction: o.beginStructuralTransaction,
@@ -39946,7 +39958,7 @@ function ZP(t, r, e) {
       left: ia(o.leftCols),
       center: ia(o.centerCols),
       right: ia(o.rightCols),
-      totalCenter: QP(o.totalCenterCols)
+      totalCenter: eF(o.totalCenterCols)
     }),
     virtualization: Ti({
       parent: o.parentRef,
@@ -39969,7 +39981,7 @@ function ZP(t, r, e) {
     })
   });
 }
-function eF(t) {
+function nF(t) {
   const { theme: r, isDarkTheme: e, styles: n, rowHeight: o, headerHeight: s, fontFamily: l, fontSize: c, getLocaleText: u } = t, d = y.useCallback((P, D, V = {}) => {
     const h = typeof u == "function" ? u(P, D, V) : D, A = h == null ? "" : String(h);
     return !V || typeof V != "object" ? A : A.replace(/\{([A-Za-z0-9_]+)\}/g, (F, L) => Object.prototype.hasOwnProperty.call(V, L) ? String(V[L]) : F);
@@ -40049,7 +40061,7 @@ function eF(t) {
     SKELETON_CELL_STYLE: I
   };
 }
-const tF = {
+const rF = {
   color: "var(--pivot-danger-color, #b42318)",
   fontSize: "11px",
   fontWeight: 600,
@@ -40070,7 +40082,7 @@ class yx extends Ve.Component {
     r.resetKey !== this.props.resetKey && this.state.hasError && this.setState({ hasError: !1 });
   }
   render() {
-    return this.state.hasError ? /* @__PURE__ */ b.jsx("span", { "data-pivot-cell-error": "true", role: "status", "aria-label": "Cell render failed", style: tF, children: "Cell error" }) : this.props.children;
+    return this.state.hasError ? /* @__PURE__ */ b.jsx("span", { "data-pivot-cell-error": "true", role: "status", "aria-label": "Cell render failed", style: rF, children: "Cell error" }) : this.props.children;
   }
 }
 function bx({ render: t }) {
@@ -40083,10 +40095,10 @@ function bx({ render: t }) {
     }
   return r;
 }
-const nF = Ve.lazy(
-  () => Promise.resolve().then(() => ZF).then((t) => ({ default: t.LiveCellDisplay }))
+const oF = Ve.lazy(
+  () => Promise.resolve().then(() => tA).then((t) => ({ default: t.LiveCellDisplay }))
 );
-function rF(t, r) {
+function iF(t, r) {
   const {
     serverSide: e,
     selectedCells: n,
@@ -40211,7 +40223,7 @@ function rF(t, r) {
           if (tn) {
             const un = String(ht._path || ht._id || ce.id || "").replace(/\|\|\|/g, " › "), Bt = typeof ((en = he.columnDef) == null ? void 0 : en.header) == "string" && he.columnDef.header.trim() ? he.columnDef.header.trim() : gn(he.id);
             st = /* @__PURE__ */ b.jsx(Ve.Suspense, { fallback: st, children: /* @__PURE__ */ b.jsx(
-              nF,
+              oF,
               {
                 store: W,
                 rowKey: tn,
@@ -40449,7 +40461,7 @@ function Mp(t) {
   const s = e.color || e.textColor || e.foreground || e.fg || e.headerText || e.headerTextColor;
   return s != null && s !== "" && (n.color = s), n;
 }
-function oF(t) {
+function sF(t) {
   return !!t && typeof t == "object" && !Array.isArray(t) && Object.keys(t).some((r) => xx.has(r));
 }
 function Ii(t, r) {
@@ -40460,7 +40472,7 @@ function Ii(t, r) {
   const n = gn(e);
   n && (t.add(n), t.add(String(n).toLowerCase()));
 }
-function iF(t, r) {
+function aF(t, r) {
   if (!t || typeof t != "object") return !1;
   if (t.all || t.default || t.column === "*" || t.id === "*" || t.field === "*") return !0;
   const e = [
@@ -40478,7 +40490,7 @@ function iF(t, r) {
   const n = e.filter((o) => o != null && String(o).trim()).map((o) => String(o).trim());
   return n.length === 0 ? !0 : n.some((o) => r.has(o) || r.has(o.toLowerCase()) || r.has(gn(o)) || r.has(String(gn(o)).toLowerCase()));
 }
-function sF(t, r, e) {
+function lF(t, r, e) {
   if (!t || typeof t != "object" || t.level !== void 0 && t.level !== null && Number(t.level) !== Number(r)) return !1;
   if (t.kind || t.type) {
     const n = String(t.kind || t.type).trim().toLowerCase();
@@ -40486,7 +40498,7 @@ function sF(t, r, e) {
   }
   return !0;
 }
-const aF = /* @__PURE__ */ new Set([
+const cF = /* @__PURE__ */ new Set([
   "default",
   "defaultStyle",
   "all",
@@ -40505,7 +40517,7 @@ const aF = /* @__PURE__ */ new Set([
     r += 1, e = e.subHeaders[0];
   return r;
 };
-function lF(t) {
+function uF(t) {
   const {
     theme: r,
     rowFields: e,
@@ -40617,8 +40629,8 @@ function lF(t) {
     const O = g.columns || g.byColumn || g.columnStyles;
     O && typeof O == "object" && !Array.isArray(O) && Object.entries(O).forEach(([q, H]) => W(q, H));
     const N = Array.isArray(g.rules) ? g.rules : Array.isArray(g.headerRules) ? g.headerRules : [];
-    return L.rules = N.filter((q) => q && typeof q == "object"), oF(g) && j(g), O || Object.entries(g).forEach(([q, H]) => {
-      aF.has(q) || xx.has(q) || W(q, H);
+    return L.rules = N.filter((q) => q && typeof q == "object"), sF(g) && j(g), O || Object.entries(g).forEach(([q, H]) => {
+      cF.has(q) || xx.has(q) || W(q, H);
     }), L;
   }, [g]), A = y.useCallback((L, j, W) => {
     const O = {}, N = (z) => {
@@ -40629,7 +40641,7 @@ function lF(t) {
       const G = h.columnStyles.get(z);
       G && N(G);
     }), h.rules.forEach((z) => {
-      iF(z, H) && sF(z, j, W) && N(z);
+      aF(z, H) && lF(z, j, W) && N(z);
     }), q.meta && q.meta.headerStyle && N(q.meta.headerStyle), q.headerStyle && N(q.headerStyle), O;
   }, [h]), F = y.useMemo(() => {
     var W, O, N;
@@ -40715,7 +40727,7 @@ const ii = (t) => ({
 ) : t && t.value && !t.conditions ? [{ type: "eq", value: t.value }] : [wx()], e0 = (t) => {
   const r = t.getFullYear(), e = String(t.getMonth() + 1).padStart(2, "0"), n = String(t.getDate()).padStart(2, "0");
   return `${r}-${e}-${n}`;
-}, cF = ({ currentFilter: t, theme: r, applyRef: e }) => {
+}, dF = ({ currentFilter: t, theme: r, applyRef: e }) => {
   const n = t && t.conditions, [o, s] = y.useState(n && t.operator || "AND"), [l, c] = y.useState(() => Zb(t));
   y.useEffect(() => {
     const g = t && t.conditions;
@@ -40807,7 +40819,7 @@ const ii = (t) => ({
   if (!r) return { empty: !0, value: null };
   const e = Number(r);
   return Number.isFinite(e) ? { empty: !1, value: e } : null;
-}, uF = ({ currentFilter: t, theme: r, applyRef: e, onSubmit: n }) => {
+}, fF = ({ currentFilter: t, theme: r, applyRef: e, onSubmit: n }) => {
   const o = t0(t), [s, l] = y.useState(o.min), [c, u] = y.useState(o.max), [d, p] = y.useState(null);
   y.useEffect(() => {
     const g = t0(t);
@@ -40831,7 +40843,7 @@ const ii = (t) => ({
     ] }),
     d && /* @__PURE__ */ b.jsx("div", { role: "alert", style: { fontSize: "11px", color: r.danger || "#dc2626" }, children: d })
   ] });
-}, r0 = 250, Ep = (t) => String(t || "").split(/[\r\n\t,;]+/).map((r) => r.trim()).filter(Boolean), dF = ({ options: t = [], optionMeta: r = null, onSearchOptions: e, onLoadMoreOptions: n, currentFilter: o, applyRef: s, onSubmit: l, theme: c }) => {
+}, r0 = 250, Ep = (t) => String(t || "").split(/[\r\n\t,;]+/).map((r) => r.trim()).filter(Boolean), pF = ({ options: t = [], optionMeta: r = null, onSearchOptions: e, onLoadMoreOptions: n, currentFilter: o, applyRef: s, onSubmit: l, theme: c }) => {
   const [u, d] = y.useState(""), [p, m] = y.useState(/* @__PURE__ */ new Set()), [g, v] = y.useState(""), S = typeof e == "function", x = S && (r == null ? void 0 : r.failed) === !0 && r.search === u;
   y.useEffect(() => {
     if (o && o.conditions && o.conditions[0] && o.conditions[0].type === "in") {
@@ -40977,7 +40989,7 @@ const ii = (t) => ({
 `) : String(t || "")).split(/[\r\n\t,;]+/).map(
   /** @param {any} [item] @returns {any} */
   (e) => e.trim()
-).filter(Boolean), o0 = (t) => t && Array.isArray(t.conditions) ? t.conditions.map((r) => ({ ...r })) : [Cx()], fF = ({ column: t, onFilter: r, currentFilter: e, options: n = [], optionMeta: o = null, onSearchOptions: s, onLoadMoreOptions: l, theme: c, onClose: u }) => {
+).filter(Boolean), o0 = (t) => t && Array.isArray(t.conditions) ? t.conditions.map((r) => ({ ...r })) : [Cx()], hF = ({ column: t, onFilter: r, currentFilter: e, options: n = [], optionMeta: o = null, onSearchOptions: s, onLoadMoreOptions: l, theme: c, onClose: u }) => {
   const d = c || { primary: "#4F46E5", border: "#e2e8f0", headerBg: "#f8fafc", text: "#0f172a", textSec: "#64748b", background: "#fff" }, p = t.getLeafColumns ? t.getLeafColumns().length === 1 : !t.columns, m = p ? t.getLeafColumns ? t.getLeafColumns()[0] : t : null, g = String(m && m.id || t && t.id || "").toLowerCase(), v = typeof t.header == "string" && t.header || t.columnDef && typeof t.columnDef.header == "string" && t.columnDef.header || m && m.columnDef && typeof m.columnDef.header == "string" && m.columnDef.header || m && m.id || t && t.id || "", S = m && m.columnDef && m.columnDef.meta && m.columnDef.meta.type === "date" || g.includes("date") || g.includes("time"), x = m && m.columnDef && m.columnDef.meta && m.columnDef.meta.type === "number" || g.includes("sales") || g.includes("cost") || g.includes("amount") || g.includes("price"), [R, C] = y.useState("condition"), _ = y.useRef(!1), M = y.useRef(null), k = (N) => {
     _.current = !0, C(N);
   };
@@ -41091,7 +41103,7 @@ const ii = (t) => ({
     ] }),
     /* @__PURE__ */ b.jsxs("div", { role: "tabpanel", style: { overflowY: "auto", display: "flex", flexDirection: "column", gap: "8px", minHeight: 0, flex: 1 }, children: [
       R === "values" && /* @__PURE__ */ b.jsx(
-        dF,
+        pF,
         {
           options: n,
           optionMeta: o,
@@ -41103,8 +41115,8 @@ const ii = (t) => ({
           theme: d
         }
       ),
-      R === "date" && /* @__PURE__ */ b.jsx(cF, { currentFilter: e, theme: d, applyRef: M }),
-      R === "numeric" && /* @__PURE__ */ b.jsx(uF, { currentFilter: e, theme: d, applyRef: M, onSubmit: L }),
+      R === "date" && /* @__PURE__ */ b.jsx(dF, { currentFilter: e, theme: d, applyRef: M }),
+      R === "numeric" && /* @__PURE__ */ b.jsx(fF, { currentFilter: e, theme: d, applyRef: M, onSubmit: L }),
       R === "condition" && /* @__PURE__ */ b.jsxs(b.Fragment, { children: [
         P.length > 1 ? /* @__PURE__ */ b.jsxs("div", { role: "group", "aria-label": "Combine conditions", style: { display: "flex", justifyContent: "flex-end", gap: "4px" }, children: [
           /* @__PURE__ */ b.jsx("button", { type: "button", "aria-pressed": T === "AND", onClick: () => I("AND"), style: Cr(d, "toggle", T === "AND"), children: "AND" }),
@@ -41197,7 +41209,7 @@ const ii = (t) => ({
       ] })
     ] })
   ] });
-}, i0 = 320, Fp = 12, pF = ({ column: t, anchorEl: r, onClose: e, onFilter: n, currentFilter: o, options: s = [], optionMeta: l = null, onSearchOptions: c, onLoadMoreOptions: u, theme: d }) => {
+}, i0 = 320, Fp = 12, gF = ({ column: t, anchorEl: r, onClose: e, onFilter: n, currentFilter: o, options: s = [], optionMeta: l = null, onSearchOptions: c, onLoadMoreOptions: u, theme: d }) => {
   const p = d || { background: "#fff", surfaceBg: "#fff", border: "#ccc", text: "#333" }, [m, g] = y.useState(null), v = y.useRef(null), S = typeof Element < "u" && t instanceof Element ? t : null, x = r || S, R = S || t && (t.id || t.header) || null;
   return mh({
     open: !!m,
@@ -41265,7 +41277,7 @@ const ii = (t) => ({
       },
       onClick: (C) => C.stopPropagation(),
       children: /* @__PURE__ */ b.jsx(
-        fF,
+        hF,
         {
           column: t,
           onFilter: n,
@@ -41281,7 +41293,7 @@ const ii = (t) => ({
     }
   ) }) : null;
 };
-function hF(t, r, e) {
+function mF(t, r, e) {
   const {
     serverSide: n,
     theme: o,
@@ -41675,7 +41687,7 @@ function hF(t, r, e) {
             er
           ] }),
           !Ge && !at && j === nt && ye === ze && /* @__PURE__ */ b.jsx(
-            pF,
+            gF,
             {
               column: ot ? { id: nt, header: Mt } : ae.column,
               anchorEl: W,
@@ -41830,22 +41842,22 @@ function hF(t, r, e) {
     le
   ]) };
 }
-function gF(t) {
-  const r = eF(t), { renderCell: e, renderVirtualColumnCell: n } = rF(t, r), o = lF(t), { renderHeaderCell: s } = hF(t, r, o);
+function yF(t) {
+  const r = nF(t), { renderCell: e, renderVirtualColumnCell: n } = iF(t, r), o = uF(t), { renderHeaderCell: s } = mF(t, r, o);
   return { renderCell: e, renderVirtualColumnCell: n, renderHeaderCell: s };
 }
-const mF = Ve.lazy(() => import(
+const bF = Ve.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-BOKHoCHy.js"
+  "./PivotCharts-BIWl28mv.js"
 ).then((t) => ({
   default: t.PivotChartModal
-}))), yF = Ve.lazy(() => import(
+}))), vF = Ve.lazy(() => import(
   /* webpackChunkName: "pivot-charts" */
-  "./PivotCharts-BOKHoCHy.js"
+  "./PivotCharts-BIWl28mv.js"
 ).then((t) => ({
   default: t.PivotChartPanel
-}))), Rx = () => /* @__PURE__ */ b.jsx(td, { variant: "chart" }), bF = (t) => /* @__PURE__ */ b.jsx(Ve.Suspense, { fallback: /* @__PURE__ */ b.jsx(Rx, {}), children: /* @__PURE__ */ b.jsx(mF, { ...t }) }), s0 = (t) => /* @__PURE__ */ b.jsx(Ve.Suspense, { fallback: /* @__PURE__ */ b.jsx(Rx, {}), children: /* @__PURE__ */ b.jsx(yF, { ...t }) });
-function vF({
+}))), Rx = () => /* @__PURE__ */ b.jsx(td, { variant: "chart" }), xF = (t) => /* @__PURE__ */ b.jsx(Ve.Suspense, { fallback: /* @__PURE__ */ b.jsx(Rx, {}), children: /* @__PURE__ */ b.jsx(bF, { ...t }) }), s0 = (t) => /* @__PURE__ */ b.jsx(Ve.Suspense, { fallback: /* @__PURE__ */ b.jsx(Rx, {}), children: /* @__PURE__ */ b.jsx(vF, { ...t }) });
+function SF({
   activateChartCategory: t,
   chartCanvasLayoutRef: r,
   chartCanvasPaneModels: e,
@@ -41987,7 +41999,7 @@ function vF({
   ), onSettingsWidthBudgetChange: (
     /** @param {any} [nextWidthHint] @returns {any} */
     ((F) => M(h.id, A === "left" || A === "right" ? F : null))
-  ) }), [M, I, C]), D = (h) => o && s === h ? /* @__PURE__ */ b.jsx(bF, { chartState: o, onClose: () => S(null), theme: R, position: s, onPositionChange: x }) : null, V = y.useCallback((h) => /* @__PURE__ */ b.jsx(s0, { ...I(h, !0) }, h.id), [I]);
+  ) }), [M, I, C]), D = (h) => o && s === h ? /* @__PURE__ */ b.jsx(xF, { chartState: o, onClose: () => S(null), theme: R, position: s, onPositionChange: x }) : null, V = y.useCallback((h) => /* @__PURE__ */ b.jsx(s0, { ...I(h, !0) }, h.id), [I]);
   return {
     chartWorkspacePanes: k,
     dockedChartCanvasPanesByPosition: T,
@@ -41998,11 +42010,11 @@ function vF({
     renderFloatingChartCanvasPane: V
   };
 }
-const xF = (t) => {
+const wF = (t) => {
   const r = String(t || ""), e = r.lastIndexOf(":");
   return e >= 0 ? r.slice(e + 1) : "";
 };
-function SF({
+function CF({
   chartCanvasPanes: t,
   clearAllComparisonValueState: r,
   clearAllEditedCellMarkers: e,
@@ -42052,7 +42064,7 @@ function SF({
     const ne = /* @__PURE__ */ new Map();
     for (const [ee, ie] of Object.entries(A || {})) {
       if (!Number.isFinite(Number(ie)) || ie === null || ie === "") continue;
-      const se = xF(ee);
+      const se = wF(ee);
       if (!se) continue;
       const te = I(se);
       if (ne.set(JSON.stringify(te), te), ne.size > 1) return null;
@@ -42144,16 +42156,16 @@ function SF({
     onRedo: S
   }), [m, g, v, S, x, R, C, T, r, e, n, c.activeCount, p, A, F, O, G, u, H, X.pending, X.redoCount, X.undoCount, d]), statusAccessoryModel: U };
 }
-const wF = Object.freeze({
+const RF = Object.freeze({
   activeRowCount: 0,
   savingRowCount: 0,
   dirtyRowCount: 0,
   dirtyFieldCount: 0,
   invalidRowCount: 0,
   invalidFieldCount: 0
-}), CF = Object.freeze([]), Zo = () => {
+}), _F = Object.freeze([]), Zo = () => {
 };
-function RF(t) {
+function kF(t) {
   const r = { ...t };
   y.useEffect(() => {
     r.chartPanelBarLayout !== "stacked" || (r.chartPanelType === "area" ? r.activeChartPanelModel && Array.isArray(r.activeChartPanelModel.series) && r.activeChartPanelModel.series.length > 1 : Ob(r.activeChartPanelModel)) || r.setChartPanelBarLayout("grouped");
@@ -42365,7 +42377,7 @@ function RF(t) {
     renderCell: r.renderCell,
     renderVirtualColumnCell: r.renderVirtualColumnCell,
     renderHeaderCell: r.renderHeaderCell
-  } = gF({
+  } = yF({
     // renderCell dependencies
     serverSide: r.serverSide,
     selectedCells: r.selectedCells,
@@ -42463,8 +42475,8 @@ function RF(t) {
     r.setFilters({});
   }, [r.setFilters]), r.handleRefreshStatusViewport = y.useCallback(() => {
     !r.serverSide || typeof r.requestVisibleViewportRefresh != "function" || r.requestVisibleViewportRefresh();
-  }, [r.requestVisibleViewportRefresh, r.serverSide]), r.rowEditStatusSummary = wF, r.editPanelCells = CF, r.collectTrackedEventIdsForCells = Zo, r.collectAllTrackedEventIds = Zo, r.handleRevertCell = Zo, r.handleConfirmPropagation = Zo, r.handleCancelPropagation = Zo, r.handlePropagationMethodChange = Zo, r.handleReapplyPropagation = Zo, r.handleRevertSelected = Zo, r.handleRevertAll = Zo;
-  const e = SF({
+  }, [r.requestVisibleViewportRefresh, r.serverSide]), r.rowEditStatusSummary = RF, r.editPanelCells = _F, r.collectTrackedEventIdsForCells = Zo, r.collectAllTrackedEventIds = Zo, r.handleRevertCell = Zo, r.handleConfirmPropagation = Zo, r.handleCancelPropagation = Zo, r.handlePropagationMethodChange = Zo, r.handleReapplyPropagation = Zo, r.handleRevertSelected = Zo, r.handleRevertAll = Zo;
+  const e = CF({
     chartCanvasPanes: r.chartCanvasPanes,
     clearAllComparisonValueState: r.clearAllComparisonValueState,
     clearAllEditedCellMarkers: r.clearAllEditedCellMarkers,
@@ -42509,7 +42521,7 @@ function RF(t) {
     viewMode: r.viewMode
   });
   r.statusAccessoryModel = e.statusAccessoryModel, r.statusAccessoryActions = e.statusAccessoryActions;
-  const n = vF({
+  const n = SF({
     activateChartCategory: r.activateChartCategory,
     chartCanvasLayoutRef: r.chartCanvasLayoutRef,
     chartCanvasPaneModels: r.chartCanvasPaneModels,
@@ -42532,9 +42544,9 @@ function RF(t) {
   });
   return r.handleChartCanvasPaneWidthHintChange = n.handleChartCanvasPaneWidthHintChange, r.chartWorkspacePanes = n.chartWorkspacePanes, r.floatingChartCanvasPanes = n.floatingChartCanvasPanes, r.dockedChartCanvasPanesByPosition = n.dockedChartCanvasPanesByPosition, r.renderChartCanvasPane = n.renderChartCanvasPane, r.renderChartWorkspaceModal = n.renderChartWorkspaceModal, r.renderFloatingChartCanvasPane = n.renderFloatingChartCanvasPane, Object.freeze(r);
 }
-const _F = (t) => Object.freeze(t);
-function kF(t) {
-  return _F({
+const MF = (t) => Object.freeze(t);
+function EF(t) {
+  return MF({
     COPY_ROW_LIMIT: t.COPY_ROW_LIMIT,
     runtimeDataError: t.runtimeDataError,
     retryRuntimeData: t.retryRuntimeData,
@@ -42809,22 +42821,22 @@ function kF(t) {
   });
 }
 const Ap = (t) => typeof t == "function" ? t : () => {
-}, MF = (t) => Array.isArray(t) ? t : [], ul = (t) => Object.freeze(t);
-function EF(t) {
+}, PF = (t) => Array.isArray(t) ? t : [], ul = (t) => Object.freeze(t);
+function FF(t) {
   const r = ul({
     ...t,
     parentRef: t.virtualization.parent,
     table: t.table.instance,
     renderCell: t.table.renderCell,
     renderHeaderCell: t.table.renderHeaderCell
-  }), e = RF(r), n = kF(e);
+  }), e = kF(r), n = EF(e);
   return ul({
     presentation: n,
     toolbar: n,
     sidebar: n,
     canvas: n,
     charts: ul({
-      panes: MF(e.chartCanvasPanes),
+      panes: PF(e.chartCanvasPanes),
       renderPane: Ap(e.renderChartCanvasPane),
       renderWorkspaceModal: Ap(e.renderChartWorkspaceModal)
     }),
@@ -42850,7 +42862,7 @@ function EF(t) {
     })
   });
 }
-function PF(t) {
+function AF(t) {
   return Object.freeze({
     presentation: t.workspace.presentation,
     controls: Object.freeze({
@@ -42860,12 +42872,12 @@ function PF(t) {
     canvas: t.workspace.canvas
   });
 }
-function FF({ apiRef: t, rowEvents: r, analysis: e, ...n }) {
-  const { payloadTransport: o } = n, s = Sk(n), l = Jk(s, e), c = AR(s, l), u = ZP(c, l, r);
+function TF({ apiRef: t, rowEvents: r, analysis: e, ...n }) {
+  const { payloadTransport: o } = n, s = Sk(n), l = Jk(s, e), c = AR(s, l), u = tF(c, l, r);
   y.useImperativeHandle(t, () => u.rowApi, [u.rowApi]);
-  const d = EF(u);
+  const d = FF(u);
   Qk(s, l, u, o), Zk(d, l);
-  const p = Object.freeze({ core: s, transport: l, commands: c, viewport: u, workspace: d }), m = PF(p);
+  const p = Object.freeze({ core: s, transport: l, commands: c, viewport: u, workspace: d }), m = AF(p);
   return /* @__PURE__ */ b.jsx(Y1, { workspace: m });
 }
 const a0 = 256, l0 = 64, c0 = 1e4;
@@ -42937,7 +42949,7 @@ function h0(t, r) {
     return n !== null ? { field: s, type: "eq", value: n, caseSensitive: !0 } : t.groupAllowUnbalanced ? (l = t.unbalancedValues) != null && l.length ? { field: s, type: "in", values: [null, ...t.unbalancedValues], caseSensitive: !0 } : { field: s, type: "empty" } : { field: s, type: "is_null" };
   });
 }
-class AF {
+class IF {
   constructor(r) {
     this.transport = r, this.locationSequence = 0;
   }
@@ -43120,7 +43132,7 @@ class AF {
     return { t: g, v: S };
   }
 }
-const TF = /* @__PURE__ */ new Set([
+const DF = /* @__PURE__ */ new Set([
   "rowFields",
   "colFields",
   "valConfigs",
@@ -43149,9 +43161,9 @@ const TF = /* @__PURE__ */ new Set([
   "reportDef",
   "savedReports",
   "activeReportId"
-]), IF = (t) => Object.fromEntries(
-  Object.entries(t).filter(([r]) => TF.has(r))
-), DF = (t, r) => ({
+]), jF = (t) => Object.fromEntries(
+  Object.entries(t).filter(([r]) => DF.has(r))
+), LF = (t, r) => ({
   schemaVersion: 1,
   kind: t.kind,
   status: "error",
@@ -43164,7 +43176,7 @@ const TF = /* @__PURE__ */ new Set([
   message: r instanceof Error ? r.message : "Runtime request failed."
 }), Ip = (t, r) => {
   typeof window > "u" || window.__PIVOT_DEBUG__ !== !0 || console.info(`[serverside-pivot] ${t}`, r);
-}, jF = Ve.forwardRef(function({
+}, NF = Ve.forwardRef(function({
   transport: r,
   onStateChange: e,
   onCellClicked: n,
@@ -43212,7 +43224,7 @@ const TF = /* @__PURE__ */ new Set([
   })), y.useEffect(() => () => {
     N.current && N.current.dispose();
   }, []);
-  const X = z && N.current ? N.current : r, re = Ve.useMemo(() => new AF(X), [X]);
+  const X = z && N.current ? N.current : r, re = Ve.useMemo(() => new IF(X), [X]);
   y.useEffect(() => {
     Array.isArray(L.data) && typeof X.setData == "function" && Yp(X, L.data);
   }, [X, L.data]), y.useEffect(() => {
@@ -43269,17 +43281,17 @@ const TF = /* @__PURE__ */ new Set([
         requestId: ie.requestId,
         kind: ie.kind,
         message: ke instanceof Error ? ke.message : String(ke)
-      }), O(DF(ie, ke)));
+      }), O(LF(ie, ke)));
     }).finally(() => {
       le.current.delete(se);
     });
   }, [L.table]), ne = y.useCallback((ee) => {
     j((se) => ({ ...se, ...ee }));
-    const ie = IF(ee);
+    const ie = jF(ee);
     e && Object.keys(ie).length > 0 && e(ie), ee.runtimeRequest && Y(ee.runtimeRequest);
   }, [Y, e]);
   return /* @__PURE__ */ b.jsx(
-    FF,
+    TF,
     {
       ...L,
       runtimeResponse: W ?? L.runtimeResponse,
@@ -43310,7 +43322,7 @@ const TF = /* @__PURE__ */ new Set([
       } : void 0
     }
   );
-}), LF = [100, 250, 500, 1e3], NF = [
+}), zF = [100, 250, 500, 1e3], OF = [
   { id: "value", label: "Val", title: "Show live value" },
   { id: "delta", label: "Δ", title: "Show absolute variance vs baseline/tick" },
   { id: "pctDelta", label: "%Δ", title: "Show percentage / pp variance" },
@@ -43325,20 +43337,20 @@ const TF = /* @__PURE__ */ new Set([
   strokeLinecap: "round",
   strokeLinejoin: "round",
   "aria-hidden": !0
-}, zF = () => /* @__PURE__ */ b.jsx("svg", { ...ai, children: /* @__PURE__ */ b.jsx("path", { d: "M9 5v14M15 5v14", strokeWidth: 2.6 }) }), OF = () => /* @__PURE__ */ b.jsx("svg", { ...ai, children: /* @__PURE__ */ b.jsx("path", { d: "M8 5.5v13l10.5-6.5z", fill: "currentColor", strokeWidth: 1.5 }) }), BF = () => /* @__PURE__ */ b.jsxs("svg", { ...ai, children: [
+}, BF = () => /* @__PURE__ */ b.jsx("svg", { ...ai, children: /* @__PURE__ */ b.jsx("path", { d: "M9 5v14M15 5v14", strokeWidth: 2.6 }) }), VF = () => /* @__PURE__ */ b.jsx("svg", { ...ai, children: /* @__PURE__ */ b.jsx("path", { d: "M8 5.5v13l10.5-6.5z", fill: "currentColor", strokeWidth: 1.5 }) }), $F = () => /* @__PURE__ */ b.jsxs("svg", { ...ai, children: [
   /* @__PURE__ */ b.jsx("path", { d: "M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10" }),
   /* @__PURE__ */ b.jsx("path", { d: "M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3 10.4l3.4-.9-.9-3.4M21 13.6l-3.4.9.9 3.4M5.5 17.9l.9-3.4-3.4-.9M18.5 6.1l-.9 3.4 3.4.9" })
-] }), VF = () => /* @__PURE__ */ b.jsxs("svg", { ...ai, children: [
+] }), HF = () => /* @__PURE__ */ b.jsxs("svg", { ...ai, children: [
   /* @__PURE__ */ b.jsx("rect", { x: "5", y: "11", width: "14", height: "10", rx: "2" }),
   /* @__PURE__ */ b.jsx("path", { d: "M8 11V7a4 4 0 0 1 8 0v4" })
-] }), $F = () => /* @__PURE__ */ b.jsx("svg", { ...ai, children: /* @__PURE__ */ b.jsx("path", { d: "M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" }) }), HF = () => /* @__PURE__ */ b.jsxs("svg", { ...ai, children: [
+] }), WF = () => /* @__PURE__ */ b.jsx("svg", { ...ai, children: /* @__PURE__ */ b.jsx("path", { d: "M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" }) }), qF = () => /* @__PURE__ */ b.jsxs("svg", { ...ai, children: [
   /* @__PURE__ */ b.jsx("path", { d: "M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" }),
   /* @__PURE__ */ b.jsx("circle", { cx: "12", cy: "13.5", r: "3.5" })
-] }), WF = () => /* @__PURE__ */ b.jsx("svg", { ...ai, children: /* @__PURE__ */ b.jsx("path", { d: "M4 5h16l-6 7.5V19l-4-2v-4.5z" }) }), qF = () => /* @__PURE__ */ b.jsx("svg", { ...ai, children: /* @__PURE__ */ b.jsx("path", { d: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" }) }), GF = () => /* @__PURE__ */ b.jsxs("svg", { ...ai, children: [
+] }), GF = () => /* @__PURE__ */ b.jsx("svg", { ...ai, children: /* @__PURE__ */ b.jsx("path", { d: "M4 5h16l-6 7.5V19l-4-2v-4.5z" }) }), UF = () => /* @__PURE__ */ b.jsx("svg", { ...ai, children: /* @__PURE__ */ b.jsx("path", { d: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" }) }), KF = () => /* @__PURE__ */ b.jsxs("svg", { ...ai, children: [
   /* @__PURE__ */ b.jsx("circle", { cx: "12", cy: "12", r: "9" }),
   /* @__PURE__ */ b.jsx("path", { d: "M12 7v5l3 2" })
 ] });
-function UF(t) {
+function YF(t) {
   const [r, e] = Ve.useState(null), [n, o] = Ve.useState(!1), s = Ve.useRef(0), l = Ve.useRef(!1);
   l.current = n;
   const c = Ve.useRef(t), u = Ve.useCallback(() => {
@@ -43355,12 +43367,12 @@ function UF(t) {
 const _o = (t, r, e) => {
   const n = t ? t[r] : void 0;
   return typeof n == "string" && n ? n : e;
-}, KF = Ve.memo(({ store: t, theme: r }) => {
+}, XF = Ve.memo(({ store: t, theme: r }) => {
   const e = va(
     t ? t.subscribeStatus : () => () => {
     },
     t ? t.getStatus : () => null
-  ), n = e ? e.baselines.filter((N) => N.kind !== "freeze_snapshot") : [], o = e ? e.frozenSnapshotId ? String(e.frozenRevision ?? e.sourceRevision).length : e.paused ? e.bufferedUpdates > 0 ? String(e.bufferedUpdates).length : 0 : e.sourceRevision > 0 ? String(e.sourceRevision).length : 0 : 0, [s, l] = UF(e ? [e.paused, !!e.frozenSnapshotId, e.connectionStatus, n.length, e.activeBaselineId, e.sortLock, !!e.lastError, o].join("|") : "");
+  ), n = e ? e.baselines.filter((N) => N.kind !== "freeze_snapshot") : [], o = e ? e.frozenSnapshotId ? String(e.frozenRevision ?? e.sourceRevision).length : e.paused ? e.bufferedUpdates > 0 ? String(e.bufferedUpdates).length : 0 : e.sourceRevision > 0 ? String(e.sourceRevision).length : 0 : 0, [s, l] = YF(e ? [e.paused, !!e.frozenSnapshotId, e.connectionStatus, n.length, e.activeBaselineId, e.sortLock, !!e.lastError, o].join("|") : "");
   if (!t || !e || !e.active) return null;
   const c = !!(r && r.isDark), u = _o(r, "primary", "#4F46E5"), d = _o(r, "border", c ? "rgba(255,255,255,0.10)" : "#e0e0e0"), p = _o(r, "text", c ? "#F8FAFC" : "#212121"), m = _o(r, "textSec", c ? "#CBD5E1" : "#757575"), g = _o(r, "headerSubtleBg", _o(r, "headerBg", c ? "#171A21" : "#f0f0f0")), v = c ? _o(r, "surfaceInset", _o(r, "background", "#11161E")) : _o(r, "background", "#ffffff"), S = _o(r, "select", Wn(u, 0.14, "rgba(79,70,229,0.12)")), x = c ? _o(r, "sortedHeaderText", u) : u, R = (e.capabilityTier === "exact_cdc" || e.capabilityTier === "tier_1_exact_cdc") && e.supportsExactRowDeltas, C = !!e.subscriptionId && e.connectionStatus !== "error" && e.connectionStatus !== "auth_revoked", _ = !!e.frozenSnapshotId, M = {
     live: { dot: "#10B981", fg: c ? "#34D399" : "#047857" },
@@ -43499,7 +43511,7 @@ const _o = (t, r, e) => {
             title: e.lastError || "Reconnect live subscription",
             style: { ...h(!1), border: `1px solid ${d}`, background: v, color: p, height: `${aa + 6}px`, padding: "0 10px" },
             children: [
-              /* @__PURE__ */ b.jsx(qF, {}),
+              /* @__PURE__ */ b.jsx(UF, {}),
               L("Reconnect")
             ]
           }
@@ -43518,7 +43530,7 @@ const _o = (t, r, e) => {
               title: _ ? "Unfreeze the snapshot to pause live updates" : C ? e.paused ? "Resume live updates and apply queued ticks" : "Pause live updates (incoming ticks are queued)" : "Stream disconnected",
               style: h(e.paused, !C || _),
               children: [
-                e.paused ? /* @__PURE__ */ b.jsx(OF, {}) : /* @__PURE__ */ b.jsx(zF, {}),
+                e.paused ? /* @__PURE__ */ b.jsx(VF, {}) : /* @__PURE__ */ b.jsx(BF, {}),
                 L(e.paused ? "Resume" : "Pause")
               ]
             }
@@ -43536,13 +43548,13 @@ const _o = (t, r, e) => {
               title: C ? _ ? "Release the snapshot and return to the live stream" : "Freeze the grid on an immutable snapshot for consistent scrolling & export" : "Stream disconnected",
               style: h(_, !C),
               children: [
-                /* @__PURE__ */ b.jsx(BF, {}),
+                /* @__PURE__ */ b.jsx($F, {}),
                 L(_ ? "Unfreeze" : "Freeze")
               ]
             }
           ),
           F,
-          !l && /* @__PURE__ */ b.jsx("span", { "aria-hidden": "true", style: { display: "inline-flex", color: m, opacity: 0.7, paddingLeft: "4px" }, children: /* @__PURE__ */ b.jsx(GF, {}) }),
+          !l && /* @__PURE__ */ b.jsx("span", { "aria-hidden": "true", style: { display: "inline-flex", color: m, opacity: 0.7, paddingLeft: "4px" }, children: /* @__PURE__ */ b.jsx(KF, {}) }),
           /* @__PURE__ */ b.jsx(
             Po,
             {
@@ -43551,7 +43563,7 @@ const _o = (t, r, e) => {
               size: "sm",
               value: String(e.cadenceMs),
               onChange: (N) => t.setCadenceMs(Number(N.target.value) || 250),
-              options: LF.map((N) => ({ value: String(N), label: N >= 1e3 ? `${N / 1e3}s` : `${N}ms` })),
+              options: zF.map((N) => ({ value: String(N), label: N >= 1e3 ? `${N / 1e3}s` : `${N}ms` })),
               style: A(!1)
             }
           ),
@@ -43568,7 +43580,7 @@ const _o = (t, r, e) => {
               title: e.sortLock === "in_place" ? "Order locked: rows stay in place while numbers tick (click for live rank)" : "Live rank: rows re-sort as values change (click to lock the order)",
               style: h(e.sortLock === "in_place"),
               children: [
-                e.sortLock === "in_place" ? /* @__PURE__ */ b.jsx(VF, {}) : /* @__PURE__ */ b.jsx($F, {}),
+                e.sortLock === "in_place" ? /* @__PURE__ */ b.jsx(HF, {}) : /* @__PURE__ */ b.jsx(WF, {}),
                 L(e.sortLock === "in_place" ? "Order locked" : "Live rank")
               ]
             }
@@ -43589,7 +43601,7 @@ const _o = (t, r, e) => {
               title: "Capture an immutable baseline (T₀) to compare live changes against",
               style: h(!1),
               children: [
-                /* @__PURE__ */ b.jsx(HF, {}),
+                /* @__PURE__ */ b.jsx(qF, {}),
                 L("Baseline")
               ]
             }
@@ -43618,7 +43630,7 @@ const _o = (t, r, e) => {
               "aria-label": "Diff display mode",
               "data-diff-display-mode": e.diffDisplayMode,
               style: { display: "inline-flex", alignItems: "center", gap: "2px", flexShrink: 0 },
-              children: NF.map((N) => {
+              children: OF.map((N) => {
                 const q = e.diffDisplayMode === N.id;
                 return /* @__PURE__ */ b.jsx(
                   "button",
@@ -43649,7 +43661,7 @@ const _o = (t, r, e) => {
               title: "Show only rows that differ from the active baseline",
               style: h(e.changedOnly),
               children: [
-                /* @__PURE__ */ b.jsx(WF, {}),
+                /* @__PURE__ */ b.jsx(GF, {}),
                 L("Changed only")
               ]
             }
@@ -43658,9 +43670,9 @@ const _o = (t, r, e) => {
       ]
     }
   );
-}), YF = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}), JF = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  LiveStreamDiffBar: KF
+  LiveStreamDiffBar: XF
 }, Symbol.toStringTag, { value: "Module" }));
 function dl(t, r = "") {
   if (t == null) return "—";
@@ -43684,7 +43696,7 @@ function g0(t) {
   const r = On(t);
   return r === null ? String(t) : r.toLocaleString("en-US", { maximumFractionDigits: 4 });
 }
-function XF(t, r) {
+function QF(t, r) {
   if (!t || t.length < 2) return null;
   const e = 168, n = 30;
   let o = t[0], s = t[0];
@@ -43716,9 +43728,9 @@ function XF(t, r) {
     }
   );
 }
-const JF = () => typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ZF = () => typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let Di = null;
-const QF = Ve.memo(({
+const eA = Ve.memo(({
   store: t,
   rowKey: r,
   colId: e,
@@ -43752,7 +43764,7 @@ const QF = Ve.memo(({
   }, [T, I]);
   const P = t.getStatus(), D = P.diffDisplayMode;
   if (y.useEffect(() => {
-    if (!v || s || v.tickSeq <= _.current || (_.current = v.tickSeq, !P.flashEnabled || !v.tickDir || JF())) return;
+    if (!v || s || v.tickSeq <= _.current || (_.current = v.tickSeq, !P.flashEnabled || !v.tickDir || ZF())) return;
     const X = R.current, re = C.current;
     if (!X || typeof X.animate != "function") return;
     const oe = v.tickDir === "up", J = oe ? c ? "rgba(16, 185, 129, 0.34)" : "rgba(16, 185, 129, 0.24)" : c ? "rgba(244, 63, 94, 0.34)" : "rgba(239, 68, 68, 0.22)", le = Math.max(150, P.flashDurationMs || 550);
@@ -43973,7 +43985,7 @@ const QF = Ve.memo(({
             v.sparklineHistory.length,
             " ticks)"
           ] }),
-          XF(v.sparklineHistory, c)
+          QF(v.sparklineHistory, c)
         ] }),
         P.showPnlExplain && v.varianceDrivers.length > 0 && /* @__PURE__ */ b.jsxs("div", { style: { marginTop: "6px", paddingTop: "5px", borderTop: `1px solid ${H}` }, children: [
           /* @__PURE__ */ b.jsx("div", { style: { fontSize: "10px", fontWeight: 700, color: G, marginBottom: "3px", textTransform: "uppercase", letterSpacing: "0.04em" }, children: "Top Drivers (PnL Explain)" }),
@@ -44032,10 +44044,10 @@ const QF = Ve.memo(({
       ]
     }
   );
-}), ZF = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}), tA = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  LiveCellDisplay: QF
-}, Symbol.toStringTag, { value: "Module" })), eA = [
+  LiveCellDisplay: eA
+}, Symbol.toStringTag, { value: "Module" })), nA = [
   { id: "value", label: "Val" },
   { id: "delta", label: "Δ" },
   { id: "pctDelta", label: "%Δ" },
@@ -44052,7 +44064,7 @@ function Pu(t) {
   const e = r > 0 ? "+" : "", n = Math.abs(r);
   return n >= 1e9 ? `${e}${(r / 1e9).toFixed(2)}B` : n >= 1e6 ? `${e}${(r / 1e6).toFixed(2)}M` : n >= 1e3 ? `${e}${r.toLocaleString("en-US", { maximumFractionDigits: 2 })}` : `${e}${r.toLocaleString("en-US", { maximumFractionDigits: 4 })}`;
 }
-function tA(t, r) {
+function rA(t, r) {
   if (t === null || !Number.isFinite(t)) return "—";
   const e = t > 0 ? "+" : "";
   return r === "pp" ? `${e}${(t * 100).toFixed(2)} pp` : `${e}${(t * 100).toFixed(2)}%`;
@@ -44063,7 +44075,7 @@ function Xu(t) {
   const r = On(t);
   return r === null ? String(t) : r.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
-function nA(t, r, e, n) {
+function oA(t, r, e, n) {
   if (!t || t.length < 2)
     return /* @__PURE__ */ b.jsx(
       "div",
@@ -44158,7 +44170,7 @@ function nA(t, r, e, n) {
     )
   ] });
 }
-const rA = Ve.memo(({
+const iA = Ve.memo(({
   store: t,
   theme: r,
   width: e = 336,
@@ -44330,7 +44342,7 @@ const rA = Ve.memo(({
                       /* @__PURE__ */ b.jsxs("span", { style: { fontSize: "12px", fontWeight: 700, color: k }, children: [
                         Pu(u == null ? void 0 : u.baselineDelta),
                         " (",
-                        tA(_ ?? null, (u == null ? void 0 : u.deltaUnit) || "abs"),
+                        rA(_ ?? null, (u == null ? void 0 : u.deltaUnit) || "abs"),
                         ")"
                       ] })
                     ]
@@ -44347,7 +44359,7 @@ const rA = Ve.memo(({
                 " / 30 ticks"
               ] })
             ] }),
-            nA((u == null ? void 0 : u.sparklineHistory) || [], d, p, x)
+            oA((u == null ? void 0 : u.sparklineHistory) || [], d, p, x)
           ] }),
           /* @__PURE__ */ b.jsxs("div", { children: [
             /* @__PURE__ */ b.jsx("div", { style: { fontSize: "10.5px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: x, marginBottom: "6px" }, children: "Top Drivers (PnL Explain)" }),
@@ -44375,7 +44387,7 @@ const rA = Ve.memo(({
             }) }) : /* @__PURE__ */ b.jsx("div", { style: { fontSize: "11px", color: x, padding: "8px 10px", borderRadius: "7px", background: v, border: `1px solid ${p}` }, children: "Leaf node or no child variance drivers recorded yet for this cell." })
           ] }),
           /* @__PURE__ */ b.jsxs("div", { style: { marginTop: "auto", paddingTop: "8px", borderTop: `1px solid ${p}`, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px" }, children: [
-            /* @__PURE__ */ b.jsx("div", { style: { display: "inline-flex", borderRadius: "6px", border: `1px solid ${p}`, overflow: "hidden" }, children: eA.map((D) => {
+            /* @__PURE__ */ b.jsx("div", { style: { display: "inline-flex", borderRadius: "6px", border: `1px solid ${p}`, overflow: "hidden" }, children: nA.map((D) => {
               const V = o.diffDisplayMode === D.id;
               return /* @__PURE__ */ b.jsx(
                 "button",
@@ -44426,10 +44438,10 @@ const rA = Ve.memo(({
       ]
     }
   );
-}), oA = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}), sA = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  LiveExplainSidePanel: rA
-}, Symbol.toStringTag, { value: "Module" })), iA = (t, r, e) => {
+  LiveExplainSidePanel: iA
+}, Symbol.toStringTag, { value: "Module" })), aA = (t, r, e) => {
   const n = t.streamingConfig;
   return n != null && n.enabled ? {
     ...t,
@@ -44441,7 +44453,7 @@ const rA = Ve.memo(({
       headers: { ...e, ...n.headers }
     }
   } : t;
-}, m0 = "streamlit:", sA = import.meta.url, _x = (t) => t.startsWith(m0) ? sA.split("/_stcore/")[0] + t.slice(m0.length) : t, as = /* @__PURE__ */ new WeakMap(), aA = (t, r, e) => {
+}, m0 = "streamlit:", lA = import.meta.url, _x = (t) => t.startsWith(m0) ? lA.split("/_stcore/")[0] + t.slice(m0.length) : t, as = /* @__PURE__ */ new WeakMap(), cA = (t, r, e) => {
   const n = JSON.stringify([r.runtimeEndpoint, r.transportHeaders || {}]);
   return e && e.transportKey === n ? e : {
     root: (e == null ? void 0 : e.root) || zS.createRoot(t),
@@ -44451,10 +44463,10 @@ const rA = Ve.memo(({
     })),
     transportKey: n
   };
-}, TA = (t) => {
-  const { parentElement: r, data: e, setStateValue: n } = t, o = aA(r, e, as.get(r));
-  return as.has(r) ? as.get(r) !== o && as.set(r, o) : as.set(r, o), o.root.render(y.createElement(jF, {
-    ...iA(e.configuration, _x(e.runtimeEndpoint), e.transportHeaders),
+}, DA = (t) => {
+  const { parentElement: r, data: e, setStateValue: n } = t, o = cA(r, e, as.get(r));
+  return as.has(r) ? as.get(r) !== o && as.set(r, o) : as.set(r, o), o.root.render(y.createElement(NF, {
+    ...aA(e.configuration, _x(e.runtimeEndpoint), e.transportHeaders),
     transport: o.transport,
     onStateChange: e.viewStateEnabled ? (s) => n("view_state", s) : void 0
   })), () => {
@@ -44473,45 +44485,45 @@ export {
   ys as G,
   w0 as H,
   yt as I,
-  xA as J,
+  wA as J,
   cx as K,
   B0 as L,
-  vA as M,
+  SA as M,
   xs as N,
   zf as O,
   wl as P,
   oP as Q,
-  kA as R,
+  EA as R,
   Iu as S,
   Po as T,
   rP as U,
-  wA as V,
+  RA as V,
   Lb as W,
   Sa as X,
   Ku as Y,
   Oo as Z,
   lx as _,
-  yA as a,
+  vA as a,
   mh as a0,
   E0 as a1,
   RR as a2,
   N1 as a3,
-  dA as a4,
+  pA as a4,
   Gp as a5,
-  fA as a6,
+  hA as a6,
   gn as a7,
-  fF as a8,
+  hF as a8,
   Bh as a9,
-  gA as aA,
+  yA as aA,
   dy as aB,
-  hA as aC,
-  pA as aD,
+  mA as aC,
+  gA as aD,
   xv as aE,
   No as aF,
-  cA as aG,
+  dA as aG,
   gw as aH,
   F0 as aI,
-  TA as aJ,
+  DA as aJ,
   Lp as aa,
   cw as ab,
   L0 as ac,
@@ -44527,21 +44539,21 @@ export {
   iC as am,
   ds as an,
   Sh as ao,
-  mA as ap,
+  bA as ap,
   tw as aq,
   si as ar,
-  pF as as,
+  gF as as,
   Jw as at,
   Ph as au,
   lw as av,
   _u as aw,
-  uA as ax,
+  fA as ax,
   vv as ay,
   od as az,
-  SA as b,
+  CA as b,
   mP as c,
-  bA as d,
-  RA as e,
+  xA as d,
+  kA as e,
   ib as f,
   _h as g,
   lP as h,
@@ -44549,17 +44561,17 @@ export {
   b as j,
   dP as k,
   gP as l,
-  MA as m,
+  PA as m,
   hP as n,
-  EA as o,
+  FA as o,
   du as p,
-  AA as q,
+  IA as q,
   Ll as r,
-  FA as s,
-  _A as t,
-  PA as u,
+  TA as s,
+  MA as t,
+  AA as u,
   sl as v,
-  CA as w,
+  _A as w,
   sd as x,
   Hh as y,
   ad as z

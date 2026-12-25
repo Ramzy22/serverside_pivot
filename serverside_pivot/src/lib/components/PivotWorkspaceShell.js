@@ -581,6 +581,9 @@ export function ExportDeliveryOverlay({exportProgress, isCopying, theme, cancelA
         <div role="dialog" aria-label="Export progress" aria-modal="true" data-export-phase={phase || 'running'} className="sp-dialog-backdrop" style={{position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.44)', zIndex: 10003, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16}}>
             <div className="sp-dialog-surface" style={{background: safeBg, color: safeText, borderRadius: 14, padding: '28px 34px 24px', boxShadow: theme?.shadowMd || '0 18px 48px rgba(0,0,0,0.32)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, minWidth: 300, maxWidth: '92vw', border: `1px solid ${safeBorder}`}}>
                 <span role="status" aria-live="polite" style={{fontSize: 14, fontWeight: 600}}>{isCopying ? 'Copying to clipboard…' : labels[phase] || 'Exporting all rows…'}</span>
+                {phase === 'failed' && <span role="alert" data-export-reason="" style={{fontSize: 13, lineHeight: 1.5, maxWidth: 380, textAlign: 'center'}}>
+                    {progress?.reason || 'The server could not finish this export. Retry. If it fails again, the server log has the cause.'}
+                </span>}
                 {!terminal && <div role="progressbar" aria-label="Export rows" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent === null ? undefined : percent}
                     style={{width: '100%', height: 6, background: safeBorder, borderRadius: 999, overflow: 'hidden', position: 'relative'}}>
                     <div style={{position: 'absolute', left: 0, top: 0, height: '100%', width: percent === null ? '40%' : '100%', borderRadius: 999,
@@ -588,10 +591,10 @@ export function ExportDeliveryOverlay({exportProgress, isCopying, theme, cancelA
                         transformOrigin: 'left center',
                         background: safePrimary, transition: percent === null ? undefined : 'transform var(--sp-dur-base, 200ms) var(--sp-ease-apple, cubic-bezier(0.22, 1, 0.36, 1))', animation: percent === null ? 'pivot-bar-slide 1.4s ease-in-out infinite' : undefined}}/>
                 </div>}
-                {progress && <span style={{fontSize: 12, color: theme?.textSec || safeText, fontVariantNumeric: 'tabular-nums'}}>{progress.rowsWritten.toLocaleString()} rows · {progress.bytesWritten.toLocaleString()} bytes</span>}
+                {progress && !progress.reason && <span style={{fontSize: 12, color: theme?.textSec || safeText, fontVariantNumeric: 'tabular-nums'}}>{progress.rowsWritten.toLocaleString()} rows · {progress.bytesWritten.toLocaleString()} bytes</span>}
                 {!terminal && percent !== null && <span style={{fontSize: 12, fontWeight: 600, fontVariantNumeric: 'tabular-nums'}}>{percent}%</span>}
                 {terminal ? <div style={{display: 'flex', gap: 10, marginTop: 4}}>
-                    {['failed', 'interrupted', 'cancelled'].includes(phase) || progress?.deliveryFailed ? <button type="button" onClick={retryExportJob} className="sp-btn sp-btn-primary" style={{padding: '7px 18px', background: safePrimary, color: '#fff', border: `1px solid ${safePrimary}`, borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer'}}>Retry</button> : null}
+                    {progress?.retryable !== false && ['failed', 'interrupted', 'cancelled'].includes(phase) || progress?.deliveryFailed ? <button type="button" onClick={retryExportJob} className="sp-btn sp-btn-primary" style={{padding: '7px 18px', background: safePrimary, color: '#fff', border: `1px solid ${safePrimary}`, borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer'}}>Retry</button> : null}
                     <button type="button" onClick={dismissExportJob} className="sp-btn sp-btn-subtle" style={{padding: '7px 18px', background: safeSubtleBg, color: safeText, border: `1px solid ${safeBorder}`, borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer'}}>Close</button>
                 </div> : <button type="button" onClick={cancelActiveExportRequest} disabled={delivering || phase === 'cancelling'}
                     className="sp-btn sp-btn-primary"

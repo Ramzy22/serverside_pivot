@@ -12,10 +12,22 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Any, Optional
 
+from ..export_limits import (
+    EXPORT_BYTE_LIMIT_CODE,
+    EXPORT_CALCULATION_CODE,
+    EXPORT_CHANGED_CODE,
+    EXPORT_COLUMNS_CODE,
+    EXPORT_LAYOUT_CODE,
+    EXPORT_ROW_LIMIT_CODE,
+)
+
 
 EXPORT_JOB_PHASES = frozenset({"queued", "running", "cancelling", "cancelled", "completed", "failed", "interrupted"})
 EXPORT_JOB_TERMINAL_PHASES = frozenset({"cancelled", "completed", "failed", "interrupted"})
-EXPORT_JOB_ERROR_CODES = frozenset({"PIVOT_EXPORT_MAX_ROWS", "PIVOT_EXPORT_MAX_BYTES"})
+EXPORT_JOB_LIMIT_CODES = frozenset({EXPORT_ROW_LIMIT_CODE, EXPORT_BYTE_LIMIT_CODE})
+EXPORT_JOB_ERROR_CODES = EXPORT_JOB_LIMIT_CODES | {
+    EXPORT_COLUMNS_CODE, EXPORT_CALCULATION_CODE, EXPORT_LAYOUT_CODE, EXPORT_CHANGED_CODE,
+}
 _TRANSITIONS = {
     "queued": frozenset({"running", "cancelled", "failed", "interrupted"}),
     "running": frozenset({"cancelling", "completed", "failed", "interrupted"}),
@@ -58,7 +70,7 @@ class ExportJobSnapshot:
     total_rows: Optional[int] = None
     owner_epoch: int = 0
     payload_ref: Optional[Mapping[str, Any]] = None
-    # Why a failed job failed, when the reason is a public limit (PIVOT_EXPORT_MAX_ROWS/BYTES).
+    # Why a failed job failed, when the user can be told: one of EXPORT_JOB_ERROR_CODES.
     error_code: Optional[str] = None
 
     def __post_init__(self) -> None:
