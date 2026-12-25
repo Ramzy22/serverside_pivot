@@ -683,7 +683,7 @@ CLAUDE_PIVOT = Page(
     "claude-pivot-table/", "Claude pivot table with an MCP connector | ServerSide Pivot",
     "Connect an interactive pivot table to Claude. Group eight sales records, compare quarters and find a falling channel behind 10% revenue growth.",
     "Claude pivot table", "Find the drop behind a strong quarter.",
-    "Revenue rose 10%. One channel lost half its sales. Ask Claude to arrange the figures, then open a region to see what happened.",
+    "Revenue rose 10%, yet partner sales fell by half in one region. Ask Claude to arrange eight orders, then open the regions to find the drop.",
     card="Pivot tables in Claude", offer="Explore the next question with a click.",
     actions=btn(CLAUDE_LISTING, "Open in Claude Directory") + btn("#example", "Try the example", "line"),
     body=band("Connect the pivot to Claude", "Use a client that supports interactive connectors. Your organization may manage access.", steps([
@@ -702,7 +702,7 @@ North,Direct,Q2,75000
 North,Partner,Q2,20000
 South,Direct,Q2,65000
 South,Partner,Q2,60000""", "text"), "example")
-    + band("Expand North", "Direct sales gained 15,000 and partner sales fell 20,000. Looking only at the region would hide most of that loss.",
+    + band("Expand North", "Partner sales in North fell from $40,000 to $20,000. Direct sales gained $15,000, so the region lost just $5,000 overall. Filter to Partner across both regions and the decline is 11.1%, from $90,000 to $80,000.",
            table(["Region or channel", "Q1", "Q2"], [["North","100,000","95,000"],["North → Direct","60,000","75,000"],["North → Partner","40,000","20,000"],["South","100,000","125,000"],["All regions","200,000","220,000"]]))
     + first_pivot("claude") + more_chat())
 
