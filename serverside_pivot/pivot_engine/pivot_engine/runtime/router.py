@@ -300,7 +300,11 @@ class RuntimeRequestRouter:
 
             async def execute_export():
                 if export_lease is not None and (export_all_rows or self._supports_bounded_flat_export(adapter, state)):
-                    if export_all_rows and state.col_fields and getattr(adapter, "bounded_pivot_export_capable", False) is True:
+                    # The flat export has no group rows: a grouped pivot is paged as a pivot, with or without pivot columns.
+                    grouped = bool(state.col_fields) or (
+                        bool(state.row_fields) and state.view_mode in {"pivot", "table"}
+                        and not self._supports_bounded_flat_export(adapter, state))
+                    if export_all_rows and grouped and getattr(adapter, "bounded_pivot_export_capable", False) is True:
                         payload = await self._execute_bounded_pivot_export(
                             adapter, export_request, state, export_context, export_lease)
                     else:
