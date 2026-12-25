@@ -2,6 +2,16 @@
 
 Explore synthetic order revenue by region, product and quarter, then add a sales channel to the columns. The example generates data locally with DuckDB and uses the published [ServerSide Pivot 0.4.8 package](https://pypi.org/project/serverside-pivot/0.4.8/). No credentials or external dataset are required.
 
+## Compare with Streamlit Pivot
+
+After the quick start, install the optional component with `python -m pip install streamlit-pivot==0.6.0` in the same environment. Keep the first app running and open a second terminal in this folder.
+
+```bash
+python -m streamlit run official.py --server.address 127.0.0.1 --server.port 8502
+```
+
+In both apps, expand a region and add Channel after Quarter. Revenue should remain $504,361,176. The Streamlit Pivot example groups the same orders into 96 rows in DuckDB. These rows support both layouts. To pivot by account, include Account in the input or query the original orders again. See the [comparison and test limits](https://serversidepivot.github.io/compare/streamlit-pivot/).
+
 ## Quick start
 
 From this folder, create a clean Python 3.12 environment. Run in PowerShell on Windows.

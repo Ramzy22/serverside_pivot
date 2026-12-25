@@ -310,7 +310,7 @@ STREAMLIT = Page(
     "Add an interactive pivot table to Streamlit. Queries run in DuckDB or your warehouse, so scrolling, expanding and pivoting do not rerun your script.",
     "Streamlit", "A Streamlit pivot table without the reruns",
     "Expanding a group, scrolling, sorting and pivoting go straight to your database. Your script reruns only if you ask for the view state with <code>on_view_state_change</code>.",
-    actions=btn("#start", "Add it to your app") + btn(STREAMLIT_DEMO, "Open the Streamlit demo", "line"),
+    actions=btn("#start", "Add it to your app") + btn(STREAMLIT_DEMO, "Open the Streamlit demo", "line") + btn("{{ROOT}}compare/streamlit-pivot/", "Compare with Streamlit Pivot", "line"),
     body=band("Add it to your app", "Two files. The pivot's API joins the Streamlit server, so there is no second server to run.", steps([
         ("Install", "Needs Streamlit 1.57 or later.", command('pip install "serverside-pivot[streamlit]"')),
         ("Create app.py", "It mounts the pivot's routes. Streamlit marks <code>st.App</code> as experimental.", code(s.QS_ST_APP)),
@@ -536,6 +536,29 @@ DUCKDB = Page(
     + band("Next steps", "", links([
         ("{{ROOT}}streamlit/", "Use Streamlit instead", "The same adapter, another host."), ("{{ROOT}}live-analytics/", "Make it live", "Stream changes into the pivot."), ("{{ROOT}}enterprise/", "Set access rules", "Before anyone else opens it.")])))
 
+COMPARE_STREAMLIT = Page(
+    "compare/streamlit-pivot/", "Streamlit Pivot vs ServerSide Pivot on one million orders",
+    "Compare two Streamlit pivot tables with a reproducible DuckDB example. See when 96 grouped rows suffice and when you need the underlying million orders.",
+    "Streamlit comparison", "Streamlit Pivot vs ServerSide Pivot",
+    "One million orders fit into 96 revenue totals by region, product, quarter and channel. What happens when someone asks which customer accounts drove the change?",
+    offer="One million orders. Two runnable Python apps.",
+    actions=btn("{{GH}}/tree/master/examples/streamlit_million_rows", "Get both examples") + btn("#run", "Run the comparison", "line"),
+    body=band("Start with the questions you expect", 'The <a href="https://docs.streamlit.io/develop/tutorials/elements/interactive-pivot-tables">Streamlit tutorial</a> covers pre-aggregation. Our example uses DuckDB to prepare the smallest input that supports both revenue layouts.', table(
+        ["User action", "Streamlit Pivot with grouped input", "ServerSide Pivot with order data"], [
+            ["Show revenue by quarter", "The component groups 96 input rows.", "The adapter queries the million orders by region, product and quarter."],
+            ["Add Channel to columns", "Channel is already in the input.", "The engine queries the new layout."],
+            ["Switch to Account", "Rebuild the input to include Account.", "Account is available on the original table. The test checks all 5,000 accounts."],
+            ["Inspect an order", "The 96 rows contain totals. Fetch individual orders with a separate query.", "Drill through to the source records your permissions allow."]], "cmp"))
+    + band("Run both apps", "Use Python 3.12 in a clean environment. Start in examples/streamlit_million_rows and use separate terminals for the two apps.", steps([
+        ("Install the packages", "The reference uses ServerSide Pivot 0.4.8 and Streamlit Pivot 0.6.0.", command("python -m pip install -r requirements.txt streamlit-pivot==0.6.0")),
+        ("Check the server results against SQL", "The checks cover the two column layouts, subtotals, grand totals and 5,000 account totals.", command("python verify.py")),
+        ("Start Streamlit Pivot", "Expand a region and add Channel after Quarter in Columns.", command("python -m streamlit run official.py --server.port 8501")),
+        ("Start ServerSide Pivot", "Repeat the same steps. Both layouts should show $504,361,176 in total revenue.", command("python -m streamlit run app.py --server.port 8502"))]), "run")
+    + band("Which one fits your app?", "A compact input works well for known dimensions and additive measures. Choose a query-backed pivot when users need new dimensions or individual records.", '<div class="prose"><p>Try counting distinct accounts across quarters. A customer who buys in two quarters counts once for the year. Adding quarterly counts would count that customer twice.</p><p>We maintain ServerSide Pivot. These checks cover arithmetic and data access. Browser rendering, concurrent users and comparative speed require separate measurements.</p></div>')
+    + end("Explore the examples", btn("{{ROOT}}streamlit/", "Streamlit guide"), btn("{{GH}}/tree/master/examples/streamlit_million_rows", "View the source", "line")))
+
+AGENSI_GRID = "https://www.agensi.io/skills/ag-grid-server-side-row-model-backend-in-python"
+
 COMPARE_AG = Page(
     "compare/ag-grid/", "Open-source AG Grid alternative for pivot tables | ServerSide Pivot",
     "ServerSide Pivot, AG Grid Community and AG Grid Enterprise side by side: pivoting, server-side backend, charts, Excel export, editing and licence.",
@@ -551,6 +574,7 @@ COMPARE_AG = Page(
     + band("Which one to choose", "", '''<div class="two"><div class="prose"><h3>Choose AG Grid when</h3><ul><li>Users edit cells.</li><li>You need a general data grid with custom cell components.</li><li>You want commercial support.</li></ul></div>
 <div class="prose"><h3>Choose ServerSide Pivot when</h3><ul><li>The main job is grouping, pivoting and charting large tables.</li><li>Your app is in Streamlit or Dash.</li><li>You need the queries and access rules, as well as the grid.</li></ul></div></div>''')
     + band("Or use both", 'If you already have AG Grid Enterprise, keep it and use this engine as <a href="{{ROOT}}ag-grid/">its Server-Side Row Model backend</a>. The AG Grid licence still applies.', live("sales") + f'<p class="cap">The ServerSide Pivot component. {BROWSER_NOTE}</p>')
+    + band("Test the backend with your own grid", "Replay a grouped request, a filtered pivot and a sorted page. Check each result against SQL using the same access rules.", btn("{{ROOT}}ag-grid/", "Free integration guide") + btn(AGENSI_GRID, "Python skill · $29", "line") + btn("{{ROOT}}ag-grid/pilot/", "Assisted pilot · $1,500", "line"))
     + end("Try it on your own data", btn("{{ROOT}}embed/file/", "Open a file"), btn("{{ROOT}}benchmarks/", "See the benchmarks", "line")))
 
 COMPARE_PSP = Page(
@@ -812,7 +836,11 @@ SKILLS_PAGE = Page(
     + skill("SQL to BI Dashboard", "$5", "Turn one PostgreSQL view into a dashboard, without write access to your database.",
             ["Explore the tables", "Write the queries", "Totals are wrong", "Fix it", "Build the app"], "sales.monthly, by region and product", "Your dashboard",
             ["A dashboard from one view or table", "Only the columns you choose", "Totals that match your database"],
-            buy(AGENSI_SQL, "SQL to BI Dashboard")) + "</div></div></section>"
+            buy(AGENSI_SQL, "SQL to BI Dashboard"))
+    + skill("AG Grid SSRM Backend in Python", "$29", "Connect an AG Grid Enterprise app to PostgreSQL, DuckDB, Parquet or CSV.",
+            ["Map the fields", "Write the route", "Wire the grid", "Set access rules", "Verify with SQL"], "Connect my grid to orders", "Python backend",
+            ["FastAPI route and grid datasource", "Checks results against SQL and tests access rules", "Requires your own AG Grid Enterprise licence"],
+            buy(AGENSI_GRID, "AG Grid SSRM Backend") + btn("{{ROOT}}ag-grid/pilot/", "Prefer a pilot?", "line")) + "</div></div></section>"
     + band("Buy the way there, not the detours", "", WHY_SKILLS)
     + band("Same total. Four orders changed.", "Two exports of the same orders, both at $100,000. This is what Compare Two Datasets shows you.", table(
         ["Region", "Before", "After", "Net change", "Absolute change"], COMPARE_ROWS, "diff"))
@@ -876,4 +904,4 @@ SUPPORT = Page(
         ("You keep the code", "What you get is yours to run and change.")])
     + end("Not sure what you need?", btn(PILOT_CONTACT, "Ask us"), btn("{{ROOT}}docs/", "Start for free", "line")))
 
-PAGES = [HOME, DATABASE_GUIDE, RUN_ANYWHERE, STREAMLIT, DASH, REACT, AGGRID, PILOT, BENCHMARKS, LIVE, ENTERPRISE, EXAMPLES_PAGE, DOCS, DUCKDB, CSV, COMPARE_AG, COMPARE_PSP, AI, PLUGIN, CHAT_APP, CHATGPT_PIVOT, CLAUDE_PIVOT, MCP_PIVOT, SUPPORT, SKILLS_PAGE, SERVICES]
+PAGES = [HOME, DATABASE_GUIDE, RUN_ANYWHERE, STREAMLIT, DASH, REACT, AGGRID, PILOT, BENCHMARKS, LIVE, ENTERPRISE, EXAMPLES_PAGE, DOCS, DUCKDB, CSV, COMPARE_STREAMLIT, COMPARE_AG, COMPARE_PSP, AI, PLUGIN, CHAT_APP, CHATGPT_PIVOT, CLAUDE_PIVOT, MCP_PIVOT, SUPPORT, SKILLS_PAGE, SERVICES]

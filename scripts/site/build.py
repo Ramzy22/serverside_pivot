@@ -51,6 +51,7 @@ FOOTER = [
     ("Product", [(STREAMLIT_DEMO, "Live demo"), ("csv-pivot-table/", "CSV pivot table"), *NAV[:-1], ("live-analytics/", "Live analytics"), ("enterprise/", "Enterprise")]),
     ("Support", OFFERS),
     ("Learn", [("docs/", "Documentation"), ("docs/#faq", "FAQ"), ("guides/duckdb-pivot-table/", "DuckDB tutorial"), ("compare/ag-grid/", "AG Grid alternative"),
+               ("compare/streamlit-pivot/", "Streamlit Pivot comparison"),
                ("compare/perspective/", "Perspective alternative"), ("ai/", "Coding agents")]),
     ("Project", [(GH, "GitHub"), ("https://pypi.org/project/serverside-pivot/", "PyPI"), ("https://www.npmjs.com/package/serverside_pivot", "npm"),
                  (BLOB + "CHANGELOG.md", "Changelog"), (BLOB + "SECURITY.md", "Security")]),
@@ -337,6 +338,8 @@ location.replace(['file', 'cloud'].includes(view) ? `../embed/${{view}}/` : url.
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"  <url><loc>{SITE_URL}{p.path}</loc></url>\n" for p in PAGES) + "</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n")
+    indexnow = "9ba5dcb2bdbf485ac7ffb4510e6d2488"
+    write(f"{indexnow}.txt", indexnow)
     write("llms.txt", llms(PAGES, version))
     write("llms-full.txt", llms_full(version))
     write("skill/SKILL.md", skill(version))
