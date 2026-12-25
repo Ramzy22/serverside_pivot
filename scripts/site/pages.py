@@ -232,7 +232,7 @@ FAQ = '<div class="faq">' + "".join(
         ("How do I build an interactive pivot table in Python?", 'Start with the <a href="{{ROOT}}dash/#start">Dash example</a> or the <a href="{{ROOT}}streamlit/#start">Streamlit guide</a>. Set the row and column fields, then choose a measure such as the sum of revenue.'),
         ("How does this compare with pandas.pivot_table?", 'pandas returns an aggregated DataFrame. ServerSide Pivot adds a grid where users can change fields, expand groups and drill into rows. You can <a href="{{ROOT}}databases/#db-tabs">load a DataFrame</a> or query an existing database.'),
         ("Does Streamlit rerun my script on every scroll?", 'Scrolling and expanding groups send requests directly to the pivot API. You can opt into script reruns for view changes. <a href="{{ROOT}}streamlit/">See the Streamlit integration</a>.'),
-        ("What happens with 10 million rows?", 'In server mode, the database aggregates the rows and the browser requests the visible cells. Query time depends on the workload and cache state. <a href="{{ROOT}}benchmarks/">Review the 10M-row tests</a>.'),
+        ("What happens with 10 million rows?", 'With 10 million synthetic orders in memory, the first server-side pivot took 338 ms in our single-user DuckDB test. Adding Channel took 450 ms. These medians exclude loading, network and rendering. <a href="{{ROOT}}benchmarks/#orders-10m">Reproduce both layouts</a>.'),
         ("Where does my data go?", 'The <a href="{{ROOT}}embed/file/">file view</a> processes your file in the browser. With a self-hosted backend, your server queries the database and sends results to the viewer. <a href="{{ROOT}}enterprise/">Set row-level access rules</a> for shared data.'),
         ("Can I stream live updates?", 'Yes. A pivot can start from a snapshot and receive changed cells as data arrives. <a href="{{ROOT}}live-analytics/">See how live updates work</a>.'),
     ]) + '</div>'
@@ -417,6 +417,13 @@ BENCHMARKS = Page(
     "Tested against an AG Grid SSRM datasource on the same DuckDB data, with every result checked. We also show <a href=\"#cold\">where it is slower</a>.",
     actions=btn("#results", "See the results") + btn("{{BLOB}}docs/BENCHMARK.md", "Read the full report", "line"),
     body=FIGURES + band("Results", "Median server time of 5 runs.", BENCH_CHART, "results")
+    + band("Pivot 10 million orders in DuckDB", "In a separate single-user test, we grouped sales by region and product, then split each quarter into Direct and Partner. Both layouts returned 17 rows including totals.",
+           table(["Columns", "First request", "Repeated view", "Values checked"], [
+               ["Quarter", "338.3 ms", "1.5 ms", "85"],
+               ["Quarter and channel", "449.7 ms", "1.4 ms", "153"]], "cmp")
+           + '''<div class="prose"><p>Each of five fresh Python processes built both layouts in order. The first request for each layout is the median across those processes. The repeated view is the median of 25 requests that can reuse cached work. All 60 responses matched SQL.</p>
+<p>We timed the server runtime on a Windows laptop with an Intel Core i7-11800H and 16 GB of RAM using ServerSide Pivot 0.4.8 and DuckDB 1.5.6. Generating synthetic orders took 3.82 seconds and loading the adapter took 0.57 seconds in separate median measurements. The table excludes both steps, network time and rendering.</p>
+<p><a href="{{GH}}/tree/08f400a95daafc0c8757c2eb4a9d7fb41f251df4/examples/streamlit_million_rows">Reproduce the benchmark in Python</a> · <a href="{{GH}}/blob/08f400a95daafc0c8757c2eb4a9d7fb41f251df4/examples/streamlit_million_rows/benchmark-10m.json">Inspect all five runs</a></p></div>''', "orders-10m")
     + band("Tested at 100 million rows", "An earlier DuckDB server test, archived on 13 November 2026.", '''<div class="prose">
 <p>An earlier version of the engine grouped, filtered and sorted a 100-million-row dataset on the server. Opening the hierarchy from a cold start took 5.69 seconds. A subsequent filter on the hierarchy took 1.39 seconds.</p>
 <p>These timings cover server queries only. The homepage demos use smaller sample datasets. The v0.1.0 comparison above covers up to 10 million rows and uses a different test method.</p>
