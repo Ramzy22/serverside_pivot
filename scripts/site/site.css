@@ -53,9 +53,13 @@ p{margin:0 0 12px}
 .hero.home{padding:0;background:var(--bg);overflow:clip}
 .home .wrap{isolation:isolate}
 .pitch{text-align:center;position:relative;padding:48px 0 44px}
-.pitch:before,.pitch:after{content:"";position:absolute;top:0;bottom:-66px;width:40vw;pointer-events:none;z-index:-1;background:url(signal.svg) center/100% 100% no-repeat}
-.pitch:before{left:calc(50% - 50vw)}
-.pitch:after{right:calc(50% - 50vw);transform:scaleX(-1) translateY(-6%)}
+.wave{position:absolute;top:0;left:calc(50% - 50vw);width:40vw;height:calc(100% + 66px);pointer-events:none;z-index:-1;background:url(signal.svg) center/100% 100% no-repeat}
+.wave+.wave{left:auto;right:calc(50% - 50vw);transform:scaleX(-1) translateY(-6%)}
+.wave.moving{background:none}
+/* A small reflection on each side of the preview. It fills the margin and its tip runs into the side of the preview, just above the end of the video. */
+.shot .wave{top:calc(100% - 95px);width:calc(67.5vw - 805px);height:auto;aspect-ratio:1.3;max-height:270px;transform:translateY(-27%) scaleY(-1)}
+.shot .wave+.wave{transform:translateY(-27%) scale(-1)}
+@media(max-width:1350px){.shot .wave{display:none}}
 .pitch .license{display:flex;align-items:center;justify-content:center;gap:10px;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.09em;color:#ebd9da;margin:0 0 18px}
 .license span{color:#ff344f;font-size:18px;line-height:1}
 .hero.home h1{font-size:clamp(48px,5.85vw,86px);letter-spacing:-.055em;line-height:1.01;max-width:none;font-stretch:106%;color:#fff}
@@ -84,12 +88,12 @@ p{margin:0 0 12px}
 .home .frame video:fullscreen{border-radius:0}
 @media(max-width:1000px){
   .pitch{padding:36px 0 32px}
-  .pitch:before,.pitch:after{width:32vw;opacity:.78}
+  .wave{width:32vw;opacity:.78}
   .home .pitch .sub{max-width:min(75vw,550px)}
 }
 @media(max-width:700px){
   .pitch{padding:38px 0 30px}
-  .pitch:before,.pitch:after{width:33vw;top:39%;opacity:.46}
+  .wave{width:33vw;top:39%;height:calc(61% + 66px);opacity:.46}
   .hero.home h1{font-size:clamp(25px,8.5vw,62px);letter-spacing:-.05em}
   .home .pitch .sub{max-width:440px;font-size:16px;line-height:1.45;margin:16px auto 22px}
   .pitch .license{font-size:11px;margin-bottom:14px}
