@@ -677,16 +677,18 @@ CHATGPT_PIVOT = Page(
         ("Excel export", "The download can pass through the chat client. Check the warning before confirming a partial export. Availability depends on the client.")]))
     + first_pivot("chatgpt") + more_chat())
 
+CLAUDE_LISTING = "https://claude.ai/directory/serverside-pivot"
+
 CLAUDE_PIVOT = Page(
     "claude-pivot-table/", "Claude pivot table with an MCP connector | ServerSide Pivot",
     "Connect an interactive pivot table to Claude. Group eight sales records, compare quarters and find a falling channel behind 10% revenue growth.",
     "Claude pivot table", "Find the drop behind a strong quarter.",
     "Revenue rose 10%. One channel lost half its sales. Ask Claude to arrange the figures, then open a region to see what happened.",
     card="Pivot tables in Claude", offer="Explore the next question with a click.",
-    actions=btn("#setup", "Connect Claude") + btn("#example", "Try the example", "line"),
+    actions=btn(CLAUDE_LISTING, "Open in Claude Directory") + btn("#example", "Try the example", "line"),
     body=band("Connect the pivot to Claude", "Use a client that supports interactive connectors. Your organization may manage access.", steps([
-        ("Open Customize", 'Choose Connectors, then + Add and Add custom connector. See <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude’s connector guide</a> for managed accounts.', ""),
-        ("Add ServerSide Pivot", "Use this remote address without authentication. Enable the connector for the conversation.", command(APP_URL))]), "setup")
+        ("Connect from the directory", f'Open <a href="{CLAUDE_LISTING}">ServerSide Pivot in Claude Directory</a>. Connect it, then enable it in your conversation.', ""),
+        ("Manual setup if needed", 'If your workspace allows custom connectors, open Customize, select Connectors and add this remote address without authentication. See <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude’s connector guide</a>.', command(APP_URL))]), "setup")
     + band("Give Claude the original rows", "Copy this entire example into a new conversation. The service receives the records supplied to the tool, up to 2,000 per call.",
            code("""Use ServerSide Pivot. Group by Region, then Channel.
 Put Quarter across the top and sum Revenue. Keep all eight rows.
@@ -725,15 +727,15 @@ CHAT_APP = Page(
     "Show records as an interactive pivot table inside Claude or ChatGPT: open groups, sort, filter, chart and export to Excel. Setup, privacy, support and terms.",
     "Chat app", "A pivot table, inside your chat.",
     "Ask Claude or ChatGPT for a pivot. Open the groups, sort, filter, chart and export to Excel without leaving the conversation.",
-    offer="Open source engine. No account needed.",
+    offer="Open source engine. Requires a compatible chat account.",
     actions=btn("#use", "Add the app") + btn("#privacy", "Privacy", "line"),
     body=band("Choose your starting point", "Follow a working example or watch the pivot in action.",
               '<div class="act">' + btn("{{ROOT}}chatgpt-pivot-table/", "ChatGPT and Excel")
               + btn("{{ROOT}}claude-pivot-table/", "Claude and sales data", "line")
               + btn("{{ROOT}}mcp-pivot-table/", "Test the MCP server", "line")
               + btn(APP_VIDEO, "Watch the demo", "line") + "</div>")
-    + band("Add it, then ask", "It works where Claude or ChatGPT accepts a custom MCP server.", steps([
-        ("Add this address", "In Claude, add a custom connector. In ChatGPT, open Plugins, then Add custom MCP server. Choose no authentication.", command(APP_URL)),
+    + band("Add it, then ask", "You need a compatible chat account and permission to add connectors.", steps([
+        ("Connect the app", f'In Claude, open <a href="{CLAUDE_LISTING}">ServerSide Pivot in the directory</a>. In ChatGPT, open Plugins, then Add custom MCP server. Use this address and choose no authentication.', command(APP_URL)),
         ("Give it records", "Paste them, or ask about records already in the chat. The limit is 2,000 records.", command("Show these sales as a pivot by region, then product, with the total amount.")),
         ("Or open a file", "Choose a CSV or Excel file in the pivot itself. It shows the first 100,000 rows.", command("Open an empty pivot so I can load my own file."))]), "use")
     + band("If something looks wrong", "", steps([
