@@ -1,6 +1,38 @@
 {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  // Only an explicit answer leaves the site. No automatic pageview or user ID.
+  const campaign = new URLSearchParams(location.search).get('utm_campaign');
+  const source = /^SSP-0(?:0[1-9]|1\d|2[0-4])$/.test(campaign) ? campaign : 'direct';
+  if (source !== 'direct') {
+    for (const link of $$('a[href]')) {
+      const url = new URL(link.href);
+      if (url.origin === location.origin && /^\/(?:chat-app|(?:chatgpt|claude|mcp)-pivot-table)\/$/.test(url.pathname)) {
+        url.searchParams.set('utm_campaign', source);
+        link.href = url.href;
+      }
+    }
+  }
+  for (const group of $$('[data-pivot-feedback]')) {
+    const buttons = $$('[data-result]', group);
+    const status = $('[role=status]', group);
+    for (const button of buttons) button.addEventListener('click', async () => {
+      buttons.forEach(b => b.disabled = true);
+      status.textContent = 'Sending…';
+      try {
+        const reply = await fetch('https://ssp-guide-feedback.serversidepivot.workers.dev/vote', {
+          method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
+          body: [group.dataset.pivotFeedback, source, button.dataset.result].join('|')
+        });
+        if (!reply.ok) throw new Error();
+        status.textContent = 'Thanks for testing the pivot.';
+      } catch {
+        status.textContent = 'Could not send feedback. Try again later.';
+        buttons.forEach(b => b.disabled = false);
+      }
+    });
+  }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
   // Keep links to sections of the former single-page site working.

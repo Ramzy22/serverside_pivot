@@ -613,6 +613,89 @@ PLUGIN = Page(
 
 # The app directories of Claude and OpenAI link to this page too: no price and no offer here either.
 APP_URL = "https://serverside-pivot.serversidepivot.workers.dev/mcp"
+APP_VIDEO = APP_URL.removesuffix("/mcp") + "/demo.mp4"
+
+
+def first_pivot(client: str) -> str:
+    return band("Did your first pivot open?", "Optional feedback for people who tried the example.",
+                f'<div class="act" data-pivot-feedback="{client}">'
+                '<button type="button" class="btn red" data-result="success">Yes, I could explore it</button>'
+                '<button type="button" class="btn line" data-result="failure">No, it did not work</button>'
+                '<span role="status"></span></div>'
+                '<p class="note">Clicking sends your answer, guide and campaign code to a separate Cloudflare counter. '
+                'We keep daily counts. No file, chat content or user ID is included. Cloudflare handles the connection.</p>')
+
+
+def more_chat() -> str:
+    return end("Explore the other guides", btn("{{ROOT}}chat-app/", "App and privacy"),
+               btn("{{ROOT}}chatgpt-pivot-table/", "ChatGPT", "line"),
+               btn("{{ROOT}}claude-pivot-table/", "Claude", "line"),
+               btn("{{ROOT}}mcp-pivot-table/", "MCP server", "line"))
+
+
+CHATGPT_PIVOT = Page(
+    "chatgpt-pivot-table/", "ChatGPT pivot table for CSV and Excel | ServerSide Pivot",
+    "Create a pivot table in ChatGPT from a local CSV or Excel file. Try a four-row sales example, check the totals and see how exports work.",
+    "ChatGPT pivot table", "Explore a spreadsheet in ChatGPT.",
+    "Open an empty pivot, choose a file inside it and explore the rows yourself. Try a small sales report before using a larger workbook.",
+    card="Pivot tables in ChatGPT", offer="Open a CSV or Excel file in the pivot.",
+    actions=btn("#setup", "Connect ChatGPT") + btn(APP_VIDEO, "Watch the demo", "line"),
+    body=band("Add the MCP server to ChatGPT", "You need a workspace that allows custom MCP servers and interactive views.", steps([
+        ("Open Plugins", 'Choose + and then Add custom MCP server. If this is missing, check your workspace permissions and the <a href="https://developers.openai.com/plugins/deploy/connect-chatgpt">OpenAI setup guide</a>.', ""),
+        ("Connect ServerSide Pivot", "Review the address, select no authentication and save. Use the plugin in a new chat.", command(APP_URL)),
+        ("Start with an empty table", "Send the prompt below. Choose Open a file inside the result. A file attached to the chat follows the chat provider’s upload process.", command("Use ServerSide Pivot to open an empty pivot so I can load my own file."))]), "setup")
+    + band("Which shop sold more?", "Copy this into a text file named shops.csv. Choose it in the pivot, put Shop on rows, Month on columns and sum Sales.",
+           code("Shop,Month,Sales\nEast,April,120\nWest,April,90\nEast,May,80\nWest,May,150", "text")
+           + table(["Shop", "April", "May", "Total"], [["East","120","80","200"],["West","90","150","240"],["All shops","210","230","440"]]))
+    + band("Check the range before exporting", "", grid([
+        ("West leads by 40", "Filter to May. West now leads by 70. Clear the filter to restore the full total of 440."),
+        ("Local file limits", "The view reads up to 100,000 data rows from the first sheet. A partial view excludes later rows from every calculation."),
+        ("Excel export", "The download can pass through the chat client. Check the warning before confirming a partial export. Availability depends on the client.")]))
+    + first_pivot("chatgpt") + more_chat())
+
+CLAUDE_PIVOT = Page(
+    "claude-pivot-table/", "Claude pivot table with an MCP connector | ServerSide Pivot",
+    "Connect an interactive pivot table to Claude. Group eight sales records, compare quarters and find a falling channel behind 10% revenue growth.",
+    "Claude pivot table", "Find the drop behind a strong quarter.",
+    "Revenue rose 10%. One channel lost half its sales. Ask Claude to arrange the figures, then open a region to see what happened.",
+    card="Pivot tables in Claude", offer="Explore the next question with a click.",
+    actions=btn("#setup", "Connect Claude") + btn("#example", "Try the example", "line"),
+    body=band("Connect the pivot to Claude", "Use a client that supports interactive connectors. Your organization may manage access.", steps([
+        ("Open Customize", 'Choose Connectors, then + Add and Add custom connector. See <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude’s connector guide</a> for managed accounts.', ""),
+        ("Add ServerSide Pivot", "Use this remote address without authentication. Enable the connector for the conversation.", command(APP_URL))]), "setup")
+    + band("Give Claude the original rows", "Copy this entire example into a new conversation. The service receives the records supplied to the tool, up to 2,000 per call.",
+           code("""Use ServerSide Pivot. Group by Region, then Channel.
+Put Quarter across the top and sum Revenue. Keep all eight rows.
+
+Region,Channel,Quarter,Revenue
+North,Direct,Q1,60000
+North,Partner,Q1,40000
+South,Direct,Q1,50000
+South,Partner,Q1,50000
+North,Direct,Q2,75000
+North,Partner,Q2,20000
+South,Direct,Q2,65000
+South,Partner,Q2,60000""", "text"), "example")
+    + band("Expand North", "Direct sales gained 15,000 and partner sales fell 20,000. Looking only at the region would hide most of that loss.",
+           table(["Region or channel", "Q1", "Q2"], [["North","100,000","95,000"],["North → Direct","60,000","75,000"],["North → Partner","40,000","20,000"],["South","100,000","125,000"],["All regions","200,000","220,000"]]))
+    + first_pivot("claude") + more_chat())
+
+MCP_PIVOT = Page(
+    "mcp-pivot-table/", "Pivot table MCP server and show_pivot example | ServerSide Pivot",
+    "Test a remote Streamable HTTP MCP server with a JSON example. Verify show_pivot totals and check that your client renders the interactive pivot.",
+    "Pivot table MCP server", "Test a pivot table MCP server.",
+    "Connect over Streamable HTTP. Verify the tool response first, then check whether your MCP client can render the interactive view.",
+    card="A pivot table over MCP", offer="One tool, a structured result and an interactive view.",
+    actions=btn("#setup", "Configure a client") + btn("https://registry.modelcontextprotocol.io/v0.1/servers/io.github.serversidepivot%2Fserverside-pivot/versions/latest", "Registry record", "line"),
+    body=band("Configure a remote server", "In your MCP client or Inspector, select Streamable HTTP and no authentication. Use this URL, connect and list tools. A browser GET request alone will return 405.",
+              command(APP_URL), "setup")
+    + band("Call show_pivot", "Select the tool and supply these arguments. The first column holds the queue, the second is a numeric time in minutes.",
+           code(json.dumps({"title":"Response time","columns":["Queue","Minutes"],"rows":[["Billing",4],["Billing",8],["Support",15]],"group_by":["Queue"],"values":[{"field":"Minutes","agg":"avg"}]},indent=2),"json"))
+    + band("Check the result in two places", "", steps([
+        ("Structured response", "Expect three records. The overall mean is 9 minutes. Averaging the two group means would give an incorrect 10.5.", code('{"records":3,"totals":{"avg of Minutes":9}}',"json")),
+        ("Interactive view", "Billing should average 6 minutes and Support 15. A text-only host may show the result without the table. Use an MCP Apps client for interaction.", ""),
+        ("Data boundaries", 'Each call accepts up to 2,000 records. For a local file, send an empty pivot and let the user choose a file. For large database queries see the <a href="{{ROOT}}databases/">server-side engine</a>.', "")]))
+    + first_pivot("mcp") + more_chat())
 CHAT_APP = Page(
     "chat-app/", "Pivot table app for Claude and ChatGPT | ServerSide Pivot",
     "Show records as an interactive pivot table inside Claude or ChatGPT: open groups, sort, filter, chart and export to Excel. Setup, privacy, support and terms.",
@@ -620,7 +703,12 @@ CHAT_APP = Page(
     "Ask Claude or ChatGPT for a pivot. Open the groups, sort, filter, chart and export to Excel without leaving the conversation.",
     offer="Open source engine. No account needed.",
     actions=btn("#use", "Add the app") + btn("#privacy", "Privacy", "line"),
-    body=band("Add it, then ask", "It works where Claude or ChatGPT accepts a custom MCP server.", steps([
+    body=band("Choose your starting point", "Follow a working example or watch the pivot in action.",
+              '<div class="act">' + btn("{{ROOT}}chatgpt-pivot-table/", "ChatGPT and Excel")
+              + btn("{{ROOT}}claude-pivot-table/", "Claude and sales data", "line")
+              + btn("{{ROOT}}mcp-pivot-table/", "Test the MCP server", "line")
+              + btn(APP_VIDEO, "Watch the demo", "line") + "</div>")
+    + band("Add it, then ask", "It works where Claude or ChatGPT accepts a custom MCP server.", steps([
         ("Add this address", "In Claude, add a custom connector. In ChatGPT, open Plugins, then Add custom MCP server. Choose no authentication.", command(APP_URL)),
         ("Give it records", "Paste them, or ask about records already in the chat. The limit is 2,000 records.", command("Show these sales as a pivot by region, then product, with the total amount.")),
         ("Or open a file", "Choose a CSV or Excel file in the pivot itself. It shows the first 100,000 rows.", command("Open an empty pivot so I can load my own file."))]), "use")
@@ -630,7 +718,8 @@ CHAT_APP = Page(
         ("Too many records", "Open the file in the pivot instead of pasting it.", "")]), "help")
     + band("Privacy", "The app has no account, no analytics and no database. It does not keep your records.", '''<ul class="facts">
 <li><b>What our server receives</b><span>The title, the column names, the records and the settings that Claude or ChatGPT sends to show your pivot. It uses them to check the request and work out the totals.</span></li>
-<li><b>Files you open</b><span>A CSV or Excel file that you open in the pivot is read in your browser. It is not sent to our server.</span></li>
+<li><b>Files you open</b><span>The pivot reads the first 100,000 data rows of the first sheet in your browser. Opening the file here does not send its rows to our MCP service. If you confirm an export, the chat host may receive the exported file to handle the download. Uploading files directly to a conversation is separate.</span></li>
+<li><b>Optional website feedback</b><span>The example guides offer a voluntary success or failure report. A separate service counts answers by guide, day and campaign. It receives no file contents or chat data.</span></li>
 <li><b>How long we keep it</b><span>We do not store your records. They are gone when the answer is sent.</span></li>
 <li><b>Who else handles data</b><span>Cloudflare runs our server. Like any host, it handles connection data such as IP addresses to deliver and protect the service, under its own privacy policy, and shows us request counts. Claude or ChatGPT handles your conversation under its provider's terms. We sell and share nothing.</span></li>
 <li><b>Your choices</b><span>Do not send records you do not want to share: open them as a file instead. Remove the app in Claude or ChatGPT to stop using it. Delete the conversation there to remove what it holds.</span></li>
@@ -787,4 +876,4 @@ SUPPORT = Page(
         ("You keep the code", "What you get is yours to run and change.")])
     + end("Not sure what you need?", btn(PILOT_CONTACT, "Ask us"), btn("{{ROOT}}docs/", "Start for free", "line")))
 
-PAGES = [HOME, DATABASE_GUIDE, RUN_ANYWHERE, STREAMLIT, DASH, REACT, AGGRID, PILOT, BENCHMARKS, LIVE, ENTERPRISE, EXAMPLES_PAGE, DOCS, DUCKDB, CSV, COMPARE_AG, COMPARE_PSP, AI, PLUGIN, CHAT_APP, SUPPORT, SKILLS_PAGE, SERVICES]
+PAGES = [HOME, DATABASE_GUIDE, RUN_ANYWHERE, STREAMLIT, DASH, REACT, AGGRID, PILOT, BENCHMARKS, LIVE, ENTERPRISE, EXAMPLES_PAGE, DOCS, DUCKDB, CSV, COMPARE_AG, COMPARE_PSP, AI, PLUGIN, CHAT_APP, CHATGPT_PIVOT, CLAUDE_PIVOT, MCP_PIVOT, SUPPORT, SKILLS_PAGE, SERVICES]

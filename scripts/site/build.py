@@ -45,7 +45,7 @@ MENUS = [
                                               ("ag-grid/pilot/", "AG Grid pilot", "Three requests, fixed price"), ("enterprise/", "Enterprise", "Security, limits and scaling")]),
 ]
 # Plugin directories link here and do not allow a link to anything on sale, so these pages leave OFFERS out.
-NO_OFFERS = {"plugin/", "chat-app/"}
+NO_OFFERS = {"plugin/", "chat-app/", "chatgpt-pivot-table/", "claude-pivot-table/", "mcp-pivot-table/"}
 FOOTER = [
     ("Get Started", MENU),
     ("Product", [(STREAMLIT_DEMO, "Live demo"), ("csv-pivot-table/", "CSV pivot table"), *NAV[:-1], ("live-analytics/", "Live analytics"), ("enterprise/", "Enterprise")]),
